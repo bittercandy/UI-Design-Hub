@@ -1,0 +1,32 @@
+{
+  "id": "CRE-10",
+  "name": "陶土杂志",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "sand",
+    "surface": "paper",
+    "density": "spacious",
+    "typography": "serif-reading"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "品牌内容站",
+    "博客",
+    "杂志式落地页"
+  ],
+  "keywords": {
+    "positive": [
+      "温暖",
+      "手作",
+      "友好"
+    ],
+    "negative": [
+      "密集网格",
+      "荧光色",
+      "重阴影"
+    ]
+  },
+  "memoryPoint": "衬线大标题，陶土色强调，发丝分隔线，大留白",
+  "thumb": null
+}

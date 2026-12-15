@@ -1,0 +1,112 @@
+{
+  "semantic": {
+    "surface": {
+      "radius": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "shadow": {
+        "sm": {
+          "$type": "shadow",
+          "$value": [
+            {
+              "offsetX": {
+                "value": 4,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 4,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              },
+              "color": "{semantic.color.foreground}",
+              "inset": false
+            }
+          ]
+        },
+        "md": {
+          "$type": "shadow",
+          "$value": [
+            {
+              "offsetX": {
+                "value": 4,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 4,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              },
+              "color": "{semantic.color.foreground}",
+              "inset": false
+            }
+          ]
+        },
+        "lg": {
+          "$type": "shadow",
+          "$value": [
+            {
+              "offsetX": {
+                "value": 4,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 4,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              },
+              "color": "{semantic.color.foreground}",
+              "inset": false
+            }
+          ]
+        }
+      },
+      "blur": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "texture": {
+        "$type": "number",
+        "$value": 0
+      },
+      "card-alpha": {
+        "$type": "number",
+        "$value": 1
+      }
+    }
+  }
+}

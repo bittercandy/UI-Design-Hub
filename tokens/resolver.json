@@ -1,0 +1,615 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "version": "2025.10",
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "palette": {
+      "contexts": {
+        "graphite": [
+          {
+            "$ref": "palette/graphite.light.tokens.json"
+          },
+          {
+            "$ref": "palette/graphite.dark.tokens.json"
+          }
+        ],
+        "civic": [
+          {
+            "$ref": "palette/civic.light.tokens.json"
+          },
+          {
+            "$ref": "palette/civic.dark.tokens.json"
+          }
+        ],
+        "paper": [
+          {
+            "$ref": "palette/paper.light.tokens.json"
+          },
+          {
+            "$ref": "palette/paper.dark.tokens.json"
+          }
+        ],
+        "moss": [
+          {
+            "$ref": "palette/moss.light.tokens.json"
+          },
+          {
+            "$ref": "palette/moss.dark.tokens.json"
+          }
+        ],
+        "ink-night": [
+          {
+            "$ref": "palette/ink-night.light.tokens.json"
+          },
+          {
+            "$ref": "palette/ink-night.dark.tokens.json"
+          }
+        ],
+        "sand": [
+          {
+            "$ref": "palette/sand.light.tokens.json"
+          },
+          {
+            "$ref": "palette/sand.dark.tokens.json"
+          }
+        ],
+        "mono": [
+          {
+            "$ref": "palette/mono.light.tokens.json"
+          },
+          {
+            "$ref": "palette/mono.dark.tokens.json"
+          }
+        ],
+        "ocean-data": [
+          {
+            "$ref": "palette/ocean-data.light.tokens.json"
+          },
+          {
+            "$ref": "palette/ocean-data.dark.tokens.json"
+          }
+        ],
+        "plum": [
+          {
+            "$ref": "palette/plum.light.tokens.json"
+          },
+          {
+            "$ref": "palette/plum.dark.tokens.json"
+          }
+        ],
+        "signal": [
+          {
+            "$ref": "palette/signal.light.tokens.json"
+          },
+          {
+            "$ref": "palette/signal.dark.tokens.json"
+          }
+        ]
+      },
+      "default": "graphite"
+    },
+    "surface": {
+      "contexts": {
+        "flat": [
+          {
+            "$ref": "surface/flat.tokens.json"
+          }
+        ],
+        "soft": [
+          {
+            "$ref": "surface/soft.tokens.json"
+          }
+        ],
+        "paper": [
+          {
+            "$ref": "surface/paper.tokens.json"
+          }
+        ],
+        "glass": [
+          {
+            "$ref": "surface/glass.tokens.json"
+          }
+        ],
+        "brutal": [
+          {
+            "$ref": "surface/brutal.tokens.json"
+          }
+        ],
+        "inset": [
+          {
+            "$ref": "surface/inset.tokens.json"
+          }
+        ]
+      },
+      "default": "flat"
+    },
+    "density": {
+      "contexts": {
+        "compact": [
+          {
+            "$ref": "density/compact.tokens.json"
+          }
+        ],
+        "comfortable": [
+          {
+            "$ref": "density/comfortable.tokens.json"
+          }
+        ],
+        "spacious": [
+          {
+            "$ref": "density/spacious.tokens.json"
+          }
+        ]
+      },
+      "default": "comfortable"
+    },
+    "typography": {
+      "contexts": {
+        "neutral-sans": [
+          {
+            "$ref": "typography/neutral-sans.tokens.json"
+          }
+        ],
+        "humanist": [
+          {
+            "$ref": "typography/humanist.tokens.json"
+          }
+        ],
+        "serif-reading": [
+          {
+            "$ref": "typography/serif-reading.tokens.json"
+          }
+        ],
+        "mono-tech": [
+          {
+            "$ref": "typography/mono-tech.tokens.json"
+          }
+        ],
+        "display-grotesk": [
+          {
+            "$ref": "typography/display-grotesk.tokens.json"
+          }
+        ],
+        "song-kai": [
+          {
+            "$ref": "typography/song-kai.tokens.json"
+          }
+        ]
+      },
+      "default": "neutral-sans"
+    },
+    "mode": {
+      "contexts": {
+        "light": [
+          {
+            "semantic": {
+              "color": {
+                "background": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.background}"
+                },
+                "foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.foreground}"
+                },
+                "card": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.card}"
+                },
+                "card-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.card-foreground}"
+                },
+                "popover": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.popover}"
+                },
+                "popover-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.popover-foreground}"
+                },
+                "primary": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.primary}"
+                },
+                "primary-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.primary-foreground}"
+                },
+                "secondary": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.secondary}"
+                },
+                "secondary-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.secondary-foreground}"
+                },
+                "muted": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.muted}"
+                },
+                "muted-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.muted-foreground}"
+                },
+                "accent": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.accent}"
+                },
+                "accent-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.accent-foreground}"
+                },
+                "border": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.border}"
+                },
+                "input": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.input}"
+                },
+                "ring": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.ring}"
+                },
+                "sidebar": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.sidebar}"
+                },
+                "sidebar-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.sidebar-foreground}"
+                },
+                "sidebar-primary": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.sidebar-primary}"
+                },
+                "sidebar-primary-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.sidebar-primary-foreground}"
+                },
+                "sidebar-accent": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.sidebar-accent}"
+                },
+                "sidebar-accent-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.sidebar-accent-foreground}"
+                },
+                "sidebar-border": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.sidebar-border}"
+                },
+                "sidebar-ring": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.sidebar-ring}"
+                },
+                "brand": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.brand}"
+                },
+                "brand-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.brand-foreground}"
+                },
+                "surface-sunken": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.surface-sunken}"
+                },
+                "overlay": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.overlay}"
+                },
+                "shade-ink": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.shade-ink}"
+                },
+                "shade-soft": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.shade-soft}"
+                },
+                "shade-clear": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.shade-clear}"
+                },
+                "destructive": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.destructive}"
+                },
+                "destructive-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.destructive-foreground}"
+                },
+                "success": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.success}"
+                },
+                "success-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.success-foreground}"
+                },
+                "warning": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.warning}"
+                },
+                "warning-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.warning-foreground}"
+                },
+                "info": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.info}"
+                },
+                "info-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.info-foreground}"
+                },
+                "chart-1": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.chart-1}"
+                },
+                "chart-2": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.chart-2}"
+                },
+                "chart-3": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.chart-3}"
+                },
+                "chart-4": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.chart-4}"
+                },
+                "chart-5": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.chart-5}"
+                },
+                "chart-6": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.chart-6}"
+                },
+                "chart-7": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.chart-7}"
+                },
+                "chart-8": {
+                  "$type": "color",
+                  "$value": "{modes.light.color.chart-8}"
+                }
+              }
+            }
+          }
+        ],
+        "dark": [
+          {
+            "semantic": {
+              "color": {
+                "background": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.background}"
+                },
+                "foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.foreground}"
+                },
+                "card": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.card}"
+                },
+                "card-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.card-foreground}"
+                },
+                "popover": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.popover}"
+                },
+                "popover-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.popover-foreground}"
+                },
+                "primary": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.primary}"
+                },
+                "primary-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.primary-foreground}"
+                },
+                "secondary": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.secondary}"
+                },
+                "secondary-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.secondary-foreground}"
+                },
+                "muted": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.muted}"
+                },
+                "muted-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.muted-foreground}"
+                },
+                "accent": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.accent}"
+                },
+                "accent-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.accent-foreground}"
+                },
+                "border": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.border}"
+                },
+                "input": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.input}"
+                },
+                "ring": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.ring}"
+                },
+                "sidebar": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.sidebar}"
+                },
+                "sidebar-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.sidebar-foreground}"
+                },
+                "sidebar-primary": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.sidebar-primary}"
+                },
+                "sidebar-primary-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.sidebar-primary-foreground}"
+                },
+                "sidebar-accent": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.sidebar-accent}"
+                },
+                "sidebar-accent-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.sidebar-accent-foreground}"
+                },
+                "sidebar-border": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.sidebar-border}"
+                },
+                "sidebar-ring": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.sidebar-ring}"
+                },
+                "brand": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.brand}"
+                },
+                "brand-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.brand-foreground}"
+                },
+                "surface-sunken": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.surface-sunken}"
+                },
+                "overlay": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.overlay}"
+                },
+                "shade-ink": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.shade-ink}"
+                },
+                "shade-soft": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.shade-soft}"
+                },
+                "shade-clear": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.shade-clear}"
+                },
+                "destructive": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.destructive}"
+                },
+                "destructive-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.destructive-foreground}"
+                },
+                "success": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.success}"
+                },
+                "success-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.success-foreground}"
+                },
+                "warning": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.warning}"
+                },
+                "warning-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.warning-foreground}"
+                },
+                "info": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.info}"
+                },
+                "info-foreground": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.info-foreground}"
+                },
+                "chart-1": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.chart-1}"
+                },
+                "chart-2": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.chart-2}"
+                },
+                "chart-3": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.chart-3}"
+                },
+                "chart-4": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.chart-4}"
+                },
+                "chart-5": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.chart-5}"
+                },
+                "chart-6": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.chart-6}"
+                },
+                "chart-7": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.chart-7}"
+                },
+                "chart-8": {
+                  "$type": "color",
+                  "$value": "{modes.dark.color.chart-8}"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "default": "light"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/palette"
+    },
+    {
+      "$ref": "#/modifiers/mode"
+    },
+    {
+      "$ref": "#/modifiers/surface"
+    },
+    {
+      "$ref": "#/modifiers/density"
+    },
+    {
+      "$ref": "#/modifiers/typography"
+    }
+  ]
+}

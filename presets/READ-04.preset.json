@@ -1,0 +1,32 @@
+{
+  "id": "READ-04",
+  "name": "宣纸书房",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "paper",
+    "surface": "paper",
+    "density": "spacious",
+    "typography": "song-kai"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "阅读器",
+    "笔记",
+    "古籍/文史知识库"
+  ],
+  "keywords": {
+    "positive": [
+      "温润",
+      "书卷",
+      "安静"
+    ],
+    "negative": [
+      "冰冷后台",
+      "荧光赛博",
+      "塑料感"
+    ]
+  },
+  "memoryPoint": "米白纸面，噪点纹理，宋体标题配楷体正文，朱砂点缀",
+  "thumb": null
+}

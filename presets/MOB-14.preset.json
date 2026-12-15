@@ -1,0 +1,31 @@
+{
+  "id": "MOB-14",
+  "name": "轻办事",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "civic",
+    "surface": "soft",
+    "density": "spacious",
+    "typography": "humanist"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "政务/民生 C 端办事 App",
+    "H5"
+  ],
+  "keywords": {
+    "positive": [
+      "庄重",
+      "克制",
+      "权威"
+    ],
+    "negative": [
+      "拥挤表格",
+      "密集按钮",
+      "长段文字"
+    ]
+  },
+  "memoryPoint": "藏青主色，柔和卡片，宽松大控件，亲和字体",
+  "thumb": null
+}

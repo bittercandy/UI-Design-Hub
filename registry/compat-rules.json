@@ -1,0 +1,72 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "R1",
+      "when": {
+        "surface": [
+          "glass"
+        ],
+        "mode": [
+          "light"
+        ]
+      },
+      "require": {
+        "palette": [
+          "ink-night",
+          "ocean-data"
+        ]
+      },
+      "reason": "浅色磨砂仅适用于深墨与深海数据。"
+    },
+    {
+      "id": "R2",
+      "when": {
+        "surface": [
+          "brutal"
+        ]
+      },
+      "exclude": {
+        "typography": [
+          "serif-reading",
+          "song-kai"
+        ]
+      },
+      "reason": "硬边材质与书卷字体冲突。"
+    },
+    {
+      "id": "R3",
+      "when": {
+        "palette": [
+          "signal"
+        ]
+      },
+      "require": {
+        "surface": [
+          "flat",
+          "brutal"
+        ]
+      },
+      "exclude": {
+        "density": [
+          "compact"
+        ]
+      },
+      "reason": "高对比需要清晰边界与充足触控空间。"
+    },
+    {
+      "id": "R4",
+      "when": {
+        "surface": [
+          "paper"
+        ]
+      },
+      "exclude": {
+        "palette": [
+          "ocean-data"
+        ]
+      },
+      "reason": "纸纹干扰深海数据大屏。"
+    }
+  ]
+}

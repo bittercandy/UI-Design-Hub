@@ -1,0 +1,880 @@
+{
+  "version": "1.0.0",
+  "dimensions": {
+    "palette": [
+      {
+        "id": "graphite",
+        "name": "石墨",
+        "description": "冷静、中性、可信"
+      },
+      {
+        "id": "civic",
+        "name": "政务藏青",
+        "description": "庄重、克制、权威"
+      },
+      {
+        "id": "paper",
+        "name": "宣纸",
+        "description": "温润、书卷、安静"
+      },
+      {
+        "id": "moss",
+        "name": "苔痕",
+        "description": "自然、松弛、耐看"
+      },
+      {
+        "id": "ink-night",
+        "name": "深墨",
+        "description": "沉浸、低光、专注"
+      },
+      {
+        "id": "sand",
+        "name": "砂岩",
+        "description": "温暖、手作、友好"
+      },
+      {
+        "id": "mono",
+        "name": "纯黑白",
+        "description": "极简、锋利、编辑感"
+      },
+      {
+        "id": "ocean-data",
+        "name": "深海数据",
+        "description": "夜间、指挥、多序列"
+      },
+      {
+        "id": "plum",
+        "name": "茄紫",
+        "description": "个性、柔和、私人"
+      },
+      {
+        "id": "signal",
+        "name": "高对比",
+        "description": "无障碍、公共服务"
+      }
+    ],
+    "surface": [
+      {
+        "id": "flat",
+        "name": "扁平描边",
+        "description": "只靠描边和留白分层"
+      },
+      {
+        "id": "soft",
+        "name": "柔和浮层",
+        "description": "卡片轻微浮起"
+      },
+      {
+        "id": "paper",
+        "name": "纸面",
+        "description": "背景叠 2% 噪点纹理；用分隔线代替卡片"
+      },
+      {
+        "id": "glass",
+        "name": "磨砂",
+        "description": "backdrop-filter: blur(16px)，卡片背景为 color-mix(in oklch, var(--card) 72%, transparent)"
+      },
+      {
+        "id": "brutal",
+        "name": "硬边",
+        "description": "按压时阴影归零并位移"
+      },
+      {
+        "id": "inset",
+        "name": "桌面原生",
+        "description": "侧栏和面板凹陷，接近 macOS / Windows 11 原生工具"
+      }
+    ],
+    "density": [
+      {
+        "id": "compact",
+        "name": "紧凑",
+        "description": "0.2rem（3.2px） · 28 / 32 / 36 px"
+      },
+      {
+        "id": "comfortable",
+        "name": "舒适",
+        "description": "0.25rem（4px，Tailwind 默认） · 32 / 36 / 44 px"
+      },
+      {
+        "id": "spacious",
+        "name": "宽松",
+        "description": "0.3rem（4.8px） · 36 / 44 / 52 px"
+      }
+    ],
+    "typography": [
+      {
+        "id": "neutral-sans",
+        "name": "中性无衬线",
+        "description": "透明、工具感"
+      },
+      {
+        "id": "humanist",
+        "name": "人文无衬线",
+        "description": "亲和、略带温度"
+      },
+      {
+        "id": "serif-reading",
+        "name": "衬线阅读",
+        "description": "长文阅读"
+      },
+      {
+        "id": "mono-tech",
+        "name": "等宽技术",
+        "description": "开发者、终端感"
+      },
+      {
+        "id": "display-grotesk",
+        "name": "展示怪诞体",
+        "description": "大数字、海报感"
+      },
+      {
+        "id": "song-kai",
+        "name": "宋楷人文",
+        "description": "东方书卷气"
+      }
+    ]
+  },
+  "tokens": [
+    {
+      "owner": "base",
+      "path": "semantic.base.breakpoint.sm",
+      "css": null,
+      "type": "dimension"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.breakpoint.md",
+      "css": null,
+      "type": "dimension"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.breakpoint.lg",
+      "css": null,
+      "type": "dimension"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.breakpoint.xl",
+      "css": null,
+      "type": "dimension"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.breakpoint.2xl",
+      "css": null,
+      "type": "dimension"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.z.dropdown",
+      "css": "--base-z-dropdown",
+      "type": "number"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.z.sticky",
+      "css": "--base-z-sticky",
+      "type": "number"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.z.modal",
+      "css": "--base-z-modal",
+      "type": "number"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.z.toast",
+      "css": "--base-z-toast",
+      "type": "number"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.duration.hover",
+      "css": "--base-duration-hover",
+      "type": "duration"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.duration.press",
+      "css": "--base-duration-press",
+      "type": "duration"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.duration.enter",
+      "css": "--base-duration-enter",
+      "type": "duration"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.ease.out",
+      "css": "--base-ease-out",
+      "type": "cubicBezier"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.touch-min",
+      "css": "--base-touch-min",
+      "type": "dimension"
+    },
+    {
+      "owner": "base",
+      "path": "semantic.base.icon.stroke",
+      "css": "--base-icon-stroke",
+      "type": "number"
+    },
+    {
+      "owner": "surface",
+      "path": "semantic.surface.radius",
+      "css": "--radius",
+      "type": "dimension"
+    },
+    {
+      "owner": "surface",
+      "path": "semantic.surface.border-width",
+      "css": "--surface-border-width",
+      "type": "dimension"
+    },
+    {
+      "owner": "surface",
+      "path": "semantic.surface.shadow.sm",
+      "css": "--surface-shadow-sm",
+      "type": "shadow"
+    },
+    {
+      "owner": "surface",
+      "path": "semantic.surface.shadow.md",
+      "css": "--surface-shadow-md",
+      "type": "shadow"
+    },
+    {
+      "owner": "surface",
+      "path": "semantic.surface.shadow.lg",
+      "css": "--surface-shadow-lg",
+      "type": "shadow"
+    },
+    {
+      "owner": "surface",
+      "path": "semantic.surface.blur",
+      "css": "--surface-blur",
+      "type": "dimension"
+    },
+    {
+      "owner": "surface",
+      "path": "semantic.surface.texture",
+      "css": "--surface-texture",
+      "type": "number"
+    },
+    {
+      "owner": "surface",
+      "path": "semantic.surface.card-alpha",
+      "css": "--surface-card-alpha",
+      "type": "number"
+    },
+    {
+      "owner": "density",
+      "path": "semantic.density.unit",
+      "css": "--density-unit",
+      "type": "dimension"
+    },
+    {
+      "owner": "density",
+      "path": "semantic.density.control.sm",
+      "css": "--density-control-sm",
+      "type": "dimension"
+    },
+    {
+      "owner": "density",
+      "path": "semantic.density.control.md",
+      "css": "--density-control-md",
+      "type": "dimension"
+    },
+    {
+      "owner": "density",
+      "path": "semantic.density.control.lg",
+      "css": "--density-control-lg",
+      "type": "dimension"
+    },
+    {
+      "owner": "density",
+      "path": "semantic.density.text-base",
+      "css": "--density-text-base",
+      "type": "dimension"
+    },
+    {
+      "owner": "density",
+      "path": "semantic.density.leading",
+      "css": "--density-leading",
+      "type": "number"
+    },
+    {
+      "owner": "density",
+      "path": "semantic.density.row",
+      "css": "--density-row",
+      "type": "dimension"
+    },
+    {
+      "owner": "density",
+      "path": "semantic.density.icon",
+      "css": "--density-icon",
+      "type": "dimension"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.family.body",
+      "css": "--typo-body",
+      "type": "fontFamily"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.family.heading",
+      "css": "--typo-heading",
+      "type": "fontFamily"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.family.mono",
+      "css": "--typo-mono",
+      "type": "fontFamily"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.family.numeric",
+      "css": "--typo-numeric",
+      "type": "fontFamily"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.scale-ratio",
+      "css": "--typo-scale-ratio",
+      "type": "number"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.weight.heading",
+      "css": "--typo-weight-heading",
+      "type": "fontWeight"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.weight.body",
+      "css": "--typo-weight-body",
+      "type": "fontWeight"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.weight.strong",
+      "css": "--typo-weight-strong",
+      "type": "fontWeight"
+    },
+    {
+      "owner": "typography",
+      "path": "semantic.typo.tracking.heading",
+      "css": "--typo-tracking-heading",
+      "type": "number"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.background",
+      "css": "--background",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.foreground",
+      "css": "--foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.card",
+      "css": "--card",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.card-foreground",
+      "css": "--card-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.popover",
+      "css": "--popover",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.popover-foreground",
+      "css": "--popover-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.primary",
+      "css": "--primary",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.primary-foreground",
+      "css": "--primary-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.secondary",
+      "css": "--secondary",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.secondary-foreground",
+      "css": "--secondary-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.muted",
+      "css": "--muted",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.muted-foreground",
+      "css": "--muted-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.accent",
+      "css": "--accent",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.accent-foreground",
+      "css": "--accent-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.border",
+      "css": "--border",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.input",
+      "css": "--input",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.ring",
+      "css": "--ring",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.sidebar",
+      "css": "--sidebar",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.sidebar-foreground",
+      "css": "--sidebar-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.sidebar-primary",
+      "css": "--sidebar-primary",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.sidebar-primary-foreground",
+      "css": "--sidebar-primary-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.sidebar-accent",
+      "css": "--sidebar-accent",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.sidebar-accent-foreground",
+      "css": "--sidebar-accent-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.sidebar-border",
+      "css": "--sidebar-border",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.sidebar-ring",
+      "css": "--sidebar-ring",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.brand",
+      "css": "--brand",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.brand-foreground",
+      "css": "--brand-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.surface-sunken",
+      "css": "--surface-sunken",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.overlay",
+      "css": "--overlay",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.shade-ink",
+      "css": "--shade-ink",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.shade-soft",
+      "css": "--shade-soft",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.shade-clear",
+      "css": "--shade-clear",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.destructive",
+      "css": "--destructive",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.destructive-foreground",
+      "css": "--destructive-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.success",
+      "css": "--success",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.success-foreground",
+      "css": "--success-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.warning",
+      "css": "--warning",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.warning-foreground",
+      "css": "--warning-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.info",
+      "css": "--info",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.info-foreground",
+      "css": "--info-foreground",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.chart-1",
+      "css": "--chart-1",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.chart-2",
+      "css": "--chart-2",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.chart-3",
+      "css": "--chart-3",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.chart-4",
+      "css": "--chart-4",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.chart-5",
+      "css": "--chart-5",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.chart-6",
+      "css": "--chart-6",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.chart-7",
+      "css": "--chart-7",
+      "type": "color"
+    },
+    {
+      "owner": "palette",
+      "path": "semantic.color.chart-8",
+      "css": "--chart-8",
+      "type": "color"
+    }
+  ],
+  "contrastPairs": [
+    {
+      "foreground": "--foreground",
+      "background": "--background",
+      "min": 4.5
+    },
+    {
+      "foreground": "--muted-foreground",
+      "background": "--background",
+      "min": 4.5
+    },
+    {
+      "foreground": "--foreground",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--muted-foreground",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--foreground",
+      "background": "--popover",
+      "min": 4.5
+    },
+    {
+      "foreground": "--muted-foreground",
+      "background": "--popover",
+      "min": 4.5
+    },
+    {
+      "foreground": "--foreground",
+      "background": "--muted",
+      "min": 4.5
+    },
+    {
+      "foreground": "--muted-foreground",
+      "background": "--muted",
+      "min": 4.5
+    },
+    {
+      "foreground": "--foreground",
+      "background": "--secondary",
+      "min": 4.5
+    },
+    {
+      "foreground": "--muted-foreground",
+      "background": "--secondary",
+      "min": 4.5
+    },
+    {
+      "foreground": "--foreground",
+      "background": "--accent",
+      "min": 4.5
+    },
+    {
+      "foreground": "--muted-foreground",
+      "background": "--accent",
+      "min": 4.5
+    },
+    {
+      "foreground": "--foreground",
+      "background": "--surface-sunken",
+      "min": 4.5
+    },
+    {
+      "foreground": "--muted-foreground",
+      "background": "--surface-sunken",
+      "min": 4.5
+    },
+    {
+      "foreground": "--card-foreground",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--popover-foreground",
+      "background": "--popover",
+      "min": 4.5
+    },
+    {
+      "foreground": "--muted-foreground",
+      "background": "--muted",
+      "min": 4.5
+    },
+    {
+      "foreground": "--secondary-foreground",
+      "background": "--secondary",
+      "min": 4.5
+    },
+    {
+      "foreground": "--accent-foreground",
+      "background": "--accent",
+      "min": 4.5
+    },
+    {
+      "foreground": "--primary-foreground",
+      "background": "--primary",
+      "min": 4.5
+    },
+    {
+      "foreground": "--brand-foreground",
+      "background": "--brand",
+      "min": 4.5
+    },
+    {
+      "foreground": "--success-foreground",
+      "background": "--success",
+      "min": 4.5
+    },
+    {
+      "foreground": "--warning-foreground",
+      "background": "--warning",
+      "min": 4.5
+    },
+    {
+      "foreground": "--info-foreground",
+      "background": "--info",
+      "min": 4.5
+    },
+    {
+      "foreground": "--destructive-foreground",
+      "background": "--destructive",
+      "min": 4.5
+    },
+    {
+      "foreground": "--sidebar-foreground",
+      "background": "--sidebar",
+      "min": 4.5
+    },
+    {
+      "foreground": "--sidebar-primary-foreground",
+      "background": "--sidebar-primary",
+      "min": 4.5
+    },
+    {
+      "foreground": "--sidebar-accent-foreground",
+      "background": "--sidebar-accent",
+      "min": 4.5
+    },
+    {
+      "foreground": "--primary",
+      "background": "--background",
+      "min": 4.5
+    },
+    {
+      "foreground": "--primary",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--brand",
+      "background": "--background",
+      "min": 4.5
+    },
+    {
+      "foreground": "--brand",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--success",
+      "background": "--background",
+      "min": 4.5
+    },
+    {
+      "foreground": "--success",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--warning",
+      "background": "--background",
+      "min": 4.5
+    },
+    {
+      "foreground": "--warning",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--info",
+      "background": "--background",
+      "min": 4.5
+    },
+    {
+      "foreground": "--info",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--destructive",
+      "background": "--background",
+      "min": 4.5
+    },
+    {
+      "foreground": "--destructive",
+      "background": "--card",
+      "min": 4.5
+    },
+    {
+      "foreground": "--ring",
+      "background": "--background",
+      "min": 3
+    },
+    {
+      "foreground": "--sidebar-ring",
+      "background": "--sidebar",
+      "min": 3
+    }
+  ]
+}

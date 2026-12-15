@@ -1,0 +1,32 @@
+{
+  "id": "READ-06",
+  "name": "苔痕笔记",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "moss",
+    "surface": "soft",
+    "density": "comfortable",
+    "typography": "humanist"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "知识库",
+    "双链笔记",
+    "个人 Wiki"
+  ],
+  "keywords": {
+    "positive": [
+      "自然",
+      "松弛",
+      "耐看"
+    ],
+    "negative": [
+      "高饱和",
+      "粗重边框",
+      "紧张拥挤"
+    ]
+  },
+  "memoryPoint": "灰绿底，柔和浮层，人文字体，松弛耐看",
+  "thumb": null
+}

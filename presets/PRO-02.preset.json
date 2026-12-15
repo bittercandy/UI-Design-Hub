@@ -1,0 +1,32 @@
+{
+  "id": "PRO-02",
+  "name": "石墨控制台",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "graphite",
+    "surface": "flat",
+    "density": "compact",
+    "typography": "mono-tech"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "DevOps 控制台",
+    "API 管理",
+    "配置中心"
+  ],
+  "keywords": {
+    "positive": [
+      "冷静",
+      "中性",
+      "可信"
+    ],
+    "negative": [
+      "浮夸标题",
+      "厚重投影",
+      "过度装饰"
+    ]
+  },
+  "memoryPoint": "等宽标题与数字，钴蓝主操作，信息高度结构化",
+  "thumb": null
+}

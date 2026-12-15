@@ -1,0 +1,32 @@
+{
+  "id": "PRO-03",
+  "name": "清单表格",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "mono",
+    "surface": "flat",
+    "density": "compact",
+    "typography": "humanist"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "重 CRUD",
+    "类电子表格",
+    "库存台账"
+  ],
+  "keywords": {
+    "positive": [
+      "极简",
+      "锋利",
+      "编辑感"
+    ],
+    "negative": [
+      "彩色网格",
+      "低对比",
+      "松散排列"
+    ]
+  },
+  "memoryPoint": "黑白为主，黄色只标关键状态，网格线清晰",
+  "thumb": null
+}

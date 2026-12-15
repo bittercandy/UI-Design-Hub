@@ -1,0 +1,32 @@
+{
+  "id": "PRO-15",
+  "name": "分析报表",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "graphite",
+    "surface": "soft",
+    "density": "comfortable",
+    "typography": "display-grotesk"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "BI",
+    "SaaS 分析后台",
+    "增长看板"
+  ],
+  "keywords": {
+    "positive": [
+      "冷静",
+      "中性",
+      "可信"
+    ],
+    "negative": [
+      "等权数字",
+      "装饰图表",
+      "花哨渐变"
+    ]
+  },
+  "memoryPoint": "柔和浮层卡片，大号 KPI 数字，图表色完整",
+  "thumb": null
+}

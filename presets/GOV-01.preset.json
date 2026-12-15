@@ -1,0 +1,32 @@
+{
+  "id": "GOV-01",
+  "name": "政务端稳",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "civic",
+    "surface": "flat",
+    "density": "compact",
+    "typography": "neutral-sans"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "审批流",
+    "政务内网后台",
+    "档案管理"
+  ],
+  "keywords": {
+    "positive": [
+      "庄重",
+      "克制",
+      "权威"
+    ],
+    "negative": [
+      "霓虹发光",
+      "夸张投影",
+      "装饰渐变"
+    ]
+  },
+  "memoryPoint": "藏青侧栏，白底细描边，表格密集，红色只用于告警",
+  "thumb": null
+}

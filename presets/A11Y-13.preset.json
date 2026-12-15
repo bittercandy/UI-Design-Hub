@@ -1,0 +1,31 @@
+{
+  "id": "A11Y-13",
+  "name": "高对比无障碍",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "signal",
+    "surface": "flat",
+    "density": "spacious",
+    "typography": "neutral-sans"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "公共服务",
+    "适老化",
+    "政务办事大厅终端"
+  ],
+  "keywords": {
+    "positive": [
+      "无障碍",
+      "公共服务"
+    ],
+    "negative": [
+      "细小字",
+      "低对比",
+      "微小热区"
+    ]
+  },
+  "memoryPoint": "AAA 对比，粗焦点环，大字大控件",
+  "thumb": null
+}

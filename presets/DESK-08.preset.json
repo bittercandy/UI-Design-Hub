@@ -1,0 +1,32 @@
+{
+  "id": "DESK-08",
+  "name": "私人效率",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "plum",
+    "surface": "inset",
+    "density": "compact",
+    "typography": "humanist"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "待办",
+    "番茄钟",
+    "个人记账"
+  ],
+  "keywords": {
+    "positive": [
+      "个性",
+      "柔和",
+      "私人"
+    ],
+    "negative": [
+      "大面积紫色",
+      "拥挤",
+      "霓虹光"
+    ]
+  },
+  "memoryPoint": "茄紫点缀，紧凑内凹面板，个性但不张扬",
+  "thumb": null
+}

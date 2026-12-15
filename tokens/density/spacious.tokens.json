@@ -1,0 +1,61 @@
+{
+  "semantic": {
+    "density": {
+      "unit": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.3,
+          "unit": "rem"
+        }
+      },
+      "control": {
+        "sm": {
+          "$type": "dimension",
+          "$value": {
+            "value": 36,
+            "unit": "px"
+          }
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": {
+            "value": 44,
+            "unit": "px"
+          }
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": {
+            "value": 52,
+            "unit": "px"
+          }
+        }
+      },
+      "text-base": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "leading": {
+        "$type": "number",
+        "$value": 1.7
+      },
+      "row": {
+        "$type": "dimension",
+        "$value": {
+          "value": 56,
+          "unit": "px"
+        }
+      },
+      "icon": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        }
+      }
+    }
+  }
+}

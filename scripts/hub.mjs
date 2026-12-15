@@ -1,0 +1,322 @@
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+
+const root = resolve(import.meta.dirname, '..')
+const read = path => readFileSync(join(root, path), 'utf8')
+const json = path => JSON.parse(read(path))
+const stringify = data => JSON.stringify(data, null, 2) + '\n'
+const hash = data => createHash('sha256').update(data).digest('hex')
+const axes = ['palette', 'surface', 'density', 'typography']
+const modes = ['light', 'dark']
+const pick = (tree, path) => path.split('.').reduce((o, key) => o?.[key], tree)
+
+function check(ok, message) {
+  if (!ok) throw new Error(message)
+}
+
+// OKLCH → OKLab → linear sRGB. WCAG luminance uses linear channels,
+// so there is no gamma encoding or 8-bit rounding before comparison.
+export function linearRGB([L, C, h]) {
+  const angle = h * Math.PI / 180
+  const a = C * Math.cos(angle), b = C * Math.sin(angle)
+  const l = (L + 0.3963377774*a + 0.2158037573*b) ** 3
+  const m = (L - 0.1055613458*a - 0.0638541728*b) ** 3
+  const s = (L - 0.0894841775*a - 1.291485548*b) ** 3
+  return [
+    4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
+    -1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
+    -0.0041960863*l - 0.7034186147*m + 1.707614701*s
+  ].map(v => Math.min(1, Math.max(0, v)))
+}
+
+function luminance(components) {
+  const [r, g, b] = linearRGB(components)
+  return 0.2126*r + 0.7152*g + 0.0722*b
+}
+
+export function contrast(a, b) {
+  const x = luminance(a), y = luminance(b)
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+function dimension({ value, unit }) {
+  check(Number.isFinite(value) && ['px', 'rem', 'ms', 's'].includes(unit), 'Invalid dimension')
+  return value + unit
+}
+
+function shadow(layer) {
+  const { inset, offsetX, offsetY, blur, spread, color } = layer
+  const name = /^\{semantic\.color\.([\w-]+)\}$/.exec(color)?.[1]
+  check(name, 'Expected palette shadow reference')
+  return (inset ? 'inset ' : '') + [offsetX, offsetY, blur, spread].map(dimension).join(' ') + ` var(--${name})`
+}
+
+function cssValue({ type, css }, value) {
+  switch (type) {
+    case 'color': {
+      const { colorSpace, components, alpha = 1 } = value
+      check(colorSpace === 'oklch' && components.length === 3 && components.every(Number.isFinite)
+        && components[0] >= 0 && components[0] <= 1 && components[1] >= 0
+        && alpha >= 0 && alpha <= 1, 'Invalid OKLCH ' + css)
+      return `oklch(${components.join(' ')}${alpha === 1 ? '' : ' / ' + alpha})`
+    }
+    case 'duration':
+    case 'dimension': return dimension(value)
+    case 'shadow': return value.every(v => v.color === '{semantic.color.shade-clear}') ? 'none' : value.map(shadow).join(', ')
+    case 'cubicBezier': return 'cubic-bezier(' + value.join(', ') + ')'
+    case 'fontFamily': return value.map(f => /^(sans-serif|serif|monospace)$/.test(f) ? f : JSON.stringify(f)).join(', ')
+    case 'fontWeight':
+    case 'number':
+      check(Number.isFinite(value), 'Invalid number ' + css)
+      if (css === '--typo-tracking-heading') return value + 'em'
+      if (css === '--surface-texture') {
+        if (!value) return 'none'
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><filter id="n"><feTurbulence baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)" opacity="${value}"/></svg>`
+        return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
+      }
+      return String(value)
+    default: throw new Error('Unsupported token type ' + type)
+  }
+}
+
+function paths(tree, prefix = '') {
+  if (Object.hasOwn(tree, '$value')) return [prefix]
+  return Object.keys(tree).filter(k => !k.startsWith('$'))
+    .flatMap(k => paths(tree[k], prefix ? prefix + '.' + k : k))
+}
+
+function compile(registry, owner, tree) {
+  const entries = registry.tokens.filter(t => t.owner === owner)
+  const keys = new Set(paths(tree))
+  const vars = {}
+  for (const entry of entries) {
+    const { path, type, css } = entry
+    const token = pick(tree, path)
+    check(keys.delete(path) && token.$type === type, 'Missing or mistyped ' + path)
+    if (css) vars[css] = cssValue(entry, token.$value)
+  }
+  check(!keys.size, 'Unregistered tokens: ' + [...keys].join(', '))
+  return { semantic: tree.semantic, vars }
+}
+
+// M0 resolver profile: independent groups and a mode alias layer.
+// Each palette loads both branches, so no interpolated file references are needed.
+function loadSets(registry) {
+  const resolver = json('tokens/resolver.json')
+  const source = ref => json('tokens/' + ref.$ref)
+  const order = resolver.resolutionOrder.map(ref => ref.$ref)
+  const expected = ['#/sets/base', '#/modifiers/palette', '#/modifiers/mode',
+    '#/modifiers/surface', '#/modifiers/density', '#/modifiers/typography']
+  check(resolver.version === '2025.10' && order.join() === expected.join(), 'Unsupported resolver profile')
+  const sets = { base: compile(registry, 'base', source(resolver.sets.base.sources[0])) }
+  for (const axis of axes) {
+    sets[axis] = {}
+    for (const { id } of registry.dimensions[axis]) {
+      const sources = resolver.modifiers[axis].contexts[id].map(source)
+      if (axis !== 'palette') {
+        sets[axis][id] = compile(registry, axis, sources[0])
+        continue
+      }
+      sets.palette[id] = {}
+      for (const mode of modes) {
+        const tree = sources.find(s => s.modes[mode])
+        const aliases = resolver.modifiers.mode.contexts[mode][0].semantic.color
+        const color = {}
+        for (const [key, alias] of Object.entries(aliases)) {
+          const path = `modes.${mode}.color.${key}`
+          check(alias.$value === '{' + path + '}' && pick(tree, path), 'Broken alias ' + path)
+          color[key] = pick(tree, path)
+        }
+        check(paths(tree).length === Object.keys(color).length, 'Unexpected keys in ' + id + '.' + mode)
+        sets.palette[id][mode] = compile(registry, axis, { semantic: { color } })
+      }
+    }
+  }
+  return sets
+}
+
+function audit(registry, sets) {
+  const results = []
+  for (const [id, palette] of Object.entries(sets.palette)) {
+    for (const mode of modes) {
+      const { color } = palette[mode].semantic
+      const channels = key => {
+        const v = color[key.slice(2)]?.$value
+        check(v && (v.alpha ?? 1) === 1, 'Expected opaque ' + key)
+        return v.components
+      }
+      for (const { foreground, background, min } of registry.contrastPairs) {
+        const ratio = contrast(channels(foreground), channels(background))
+        const required = id === 'signal' ? 7 : min
+        check(ratio >= required, `${id}.${mode} ${foreground}/${background} ${ratio} < ${required}`)
+        results.push({ id, mode, foreground, background, ratio, required })
+      }
+    }
+  }
+  return results
+}
+
+function violation(rules, selection) {
+  const matches = ([axis, ids]) => ids.includes(selection[axis])
+  return rules.find(rule => Object.entries(rule.when).every(matches) &&
+    (!Object.entries(rule.require ?? {}).every(matches) || Object.entries(rule.exclude ?? {}).some(matches)))
+}
+
+export function loadHub() {
+  const registry = json('registry/token-registry.json')
+  const { rules } = json('registry/compat-rules.json')
+  const names = registry.tokens.map(t => t.css).filter(Boolean)
+  check(new Set(names).size === names.length, 'Duplicate CSS variable')
+  const sets = loadSets(registry)
+  const contrasts = audit(registry, sets)
+  const presets = readdirSync(join(root, 'presets')).filter(f => f.endsWith('.preset.json'))
+    .sort().map(f => json('presets/' + f)).sort((a, b) => Number(a.id.split('-')[1]) - Number(b.id.split('-')[1]))
+  function validate(dims, mode) {
+    check(modes.includes(mode), 'Unknown mode ' + mode)
+    for (const k of axes) check(Object.hasOwn(sets[k], dims[k]), 'Unknown ' + k + ' ' + dims[k])
+    const rule = violation(rules, { ...dims, mode })
+    if (rule) throw new Error(rule.id + ' ' + rule.reason)
+  }
+  for (const [i, p] of presets.entries()) {
+    validate(p.dims, p.defaultMode)
+    for (const q of presets.slice(0, i)) {
+      check(p.id !== q.id && axes.filter(k => p.dims[k] !== q.dims[k]).length >= 2,
+        'Insufficient preset distance: ' + p.id + ' / ' + q.id)
+    }
+  }
+  const catalog = { version: registry.version, dimensions: registry.dimensions, modes, presets, rules }
+  return { catalog, sets, contrasts, validate }
+}
+
+export function combos({ catalog }, mode = 'light', valid = true) {
+  check(modes.includes(mode), 'Unknown mode ' + mode)
+  const all = axes.reduce((rows, axis) => rows.flatMap(row =>
+    catalog.dimensions[axis].map(({ id }) => ({ ...row, [axis]: id }))), [{}])
+  const combinations = valid ? all.filter(d => !violation(catalog.rules, { ...d, mode })) : all
+  return { mode, total: all.length, count: combinations.length, combinations }
+}
+
+function block(selector, vars) {
+  const lines = Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`)
+  return selector + ' {\n' + lines.join('\n') + '\n}\n'
+}
+
+export function build({ catalog, sets }) {
+  const blocks = [block(':root', sets.base.vars)]
+  for (const axis of axes) {
+    const attr = axis === 'typography' ? 'typo' : axis
+    for (const [id, set] of Object.entries(sets[axis])) {
+      const selector = `[data-${attr}="${id}"]`
+      if (axis === 'palette') {
+        blocks.push(block(selector, set.light.vars))
+        blocks.push(block(`.dark ${selector},\n${selector}.dark`, set.dark.vars))
+      } else {
+        blocks.push(block(selector, set.vars))
+      }
+    }
+  }
+  return { 'showroom-themes.css': blocks.join('\n'), 'catalog.json': stringify(catalog) }
+}
+
+function compatibility(vars, palette) {
+  const legacy = ({ vars: c }) => ({
+    bg: c['--background'], surface: c['--card'], textPrimary: c['--foreground'],
+    textSecondary: c['--muted-foreground'], brand: c['--primary'], highlight: c['--brand'],
+    border: c['--border'], success: c['--success'], warning: c['--warning'], danger: c['--destructive']
+  })
+  const duration = Object.fromEntries(['hover', 'press', 'enter'].map(k => [k, vars['--base-duration-' + k]]))
+  return {
+    light: legacy(palette.light), dark: legacy(palette.dark),
+    primitive: { radius: { md: vars['--radius'] }, duration },
+    component: { button: { minTouchTarget: vars['--base-touch-min'], radius: vars['--radius'] } }
+  }
+}
+
+function renderDesign(catalog, preset, dims, mode, vars, digest, version) {
+  const metadata = axes.map(k => catalog.dimensions[k].find(entry => entry.id === dims[k]))
+  const custom = mode !== preset.defaultMode || axes.some(k => dims[k] !== preset.dims[k])
+  const fields = {
+    preset: preset.id, version, hash: digest, mode, dims: axes.map(k => dims[k]).join(' × '),
+    name: custom ? metadata.map(item => item.name).join(' · ') : preset.name,
+    scenes: preset.scenes.join('、'),
+    positive: custom ? metadata[0].description : preset.keywords.positive.join('、'),
+    negative: custom ? '装饰渐变、低对比、无意义动效' : preset.keywords.negative.join('、'),
+    memory: custom ? metadata.slice(1).map(item => item.description).join('，') : preset.memoryPoint,
+    primary: vars['--primary'], size: vars['--density-text-base'], leading: vars['--density-leading'],
+    control: vars['--density-control-md'], radius: vars['--radius'],
+    body: vars['--typo-body'], heading: vars['--typo-heading']
+  }
+  const result = read('templates/DESIGN.md.tmpl').replace(/{{(\w+)}}/g, (_, key) => {
+    check(Object.hasOwn(fields, key), 'Unknown template field ' + key)
+    return fields[key]
+  })
+  check(result.trimEnd().split('\n').length <= 250, 'DESIGN.md exceeds 250 lines')
+  return result
+}
+
+export function exportTheme({ catalog, sets, validate }, options) {
+  const preset = catalog.presets.find(p => p.id === options.preset)
+  check(preset, 'Unknown preset ' + options.preset)
+  const dims = Object.fromEntries(axes.map(k => [k, options[k] ?? preset.dims[k]]))
+  const mode = options.mode ?? preset.defaultMode
+  validate(dims, mode)
+  const palette = sets.palette[dims.palette]
+  const common = [sets.base, sets.surface[dims.surface], sets.density[dims.density], sets.typography[dims.typography]]
+  const values = m => Object.assign({}, palette[m].vars, ...common.map(s => s.vars))
+  const vars = values(mode)
+  const semantic = Object.assign({}, palette[mode].semantic, ...common.map(s => s.semantic))
+  const { light, dark, primitive, component } = compatibility(vars, palette)
+  const { name: hub, version: hubVersion } = json('package.json')
+  const meta = { hub, hubVersion, registryVersion: catalog.version, preset: preset.id, dims, defaultMode: mode }
+  // Keep both full scopes, even for a dark-first export. An explicit .light
+  // on the document root opts out of the dark default.
+  const darkSelector = mode === 'dark' ? ':root:where(:not(.light)),\n.dark' : '.dark'
+  const css = block(':root', values('light')) + '\n' + block(darkSelector, values('dark'))
+  const files = {
+    'tokens.css': css,
+    'theme.css': read('templates/theme.css'),
+    'tokens.json': stringify({ meta, primitive, semantic: { ...semantic, light, dark }, component }),
+    'DESIGN.md': renderDesign(catalog, preset, dims, mode, vars, hash(css), hubVersion)
+  }
+  const sha256 = Object.fromEntries(Object.entries(files).map(([file, data]) => [file, hash(data)]))
+  files['hub-lock.json'] = stringify({ ...meta, sha256 })
+  return files
+}
+
+function save(dir, files) {
+  mkdirSync(dir, { recursive: true })
+  for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), data)
+}
+
+function main([command, ...args]) {
+  const commands = { combos: ['valid', 'json', 'mode'], build: [], export: ['preset', ...axes, 'mode', 'to'] }
+  check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export')
+  const options = Object.fromEntries(commands[command].map(k => [k, {
+    type: ['json', 'valid'].includes(k) ? 'boolean' : 'string'
+  }]))
+  const { values } = parseArgs({ args, options })
+  const hub = loadHub()
+  if (command === 'combos') {
+    const result = combos(hub, values.mode, !!values.valid)
+    console.log(values.json ? JSON.stringify(result) : `${result.mode}: ${result.count}/${result.total}`)
+  } else if (command === 'build') {
+    save(join(root, 'dist'), build(hub))
+    console.log(`dist: ${hub.catalog.presets.length} presets, ${hub.contrasts.length} contrast checks passed`)
+  } else {
+    check(values.to && values.preset, 'export requires --preset <ID> --to <dir>')
+    const files = exportTheme(hub, values)
+    save(resolve(values.to), files)
+    console.log(Object.keys(files).join(', '))
+  }
+}
+
+if (import.meta.main) {
+  try {
+    main(process.argv.slice(2))
+  } catch (error) {
+    console.error('hub: ' + error.message)
+    process.exitCode = 2
+  }
+}

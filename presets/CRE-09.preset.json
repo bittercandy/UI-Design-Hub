@@ -1,0 +1,32 @@
+{
+  "id": "CRE-09",
+  "name": "硬核野兽派",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "mono",
+    "surface": "brutal",
+    "density": "comfortable",
+    "typography": "display-grotesk"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "作品集",
+    "活动页",
+    "独立产品官网"
+  ],
+  "keywords": {
+    "positive": [
+      "极简",
+      "锋利",
+      "编辑感"
+    ],
+    "negative": [
+      "柔焦",
+      "半透明",
+      "花体字"
+    ]
+  },
+  "memoryPoint": "0 圆角，2px 黑边，硬偏移阴影，粗怪诞体大标题",
+  "thumb": null
+}
