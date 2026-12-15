@@ -1,0 +1,6 @@
+/* Showroom 样式入口：Tailwind v4 + Hub 四维主题（showroom-themes.css）+ templates/theme.css 的 @theme inline 映射 */
+@import "tailwindcss";
+@import "../generated/showroom-themes.css";
+@import "../generated/theme.css";
+@import "./materials.css";
+@import "./shell.css";

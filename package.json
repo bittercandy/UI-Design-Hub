@@ -10,6 +10,9 @@
     "build": "node scripts/hub.mjs build",
     "combos": "node scripts/hub.mjs combos --valid",
     "export": "node scripts/hub.mjs export",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "showroom:dev": "npm --prefix showroom run dev",
+    "showroom:build": "npm --prefix showroom run build",
+    "build:pages": "node scripts/hub.mjs build && npm --prefix showroom install && npm --prefix showroom run build"
   }
 }
