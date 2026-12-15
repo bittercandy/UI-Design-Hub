@@ -1,0 +1,91 @@
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Columns2, Dices, Eye, FileDown, Moon, PanelLeft, Shuffle, Sun, SquareSplitHorizontal } from 'lucide-react'
+import { catalog, isCustom, lookTitle, SCENE_GROUPS, sceneOf } from '../lib/catalog'
+import { kit } from '../lib/exporters'
+import { PAGE_LABEL, PAGES, VIEWPORTS, type AppState } from '../lib/url'
+import { cn } from '../lib/cn'
+import { Triad } from './Knobs'
+import { IconBtn, Kbd, ModeBtn, Segmented } from './controls'
+import type { Actions } from './state'
+
+export function TopBar({ state, actions, panelOpen, onTogglePanel }: {
+  state: AppState; actions: Actions; panelOpen: boolean; onTogglePanel: () => void
+}) {
+  const custom = isCustom(state.look)
+  const themeValue = state.split ? 'split' : state.mode
+  return (
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-3">
+      <IconBtn aria-label={panelOpen ? '收起四维面板' : '展开四维面板'} active={panelOpen} onClick={onTogglePanel}><PanelLeft className="size-4" /></IconBtn>
+      <div className="flex min-w-0 items-center gap-1">
+        <IconBtn aria-label="上一套预设（←）" title="上一套预设 ←" onClick={() => actions.stepPreset(-1)}><ChevronLeft className="size-4" /></IconBtn>
+        <div className="min-w-0 px-1">
+          <p className="max-w-80 truncate text-sm leading-tight font-strong max-xl:max-w-52" title={lookTitle(state.look)}>{lookTitle(state.look)}</p>
+          <p className="truncate text-xs leading-tight text-muted-foreground">
+            {custom ? '自定义组合' : catalog.presets.find(p => p.id === state.look.base)?.scenes.join('、')}
+          </p>
+        </div>
+        <IconBtn aria-label="下一套预设（→）" title="下一套预设 →" onClick={() => actions.stepPreset(1)}><ChevronRight className="size-4" /></IconBtn>
+      </div>
+
+      <div className="ml-auto flex items-center gap-2">
+        <Segmented label="样板页" value={state.page} onChange={page => actions.patch({ page })}
+          options={PAGES.map(p => ({ id: p, label: PAGE_LABEL[p] }))} />
+        <Segmented label="视口宽度（V）" value={state.vp} onChange={vp => actions.patch({ vp })}
+          options={VIEWPORTS.map(v => ({ id: v, label: v, title: `${v}px 真实宽度` }))} />
+        <Segmented label="深浅色（D）" value={themeValue}
+          onChange={v => actions.patch(v === 'split' ? { split: true } : { split: false, mode: v })}
+          options={[
+            { id: 'light', label: <Sun className="size-4" />, title: '浅色' },
+            { id: 'dark', label: <Moon className="size-4" />, title: '深色' },
+            { id: 'split', label: <SquareSplitHorizontal className="size-4" />, title: '左浅右深分屏' }
+          ]} />
+        <span className="mx-1 h-6 w-px bg-border" />
+        <nav aria-label="模式" className="flex items-center gap-0.5">
+          <ModeBtn active={state.view === 'browse'} onClick={() => actions.patch({ view: 'browse' })}><Eye className="size-4" /><span className="max-xl:sr-only">浏览</span></ModeBtn>
+          <ModeBtn active={state.view === 'compare'} onClick={() => state.view !== 'compare' && actions.toggleView('compare')} title="对比 C"><Columns2 className="size-4" /><span className="max-xl:sr-only">对比</span></ModeBtn>
+          <ModeBtn active={state.view === 'blind'} onClick={() => state.view !== 'blind' && actions.toggleView('blind')} title="盲选 B"><Shuffle className="size-4" /><span className="max-xl:sr-only">盲选</span></ModeBtn>
+          <ModeBtn active={state.view === 'export'} onClick={() => state.view !== 'export' && actions.toggleView('export')} title="导出 E"><FileDown className="size-4" /><span className="max-xl:sr-only">导出</span></ModeBtn>
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+const radiusOf = (surface: string) => kit.sets.surface[surface]?.vars['--radius'] ?? '4px'
+
+export function PresetStrip({ state, actions }: { state: AppState; actions: Actions }) {
+  const [scene, setScene] = useState<string>('all')
+  const presets = catalog.presets.filter(p => scene === 'all' || sceneOf(p) === scene)
+  return (
+    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border bg-background pr-3 pl-3">
+      <label className="sr-only" htmlFor="scene">按场景筛选</label>
+      <select id="scene" value={scene} onChange={e => setScene(e.target.value)}
+        className="h-8 shrink-0 rounded-md border border-border bg-background px-2 text-sm">
+        <option value="all">全部场景</option>
+        {SCENE_GROUPS.map(g => <option key={g.id} value={g.id}>{g.label}</option>)}
+      </select>
+      <div className="shell-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1">
+        {presets.map(p => {
+          const active = p.id === state.look.base
+          const exact = active && !isCustom(state.look)
+          return (
+            <button key={p.id} type="button" onClick={() => actions.selectPreset(p.id)} aria-pressed={exact}
+              title={`${p.id} ${p.name} · ${p.memoryPoint}`}
+              className={cn('flex h-8 shrink-0 items-center gap-2 rounded-full border pr-3 pl-1.5 text-sm transition-colors',
+                exact ? 'border-primary bg-primary text-primary-foreground' : active ? 'border-primary text-foreground' : 'border-border hover:bg-accent')}>
+              <span className="flex h-5 w-8 overflow-hidden ring-1 ring-foreground/15" style={{ borderRadius: `min(${radiusOf(p.dims.surface)}, 6px)` }}>
+                <Triad palette={p.dims.palette} mode={p.defaultMode} className="h-full w-full rounded-none! ring-0!" />
+              </span>
+              <span className="font-strong">{p.id}</span>
+              <span className={cn(exact ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{p.name}</span>
+            </button>
+          )
+        })}
+      </div>
+      <button type="button" onClick={actions.random} title="随机合法组合（R）"
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 text-sm hover:bg-accent">
+        <Dices className="size-4" />随机合法组合 <Kbd>R</Kbd>
+      </button>
+    </div>
+  )
+}

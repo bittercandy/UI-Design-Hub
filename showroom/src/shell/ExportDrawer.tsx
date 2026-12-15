@@ -1,0 +1,133 @@
+import { useEffect, useState } from 'react'
+import { Check, Copy, Download, Link2, TriangleAlert, X } from 'lucide-react'
+import { lookTitle, type Look, type Mode } from '../lib/catalog'
+import { cliCommand, exportFiles, shareQuery, type ExportFiles } from '../lib/exporters'
+import { cn } from '../lib/cn'
+import { copyText, download } from './state'
+
+type Tab = 'DESIGN.md' | 'tokens.css' | 'tokens.json' | 'cli'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'DESIGN.md', label: 'DESIGN.md' }, { id: 'tokens.css', label: 'tokens.css' },
+  { id: 'tokens.json', label: 'tokens.json' }, { id: 'cli', label: 'CLI & 锁定信息' }
+]
+const MIME: Record<string, string> = { md: 'text/markdown', css: 'text/css', json: 'application/json', txt: 'text/plain' }
+
+function CopyBtn({ text, label = '复制' }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <button type="button" onClick={async () => { if (await copyText(text)) { setDone(true); setTimeout(() => setDone(false), 1600) } }}
+      className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground hover:bg-primary/88 max-md:h-11">
+      {done ? <Check className="size-4" /> : <Copy className="size-4" />}{done ? '已复制' : label}
+    </button>
+  )
+}
+function DownloadBtn({ name, text }: { name: string; text: string }) {
+  return (
+    <button type="button" onClick={() => download(name, text, MIME[name.split('.').pop() ?? 'txt'] ?? 'text/plain')}
+      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent max-md:h-11">
+      <Download className="size-4" />下载 {name}
+    </button>
+  )
+}
+
+function Code({ text }: { text: string }) {
+  return <pre className="min-h-0 flex-1 overflow-auto rounded-md bg-muted px-4 py-3 font-mono text-xs leading-5 whitespace-pre text-foreground">{text}</pre>
+}
+
+export function ExportDrawer({ look, mode, invalid, onClose }: { look: Look; mode: Mode; invalid?: string; onClose: () => void }) {
+  const [tab, setTab] = useState<Tab>('DESIGN.md')
+  const [files, setFiles] = useState<ExportFiles | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [to, setTo] = useState('./design')
+
+  useEffect(() => {
+    let alive = true
+    setError(null)
+    if (invalid) { setFiles(null); return }
+    exportFiles(look, mode).then(f => { if (alive) setFiles(f) }, e => { if (alive) setError(String(e.message ?? e)) })
+    return () => { alive = false }
+  }, [look, mode, invalid])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const cmd = cliCommand(look, mode, to.trim() || './design')
+  const share = location.origin + location.pathname + '?' + shareQuery(look, mode)
+
+  return (
+    <>
+      <div className="fixed inset-0 z-40 bg-overlay/40" onClick={onClose} />
+      <aside role="dialog" aria-modal="true" aria-label="导出设计文件"
+        className="shell-drawer fixed inset-y-0 right-0 z-50 flex w-[min(720px,100vw)] flex-col bg-background">
+        <div className="flex items-start gap-3 border-b border-border px-5 py-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-strong">导出设计文件</h2>
+            <p className="truncate text-sm text-muted-foreground">{lookTitle(look)} · {mode === 'dark' ? '深色默认' : '浅色默认'} · 与 <code className="font-mono">hub.mjs export</code> 输出逐字节一致</p>
+          </div>
+          <button type="button" aria-label="关闭导出（Esc）" onClick={onClose} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent max-md:size-11"><X className="size-4" /></button>
+        </div>
+        <div role="tablist" className="shell-scroll flex gap-1 overflow-x-auto border-b border-border px-5">
+          {TABS.map(t => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+              className={cn('-mb-px h-10 shrink-0 border-b-2 px-3 text-sm max-md:h-11', tab === t.id ? 'border-primary font-strong' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex min-h-0 flex-1 flex-col gap-3 p-5">
+          {invalid || error ? (
+            <div className="flex items-start gap-2 rounded-md bg-destructive/8 px-4 py-3 text-sm text-destructive">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+              <p>当前组合无法导出：{invalid ?? error}。请在左侧调整维度或切换深浅色后再试。</p>
+            </div>
+          ) : !files ? (
+            <p className="text-sm text-muted-foreground">正在生成…</p>
+          ) : tab !== 'cli' ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyBtn text={files[tab]} label={`复制 ${tab}`} />
+                <DownloadBtn name={tab} text={files[tab]} />
+                <span className="ml-auto text-xs text-muted-foreground">{files[tab].split('\n').length} 行 · {new Blob([files[tab]]).size.toLocaleString()} 字节</span>
+              </div>
+              <Code text={files[tab]} />
+            </>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+              <section className="flex flex-col gap-2">
+                <h3 className="text-sm font-strong">写入项目目录</h3>
+                <p className="text-sm text-muted-foreground">浏览器不能直接写入项目，在 UI Design Hub 仓库根目录执行下面这条命令，会生成 5 个文件（含 theme.css 与 hub-lock.json）。</p>
+                <label className="flex items-center gap-2 text-sm">
+                  <span className="shrink-0 text-muted-foreground">输出目录</span>
+                  <input value={to} onChange={e => setTo(e.target.value)} className="h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-2 font-mono text-sm max-md:h-11" />
+                </label>
+                <pre className="overflow-x-auto rounded-md bg-foreground px-4 py-3 font-mono text-xs leading-5 text-background">{cmd}</pre>
+                <div className="flex flex-wrap gap-2"><CopyBtn text={cmd} label="复制命令" /></div>
+              </section>
+              <section className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="mr-auto text-sm font-strong">hub-lock.json</h3>
+                  <CopyBtn text={files['hub-lock.json']} />
+                  <DownloadBtn name="hub-lock.json" text={files['hub-lock.json']} />
+                  <DownloadBtn name="theme.css" text={files['theme.css']} />
+                </div>
+                <Code text={files['hub-lock.json']} />
+              </section>
+              <section className="flex flex-col gap-2">
+                <h3 className="text-sm font-strong">分享当前组合</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate rounded-md bg-muted px-3 py-1.5 font-mono text-xs">{share}</code>
+                  <CopyBtn text={share} label="复制链接" />
+                </div>
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Link2 className="size-3.5" />链接打开即复现同一组合与深浅色，可直接发给同事或给 Agent 截图。</p>
+              </section>
+            </div>
+          )}
+        </div>
+      </aside>
+    </>
+  )
+}

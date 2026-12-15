@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { catalog, lookOf, lookTitle } from '../src/lib/catalog'
+import { decodeLook, decodeState, defaultState, encodeLook, encodeState, type AppState } from '../src/lib/url'
+import { dimDiff, distinctness, nearestPreset } from '../src/lib/distance'
+
+const preset = (id: string) => catalog.presets.find(p => p.id === id)!
+
+describe('URL 状态编解码', () => {
+  it('纯预设只写 preset，默认值不入 URL', () => {
+    const s: AppState = { ...defaultState(), look: lookOf(preset('READ-04')), mode: 'light' }
+    expect(encodeState(s)).toBe('preset=READ-04')
+  })
+  it('自定义组合只写与基准预设不同的维度，并能往返', () => {
+    const s: AppState = {
+      ...defaultState(), look: { base: 'READ-04', dims: { ...preset('READ-04').dims, surface: 'soft' } },
+      mode: 'dark', split: true, page: 'form', vp: 390, view: 'export'
+    }
+    const q = encodeState(s)
+    expect(q).toBe('preset=READ-04&surface=soft&mode=dark&split=1&page=form&vp=390&view=export')
+    const back = decodeState('?' + q)
+    expect(back.look).toEqual(s.look)
+    expect({ ...back, cells: s.cells }).toEqual(s)
+    expect(lookTitle(back.look)).toBe('READ-04 + Surface: soft')
+  })
+  it('深色优先预设（DATA-11）不写 mode=dark', () => {
+    const s: AppState = { ...defaultState(), look: lookOf(preset('DATA-11')), mode: 'dark' }
+    expect(encodeState(s)).toBe('preset=DATA-11')
+    expect(decodeState('preset=DATA-11').mode).toBe('dark')
+  })
+  it('只给四维参数时以最近预设为基准', () => {
+    const s = decodeState('palette=paper&surface=paper&density=spacious&typo=song-kai')
+    expect(s.look.base).toBe('READ-04')
+    expect(lookTitle(s.look)).toBe('READ-04 宣纸书房')
+  })
+  it('非法值回退为默认，不抛异常', () => {
+    const s = decodeState('preset=NOPE&palette=xx&vp=1234&page=hack&view=zzz&mode=blue')
+    expect(s).toEqual(defaultState())
+  })
+  it('对比模式宫格往返', () => {
+    const cells = [lookOf(preset('GOV-01')), { base: 'PRO-02', dims: { ...preset('PRO-02').dims, density: 'spacious' } },
+      lookOf(preset('DATA-11')), lookOf(preset('CRE-09'))]
+    const s: AppState = { ...defaultState(), view: 'compare', grid: 4, cells }
+    const q = encodeState(s)
+    expect(q).toContain('cells=GOV-01%2Cgraphite.flat.spacious.mono-tech%2CDATA-11%2CCRE-09')
+    const back = decodeState(q)
+    expect(back.cells.map(c => c.dims)).toEqual(cells.map(c => c.dims))
+    expect(back.grid).toBe(4)
+  })
+  it('单元格编解码', () => {
+    expect(encodeLook(lookOf(preset('MOB-14')))).toBe('MOB-14')
+    expect(decodeLook('graphite.soft.compact.humanist')?.dims.surface).toBe('soft')
+    expect(decodeLook('graphite.soft.compact')).toBeUndefined()
+    expect(decodeLook('graphite.soft.compact.comic')).toBeUndefined()
+  })
+})
+
+describe('维度距离', () => {
+  it('dimDiff 与最近预设', () => {
+    const d = { ...preset('READ-04').dims, surface: 'soft' }
+    expect(dimDiff(d, preset('READ-04').dims)).toEqual(['surface'])
+    expect(nearestPreset(d).preset.id).toBe('READ-04')
+    expect(nearestPreset(preset('PRO-15').dims).diff).toEqual([])
+  })
+  it('区分度门槛：与所有预设至少 2 维不同', () => {
+    expect(distinctness({ ...preset('READ-04').dims, surface: 'soft' }).ok).toBe(false)
+    expect(distinctness({ palette: 'plum', surface: 'brutal', density: 'spacious', typography: 'mono-tech' }).ok).toBe(true)
+  })
+  it('15 套预设两两至少 2 维不同', () => {
+    for (const a of catalog.presets) for (const b of catalog.presets) {
+      if (a !== b) expect(dimDiff(a.dims, b.dims).length).toBeGreaterThanOrEqual(2)
+    }
+  })
+})

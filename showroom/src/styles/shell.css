@@ -1,0 +1,21 @@
+/*
+ * 选品画廊外壳：固定复用 Hub 自身的 graphite × flat × comfortable × neutral-sans 浅色皮肤，
+ * 只额外收紧字号比例，让工具栏文字更紧凑；样板页在 iframe 中独立换肤，互不影响。
+ */
+html.shell { --typo-scale-ratio: 1.125; }
+html.shell, html.shell body, html.shell #root { height: 100%; overflow: hidden; }
+html.shell { height: 100dvh; }
+
+@layer components {
+  .shell-scroll { scrollbar-width: none; }
+  .shell-scroll::-webkit-scrollbar { display: none; }
+  .shell-chip[aria-disabled="true"] { cursor: not-allowed; opacity: 0.42; }
+  .shell-chip[aria-disabled="true"]:hover { opacity: 0.6; }
+  .shell-sheet { box-shadow: 0px -8px 32px 0px var(--shade-ink); }
+  .shell-drawer { box-shadow: -12px 0px 40px 0px var(--shade-ink); }
+  .shell-canvas {
+    background-color: var(--surface-sunken);
+    background-image: radial-gradient(color-mix(in oklch, var(--foreground) 10%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+}
