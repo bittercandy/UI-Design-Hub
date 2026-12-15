@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-brand: var(--brand);
+  --radius-lg: var(--radius);
+  --shadow-sm: var(--surface-shadow-sm);
+  --spacing: var(--density-unit);
+  --text-base: var(--density-text-base);
+  --font-sans: var(--typo-body);
+}

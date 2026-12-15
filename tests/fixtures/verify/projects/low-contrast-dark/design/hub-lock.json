@@ -1,0 +1,19 @@
+{
+  "hub": "ui-design-hub",
+  "hubVersion": "fixture",
+  "registryVersion": "1.0.0",
+  "preset": "READ-04",
+  "dims": {
+    "palette": "paper",
+    "surface": "soft",
+    "density": "spacious",
+    "typography": "song-kai"
+  },
+  "defaultMode": "light",
+  "sha256": {
+    "tokens.css": "ab8b305ddf3a8ec405b9b679745174923da68cfc8e15e4715d278232b06b752d",
+    "theme.css": "744249b0b75607fd9f2ed0cc1b885ead40eaeaf3aa5e2a2948a15aa20096f329"
+  },
+  "lockedAt": "2026-12-15T00:00:00Z",
+  "approvedBy": "fixture"
+}
