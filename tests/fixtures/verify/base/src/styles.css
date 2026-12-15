@@ -1,0 +1,9 @@
+/* 页面级样式：注释中的 #ffffff 与 rgb(0 0 0) 不应被拦截 */
+#app-root {
+  color: var(--foreground);
+  background: transparent;
+  border-color: currentColor;
+  box-shadow: none;
+  mask-image: url(#mask-1);
+}
+#app-root:hover { color: var(--brand); }
