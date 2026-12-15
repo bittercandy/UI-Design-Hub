@@ -1,18 +1,12 @@
-# BACKLOG.md — 里程碑锚点与非阻塞改进清单
+# BACKLOG.md — UI-Design-Hub 后续事项
 
-## 里程碑锚点（Milestone Anchor）
-- **Current Milestone:** `M1 - <当前里程碑名称>`
-- **Exit Criteria:** `<1-3 条可量化、可验证的退出标准>`
-- **Frozen Zone:** `<本阶段禁止修改的模块或目录，防止跨阶段越界派单>`
+## 已完成
+- [x] [M1] 仓库根目录加 `.nvmrc`（`24`），并在 `HANDOFF.md` 注明 Cloudflare Pages 需设置 `NODE_VERSION=24`
 
-> 使用规则：达到 Feature Ready 后发现的体验优化、重构建议、低概率边界和假设性扩展，一律追加记录于此，不得阻断当前阶段交付。
-> 固定格式：`- [ ] [阶段] 问题描述`
-
-## 待处理（Open）
-
-- [ ] [M1] 示例：补充高频查询接口的缓存优化
-- [ ] [M1] 示例：细化前端空状态提示文案
-
-## 已完成（Done）
-
-<!-- 完成后将对应条目改为 [x] 并移至此处，注明完成阶段或 Commit -->
+## 待办
+- [ ] [M1+] Showroom 接入 `@fontsource` 加载 Inter / IBM Plex / Source Serif 4 / Space Grotesk / LXGW WenKai（增强字体性格区分度，需批准新增依赖）
+- [ ] [M2] 手机端盲选改为卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分）
+- [ ] [M2] 导出抽屉增加“全部”打包下载（zip），以及 `1–4` 键聚焦对应旋钮
+- [ ] [M2] 补齐 `mobile` 与 `datawall` 其余 2 套业务样板页
+- [ ] [M2] 落地 Google Drive 冷层 `manifest.json` + `rclone copyto --immutable` 同步与 `agent-dev-kit/scripts/finish_batch.py` 门禁挂载
+- [ ] [M3] 按 Codex 合规边界批量收编 `awesome-design-md` / `ui-ux-pro-max-skill` / `tweakcn` 扩充预设池
