@@ -28,6 +28,7 @@ const COLOR_KEYS = [
   'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring',
   'brand', 'brand-foreground', 'success', 'success-foreground', 'warning', 'warning-foreground',
   'info', 'info-foreground', 'surface-sunken', 'overlay',
+  'shade-ink', 'shade-soft', 'shade-clear',
 ];
 const OTHER_KEYS = [
   'radius', 'surface-border-width', 'surface-shadow-sm', 'surface-shadow-md', 'surface-shadow-lg',
