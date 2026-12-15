@@ -1,0 +1,66 @@
+{
+  "semantic": {
+    "typo": {
+      "family": {
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "IBM Plex Sans",
+            "Noto Sans SC",
+            "PingFang SC",
+            "Microsoft YaHei",
+            "sans-serif"
+          ]
+        },
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "IBM Plex Sans",
+            "Noto Sans SC",
+            "PingFang SC",
+            "Microsoft YaHei",
+            "sans-serif"
+          ]
+        },
+        "mono": {
+          "$type": "fontFamily",
+          "$value": [
+            "IBM Plex Mono",
+            "monospace"
+          ]
+        },
+        "numeric": {
+          "$type": "fontFamily",
+          "$value": [
+            "IBM Plex Mono",
+            "monospace"
+          ]
+        }
+      },
+      "scale-ratio": {
+        "$type": "number",
+        "$value": 1.25
+      },
+      "weight": {
+        "heading": {
+          "$type": "fontWeight",
+          "$value": 600
+        },
+        "body": {
+          "$type": "fontWeight",
+          "$value": 400
+        },
+        "strong": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "tracking": {
+        "heading": {
+          "$type": "number",
+          "$value": -0.01
+        }
+      }
+    }
+  }
+}

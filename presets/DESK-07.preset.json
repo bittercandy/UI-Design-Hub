@@ -1,0 +1,31 @@
+{
+  "id": "DESK-07",
+  "name": "原生桌面",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "sand",
+    "surface": "inset",
+    "density": "comfortable",
+    "typography": "neutral-sans"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "Tauri/Electron 轻量工具",
+    "本地文件管理"
+  ],
+  "keywords": {
+    "positive": [
+      "温暖",
+      "手作",
+      "友好"
+    ],
+    "negative": [
+      "漂浮面板",
+      "强对比",
+      "装饰动效"
+    ]
+  },
+  "memoryPoint": "暖灰内凹面板，侧栏凹陷，接近系统原生控件",
+  "thumb": null
+}

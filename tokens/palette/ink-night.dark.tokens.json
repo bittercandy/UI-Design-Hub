@@ -1,0 +1,584 @@
+{
+  "modes": {
+    "dark": {
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.18,
+              0.015,
+              250
+            ],
+            "alpha": 1
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.92,
+              0.01,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "card": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.225,
+              0.002,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "card-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.92,
+              0.01,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "popover": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.225,
+              0.002,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "popover-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.92,
+              0.01,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.75,
+              0.11,
+              200
+            ],
+            "alpha": 1
+          }
+        },
+        "primary-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.105,
+              0,
+              0
+            ],
+            "alpha": 1
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.29,
+              0.012,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "secondary-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.92,
+              0.01,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "muted": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.29,
+              0.012,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "muted-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.748,
+              0.018,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "accent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.33,
+              0.024,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "accent-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.92,
+              0.01,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "border": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.385,
+              0.016,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "input": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.385,
+              0.016,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "ring": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.75,
+              0.11,
+              200
+            ],
+            "alpha": 1
+          }
+        },
+        "sidebar": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.29,
+              0.012,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "sidebar-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.92,
+              0.01,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "sidebar-primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.75,
+              0.11,
+              200
+            ],
+            "alpha": 1
+          }
+        },
+        "sidebar-primary-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.105,
+              0,
+              0
+            ],
+            "alpha": 1
+          }
+        },
+        "sidebar-accent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.225,
+              0.002,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "sidebar-accent-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.92,
+              0.01,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "sidebar-border": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.385,
+              0.016,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "sidebar-ring": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.75,
+              0.11,
+              200
+            ],
+            "alpha": 1
+          }
+        },
+        "brand": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.75,
+              0.11,
+              200
+            ],
+            "alpha": 1
+          }
+        },
+        "brand-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.105,
+              0,
+              0
+            ],
+            "alpha": 1
+          }
+        },
+        "surface-sunken": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.145,
+              0.01,
+              240
+            ],
+            "alpha": 1
+          }
+        },
+        "overlay": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.08,
+              0,
+              0
+            ],
+            "alpha": 0.72
+          }
+        },
+        "shade-ink": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.08,
+              0,
+              0
+            ],
+            "alpha": 0.32
+          }
+        },
+        "shade-soft": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.08,
+              0,
+              0
+            ],
+            "alpha": 0.16
+          }
+        },
+        "shade-clear": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0
+          }
+        },
+        "destructive": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.775,
+              0.1319,
+              27
+            ],
+            "alpha": 1
+          }
+        },
+        "destructive-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.105,
+              0,
+              0
+            ],
+            "alpha": 1
+          }
+        },
+        "success": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.775,
+              0.079,
+              149
+            ],
+            "alpha": 1
+          }
+        },
+        "success-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.105,
+              0,
+              0
+            ],
+            "alpha": 1
+          }
+        },
+        "warning": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.775,
+              0.0756,
+              60
+            ],
+            "alpha": 1
+          }
+        },
+        "warning-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.105,
+              0,
+              0
+            ],
+            "alpha": 1
+          }
+        },
+        "info": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.775,
+              0.0949,
+              248
+            ],
+            "alpha": 1
+          }
+        },
+        "info-foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.105,
+              0,
+              0
+            ],
+            "alpha": 1
+          }
+        },
+        "chart-1": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.75,
+              0.11,
+              200
+            ],
+            "alpha": 1
+          }
+        },
+        "chart-2": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.74,
+              0.124,
+              65
+            ],
+            "alpha": 1
+          }
+        },
+        "chart-3": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.74,
+              0.096,
+              165
+            ],
+            "alpha": 1
+          }
+        },
+        "chart-4": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.74,
+              0.139,
+              318
+            ],
+            "alpha": 1
+          }
+        },
+        "chart-5": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.74,
+              0.158,
+              27
+            ],
+            "alpha": 1
+          }
+        },
+        "chart-6": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.74,
+              0.102,
+              99
+            ],
+            "alpha": 1
+          }
+        },
+        "chart-7": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.74,
+              0.134,
+              275
+            ],
+            "alpha": 1
+          }
+        },
+        "chart-8": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.74,
+              0.079,
+              195
+            ],
+            "alpha": 1
+          }
+        }
+      }
+    }
+  }
+}

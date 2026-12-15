@@ -1,0 +1,32 @@
+{
+  "id": "DATA-12",
+  "name": "终端值守",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "ink-night",
+    "surface": "inset",
+    "density": "compact",
+    "typography": "mono-tech"
+  },
+  "defaultMode": "dark",
+  "scenes": [
+    "日志检索",
+    "告警值守",
+    "运维面板"
+  ],
+  "keywords": {
+    "positive": [
+      "沉浸",
+      "低光",
+      "专注"
+    ],
+    "negative": [
+      "耀眼高光",
+      "过度留白",
+      "无关动效"
+    ]
+  },
+  "memoryPoint": "深墨内凹面板，等宽全局，冷青高亮",
+  "thumb": null
+}

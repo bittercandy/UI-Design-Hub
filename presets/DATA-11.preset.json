@@ -1,0 +1,32 @@
+{
+  "id": "DATA-11",
+  "name": "深海指挥舱",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "ocean-data",
+    "surface": "glass",
+    "density": "compact",
+    "typography": "display-grotesk"
+  },
+  "defaultMode": "dark",
+  "scenes": [
+    "数据大屏",
+    "运营监控",
+    "指挥中心"
+  ],
+  "keywords": {
+    "positive": [
+      "夜间",
+      "指挥",
+      "多序列"
+    ],
+    "negative": [
+      "低对比",
+      "无序色标",
+      "繁复纹理"
+    ]
+  },
+  "memoryPoint": "深蓝底，磨砂面板，大号怪诞体数字，8 色图表",
+  "thumb": null
+}

@@ -1,0 +1,32 @@
+{
+  "id": "READ-05",
+  "name": "夜读",
+  "version": "1.0.0",
+  "status": "approved",
+  "dims": {
+    "palette": "ink-night",
+    "surface": "flat",
+    "density": "comfortable",
+    "typography": "serif-reading"
+  },
+  "defaultMode": "dark",
+  "scenes": [
+    "夜间阅读",
+    "长文写作",
+    "RSS"
+  ],
+  "keywords": {
+    "positive": [
+      "沉浸",
+      "低光",
+      "专注"
+    ],
+    "negative": [
+      "刺眼白底",
+      "闪烁",
+      "密集工具栏"
+    ]
+  },
+  "memoryPoint": "深墨底，冷青链接，衬线正文，低光不刺眼",
+  "thumb": null
+}

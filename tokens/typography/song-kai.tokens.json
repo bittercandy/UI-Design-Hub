@@ -1,0 +1,67 @@
+{
+  "semantic": {
+    "typo": {
+      "family": {
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "LXGW WenKai",
+            "Kaiti SC",
+            "KaiTi",
+            "Noto Serif SC",
+            "Songti SC",
+            "SimSun",
+            "serif"
+          ]
+        },
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Noto Serif SC",
+            "Songti SC",
+            "SimSun",
+            "serif"
+          ]
+        },
+        "mono": {
+          "$type": "fontFamily",
+          "$value": [
+            "Source Code Pro",
+            "monospace"
+          ]
+        },
+        "numeric": {
+          "$type": "fontFamily",
+          "$value": [
+            "Source Code Pro",
+            "monospace"
+          ]
+        }
+      },
+      "scale-ratio": {
+        "$type": "number",
+        "$value": 1.25
+      },
+      "weight": {
+        "heading": {
+          "$type": "fontWeight",
+          "$value": 700
+        },
+        "body": {
+          "$type": "fontWeight",
+          "$value": 400
+        },
+        "strong": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "tracking": {
+        "heading": {
+          "$type": "number",
+          "$value": 0.04
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,147 @@
+---
+designmd: 1
+project: ui-design-hub
+preset: {{preset}}
+hub_version: {{version}}
+tokens_css_sha256: {{hash}}
+default_mode: {{mode}}
+dimensions: "{{dims}}"
+change_policy: "改动本文件或 tokens.css 必须由人类批准；Agent 只能提议"
+---
+
+# DESIGN.md — {{name}} 视觉执行契约
+
+## 0. 必读硬约束（TL;DR，违反任一条即视为不合格）
+1. 颜色、圆角、阴影、间距、字号只能用语义工具类或 `var(--语义变量)`；禁止十六进制、`oklch()` 字面量、`bg-slate-*` 等原生调色板类、`[...]` 任意值。
+2. 禁止在组件中写 `dark:` 配颜色；深浅色只由 `design/tokens.css` 的 `.dark` 切换。
+3. `design/tokens.css` 与 `design/theme.css` 只读；需要新颜色或变量时，停下来提议，不要自己加。
+4. 每个视图最多 1 个 `primary` 按钮；危险操作用 `destructive`，并且必须二次确认。
+5. `accent` 只用于悬停和选中底色；品牌强调用 `brand`。
+6. 图标只用 `lucide-react`，描边 `--base-icon-stroke`，尺寸 `size-icon`；禁止 Emoji 充当图标。
+7. 只用 `components/ui/` 中的 shadcn 组件；不得复制出变体分叉，也不得引入第二个组件库。
+8. 新页面先对照 §3 视觉层级；提交前跑 `node scripts/verify-invariants.mjs --target <项目目录>`，退出码必须为 0。
+
+## 1. 风格定位
+- {{name}} · {{dims}}
+- 适用场景为{{scenes}}。
+- 正向关键词为{{positive}}。
+- 避免{{negative}}。
+- {{memory}}
+- 主色为 `{{primary}}`，仅供核对。基础字号为 {{size}}，行高为 {{leading}}，中号控件高 {{control}}，圆角为 {{radius}}。
+- 正文使用 {{body}}，标题使用 {{heading}}。未安装首选字体时使用系统回退字体。
+
+## 2. Token 用法速查
+| 意图 | 用这个 | 不要用 |
+| --- | --- | --- |
+| 页面底 / 主文字 | `bg-background` / `text-foreground` | `bg-white` / `text-black` |
+| 次要文字 | `text-muted-foreground` | `text-gray-500`、`opacity-60` |
+| 卡片 / 面板 | `bg-card` + `border-border` + `rounded-lg`，仅有阴影的材质加 `shadow-sm` | `rounded-2xl shadow-xl` |
+| 主操作 | `<Button>`（default variant） | 自定义渐变按钮 |
+| 品牌点缀 | `text-brand`、`bg-brand` | `text-accent` |
+| 状态色 | `success` / `warning` / `info` / `destructive` | `text-green-600` |
+| 间距 | Tailwind 间距刻度（随密度自动缩放） | `p-[13px]` |
+| 控件高度 | `h-control-sm/md/lg` | `h-[38px]` |
+| 标题字体 | `font-heading` | `font-['XXX']` |
+| 数字 | `font-numeric tabular-nums` | 正文字体直接排数字 |
+
+## 3. 视觉层级（从强到弱，每屏只允许 1 个 L1）
+| 层级 | 用途 | 规格 |
+| --- | --- | --- |
+| L1 | 页面主标题 / 核心 KPI 数字 | `text-3xl`/`text-4xl` · `font-heading` · `font-weight-heading` |
+| L2 | 区块标题 | `text-xl` · `font-heading` |
+| L3 | 卡片标题 / 表头 / 表单标签 | `text-base` · `font-medium` |
+| L4 | 正文 / 表格内容 | `text-base` · `text-foreground` |
+| L5 | 辅助说明 / 时间戳 / 占位 | `text-sm` · `text-muted-foreground` |
+- 层级靠字号、字重和留白建立，不靠颜色堆叠；相邻层级之间至少有两项差异（字号、字重、颜色中任选两项）。
+
+## 4. 组件权重约束
+- 按钮：`default`（主，每视图 ≤1）> `secondary` > `outline` > `ghost` > `link`；工具栏只用 `ghost`/`outline`。
+- 统计数字的视觉权重必须高于旁边的说明文字和按钮。
+- 卡片：只在“可独立操作的实体”上用卡片；普通分组用标题 + 分隔线或留白。禁止卡片嵌卡片。
+- 表格优先于卡片网格（同类数据超过 6 条时）；卡片网格只用于有图的实体。
+- 徽标（Badge）每行最多 2 个；状态徽标只用状态色。
+- 模态框只用于阻断性确认和短表单；长表单用独立页面或抽屉。
+- 空态需要“说明 + 一个主操作”；错误态需要“原因 + 重试”；加载态用 Skeleton，不用整页转圈。
+
+## 5. 布局与密度
+- 断点：sm 640 / md 768 / lg 1024 / xl 1280 / 2xl 1536（不得自定义）。
+- 内容最大宽度：阅读页 `max-w-prose`；后台 `max-w-screen-2xl`；表单 `max-w-2xl`。
+- 栅格间距统一用 `gap-4`/`gap-6`（会随密度缩放），同一页面不得混用 3 种以上。
+- 移动端可点击区域 ≥44×44px；底部操作区需要考虑安全区（`env(safe-area-inset-bottom)`）。
+
+## 6. 动效
+- 只用 `--base-duration-*` 与 `--base-ease-out`；悬停 120ms、按下 90ms、进入 180ms。
+- 禁止无用途的循环动画；必须响应 `prefers-reduced-motion`。
+
+## 7. 深浅色
+- 默认 {{mode}}。在根元素上切换 `.light` 和 `.dark`，两套语义键完全对称。组件里不写 `dark:`。
+- 新增的任何视觉元素都必须在两种模式下截图核对。
+
+## 8. 禁止项（Anti-Patterns）
+### 8.1 代码层（最容易漂移，必须自动化）
+| # | 禁止项 | 检测 |
+| --- | --- | --- |
+| C1 | 组件或页面中出现十六进制、`rgb()`、`hsl()`、`oklch()` 色值字面量 | 🤖 |
+| C2 | Tailwind 原生调色板类：`(bg|text|border|ring|fill|stroke|from|to|via)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+` | 🤖 |
+| C3 | 任意值：`-[#…]`、`-[rgb…]`、`text-[13px]`、`p-[7px]`、`rounded-[…]`、`shadow-[…]`、`font-['…']` | 🤖 |
+| C4 | 在组件中用 `dark:` 改颜色 | 🤖 |
+| C5 | 内联 `style` 设置颜色、阴影、圆角、字体 | 🤖 |
+| C6 | 定义未登记的 CSS 自定义属性，或在项目代码中重新定义已登记的变量 | 🤖 |
+| C7 | 修改 `design/tokens.css` 或 `design/theme.css`（sha256 与 lock 不符） | 🤖 |
+| C8 | 引入第二套图标库或组件库（`react-icons`、`@heroicons/*`、`antd`、`@mui/*`…） | 🤖 |
+| C9 | 在 `components/ui/` 外复制 shadcn 组件做“换皮版本”（例如 `FancyButton`） | 🤖（检查组件名与文件路径）+ 👁 |
+| C10 | 把 `accent` 当品牌色（`bg-accent` 用在非悬停、非选中场景） | 🤖 启发式（`bg-accent` 不带 `hover:`/`data-[state` 前缀时报警告）+ 👁 |
+
+### 8.2 视觉层（AI 味高发区）
+| # | 禁止项 | 检测 |
+| --- | --- | --- |
+| V1 | 无业务理由的紫蓝渐变、渐变文字、彩色霓虹发光边框 | 🤖（`bg-gradient`、`bg-clip-text` 出现即报）+ 👁 |
+| V2 | 任何内容都套白色圆角卡片；卡片嵌卡片 | 👁 |
+| V3 | 全页等权重：统计数字、按钮与正文同字号同字重 | 👁（截图审阅） |
+| V4 | 一屏多个 `primary` 按钮 | 🤖 启发式（单文件中出现 >1 个 default variant 时报警告）+ 👁 |
+| V5 | Emoji 当图标；混用不同线宽的图标；风格割裂的插画 | 🤖（JSX 文本中出现 Emoji 码点时报警告）+ 👁 |
+| V6 | 大面积低对比灰字（对比度 <4.5:1） | 🤖（对 token 组合计算对比度）+ 👁 |
+| V7 | 营销腔标题和副标题（“🚀 赋能你的工作流”“Supercharge…”）及无意义英文 | 👁 |
+| V8 | 默认三列“特性卡片”+ 居中大标题的着陆页套路（只要不是营销页就禁止） | 👁 |
+| V9 | `glass` 以外的皮肤出现 `backdrop-blur`；`flat` 皮肤出现阴影类 | 🤖（读 lock 中的 surface 维度做条件检查） |
+| V10 | 无用途的循环动画、视差滚动；不响应 `prefers-reduced-motion` | 🤖（`animate-` 循环类出现即报）+ 👁 |
+| V11 | 使用 Lorem ipsum 或“示例文本”占位上线 | 🤖 |
+| V12 | `rounded-full` 用在非头像、非药丸徽标、非图标按钮的元素上 | 👁 |
+
+### 8.3 流程层
+| # | 禁止项 |
+| --- | --- |
+| P1 | 未经 `review.html` 人类确认就大规模改版业务界面 |
+| P2 | Agent 自行修改 `DESIGN.md` 的约束条款或自行“优化配色” |
+| P3 | 接手时不读 `DESIGN.md`、不跑 verify 就开始写 UI |
+| P4 | 为让 verify 通过而加白名单注释，又不在报告中说明 |
+
+## 9. 视觉不变量校验清单（接手或提交前必须执行）
+| 编号 | 不变量 | 判定方式 |
+| :--- | :--- | :--- |
+| I1 | `tokens.css`、`theme.css` 未被改动 | sha256 与 `hub-lock.json` 一致 |
+| I2 | 无原始色值 / 原生调色板类 / 任意值 | §8.1 C1–C3 正则零命中 |
+| I3 | 无 `dark:` 配颜色、无内联视觉样式 | C4、C5 零命中 |
+| I4 | 无未登记的 CSS 变量 | 所有 `--*` 定义都在 registry 中 |
+| I5 | 依赖白名单 | `package.json` 中不存在 C8 黑名单里的包 |
+| I6 | 对比度 | 用 `tokens.css` 计算 registry 中登记的前景/背景对，正文 ≥4.5，大字 ≥3（`signal` 为 ≥7） |
+| I7 | 表面一致性 | 根据 lock 中的 surface 执行 V9 条件检查 |
+| I8 | 字体一致性 | 无 `font-['…']`；`@font-face` 只出现在 `design/` 下 |
+
+
+### 9.1 人工 60 秒检查（接手第一件事，也是提交前最后一件事）
+
+```
+[ ] 我已完整阅读 design/DESIGN.md，能复述四维和 3 个反向关键词
+[ ] verify-invariants 退出码 0（附输出最后 5 行）
+[ ] 每个改动视图只有 1 个 primary 按钮，L1 层级只有 1 处
+[ ] 改动区域在浅色和深色下都截图核对过
+[ ] 手机 390 宽度下没有横向滚动条，可点击区域 ≥44px
+[ ] 没有新增 Emoji 图标、渐变、霓虹描边、卡片嵌卡片
+[ ] 空态 / 加载 / 错误三种状态都有实现
+[ ] 新增的文案是真实业务语言，不是营销腔或占位
+```
+
+## 10. 变更流程
+- 风格变更（换预设、加颜色、改层级）：Agent 提议 → 人类在 Showroom 中确认 → `hub export` 重新导出 → 更新 `hub-lock.json` → 在 `HANDOFF.md` 记录。
+- Agent 不能自行批准视觉变更（见 `visual/README.md` 核心铁律 1）。
