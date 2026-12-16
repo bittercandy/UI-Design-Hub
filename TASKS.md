@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + 全出血双栏画廊 + 15 预设专属页 + 100 质感术语展厅 + 悬浮检查器（`TASK-001` ~ `TASK-013B`）已全部 VERIFIED（346/346 测试全绿）**
+> 当前进度：**M0–M3 + 左栏常驻/右侧原地示例工作台 + 15 预设专属页 + 100 质感术语展厅（`TASK-001` ~ `TASK-014`）已全部 VERIFIED（358/358 测试全绿）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`
 
 ---
@@ -136,3 +136,16 @@
   - `node scripts/verify-invariants.mjs`（`SignatureView.tsx` + `TermShowcaseView.tsx`）：**PASS（0 errors, 0 warnings）**
   - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0 in 476ms
   - `npm test`: **54/54 PASS** + `agent-dev-kit` visual gate **6/6 PASS** → 全库 **346/346 PASS**
+
+## TASK-014：左栏常驻 + 右侧主画布原地打开 15 预设与 100 术语示例（Master-Detail 工作台）
+- **Status**: `VERIFIED`
+- **Owner**: Claude Code (`Opus 5.5 @ High`, `[ARCH/HARD]`)
+- **Commit**: `15a1de8` (merged to `main@2c7efa9`)
+- **Changed Files**:
+  - `showroom/src/shell/App.tsx`、`showroom/src/home/Home.tsx`、`showroom/src/home/Sidebar.tsx`、`showroom/src/shell/{TermShowcaseView.tsx,SignatureView.tsx}`、`showroom/src/styles/living.css`、`showroom/tests/{living.test.ts,showcase-shell.test.ts}`
+- **Smoke Test Result**:
+  - `npm --prefix showroom run typecheck`: 0 errors
+  - `npm --prefix showroom test`: **298/298 PASS**（13 suites，含 `living.test.ts` 49 tests + `showcase-shell.test.ts` 10 tests）
+  - `node scripts/verify-invariants.mjs`（`TermShowcaseView.tsx` + `SignatureView.tsx`）：**PASS（0 errors, 0 warnings）**
+  - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0 in 506ms
+  - `npm test`: **54/54 PASS** + `agent-dev-kit` visual gate **6/6 PASS** → 全库 **358/358 PASS**
