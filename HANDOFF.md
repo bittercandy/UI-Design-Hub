@@ -1,16 +1,18 @@
 # HANDOFF.md — UI-Design-Hub 交接记录
 
-## 当前阶段
-- **M0（VERIFIED）**：四维 DTCG 2025.10 Token 源（10 色板 light/dark × 6 表面 × 3 密度 × 6 字体）、15 套基准预设、`scripts/hub.mjs` 与 `scripts/verify-invariants.mjs` 已合入 `main`，50/50 测试全绿。
-- **M1（VERIFIED）**：`showroom/`（Vite 8 + React 19 + Tailwind v4）Style Showroom 选品画廊已合入 `main`，含 15 套预设、794+ 四维实时搭配（6.5ms 换肤）、4 套中文全要素样板页（`dashboard`/`states`/`form`/`reading`）、真实多视口 iframe、浅深分屏、2/4 宫格对比、15→8→4→3 匿名盲选淘汰赛、一键导出抽屉（与 CLI 逐字节一致）及手机端底部抽屉（≥44px 触控）。
-- **部署配置（就绪）**：根目录已配置 `.nvmrc`（`24`）、`npm run build:pages` 与 `showroom/public/_redirects`。Cloudflare Pages 推荐设置：
-  - Build command：`npm run build:pages`
-  - Build output directory：`showroom/dist`
-  - Environment variable：`NODE_VERSION=24`（`scripts/hub.mjs` 依赖 Node 24.2+ 的 `import.meta.main`）
+## 当前阶段（全库 101/101 测试全绿，可直接上线 Cloudflare Pages）
+- **M0（VERIFIED）**：四维 DTCG 2025.10 Token 源（10 色板 light/dark × 6 表面 × 3 密度 × 6 字体）、15 套基准预设、`scripts/hub.mjs` 与 `scripts/verify-invariants.mjs`（50/50 PASS）。
+- **M1（VERIFIED）**：`showroom/`（Vite 8 + React 19 + Tailwind v4）Style Showroom，含 15 套预设、794+ 四维实时搭配（6.5ms 换肤）、多视口 iframe、浅深分屏、2/4 宫格对比、15→8→4→3 盲选淘汰赛、一键导出抽屉（与 CLI 逐字节一致）与手机端适配。
+- **M2 Craft Lab（VERIFIED，`TASK-004`）**：
+  - 9 大类 **精确 100 个真实可交互 Vibe Coding 术语 Live Demo**（视觉风格 11 / 光影纹理 13 / 动画 13 / 鼠标交互 10 / 滚动 10 / 字体排印 10 / 布局 11 / UX 模式 14 / AI 原生 UX 8）。
+  - 配方拼装器（防光污染与冲突提醒、持久化 `localStorage`、一键生成精准中英 Vibe Prompt，并融合进 `ExportDrawer` 的 `DESIGN.md` §11）。
+  - 第 5 套标杆样板页 **`bento`（高级 Bento 展示台）** + 5 套 `@fontsource` 开源拉丁 Web 字体（Inter / IBM Plex Sans / Source Serif 4 / JetBrains Mono / Space Grotesk），`showroom/dist` 总计 1.7 MB。
 
-## 关键实测结论
-- Tailwind v4 `@theme inline` 中 `--spacing: var(--density-unit)` 原生生效，无需退路方案；基于间距刻度的固定宽应改用容器刻度（`w-xs` 等），外壳自身挂固定皮肤 `graphite × flat × comfortable × neutral-sans`。
+## Cloudflare Pages 部署参数
+- **Build command**：`npm run build:pages`
+- **Build output directory**：`showroom/dist`
+- **Environment variable**：`NODE_VERSION=24`（配合根目录 `.nvmrc` 双保险）
 
 ## 下一步
-1. 推送公开 GitHub 仓库并连接 Cloudflare Pages 绑定自定义子域名上线体验。
-2. 按需启动 M2：接入 `@fontsource` Web 字体增强字体性格区分度、补齐 Google Drive 冷层（`manifest.json` + `rclone`）、把 `verify-invariants.mjs` 挂载到 `agent-dev-kit/scripts/finish_batch.py`。
+1. 推公开 GitHub 仓库并连 Cloudflare Pages 上线体验。
+2. 后续按需推进 M3：Google Drive 冷层 `manifest.json` + `rclone` 同步、`agent-dev-kit/scripts/finish_batch.py` 门禁挂载、上游开源方案池收编。

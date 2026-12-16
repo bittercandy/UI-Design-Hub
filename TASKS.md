@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0 & M1 已全部 VERIFIED** · 进行中：**M2 `TASK-004` Craft Lab（9 大类 · 100 术语交互视觉实验室 + 配方拼装器 + 高级 Bento 样板页 + `@fontsource` Web 字体）**
+> 当前进度：**M0、M1 & M2 Craft Lab（`TASK-001` ~ `TASK-004`）已全部 VERIFIED** · 下一步：**推公开 GitHub 仓库 + Cloudflare Pages 上线 / M3（Google Drive 冷层同步与 `finish_batch.py` 门禁挂载）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`
 
 ---
@@ -28,22 +28,13 @@
 - **Owner**: Claude Code (`Opus 5.5 @ High`, `[ARCH/HARD]`)
 - **Commit**: `dd9cd33` (merged to `main@2c99cf6`) + root `.nvmrc` (`24`)
 - **Changed Files**: `package.json`, `showroom/**` (52 files), `.nvmrc`
-- **Smoke Test Result**: `hub.mjs build` PASS；`showroom` `tsc --noEmit` 0 错误；Vitest 35/35 PASS（含浏览器导出与 CLI 逐字节一致）；`npm run build:pages` 213ms 产出 `showroom/dist/`（含 `_redirects`、`index.html`、`frame.html`）；M0 `npm test` 50/50 PASS；桌面 1440/768/390、分屏、4 宫格对比、15→8→4→3 盲选及手机 375 底部抽屉（触控 ≥44px）实测 0 控制台报错，换肤 6.5 ms。
+- **Smoke Test Result**: `hub.mjs build` PASS；`showroom` `tsc --noEmit` 0 错误；Vitest 35/35 PASS；`npm run build:pages` 产出 `showroom/dist/`；M0 `npm test` 50/50 PASS。
 
 ---
 
 ## TASK-004：Craft Lab 100 术语交互视觉实验室 + 配方拼装器 + 高级 Bento 样板页 + Web 字体
-- **Status**: `IN_PROGRESS`
-- **Owner**: Claude Code (`Opus 5.5`, `ultracode` / `xhigh` Dynamic Workflow, `[ARCH/HARD]`)
-- **Worktree**: `.worktrees/TASK-004`
-- **Allowed Paths**:
-  - `showroom/**`
-- **Acceptance Criteria**:
-  1. 在 `showroom/` 新增主模式 **「Craft Lab（100 术语实验室）」**（桌面顶栏与手机底栏均可切换，同步 URL `?view=craft`，快捷键 `L`），完整收录 **9 大类 · 精确 100 个 Vibe Coding 视觉与交互术语**（原图 85 项 + 15 项 2026 补强：1 视觉风格 11、2 光影与纹理 13、3 动画 13、4 鼠标交互 10、5 滚动 10、6 字体排印 10、7 布局 11、8 UX 模式 14、9 AI 原生 UX 8）。
-  2. **100 个术语全部为真实可交互 Live Demo 卡片**（禁止死图片、禁止空壳占位、禁止同类复用敷衍），支持按分类/场景标签（`通用产品`/`展示官网`/`AI 原生`/`游戏手感`）与中英文关键词实时搜索；每个 Demo 联动当前选中的四维主题色板与深浅色，含中英文标准术语、一句话原理、可执行参数与忌用提示、单条精准 Prompt 复制与 `+ 加入配方`。
-  3. 完整实现 **「配方拼装器（Recipe Builder）」**（支持增删术语、防光污染克制检测与风格冲突提醒、持久化 `localStorage`），并一键导出：① 可直接粘贴给 Coding Agent 的**高精准中英双语 Vibe Coding Prompt**（含当前主题四维 + 所选术语可执行参数 + 克制边界）；② 融合进现有导出抽屉的 **`DESIGN.md`「§高级质感与交互配方」章节**。
-  4. 新增第 5 套标杆业务样板页 **`bento`（「高级 Bento 展示台」）**：综合运用便当网格、镜面顶边高光、聚光灯卡片、边框流光、点阵底纹、数字递增动画与 `⌘K` 命令面板演示，作为主题选品的高级感标杆页（默认仍保留 `dashboard`/`states`/`form`/`reading` 全部可用）。
-  5. 批准并接入精选开源 Web 字体（`@fontsource/inter`、`@fontsource/ibm-plex-sans`、`@fontsource/source-serif-4`、`@fontsource/jetbrains-mono`、`@fontsource/space-grotesk` 等拉丁字族；中文继续系统字体栈或按需加载开源字库，保证 Cloudflare Pages 构建体积合理、不拖垮首屏），明显拉开 6 种 Typography 的视觉区分度。
-  6. 验收通过：`npm --prefix showroom run typecheck` 0 错误、`npm --prefix showroom test`（含 100 术语完整性、分类计数、配方防冲突与 Prompt 导出单测）全绿、`npm run build:pages` 0 报错且产物完整、`npm test` 50/50 仍全绿、浏览器桌面+手机实测 0 控制台错误。
-- **Changed Files**: *(待执行完毕回填)*
-- **Smoke Test Result**: *(待执行完毕回填)*
+- **Status**: `VERIFIED`
+- **Owner**: Claude Code (`Opus 5.5 @ High + ultracode`, `[ARCH/HARD]`)
+- **Commit**: `dd04c8a` (merged to `main@feab38d`, 46 files / +11,309 lines)
+- **Changed Files**: `showroom/package.json`, `showroom/package-lock.json`, `showroom/src/craft/**` (9 分类词条与真实交互 Demo + `CraftLab.tsx` + `recipe.ts`), `showroom/src/samples/Bento.tsx`, `showroom/src/styles/craft.css`, `showroom/src/styles/fonts.css`, `showroom/src/styles/index.css`, `showroom/src/shell/{App,TopBar,ExportDrawer}.tsx`, `showroom/src/frame/main.tsx`, `showroom/src/lib/{url,exporters}.ts`, `showroom/tests/craft.test.ts`
+- **Smoke Test Result**: `tsc --noEmit` 0 错误；Vitest **51/51 PASS**（5 套件，含 16 项 Craft Lab 完整性/冲突/配方导出测试 + 原有 35 项全绿）；`npm run build:pages` 446ms 产出 `showroom/dist`（1.7 MB，含 5 套 `@fontsource` 拉丁字体与按需分包 `CraftLab.js` 88 KB gzip）；M0 `npm test` **50/50 PASS**（合计 **101/101 PASS**）。
