@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3（`TASK-001` ~ `TASK-010B`）已全部 VERIFIED（178/178 测试全绿，宽屏 1680px + 15 套专属风格展示页已就绪）**
+> 当前进度：**M0–M3 + 15 套基准预设专属页 + 100 套质感术语整页展厅（`TASK-001` ~ `TASK-012C`）已全部 VERIFIED（332/332 测试全绿，0 视觉不变量违规）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`
 
 ---
@@ -107,3 +107,20 @@
   - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0（15 个专属页均独立懒加载分包）
   - `node scripts/verify-invariants.mjs`（15 个专属页 + `index.ts` + `SignatureView.tsx`）：**PASS（0 errors, 0 warnings）**
   - `npm test`: **54/54 PASS** + `agent-dev-kit` visual gate **6/6 PASS** → 全库 **178/178 PASS**
+
+## TASK-011A / 011B / 011C & TASK-012A / 012B / 012C：9 大类 · 100 套质感术语完整交互式整页展厅
+- **Status**: `VERIFIED`
+- **Owners**:
+  - `TASK-011A`（Codex `fcc558b`）：`?view=term&term=<id>` 路由、`TermShowcaseView` 悬浮工具条（9 大类分组快切 + `←/→` 连逛 + 深浅色 + 多视口 iframe + 复制 Prompt + 加入配方）、100 张术语卡「完整示例页」入口与 `term-pages/index.ts` 自动发现
+  - `TASK-011B`（Claude Code `b37b5c4`）：第 1 类「视觉风格」11 页 + 第 7 类「布局」11 页（22 页）
+  - `TASK-011C`（Codex `97bd7c0`）：第 2 类「光影与纹理」13 页 + 第 6 类「字体排印」10 页（23 页）
+  - `TASK-012A`（Claude Code `6e32540`）：第 3 类「动画」13 页 + 第 5 类「滚动」10 页（23 页）
+  - `TASK-012B`（Codex `b8f2d97`）：第 4 类「鼠标交互」10 页 + 第 9 类「AI 原生 UX」8 页（18 页）
+  - `TASK-012C`（Claude Code `99f04ae`）：第 8 类「UX 模式」14 页（收官达成 **100/100**）
+- **Smoke Test Result**:
+  - `ls -1 showroom/src/term-pages/*.tsx | wc -l`: **100**（9 大类 100 项 1:1 全覆盖）
+  - `node scripts/verify-invariants.mjs`（全部 100 套展厅页 + `index.ts` + `TermShowcaseView.tsx`）：**PASS（0 errors, 0 warnings, files=102）**
+  - `npm --prefix showroom run typecheck`: 0 errors
+  - `npm --prefix showroom test`: **272/272 PASS**（12 suites）
+  - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0 in 440ms（全部独立懒加载分包）
+  - `npm test`: **54/54 PASS** + `agent-dev-kit` visual gate **6/6 PASS** → 全库 **332/332 PASS**
