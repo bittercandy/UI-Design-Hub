@@ -9,5 +9,5 @@
 - [ ] [M2+] 手机端盲选改为卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分）
 - [ ] [M2+] 导出抽屉增加“全部”打包下载（zip），以及 `1–4` 键聚焦对应旋钮
 - [ ] [M3] 补齐 `mobile` 与 `datawall` 其余 2 套业务样板页
-- [ ] [M3] 落地 Google Drive 冷层 `manifest.json` + `rclone copyto --immutable` 同步与 `agent-dev-kit/scripts/finish_batch.py` 门禁挂载
+- [x] [M3] 落地 Google Drive 冷层 `manifest.json` + `rclone copyto --immutable` 同步与 `agent-dev-kit/scripts/finish_batch.py` 门禁挂载
 - [ ] [M3] 按 Codex 合规边界批量收编 `awesome-design-md` / `ui-ux-pro-max-skill` / `tweakcn` 扩充预设池

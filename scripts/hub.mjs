@@ -290,9 +290,14 @@ function save(dir, files) {
   for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), data)
 }
 
-function main([command, ...args]) {
+async function main([command, ...args]) {
+  if (command === 'assets') {
+    const { runCli } = await import('./assets.mjs')
+    process.exitCode = await runCli(args)
+    return
+  }
   const commands = { combos: ['valid', 'json', 'mode'], build: [], export: ['preset', ...axes, 'mode', 'to'] }
-  check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export')
+  check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export|assets')
   const options = Object.fromEntries(commands[command].map(k => [k, {
     type: ['json', 'valid'].includes(k) ? 'boolean' : 'string'
   }]))
@@ -313,10 +318,8 @@ function main([command, ...args]) {
 }
 
 if (import.meta.main) {
-  try {
-    main(process.argv.slice(2))
-  } catch (error) {
+  main(process.argv.slice(2)).catch(error => {
     console.error('hub: ' + error.message)
-    process.exitCode = 2
-  }
+    process.exitCode = error.exitCode || 2
+  })
 }

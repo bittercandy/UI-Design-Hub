@@ -55,3 +55,18 @@
 - **Smoke Test Result**:
   - `python3 -m unittest -v agent-dev-kit/tests/test_finish_batch_visual_gate.py`: **6/6 PASS**（无锁跳过 / 有锁干净放行 / 裸色阻断且无视 `--skip-tests` / 删锁逃逸拦截 / `warn` 旁路 / 缺校验器硬失败）
   - `npm test` (M0): **50/50 PASS**
+
+## TASK-008：Google Drive 冷层 `manifest.json` 契约 + `rclone` 同步与离线故障注入测试
+- **Status**: `VERIFIED`
+- **Owner**: PM (`Gemini 4 Neon`)
+- **Changed Files**:
+  - `schemas/manifest.v1.schema.json`（JSON Schema Draft 2020-12 v1 契约）
+  - `manifest.json`（仓库根初始 v1 冷层清单）
+  - `scripts/assets.mjs`（零依赖 Node 24 ESM：`doctor`/`plan`/`pull`/`publish`/`gc`，含跨平台缓存路径、并发锁、流式 SHA-256 验算、`--immutable` 发布回读与 Drive 重名阻断）
+  - `scripts/hub.mjs`、`package.json`（挂载 `hub.mjs assets` 子命令与 `npm run assets`）
+  - `tests/assets.test.mjs`（本地 mock `rclone` 端到端故障注入集成测试）
+- **Smoke Test Result**:
+  - `npm test`: **54/54 PASS**（含 4 项冷层协议与 10 步端到端故障注入用例，中文空格路径通过）
+  - `npm --prefix showroom test`: **83/83 PASS**
+  - `python3 -m unittest -v agent-dev-kit/tests/test_finish_batch_visual_gate.py`: **6/6 PASS**
+  - 全库合计 **143/143 PASS**
