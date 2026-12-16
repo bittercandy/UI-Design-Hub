@@ -19,10 +19,19 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+VISUAL_LOCK_CANDIDATES = (
+    "design/hub-lock.json",
+    "hub-lock.json",
+    "design/ui-kit.lock.json",
+)
+VISUAL_FULL_SCAN_PREFIXES = ("design/", "registry/")
+VISUAL_FULL_SCAN_BASENAMES = ("hub-lock.json", "ui-kit.lock.json", "tokens.css", "theme.css")
 
 TASK_HEADER_RE = re.compile(r"^### \[(TASK-[A-Za-z0-9_-]+)\]\s*(.+?)\s*$", re.MULTILINE)
 STATUS_RE = re.compile(r"^(-\s*\*\*Status:\*\*\s*)(.+?)\s*$", re.MULTILINE)
@@ -295,8 +304,174 @@ def run_tests(cmds: list[tuple[list[str], Path]], ready_ids: list[str]) -> bool:
     return True
 
 
+def has_visual_lock(repo_root: Path) -> bool:
+    """Return True if a Hub visual lock exists in working tree OR in HEAD (prevents deletion bypass)."""
+    for cand in VISUAL_LOCK_CANDIDATES:
+        if (repo_root / cand).is_file():
+            return True
+    if (repo_root / ".git").exists():
+        for cand in VISUAL_LOCK_CANDIDATES:
+            proc = git_run(["cat-file", "-e", f"HEAD:{cand}"], repo_root, check=False)
+            if proc.returncode == 0:
+                return True
+    return False
+
+
+def find_node_binary() -> str | None:
+    found = shutil.which("node")
+    if found:
+        return found
+    for cand in ("/opt/homebrew/bin/node", "/usr/local/bin/node"):
+        if Path(cand).is_file() and os.access(cand, os.X_OK):
+            return cand
+    return None
+
+
+def find_visual_verifier(repo_root: Path, explicit: str | None = None) -> Path | None:
+    if explicit:
+        p = Path(explicit).expanduser()
+        return p if p.is_file() else None
+    env_path = os.environ.get("UI_DESIGN_HUB_VERIFIER")
+    if env_path:
+        p = Path(env_path).expanduser()
+        return p if p.is_file() else None
+    candidates = [
+        repo_root / "scripts" / "verify-invariants.mjs",
+        repo_root.parent / "UI-Design-Hub" / "scripts" / "verify-invariants.mjs",
+        Path.home() / "Projects" / "UI-Design-Hub" / "scripts" / "verify-invariants.mjs",
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return None
+
+
+def needs_full_visual_scan(cards: list[TaskCard]) -> bool:
+    for card in cards:
+        for rel in card.changed_files:
+            norm = rel.replace("\\", "/").lstrip("./")
+            if norm.startswith(VISUAL_FULL_SCAN_PREFIXES):
+                return True
+            if Path(norm).name in VISUAL_FULL_SCAN_BASENAMES:
+                return True
+    return False
+
+
+def run_visual_gate(
+    repo_root: Path,
+    cards: list[TaskCard],
+    mode: str,
+    explicit_verifier: str | None = None,
+) -> tuple[bool, list[str]]:
+    """Run UI Design Hub verify-invariants.mjs gate when repo has a visual lock.
+
+    Returns (passed, diagnostic_lines). In 'warn' mode, failures are reported as warnings and return True.
+    """
+    if not has_visual_lock(repo_root):
+        return True, []
+
+    if mode == "off":
+        print("Warning: UI Design Hub visual gate bypassed (--visual-gate-mode=off).", file=sys.stderr)
+        return True, []
+
+    node_bin = find_node_binary()
+    if not node_bin:
+        msg = "UI Design Hub visual gate enabled, but `node` executable was not found in PATH."
+        if mode == "warn":
+            print(f"Warning: {msg}", file=sys.stderr)
+            return True, [msg]
+        return False, [msg]
+
+    verifier = find_visual_verifier(repo_root, explicit_verifier)
+    if not verifier:
+        msg = (
+            "UI Design Hub visual gate enabled (lock file detected), but verify-invariants.mjs was not found. "
+            "Set UI_DESIGN_HUB_VERIFIER or pass --visual-verifier."
+        )
+        if mode == "warn":
+            print(f"Warning: {msg}", file=sys.stderr)
+            return True, [msg]
+        return False, [msg]
+
+    full_scan = needs_full_visual_scan(cards)
+    cmd = [node_bin, str(verifier), "--target", str(repo_root), "--json"]
+    stdin_payload: str | None = None
+    if not full_scan:
+        cmd.extend(["--files-from", "-"])
+        grouped = {
+            card.task_id: {
+                "changed_files": card.changed_files,
+                "adjacent_files": card.adjacent_files,
+            }
+            for card in cards
+        }
+        stdin_payload = json.dumps(grouped, ensure_ascii=False)
+
+    scope_label = "full-repo" if full_scan else f"{sum(len(c.changed_files) for c in cards)} changed file(s)"
+    print(f"Running visual invariant gate ({scope_label}, mode={mode}): {verifier.name}")
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=repo_root,
+            input=stdin_payload,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except subprocess.TimeoutExpired:
+        msg = "UI Design Hub visual gate timed out after 60s."
+        return (True, [msg]) if mode == "warn" else (False, [msg])
+
+    data: dict | None = None
+    try:
+        data = json.loads(proc.stdout) if proc.stdout.strip() else None
+    except json.JSONDecodeError:
+        data = None
+
+    if proc.returncode == 0 and isinstance(data, dict) and data.get("ok") is True:
+        summary = data.get("summary", {})
+        print(
+            f"Visual invariant gate PASS (files={summary.get('filesScanned', 0)}, "
+            f"warnings={summary.get('warnings', 0)}, uncovered={summary.get('uncovered', 0)})."
+        )
+        return True, []
+
+    diags: list[str] = []
+    if isinstance(data, dict):
+        if data.get("error"):
+            diags.append(f"Verifier error (exit {proc.returncode}): {data['error']}")
+        violations = data.get("violations") or []
+        summary = data.get("summary") or {}
+        if violations:
+            diags.append(
+                f"Visual invariant violations: {summary.get('errors', len(violations))} error(s) "
+                f"(exit {proc.returncode}, tasks: {', '.join(c.task_id for c in cards)})"
+            )
+            for v in violations[:20]:
+                sug = f" -> {v.get('suggestion')}" if v.get("suggestion") else ""
+                diags.append(
+                    f"  [{v.get('rule')}] {v.get('path')}:{v.get('line')}:{v.get('column')} "
+                    f"{v.get('message')}{sug}"
+                )
+            if len(violations) > 20:
+                diags.append(f"  ... and {len(violations) - 20} more violation(s)")
+        elif not diags:
+            diags.append(f"Visual invariant gate failed with exit {proc.returncode} (no violation list returned).")
+    else:
+        raw_err = (proc.stderr or proc.stdout).strip().splitlines()
+        snippet = " | ".join(raw_err[-5:]) if raw_err else "empty output"
+        diags.append(f"Visual invariant gate returned unparseable output (exit {proc.returncode}): {snippet}")
+
+    if mode == "warn":
+        print("\n--- VISUAL GATE WARNING (bypassed in warn mode) ---", file=sys.stderr)
+        for line in diags:
+            print(f"  ! {line}", file=sys.stderr)
+        return True, diags
+    return False, diags
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Verify READY_TO_COMMIT tasks and commit them cleanly (v2.0).")
+    parser = argparse.ArgumentParser(description="Verify READY_TO_COMMIT tasks and commit them cleanly (v2.1).")
     parser.add_argument("--repo", default=".", help="Path inside target repository (default: cwd)")
     parser.add_argument("--dry-run", action="store_true", help="Inspect cards, guardrails, and commands without committing")
     parser.add_argument("--skip-tests", action="store_true", help="Skip running host test suite")
@@ -304,6 +479,17 @@ def main(argv: list[str] | None = None) -> int:
         "--allow-adjacent-overflow",
         action="store_true",
         help="Bypass the 2-file / 25-line [ADJACENT_PATCH] guardrail (only with explicit user approval)",
+    )
+    parser.add_argument(
+        "--visual-gate-mode",
+        choices=("enforce", "warn", "off"),
+        default="enforce",
+        help="UI Design Hub invariant gate mode when hub-lock.json is present (default: enforce)",
+    )
+    parser.add_argument(
+        "--visual-verifier",
+        default=None,
+        help="Explicit path to UI-Design-Hub scripts/verify-invariants.mjs",
     )
     args = parser.parse_args(argv)
 
@@ -324,6 +510,23 @@ def main(argv: list[str] | None = None) -> int:
         print("\n--- GUARDRAIL BLOCKED ---", file=sys.stderr)
         for err in guardrail_errors:
             print(f"  ✗ {err}", file=sys.stderr)
+        return 2
+
+    visual_ok, visual_diags = run_visual_gate(
+        repo_root,
+        cards,
+        mode=args.visual_gate_mode,
+        explicit_verifier=args.visual_verifier,
+    )
+    if not visual_ok:
+        print("\n--- VISUAL GATE BLOCKED ---", file=sys.stderr)
+        for line in visual_diags:
+            print(f"  ✗ {line}", file=sys.stderr)
+        print(
+            f"\nAborted: UI Design Hub visual invariant gate blocked READY_TO_COMMIT tasks: "
+            f"{', '.join(ready_ids)}. Git history untouched.",
+            file=sys.stderr,
+        )
         return 2
 
     py = pick_python(repo_root)
