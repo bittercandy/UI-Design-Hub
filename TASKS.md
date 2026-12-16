@@ -43,3 +43,15 @@
   - `npm --prefix showroom test`: **83/83 PASS** (6 suites; `living.test.ts` 32 tests incl. layout-stability & infinite-animation CSS lint)
   - `npm run build:pages`: exit 0 in 363ms
   - `npm test` (M0): **50/50 PASS** → 全库 **133/133 PASS**
+
+## TASK-007：Cloudflare Workers 生产配置锁定 + `finish_batch.py` 防漂移门禁挂载
+- **Status**: `VERIFIED`
+- **Owner**: PM (`Gemini 4 Neon`)
+- **Commit**: `6cf4052`
+- **Changed Files**:
+  - `wrangler.jsonc`（`workers_dev: false` / `preview_urls: false` / SPA `single-page-application`）
+  - `scripts/finish_batch.py`（同步自 `agent-dev-kit/scripts/finish_batch.py` v2.1，新增 UI Design Hub 防漂移门禁）
+  - `agent-dev-kit/tests/test_finish_batch_visual_gate.py`（6/6 unittest PASS）
+- **Smoke Test Result**:
+  - `python3 -m unittest -v agent-dev-kit/tests/test_finish_batch_visual_gate.py`: **6/6 PASS**（无锁跳过 / 有锁干净放行 / 裸色阻断且无视 `--skip-tests` / 删锁逃逸拦截 / `warn` 旁路 / 缺校验器硬失败）
+  - `npm test` (M0): **50/50 PASS**
