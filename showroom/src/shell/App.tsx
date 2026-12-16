@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, Columns2, Dices, Eye, FileDown, Moon, Shuffle, SlidersHorizontal, Sun, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, Columns2, Dices, Eye, FileDown, FlaskConical, Moon, Shuffle, SlidersHorizontal, Sun, X } from 'lucide-react'
 import { catalog, isCustom, lookTitle } from '../lib/catalog'
 import { ruleText } from '../lib/rules'
 import { PAGE_LABEL, PAGES, type AppState } from '../lib/url'
 import type { BlindSession } from '../lib/blind'
 import { cn } from '../lib/cn'
+import { normalizeRecipe, RECIPE_KEY } from '../craft/recipe'
 import { Blind } from './Blind'
 import { Compare } from './Compare'
 import { ExportDrawer } from './ExportDrawer'
@@ -14,6 +15,9 @@ import { SelfCheck } from './SelfCheck'
 import { PresetStrip, TopBar } from './TopBar'
 import { Segmented } from './controls'
 import { BLIND_KEY, DRAFTS_KEY, modesOf, useAppState, useIsMobile, useStored, type Actions, type Draft } from './state'
+
+// 实验室（100 个 Demo）按需加载，不拖慢画廊首屏
+const CraftLab = lazy(() => import('../craft/CraftLab'))
 
 function useShortcuts(actions: Actions) {
   useEffect(() => {
@@ -25,7 +29,8 @@ function useShortcuts(actions: Actions) {
       const map: Record<string, () => void> = {
         ArrowLeft: () => actions.stepPreset(-1), ArrowRight: () => actions.stepPreset(1),
         d: actions.toggleMode, v: actions.cycleViewport, r: actions.random,
-        b: () => actions.toggleView('blind'), c: () => actions.toggleView('compare'), e: () => actions.toggleView('export')
+        b: () => actions.toggleView('blind'), c: () => actions.toggleView('compare'), e: () => actions.toggleView('export'),
+        l: () => actions.toggleView('craft')
       }
       if (map[k]) { e.preventDefault(); map[k]() }
     }
@@ -71,9 +76,15 @@ export default function App() {
   const [applied, setApplied] = useState<number | null>(null)
   const [blind, setBlind] = useStored<BlindSession | null>(BLIND_KEY, null)
   const { drafts, save, remove } = useDrafts(state.look, state.mode)
+  const [storedRecipe, setStoredRecipe] = useStored<string[]>(RECIPE_KEY, [])
+  const recipe = useMemo(() => normalizeRecipe(storedRecipe), [storedRecipe])
+  const setRecipe = useCallback((fn: (r: string[]) => string[]) => setStoredRecipe(r => fn(normalizeRecipe(r))), [setStoredRecipe])
+  // 在实验室里打开导出：抽屉叠加在实验室上，关闭后留在实验室
+  const [labExport, setLabExport] = useState(false)
   useShortcuts(actions)
   const modes = modesOf(state)
-  const closeExport = useCallback(() => actions.patch({ view: 'browse' }), [actions])
+  const closeExport = useCallback(() => { if (labExport) setLabExport(false); else actions.patch({ view: 'browse' }) }, [actions, labExport])
+  useEffect(() => { if (state.view !== 'craft') setLabExport(false) }, [state.view])
   const onApplied = useCallback((ms: number) => setApplied(ms), [])
 
   const selfCheck = (
@@ -84,13 +95,19 @@ export default function App() {
   const knobs = (compact?: boolean) => (
     <Knobs dims={state.look.dims} modes={modes} onChange={actions.setDim} preview={state.split ? 'light' : state.mode} compact={compact} />
   )
-  const main = state.view === 'compare'
+  const lab = (
+    <Suspense fallback={<p className="m-auto text-sm text-muted-foreground">正在加载实验室…</p>}>
+      <CraftLab look={state.look} mode={state.split ? 'light' : state.mode} recipe={recipe} setRecipe={setRecipe}
+        onExport={() => setLabExport(true)} mobile={mobile} />
+    </Suspense>
+  )
+  const main = state.view === 'craft' ? lab : state.view === 'compare'
     ? <Compare state={state} actions={actions} mobile={mobile} />
     : state.view === 'blind'
       ? <Blind state={state} actions={actions} session={blind} setSession={setBlind} mobile={mobile} />
       : <Canvas state={state} onApplied={onApplied} mobile={mobile} />
-  const exporting = state.view === 'export' && (
-    <ExportDrawer look={state.look} mode={state.split ? 'light' : state.mode}
+  const exporting = (state.view === 'export' || (state.view === 'craft' && labExport)) && (
+    <ExportDrawer look={state.look} mode={state.split ? 'light' : state.mode} recipe={recipe}
       invalid={violation ? ruleText(violation.rule) : undefined} onClose={closeExport} />
   )
 
@@ -101,13 +118,13 @@ export default function App() {
       <TopBar state={state} actions={actions} panelOpen={panel} onTogglePanel={() => setPanel(p => !p)} />
       <PresetStrip state={state} actions={actions} />
       <div className="flex min-h-0 flex-1">
-        {panel && (state.view === 'browse' || state.view === 'export') && (
+        {panel && (state.view === 'browse' || state.view === 'export' || state.view === 'craft') && (
           <aside aria-label="四维旋钮" className="flex w-80 shrink-0 flex-col overflow-y-auto border-r border-border bg-background">
             <div className="flex flex-col gap-5 p-4">
               {knobs()}
               <div className="border-t border-border pt-4">{selfCheck}</div>
               <p className="text-xs leading-5 text-muted-foreground">
-                快捷键：← → 切预设 · D 深浅色 · V 视口 · R 随机 · C 对比 · B 盲选 · E 导出
+                快捷键：← → 切预设 · D 深浅色 · V 视口 · R 随机 · C 对比 · B 盲选 · E 导出 · L 实验室
               </p>
             </div>
           </aside>
@@ -127,7 +144,8 @@ function MobileShell({ state, actions, main, exporting, sheet, setSheet, knobs, 
   const preset = catalog.presets.find(p => p.id === state.look.base)!
   const views = [
     { id: 'browse', label: '浏览', icon: Eye }, { id: 'compare', label: '对比', icon: Columns2 },
-    { id: 'blind', label: '盲选', icon: Shuffle }, { id: 'export', label: '导出', icon: FileDown }
+    { id: 'blind', label: '盲选', icon: Shuffle }, { id: 'craft', label: '实验室', icon: FlaskConical },
+    { id: 'export', label: '导出', icon: FileDown }
   ] as const
   return (
     <div className="flex h-full flex-col">
@@ -155,17 +173,19 @@ function MobileShell({ state, actions, main, exporting, sheet, setSheet, knobs, 
       </header>
       <div className="flex shrink-0 items-center gap-2 border-b border-border bg-background px-2 py-1.5">
         <label className="sr-only" htmlFor="m-page">样板页</label>
-        <select id="m-page" value={state.page} onChange={e => actions.patch({ page: e.target.value as AppState['page'] })}
-          className="h-11 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm">
-          {PAGES.map(p => <option key={p} value={p}>{PAGE_LABEL[p]}</option>)}
-        </select>
+        {state.view === 'craft'
+          ? <p className="min-w-0 flex-1 truncate px-1 text-sm text-muted-foreground">实验室随当前风格实时换肤</p>
+          : <select id="m-page" value={state.page} onChange={e => actions.patch({ page: e.target.value as AppState['page'] })}
+              className="h-11 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm">
+              {PAGES.map(p => <option key={p} value={p}>{PAGE_LABEL[p]}</option>)}
+            </select>}
         <button type="button" onClick={actions.random} aria-label="随机合法组合" className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-border"><Dices className="size-5" /></button>
         <button type="button" onClick={() => setSheet(true)} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground">
           <SlidersHorizontal className="size-4" />调风格
         </button>
       </div>
       <main className="shell-canvas flex min-h-0 flex-1 flex-col">{main}</main>
-      <nav aria-label="模式" className="grid shrink-0 grid-cols-4 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="模式" className="grid shrink-0 grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
         {views.map(v => (
           <button key={v.id} type="button" aria-pressed={state.view === v.id} onClick={() => { if (state.view !== v.id) { if (v.id === 'browse') actions.patch({ view: 'browse' }); else actions.toggleView(v.id) } }}
             className={cn('flex h-14 flex-col items-center justify-center gap-0.5 text-xs', state.view === v.id ? 'text-primary' : 'text-muted-foreground')}>

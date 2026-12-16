@@ -1,0 +1,43 @@
+/* Craft Lab · 动画 Motion 专用样式：类名与 keyframes 一律 c3- 前缀，不写全局选择器 */
+
+/* clip-path 揭示：注册自定义属性后半径/擦除量才能被 transition 插值 */
+@property --c3-r { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --c3-w { syntax: '<length-percentage>'; inherits: false; initial-value: 100%; }
+
+.c3-spot {
+  clip-path: circle(var(--c3-r) at var(--c3-x, 50%) var(--c3-y, 50%));
+  transition: --c3-r 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.c3-wipe {
+  clip-path: inset(0 var(--c3-w) 0 0);
+  transition: --c3-w 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 冲击帧：v=0 深底亮线（反色），v=1 亮底深线，v=s 减少动效时的低对比定格 */
+.c3-impact { background-color: var(--foreground); --c3-ray: var(--background); }
+.c3-impact[data-v="1"] { background-color: var(--background); --c3-ray: var(--foreground); }
+.c3-impact[data-v="s"] {
+  background-color: color-mix(in oklch, var(--foreground) 10%, var(--background));
+  --c3-ray: color-mix(in oklch, var(--foreground) 28%, transparent);
+}
+.c3-impact-rays {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-conic-gradient(from 0deg at var(--c3-x, 50%) var(--c3-y, 50%),
+    var(--c3-ray) 0deg 2.5deg, transparent 2.5deg 11deg);
+  -webkit-mask-image: radial-gradient(circle at var(--c3-x, 50%) var(--c3-y, 50%), transparent 0 12%, var(--foreground) 60%);
+  mask-image: radial-gradient(circle at var(--c3-x, 50%) var(--c3-y, 50%), transparent 0 12%, var(--foreground) 60%);
+}
+.c3-impact-ink { background-color: var(--c3-ray); }
+
+/* 详情内容入场 */
+.c3-rise { animation: c3-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes c3-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c3-spot, .c3-wipe { transition: none; }
+  .c3-rise { animation: none; }
+}

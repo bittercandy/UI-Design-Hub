@@ -1,0 +1,22 @@
+/*
+ * 开源拉丁 Web 字体（@fontsource，SIL OFL）。只引 latin 子集 + 实际用到的字重，
+ * font-display: swap，未命中的字族不会被下载；中文继续走系统字体栈（PingFang / YaHei / Noto），不打包 CJK 字库。
+ * 字族名与 tokens/typography 中的 --typo-* 字体栈一一对应：
+ *   neutral-sans / mono-tech / display-grotesk 正文 → Inter
+ *   humanist → IBM Plex Sans · serif-reading → Source Serif 4
+ *   mono-tech 标题与全部等宽 → JetBrains Mono · display-grotesk 标题与数字 → Space Grotesk
+ */
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/source-serif-4/latin-400.css";
+@import "@fontsource/source-serif-4/latin-400-italic.css";
+@import "@fontsource/source-serif-4/latin-700.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
+@import "@fontsource/space-grotesk/latin-500.css";
+@import "@fontsource/space-grotesk/latin-700.css";

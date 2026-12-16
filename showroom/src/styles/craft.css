@@ -1,0 +1,86 @@
+/*
+ * Craft Lab（实验室）与 Bento 样板页的共享样式：只读主题运行时变量，不写任何色值字面量。
+ * 透明度一律用 color-mix 派生；高光仅用 white 的 color-mix 透明度。
+ */
+
+/* ---------- Craft Lab：局部主题作用域（壳层固定 graphite，实验室区域随所选四维 + 深浅色换肤） ---------- */
+@layer components {
+  .craft-scope {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--typo-body);
+    font-size: var(--density-text-base);
+    line-height: var(--density-leading);
+    font-weight: var(--typo-weight-body);
+  }
+  .craft-card {
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border: max(var(--surface-border-width), 1px) solid var(--sr-edge);
+    border-radius: var(--radius);
+    box-shadow: var(--surface-shadow-sm);
+  }
+  [data-surface="brutal"] .craft-card { border-color: var(--foreground); }
+  .craft-stage {
+    background-color: var(--background);
+    border: 1px solid color-mix(in oklch, var(--foreground) 8%, transparent);
+    border-radius: calc(var(--radius) * 0.75);
+    isolation: isolate;
+  }
+  .craft-stage-skeleton {
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklch, var(--foreground) 5%, transparent) 50%, transparent 70%);
+    background-size: 200% 100%;
+  }
+  .craft-sheet { box-shadow: 0px -8px 32px 0px var(--shade-ink); }
+}
+
+/* ---------- Bento 样板页（bn- 前缀） ---------- */
+@property --bn-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+@layer components {
+  /* 点阵底纹：中心向外渐隐，避免满屏噪点 */
+  .bn-dots { position: relative; }
+  .bn-dots::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background-image: radial-gradient(color-mix(in oklch, var(--foreground) 13%, transparent) 1px, transparent 1.3px);
+    background-size: 18px 18px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 30%, transparent 85%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 30%, transparent 85%);
+  }
+  .bn-dots > * { position: relative; z-index: 1; }
+  .bn-dots > header.sticky { position: sticky; z-index: 20; }
+
+  /* 镜面顶边高光：顶部 1px 渐隐亮线（深色下明显，浅色下极淡） */
+  .bn-tile::after {
+    content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in oklch, white 55%, transparent), transparent);
+    opacity: 0.35;
+  }
+  .dark .bn-tile::after { opacity: 0.9; }
+
+  /* 聚光灯：指针位置的径向光斑，只在悬停时显现 */
+  .bn-spot::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 0;
+    background: radial-gradient(260px circle at var(--bn-mx, 50%) var(--bn-my, 50%), color-mix(in oklch, var(--primary) 16%, transparent), transparent 70%);
+    transition: opacity var(--base-duration-enter) var(--base-ease-out);
+  }
+  .bn-spot:hover::before { opacity: 1; }
+  .bn-spot > * { position: relative; z-index: 1; }
+
+  /* 边框流光：conic-gradient 沿边框旋转，mask 只保留 1.5px 边框环 */
+  .bn-beam::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
+    background: conic-gradient(from var(--bn-angle), transparent 0 68%, color-mix(in oklch, var(--primary) 90%, transparent) 80%, var(--chart-3) 88%, transparent 96%);
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+    animation: bn-spin 5s linear infinite;
+  }
+  .bn-palette { animation: bn-pop var(--base-duration-enter) var(--base-ease-out); }
+}
+@keyframes bn-spin { to { --bn-angle: 360deg; } }
+@keyframes bn-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .bn-beam::before { animation: none; --bn-angle: 220deg; }
+  .bn-palette { animation: none; }
+}

@@ -1,9 +1,9 @@
 import { AXES, catalog, findPreset, lookOf, option, sameDims, type Catalog, type Dims, type Look, type Mode } from './catalog'
 import { nearestPreset } from './distance'
 
-export const VIEWS = ['browse', 'compare', 'blind', 'export'] as const
+export const VIEWS = ['browse', 'compare', 'blind', 'export', 'craft'] as const
 export type View = (typeof VIEWS)[number]
-export const PAGES = ['dashboard', 'states', 'form', 'reading'] as const
+export const PAGES = ['dashboard', 'states', 'form', 'reading', 'bento'] as const
 export type Page = (typeof PAGES)[number]
 export const VIEWPORTS = [1440, 768, 390] as const
 export type Viewport = (typeof VIEWPORTS)[number]
@@ -13,7 +13,8 @@ export const PAGE_LABEL: Record<Page, string> = {
   dashboard: '工作台',
   states: '状态墙',
   form: '表单',
-  reading: '长文'
+  reading: '长文',
+  bento: 'Bento 展示台'
 }
 
 export interface AppState {
