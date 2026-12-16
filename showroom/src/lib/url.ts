@@ -1,7 +1,7 @@
 import { AXES, catalog, findPreset, lookOf, option, sameDims, type Catalog, type Dims, type Look, type Mode } from './catalog'
 import { nearestPreset } from './distance'
 
-export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft'] as const
+export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature'] as const
 export type View = (typeof VIEWS)[number]
 export const PAGES = ['dashboard', 'states', 'form', 'reading', 'bento', 'mobile', 'datawall'] as const
 export type Page = (typeof PAGES)[number]
@@ -104,9 +104,9 @@ export function decodeState(search: string, cat: Catalog = catalog): AppState {
     .filter((l): l is Look => !!l)
   const cells = [...decoded, ...defaultCells(4, preset.id, cat).slice(decoded.length)].slice(0, 4)
   return {
-    look: { base: preset.id, dims },
+    look: view === 'signature' ? lookOf(preset) : { base: preset.id, dims },
     mode: oneOf(['light', 'dark'] as const, q.get('mode')) ?? preset.defaultMode,
-    split: q.get('split') === '1',
+    split: view !== 'signature' && q.get('split') === '1',
     page: oneOf(PAGES, q.get('page')) ?? base.page,
     vp: oneOf(VIEWPORTS, q.get('vp')) ?? base.vp,
     view,

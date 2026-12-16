@@ -6,6 +6,17 @@ import { dimDiff, distinctness, nearestPreset } from '../src/lib/distance'
 const preset = (id: string) => catalog.presets.find(p => p.id === id)!
 
 describe('URL 状态编解码', () => {
+  it('15 套专属风格页保留预设、默认模式与深浅切换', () => {
+    for (const p of catalog.presets) {
+      const query = 'preset=' + p.id + '&view=signature'
+      const state = decodeState('?' + query)
+      expect(state).toMatchObject({ look: lookOf(p), view: 'signature', mode: p.defaultMode })
+      expect(encodeState(state)).toBe(query)
+      const mode = p.defaultMode === 'dark' ? 'light' : 'dark'
+      expect(decodeState(encodeState({ ...state, mode })).mode).toBe(mode)
+    }
+  })
+
   it('纯预设只写 preset，默认值不入 URL', () => {
     const s: AppState = { ...defaultState(), look: lookOf(preset('READ-04')), mode: 'light' }
     expect(encodeState(s)).toBe('preset=READ-04')

@@ -1,3 +1,7 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { signatures } from '../src/signatures'
+import { SignaturePage } from '../src/shell/SignatureView'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -322,5 +326,24 @@ describe('防跳：living.css 无限动画不改变文档流（TASK-006）', () 
   it('悬停可预览的整页特效不改变卡片边框宽度（粗野主义用内描边加粗）', () => {
     const brutal = css.match(/\[data-fx-brutal\] \.lv-card \{([^}]*)\}/)![1]
     expect(brutal).not.toMatch(/border:\s*[\d.]+px/)
+  })
+})
+
+describe('专属样板注册表', () => {
+  it('覆盖 15 套预设，缺页时仍能渲染当前主题', () => {
+    expect(signatures.size).toBe(15)
+    for (const p of catalog.presets) {
+      expect(signatures.has(p.id)).toBe(true)
+      const state = decodeState('preset=' + p.id + '&view=signature&mode=dark')
+      const html = renderToStaticMarkup(createElement(SignaturePage, { state }))
+      expect(html).toContain('class="dark ')
+      for (const [axis, value] of Object.entries(p.dims)) {
+        expect(html).toContain(`data-${axis === 'typography' ? 'typo' : axis}="${value}"`)
+      }
+      if (!signatures.get(p.id)) {
+        expect(html).toContain(p.id)
+        expect(html).toContain('专属样板尚未上线')
+      }
+    }
   })
 })

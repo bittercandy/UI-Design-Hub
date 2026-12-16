@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { ChevronLeft, ChevronRight, Columns2, Dices, FileDown, FlaskConical, House, Monitor, Moon, Shuffle, SlidersHorizontal, Sun, X } from 'lucide-react'
 import { catalog, isCustom, lookTitle } from '../lib/catalog'
 import { ruleText } from '../lib/rules'
+import { SignaturePage, SignatureView } from './SignatureView'
 import { PAGE_LABEL, PAGES, type AppState } from '../lib/url'
 import type { BlindSession } from '../lib/blind'
 import { cn } from '../lib/cn'
@@ -20,8 +21,9 @@ import { BLIND_KEY, DRAFTS_KEY, modesOf, useAppState, useIsMobile, useStored, ty
 // 实验室（100 个 Demo）按需加载，不拖慢画廊首屏
 const CraftLab = lazy(() => import('../craft/CraftLab'))
 
-function useShortcuts(actions: Actions, onHomeExport?: () => void) {
+function useShortcuts(actions: Actions | null, onHomeExport?: () => void) {
   useEffect(() => {
+    if (!actions) return
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
       if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
@@ -86,7 +88,7 @@ export default function App() {
   const [homeExport, setHomeExport] = useState(false)
   const home = state.view === 'browse'
   const openHomeExport = useCallback(() => setHomeExport(true), [])
-  useShortcuts(actions, home ? openHomeExport : undefined)
+  useShortcuts(state.view === 'signature' ? null : actions, home ? openHomeExport : undefined)
   useEffect(() => { if (!home) setHomeExport(false) }, [home])
   const modes = modesOf(state)
   const closeExport = useCallback(() => { if (labExport) setLabExport(false); else actions.patch({ view: 'browse' }) }, [actions, labExport])
@@ -117,6 +119,12 @@ export default function App() {
       invalid={violation ? ruleText(violation.rule) : undefined} onClose={closeExport} />
   )
 
+  if (state.view === 'signature') {
+    if (window.self !== window.top && new URLSearchParams(location.search).get('signatureFrame') === '1') {
+      return <SignaturePage state={state} />
+    }
+    return <SignatureView state={state} actions={actions} />
+  }
   if (home) {
     return <Home state={state} actions={actions} recipe={recipe} setRecipe={setRecipe} violation={violation} mobile={mobile}
       exportOpen={homeExport} setExportOpen={setHomeExport} />
