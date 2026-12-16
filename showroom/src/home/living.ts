@@ -36,14 +36,20 @@ export interface PageFx {
   slot: Slot
   /** 作用层（徽标与说明用） */
   layer: '背景层' | '材质层' | '光标层' | '标题层' | '布局层' | '动效层' | '导航层'
+  /**
+   * 会改变文档流几何（网格列数、区块高度、首屏结构）的布局类特效：禁止悬停预览，只能点击锁定生效。
+   * 悬停改高度 → 指针移出 → 复原 → 指针移入 会形成无限震荡（“仰卧起坐”）。
+   */
+  layoutShift?: true
 }
 
-const fx = (attr: string, slot: Slot, layer: PageFx['layer']): PageFx => ({ attr, slot, layer })
+const fx = (attr: string, slot: Slot, layer: PageFx['layer'], layoutShift = false): PageFx =>
+  (layoutShift ? { attr, slot, layer, layoutShift: true } : { attr, slot, layer })
 
-/** 整页变身类：悬停 120ms 临时套用到整页，点击锁定叠加进配方 */
+/** 整页变身类：悬停 120ms 临时套用到整页（布局类除外，仅点击生效），点击锁定叠加进配方 */
 export const PAGE_FX: Readonly<Record<string, PageFx>> = {
   // 1 视觉风格
-  'bento-grid': fx('bento', 'preset-layout', '布局层'),
+  'bento-grid': fx('bento', 'preset-layout', '布局层', true),
   glassmorphism: fx('glass', 'material', '材质层'),
   neumorphism: fx('neu', 'material', '材质层'),
   claymorphism: fx('clay', 'material', '材质层'),
@@ -104,13 +110,13 @@ export const PAGE_FX: Readonly<Record<string, PageFx>> = {
   'variable-font': fx('variable-font', 'title', '标题层'),
   'text-stroke': fx('text-stroke', 'title', '标题层'),
   glitch: fx('glitch', 'title', '标题层'),
-  marquee: fx('marquee', 'marquee', '布局层'),
+  marquee: fx('marquee', 'marquee', '布局层', true),
   'count-up': fx('count-up', 'count', '动效层'),
   // 7 布局
-  'split-screen': fx('split', 'hero-layout', '布局层'),
-  'asymmetric-layout': fx('asymmetric', 'hero-layout', '布局层'),
-  masonry: fx('masonry', 'wall-layout', '布局层'),
-  'responsive-grid': fx('fluid-grid', 'wall-layout', '布局层'),
+  'split-screen': fx('split', 'hero-layout', '布局层', true),
+  'asymmetric-layout': fx('asymmetric', 'hero-layout', '布局层', true),
+  masonry: fx('masonry', 'wall-layout', '布局层', true),
+  'responsive-grid': fx('fluid-grid', 'wall-layout', '布局层', true),
   'sticky-nav': fx('island', 'nav', '导航层'),
   fab: fx('fab', 'fab', '布局层')
 }
@@ -139,6 +145,10 @@ export type FxKind = 'page' | 'interactive'
 export const fxKind = (id: string): FxKind => (id in PAGE_FX ? 'page' : 'interactive')
 export const isPageFx = (id: string) => id in PAGE_FX
 export const pageDemoOf = (id: string): PageDemo => PAGE_DEMOS[id] ?? 'stage'
+/** 布局类整页特效：改变文档流几何，只能点击锁定 */
+export const isLayoutShift = (id: string) => PAGE_FX[id]?.layoutShift === true
+/** 可以悬停预览的整页特效（不改变文档流宽高） */
+export const isHoverable = (id: string) => isPageFx(id) && !isLayoutShift(id)
 
 /** 按分类统计整页联动数量 */
 export function pageFxStats(): Record<CategoryId, { page: number; total: number }> {
@@ -203,23 +213,36 @@ export type PreviewTarget =
 
 export interface Living { look: Look; mode: Mode; recipe: readonly string[] }
 
+/** 会改变页面高度的维度：悬停时不预览，点击锁定才应用 */
+export const LAYOUT_AXES: ReadonlySet<Axis> = new Set<Axis>(['density', 'typography'])
+
+/** 悬停目标是否允许预览：布局类特效与密度/字体维度一律不做悬停预览 */
+export function canPreview(t: PreviewTarget | null): boolean {
+  if (!t) return false
+  if (t.kind === 'fx') return isHoverable(t.id)
+  if (t.kind === 'dim') return !LAYOUT_AXES.has(t.axis)
+  return true
+}
+
 export const targetKey = (t: PreviewTarget | null) =>
   !t ? '' : t.kind === 'dim' ? `dim:${t.axis}:${t.id}` : `${t.kind}:${t.id}`
 
 /**
- * 把悬停目标临时合成到当前锁定状态上（不改动锁定状态本身）。
- * 预设：套用预设四维 + 预设默认深浅色；维度：只替换该维；特效：追加到末尾（同槽位中胜出）。
+ * 把悬停目标临时合成到当前锁定状态上（不改动锁定状态本身）。保证预览不改变页面几何：
+ * 预设：只套用不改高度的维度（palette + surface）与预设默认深浅色，density / typography 保持锁定值，点击锁定才完整应用；
+ * 维度：只替换该维（density / typography 不预览）；特效：追加到末尾（同槽位中胜出），布局类不预览。
  */
 export function applyPreview(base: Living, target: PreviewTarget | null, cat: Catalog = catalog): Living {
-  if (!target) return base
+  if (!target || !canPreview(target)) return base
   if (target.kind === 'preset') {
     const p = findPreset(target.id, cat)
-    return p ? { ...base, look: lookOf(p), mode: p.defaultMode } : base
+    if (!p) return base
+    const full = lookOf(p)
+    return { ...base, look: { base: full.base, dims: { ...base.look.dims, palette: full.dims.palette, surface: full.dims.surface } }, mode: p.defaultMode }
   }
   if (target.kind === 'dim') {
     return { ...base, look: { base: base.look.base, dims: { ...base.look.dims, [target.axis]: target.id } } }
   }
-  if (!isPageFx(target.id)) return base
   return { ...base, recipe: [...base.recipe.filter(id => id !== target.id), target.id] }
 }
 
@@ -279,6 +302,12 @@ export function createHoverIntent<T>(onChange: (t: T | null) => void, opts: {
   }
 }
 export type HoverIntent<T> = ReturnType<typeof createHoverIntent<T>>
+
+/** 视口锚定补偿量：锚点元素布局前后的视口 top 差（亚像素抖动忽略），Home.tsx 据此把 scrollTop 设为“点击时 scrollTop + delta” */
+export function anchorDelta(before: number, after: number) {
+  const d = after - before
+  return Math.abs(d) < 0.5 ? 0 : d
+}
 
 /** 术语简表（⌘K 与徽标用） */
 export const termName = (id: string) => TERM_BY_ID.get(id)?.zh ?? id

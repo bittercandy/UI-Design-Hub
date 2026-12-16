@@ -25,12 +25,20 @@ function useScrollVars(root: RefObject<HTMLElement | null>, fx: Fx) {
     return () => { el.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
   }, [root])
 
-  // 每次开启“滚动显现”都重置并重新观察：视口内的区块立即重新播放显现
+  // 每次开启“滚动显现”都重新观察：视口外的区块滚入时播放显现
   useEffect(() => {
     const el = root.current
     if (!el) return
     const items = [...el.querySelectorAll<HTMLElement>('.lv-reveal')]
-    if (revealOn) items.forEach(i => i.removeAttribute('data-in'))
+    // 开启时只重置视口外的区块：视口内正在看的区块保持显示，不会突然消失再从下方弹回
+    if (revealOn) {
+      const vp = el.getBoundingClientRect()
+      items.forEach(i => {
+        const r = i.getBoundingClientRect()
+        if (r.bottom <= vp.top || r.top >= vp.bottom) i.removeAttribute('data-in')
+        else i.setAttribute('data-in', '')
+      })
+    }
     const io = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) (e.target as HTMLElement).setAttribute('data-in', '')
     }, { root: el, threshold: 0.08 })
