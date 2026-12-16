@@ -223,7 +223,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     { id: 'random', group: '操作', label: '随机合法组合', keywords: 'random 随机', run: actions.random },
     { id: 'reset', group: '操作', label: '一键重置主题与特效', keywords: 'reset 重置 清空', run: resetAll },
     { id: 'export', group: '操作', label: '导出 Prompt / DESIGN.md', keywords: 'export 导出 tokens', run: openExport },
-    { id: 'samples', group: '操作', label: '多视口样板（工作台 / 状态墙 / 表单 / 长文 / Bento）', keywords: 'viewport iframe 样板', run: () => actions.patch({ view: 'samples' }) },
+    { id: 'samples', group: '操作', label: '多视口样板（工作台 / 状态墙 / 表单 / 长文 / Bento / 移动端 / 数据大屏）', keywords: 'viewport iframe 样板 mobile datawall', run: () => actions.patch({ view: 'samples' }) },
     { id: 'compare', group: '操作', label: '对比（2/4 宫格）', keywords: 'compare 对比', run: () => actions.toggleView('compare') },
     { id: 'blind', group: '操作', label: '盲选淘汰赛（15→8→4→3）', keywords: 'blind 盲选', run: () => actions.toggleView('blind') },
     { id: 'hover', group: '操作', label: hoverOn ? '关闭悬停预览' : '开启悬停预览', keywords: 'hover 悬停 预览', run: () => setHoverOn(h => !h) },

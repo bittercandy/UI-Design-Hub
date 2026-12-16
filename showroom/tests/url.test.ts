@@ -52,6 +52,14 @@ describe('URL 状态编解码', () => {
     expect(decodeLook('graphite.soft.compact')).toBeUndefined()
     expect(decodeLook('graphite.soft.compact.comic')).toBeUndefined()
   })
+  it('支持 mobile 与 datawall 样板页 URL 往返', () => {
+    for (const page of ['mobile', 'datawall'] as const) {
+      const s: AppState = { ...defaultState(), page, vp: page === 'mobile' ? 390 : 1440 }
+      const q = encodeState(s)
+      expect(q).toContain(`page=${page}`)
+      expect(decodeState('?' + q).page).toBe(page)
+    }
+  })
 })
 
 describe('维度距离', () => {

@@ -3,7 +3,7 @@ import { nearestPreset } from './distance'
 
 export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft'] as const
 export type View = (typeof VIEWS)[number]
-export const PAGES = ['dashboard', 'states', 'form', 'reading', 'bento'] as const
+export const PAGES = ['dashboard', 'states', 'form', 'reading', 'bento', 'mobile', 'datawall'] as const
 export type Page = (typeof PAGES)[number]
 export const VIEWPORTS = [1440, 768, 390] as const
 export type Viewport = (typeof VIEWPORTS)[number]
@@ -14,7 +14,9 @@ export const PAGE_LABEL: Record<Page, string> = {
   states: '状态墙',
   form: '表单',
   reading: '长文',
-  bento: 'Bento 展示台'
+  bento: 'Bento 展示台',
+  mobile: '移动端',
+  datawall: '数据大屏'
 }
 
 export interface AppState {

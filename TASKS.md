@@ -70,3 +70,17 @@
   - `npm --prefix showroom test`: **83/83 PASS**
   - `python3 -m unittest -v agent-dev-kit/tests/test_finish_batch_visual_gate.py`: **6/6 PASS**
   - 全库合计 **143/143 PASS**
+
+## TASK-009：补齐 Showroom 其余 2 套业务样板页（`mobile` 移动端 + `datawall` 数据大屏）
+- **Status**: `VERIFIED`
+- **Owner**: PM (`Gemini 4 Neon`)
+- **Changed Files**:
+  - `showroom/src/samples/Mobile.tsx`（移动端外勤助手：44px 触控底栏 4-Tab、胶囊筛选、完成度双卡、可勾选事项流与悬浮 FAB 底部新建抽屉）
+  - `showroom/src/samples/Datawall.tsx`（多区域算力与仓网态势监控大屏：1h/6h/24h/7d 时间窗口联动、4 KPI + Sparkline、多线吞吐态势图、24 节点健康热力矩阵、可确认告警流与集群资源水位表）
+  - `showroom/src/lib/url.ts`、`showroom/src/frame/main.tsx`、`showroom/src/home/Home.tsx`、`showroom/tests/url.test.ts`
+- **Smoke Test Result**:
+  - `npm --prefix showroom run typecheck`: 0 errors
+  - `npm --prefix showroom test`: **84/84 PASS**
+  - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0 in 354ms
+  - `node scripts/verify-invariants.mjs --target . --files showroom/src/samples/Mobile.tsx,showroom/src/samples/Datawall.tsx`: **PASS（0 errors, 0 warnings）**
+  - `npm test`: **54/54 PASS** → 全库 **144/144 PASS**

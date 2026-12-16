@@ -5,11 +5,21 @@ import Dashboard from '../samples/Dashboard'
 import FormSample from '../samples/Form'
 import Reading from '../samples/Reading'
 import Bento from '../samples/Bento'
+import Mobile from '../samples/Mobile'
+import Datawall from '../samples/Datawall'
 import States from '../samples/States'
 import { applyTheme, type FromFrame, type ToFrame } from '../lib/protocol'
 import { decodeState, PAGES, type Page } from '../lib/url'
 
-const SAMPLES: Record<Page, () => JSX.Element> = { dashboard: Dashboard, states: States, form: FormSample, reading: Reading, bento: Bento }
+const SAMPLES: Record<Page, () => JSX.Element> = {
+  dashboard: Dashboard,
+  states: States,
+  form: FormSample,
+  reading: Reading,
+  bento: Bento,
+  mobile: Mobile,
+  datawall: Datawall
+}
 
 // 首帧前同步写入主题属性，避免闪烁；iframe 地址本身即可独立复现
 const initial = decodeState(location.search)
