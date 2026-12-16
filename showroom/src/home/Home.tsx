@@ -1,7 +1,7 @@
 // 沉浸式活体主页（Living Showcase）：整页根容器直接承载当前主题 + 叠加特效；悬停 120ms 预览，点击锁定。
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
-  Columns2, Command, Dices, FileDown, Menu, PanelsTopLeft, Monitor, Moon, RotateCcw, Shuffle, SlidersHorizontal, Sun, X
+  Columns2, Command, Dices, FileDown, Menu, PanelLeft, PanelsTopLeft, Monitor, Moon, RotateCcw, Shuffle, SlidersHorizontal, Sun, X
 } from 'lucide-react'
 import { catalog, isCustom, lookOf, lookTitle, type Axis } from '../lib/catalog'
 import { check, ruleText } from '../lib/rules'
@@ -19,6 +19,7 @@ import {
 } from './living'
 import { ApprovalCard, CommandPalette, Lightbox, QuickSheet, RecipeDock, StyleDrawer, Toasts, type Cmd, type Toast } from './Overlays'
 import { fireHitstop, fireImpact, PointerLayer, useLivingRuntime } from './runtime'
+import { Sidebar } from './Sidebar'
 
 const LAYOUT_COUNT = Object.keys(PAGE_FX).filter(isLayoutShift).length
 
@@ -40,6 +41,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   const [cmdOpen, setCmdOpen] = useState(false)
   const [knobsOpen, setKnobsOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [sideOpen, setSideOpen] = useState(false)
+  const closeSide = useCallback(() => setSideOpen(false), [])
   const [stage, setStage] = useState<string | null>(null)
   const [demo, setDemo] = useState<Demo>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
@@ -146,6 +149,17 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   const cancelAnchor = () => { anchor.current = null; cancelAnimationFrame(pinRaf.current) }
   const scrollToId = (id: string) => { cancelAnchor(); root.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }) }
   const scrollTop = () => { cancelAnchor(); root.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }) }
+  /** 侧栏目录跳转：分类标题要落在粘性筛选栏下方（scroll-padding 只让开了顶栏），未加载 / 被筛掉时退回术语墙顶部 */
+  const jumpTo = (id: string) => {
+    const r = root.current
+    if (!r) return
+    const el = r.querySelector<HTMLElement>(`#${id}`)
+    if (!id.startsWith('wall-') || !el) { scrollToId(el ? id : 'terms'); return }
+    cancelAnchor()
+    const bar = r.querySelector<HTMLElement>('.lv-filterbar')
+    const offset = WALL_JUMP_TOP + (bar?.offsetHeight ?? 0) + 16
+    r.scrollTo({ top: Math.max(0, layoutTop(el, r) - offset), behavior: reduced ? 'auto' : 'smooth' })
+  }
   const heroInView = () => {
     const r = root.current, h = r?.querySelector('.lv-hero-section .lv-bento') ?? r?.querySelector('.lv-hero-section')
     if (!r || !h) return true
@@ -212,6 +226,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   // ⌘K / Ctrl+K
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') { e.preventDefault(); intent.commit(); setExportOpen(true); return }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         const card = root.current?.querySelector('article.lv-term:focus-within, article.lv-term:hover')
@@ -221,7 +236,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
-  }, [previewId])
+  }, [previewId, intent, setExportOpen])
 
   const openExport = useCallback(() => { intent.commit(); setExportOpen(true) }, [intent, setExportOpen])
 
@@ -269,6 +284,12 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     { id: 'blind', label: '盲选', icon: Shuffle, run: () => actions.toggleView('blind') }
   ]
 
+  const sideProps = {
+    look: state.look, mode: state.mode, preview, recipeCount: recipe.length, activeCount: locked.active.length, presetName,
+    onHover, onPick: (id: string) => { intent.commit(); actions.selectPreset(id) },
+    onSearch: () => setCmdOpen(true), onJump: jumpTo, onExport: openExport, onHome: scrollTop
+  }
+
   return (
     <div ref={root} className={cn('lv', dark && 'dark')} style={{ colorScheme: shown.mode }}
       data-palette={dims.palette} data-surface={dims.surface} data-density={dims.density} data-typo={dims.typography}
@@ -291,9 +312,15 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
       <div ref={impact} className="lv-impact" aria-hidden />
       <PointerLayer root={root} mode={cursorFx} reduced={reduced} />
 
+      {/* ---------- 左侧常驻目录（≥1280px）---------- */}
+      <Sidebar variant="rail" {...sideProps} />
+
       {/* ---------- 顶部悬浮胶囊导航 ---------- */}
       <header className="lv-nav" aria-label="主页导航">
-        <button type="button" onClick={scrollTop} className="shrink-0 text-[15px] font-strong tracking-tight whitespace-nowrap max-md:text-[13px]">UI Design Hub</button>
+        <button type="button" className={cn('lv-nav-btn lv-side-toggle -ml-2', mobile && 'size-10!')} aria-expanded={sideOpen} onClick={() => { setMenuOpen(false); setSideOpen(o => !o) }} aria-label="打开目录" title="目录：预设与 9 大类">
+          <PanelLeft className="size-4" />
+        </button>
+        <button type="button" onClick={scrollTop} className="lv-nav-brand shrink-0 text-[15px] font-strong tracking-tight whitespace-nowrap max-md:text-[13px]">UI Design Hub</button>
         <span className="lv-nav-badge ml-1 min-w-0" title={`当前：${presetName}`}>
           <Triad palette={state.look.dims.palette} mode={state.mode} className="h-[18px] w-7 shrink-0 rounded-full! ring-0!" />
           <span className="truncate font-strong">{state.look.base}{isCustom(state.look) && '*'}</span>
@@ -356,7 +383,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         </div>
 
         {/* ---------- Section 1 · 15 套基准预设 + 四维自定义 ---------- */}
-        <section id="themes" aria-labelledby="themes-h" className="lv-reveal mx-auto max-w-[1680px] px-6 xl:px-10 pt-10 pb-20 max-md:px-4">
+        <section id="themes" aria-labelledby="themes-h" className="lv-reveal lv-zone lv-zone-alt w-full border-t border-border/60 px-6 xl:px-8 pt-8 pb-12 max-md:px-4">
           <div className="mb-6 flex flex-wrap items-end gap-4">
             <div className="min-w-0 flex-1">
               <h2 id="themes-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text="15 套基准预设" fx={titleFx} /></h2>
@@ -410,7 +437,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         </section>
 
         {/* ---------- Section 2 · 9 大类 100 术语交互实验室 ---------- */}
-        <section id="terms" aria-labelledby="terms-h" className="mx-auto max-w-[1680px] px-6 xl:px-10 pb-40 max-md:px-4">
+        <section id="terms" aria-labelledby="terms-h" className="lv-zone w-full border-t border-border/60 px-6 xl:px-8 pt-8 pb-40 max-md:px-4">
           <div className="mb-5">
             <h2 id="terms-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text="100 个质感术语，9 大类" fx={titleFx} /></h2>
             <p className="mt-2 max-w-[48em] text-muted-foreground">
@@ -423,8 +450,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
               titleFx={titleFx} enterFx={enterFx} />
           </Suspense>
         </section>
-        <footer className="mx-auto max-w-[1680px] px-6 xl:px-10 pb-28 text-sm text-muted-foreground max-md:px-4">
-          UI Design Hub · 四维 DTCG Token × 15 套预设 × 100 个术语。快捷键：← → 切预设 · D 深浅色 · R 随机 · ⌘K 搜索 · E 导出
+        <footer className="w-full px-6 xl:px-8 pb-28 text-sm text-muted-foreground max-md:px-4">
+          UI Design Hub · 四维 DTCG Token × 15 套预设 × 100 个术语。快捷键：← → 切预设 · D 深浅色 · R 随机 · ⌘K 搜索 · E / ⌘E 导出
         </footer>
       </main>
 
@@ -437,6 +464,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
       )}
 
       <Layer>
+        {sideOpen && <Sidebar variant="drawer" {...sideProps} onClose={closeSide} />}
         {cmdOpen && <CommandPalette cmds={cmds} onClose={() => { setCmdOpen(false); setCommandTerm(null) }} onPreview={onHover} />}
         {stage && (
           <Suspense fallback={null}>
@@ -456,6 +484,9 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     </div>
   )
 }
+
+/** 侧栏跳转时分类标题的顶部让位：粘性筛选栏的 top（顶栏 12px + 48px + 间隙） */
+const WALL_JUMP_TOP = 68
 
 /** 锚点有效期：点击 / 预览后超过这个时间仍未发生渲染则作废，避免陈旧锚点误补偿 */
 const ANCHOR_TTL = 400

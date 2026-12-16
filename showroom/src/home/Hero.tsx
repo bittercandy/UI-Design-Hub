@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { ArrowDown, Bot, Check, FileDown, Loader2, Maximize2, Moon, Sparkles, Sun, Wrench } from 'lucide-react'
 import { catalog, type Dims, type Mode } from '../lib/catalog'
 import { optionBlock } from '../lib/rules'
+import { PAGES } from '../lib/url'
+import { TERMS } from '../craft/catalog'
 import { cn } from '../lib/cn'
 
 const reducedNow = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -275,6 +277,13 @@ function useFlip(container: RefObject<HTMLElement | null>, deps: unknown) {
   }, [container, deps])
 }
 
+/** 首屏信息徽章：数量全部读真实数据源，不写死 */
+export const HERO_STATS = [
+  { n: catalog.presets.length, label: '预设' },
+  { n: TERMS.length, label: '展厅' },
+  { n: PAGES.length, label: '样板' }
+] as const
+
 const SPANS = ['col-span-4', 'col-span-2', 'col-span-3', 'col-span-3', 'col-span-2', 'col-span-4']
 
 export function Hero({ titleFx, enterKey, flip, countKey, aiKey, skeleton, dims, mode, hover, presetName,
@@ -321,9 +330,17 @@ export function Hero({ titleFx, enterKey, flip, countKey, aiKey, skeleton, dims,
   ]
 
   return (
-    <div className="lv-hero-wrap mx-auto max-w-[1680px] px-6 xl:px-10 pt-28 pb-16 max-md:px-4 max-md:pt-24 max-md:pb-10">
+    <div className="lv-hero-wrap w-full px-6 xl:px-8 pt-20 pb-8 max-md:px-4 max-md:pt-20 max-md:pb-8">
       <div className="lv-hero">
-        <div className="lv-hero-copy flex min-w-0 flex-col items-start gap-6">
+        <div className="lv-hero-copy flex min-w-0 flex-col items-start gap-5">
+          <p className="lv-hero-badges" aria-label="主页概览">
+            {HERO_STATS.map((b, i) => (
+              <span key={b.label} className="contents">
+                {i > 0 && <span aria-hidden className="lv-hero-dot">·</span>}
+                <span className="lv-hero-badge"><span className="sr-num font-strong text-foreground">{b.n}</span> {b.label}</span>
+              </span>
+            ))}
+          </p>
           <FxTitle key={titleFx ?? 'plain'} fx={titleFx} lines={['指向一种风格，', '整页立刻换上它。']} />
           <p className="max-w-[34em] text-[1.0625rem] leading-relaxed text-muted-foreground">
             15 套基准预设、四维调色、9 大类 100 个质感术语都摊在这一页。悬停预览，点击锁定；导出的 DESIGN.md 与命令行逐字节一致。

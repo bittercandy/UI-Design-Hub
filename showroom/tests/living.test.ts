@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { catalog, lookOf } from '../src/lib/catalog'
-import { TERM_BY_ID, TERMS } from '../src/craft/catalog'
+import { CATEGORIES, TERM_BY_ID, TERMS } from '../src/craft/catalog'
+import { CATEGORY_ICONS, Sidebar, wallAnchor, type SidebarProps } from '../src/home/Sidebar'
+import { Hero, HERO_STATS } from '../src/home/Hero'
 import {
   anchorDelta, applyPreview, canPreview, createHoverIntent, EXCLUSIVE_SLOTS, fxAttrs, fxKind, HOVER_DELAY, isHoverable, isLayoutShift,
   LAYOUT_AXES, LEAVE_DELAY, PAGE_DEMOS, PAGE_FX,
@@ -345,5 +347,110 @@ describe('专属样板注册表', () => {
         expect(html).toContain('专属样板尚未上线')
       }
     }
+  })
+})
+
+describe('全宽侧栏画廊与紧凑首屏（TASK-013A）', () => {
+  const src = (...p: string[]) => readFileSync(resolve(import.meta.dirname, '..', 'src', ...p), 'utf8')
+  const css = src('styles', 'living.css')
+  const xl = css.match(/@media \(min-width: 1280px\) \{([^@]*?\.lv-main \{ padding-left: 240px; \}[^@]*?)\n  \}/)?.[1] ?? ''
+  const noop = () => {}
+  const sideProps = (over: Partial<SidebarProps> = {}): SidebarProps => ({
+    variant: 'rail', look: base.look, mode: base.mode, preview: null, recipeCount: 3, activeCount: 2, presetName: '默认',
+    onHover: noop, onPick: noop, onSearch: noop, onJump: noop, onExport: noop, onHome: noop, ...over
+  })
+
+  it('主页去掉 1680px 硬居中：Home / Hero / TermWall 不再出现 max-w-[1680px]，分区改为 w-full px-6 xl:px-8', () => {
+    for (const f of ['Home.tsx', 'Hero.tsx', 'TermWall.tsx']) expect(src('home', f), f).not.toMatch(/max-w-\[1680px\]/)
+    const home = src('home', 'Home.tsx')
+    expect(home.match(/w-full border-t border-border\/60 px-6 xl:px-8/g)).toHaveLength(2)
+    expect(home).toMatch(/lv-zone lv-zone-alt/)
+    expect(src('home', 'Hero.tsx')).toMatch(/lv-hero-wrap w-full px-6 xl:px-8/)
+    // 术语墙粘性筛选栏随画布内边距同步出血，大屏 4 → 5 列
+    const wall = src('home', 'TermWall.tsx')
+    expect(wall).toMatch(/xl:-mx-8 xl:px-8/)
+    expect(wall).toMatch(/xl:\[--wall-columns:repeat\(4,minmax\(0,1fr\)\)\] min-\[1720px\]:\[--wall-columns:repeat\(5,minmax\(0,1fr\)\)\]/)
+  })
+
+  it('≥1280px：240px 常驻目录 + 主画布让位；顶栏居中于右侧画布；配方条不压侧栏；窄屏隐藏常驻侧栏', () => {
+    expect(xl).not.toBe('')
+    expect(css).toMatch(/\.lv-side \{\s*display: none; position: fixed; inset: 0 auto 0 0; z-index: 60; width: 240px;/)
+    expect(xl).toMatch(/\.lv-side\[data-variant="rail"\] \{ display: flex; \}/)
+    expect(xl).toMatch(/\.lv-side-layer, \.lv-nav \.lv-side-toggle, \.lv-nav \.lv-nav-brand \{ display: none; \}/)
+    expect(xl).toMatch(/\.lv-nav, \[data-fx-island\] \.lv-nav \{ left: calc\(50% \+ 120px\); width: calc\(100% - 240px - 64px\); \}/)
+    expect(xl).toMatch(/\.lv div:has\(> \.lv-dock\) \{ left: 240px; \}/)
+    // 灵动岛收起态（更高优先级）仍然生效
+    expect(css).toMatch(/\[data-fx-island\]\[data-scrolled\] \.lv-nav:not\(:hover\):not\(:focus-within\) \{ width: 300px;/)
+  })
+
+  it('侧栏悬停 0 跳动：.lv-side-item 只过渡颜色，hover / active 不改尺寸、字重与边框宽度', () => {
+    const rule = (sel: string) => css.match(new RegExp(sel.replace(/[.[\]:]/g, m => '\\' + m) + ' \\{([^}]*)\\}'))?.[1] ?? ''
+    expect(rule('.lv-side-item')).toMatch(/transition: background-color 140ms, color 140ms;/)
+    for (const sel of ['.lv-side-item:hover', '.lv-side-item[data-active]', '.lv-side-item[data-previewing]']) {
+      const body = rule(sel)
+      expect(body, sel).not.toBe('')
+      expect(/(^|[\s;])(width|height|padding|margin|font-size|font-weight|letter-spacing|border(-width)?)\s*:/.test(body), sel).toBe(false)
+    }
+  })
+
+  it('Sidebar：品牌 + ⌘K、15 套预设（Triad + 激活高亮 + 悬停预览）、9 大类锚点与数量角标、配方导出卡片', () => {
+    const html = renderToStaticMarkup(createElement(Sidebar, sideProps()))
+    expect(html).toContain('UI Design Hub')
+    expect(html).toContain('⌘K')
+    expect(html).toContain('⌘E')
+    expect(html).toContain('data-variant="rail"')
+    for (const p of catalog.presets) expect(html, p.id).toContain(p.name)
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1)
+    expect(html).toMatch(new RegExp(`aria-pressed="true" aria-current="true" data-active="true"[^>]*title="${catalog.presets[0].memoryPoint}"`))
+    // 9 大类：图标 + 中文名 + 数量角标 11/13/13/10/10/10/11/14/8，锚点指向 #wall-<cat>
+    expect(CATEGORIES.map(c => c.count)).toEqual([11, 13, 13, 10, 10, 10, 11, 14, 8])
+    expect(Object.keys(CATEGORY_ICONS).sort()).toEqual(CATEGORIES.map(c => c.id).sort())
+    for (const c of CATEGORIES) {
+      expect(html, c.id).toContain(`href="#wall-${c.id}"`)
+      expect(html, c.id).toMatch(new RegExp(`${c.zh}</span><span class="lv-side-count sr-num">${c.count}</span>`))
+    }
+    expect(html).toContain('9 大类 · 100 展厅')
+    expect(html).toContain('15 套基准预设')
+    expect(html).toMatch(/data-testid="side-recipe">3</)
+  })
+
+  it('Sidebar 悬停预览项虚线高亮；抽屉模式带遮罩与关闭按钮', () => {
+    const html = renderToStaticMarkup(createElement(Sidebar, sideProps({ preview: { kind: 'preset', id: 'DATA-11' } })))
+    expect(html.match(/data-previewing="true"/g)).toHaveLength(1)
+    const drawer = renderToStaticMarkup(createElement(Sidebar, sideProps({ variant: 'drawer', onClose: noop })))
+    expect(drawer).toContain('lv-side-layer')
+    expect(drawer).toContain('lv-scrim')
+    expect(drawer).toContain('aria-label="关闭目录"')
+    expect(drawer).toContain('data-variant="drawer"')
+  })
+
+  it('TermWall 分类标题 id 与侧栏锚点一致：wall-<cat>', () => {
+    expect(src('home', 'TermWall.tsx')).toMatch(/<h3 id=\{`wall-\$\{c\.id\}`\}/)
+    for (const c of CATEGORIES) expect(wallAnchor(c.id)).toBe(`wall-${c.id}`)
+  })
+
+  it('默认微点阵底纹：读 --foreground / --primary，静态无动画；开启点阵 / 极光等背景特效时让位', () => {
+    const before = css.match(/  \.lv-bg::before \{([^}]*)\}/)![1]
+    expect(before).toMatch(/var\(--foreground\)/)
+    expect(before).toMatch(/var\(--primary\)/)
+    expect(before).toMatch(/radial-gradient\(color-mix\(in oklch, var\(--foreground\) 9%, transparent\)/)
+    expect(before).not.toMatch(/animation/)
+    expect(css).toMatch(/\.dark \.lv-bg::before \{/)
+    expect(css).toMatch(/\[data-fx-dotgrid\] \.lv-bg::before, \[data-fx-aurora\] \.lv-bg::before, \[data-fx-mesh\] \.lv-bg::before,\s*\[data-fx-halftone\] \.lv-bg::before \{ opacity: 0; \}/)
+  })
+
+  it('紧凑首屏：pt-20 pb-8，信息徽章行 15 预设 · 100 展厅 · 7 样板（读真实数据源）', () => {
+    const hero = src('home', 'Hero.tsx')
+    expect(hero).toMatch(/pt-20 pb-8/)
+    expect(hero).not.toMatch(/pt-28|pb-16/)
+    expect(HERO_STATS.map(s => `${s.n} ${s.label}`)).toEqual(['15 预设', '100 展厅', '7 样板'])
+    const p = catalog.presets[0]
+    const html = renderToStaticMarkup(createElement(Hero, {
+      titleFx: null, enterKey: 'none', flip: false, countKey: 0, aiKey: 0, skeleton: false, dims: p.dims, mode: p.defaultMode, hover: true,
+      presetName: p.name, onMode: noop, onDensity: noop, onHover: noop, onWall: noop, onExport: noop, onLightbox: noop
+    }))
+    const text = html.replace(/<[^>]+>/g, '')
+    for (const t of ['15 预设', '100 展厅', '7 样板']) expect(text).toContain(t)
+    expect(html).toContain('aria-label="主页概览"')
   })
 })
