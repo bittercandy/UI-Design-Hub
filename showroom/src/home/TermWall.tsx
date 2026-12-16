@@ -186,7 +186,7 @@ export default function TermWall(props: WallProps) {
               <h3 id={`wall-${c.id}`} className="lv-h sr-h text-xl"><FxText key={props.titleFx ?? 'plain'} text={c.zh} fx={props.titleFx} /></h3>
               <span className="text-sm text-muted-foreground">{c.en} · {terms.length} 项</span>
             </div>
-            <div className="lv-wall-grid relative z-[1]">
+            <div className="lv-wall-grid relative z-[1] xl:[--wall-columns:repeat(4,minmax(0,1fr))] 2xl:[--wall-columns:repeat(5,minmax(0,1fr))]">
               {terms.map(t => (
                 <TermCard key={t.id} term={t} locked={picked.has(t.id)} shadowed={shadowed.has(t.id)} previewing={previewId === t.id}
                   hoverOn={props.hoverOn} onHover={props.onHover} onToggle={props.onToggle} onInteract={props.onInteract} />

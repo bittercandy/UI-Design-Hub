@@ -321,7 +321,7 @@ export function Hero({ titleFx, enterKey, flip, countKey, aiKey, skeleton, dims,
   ]
 
   return (
-    <div className="lv-hero-wrap mx-auto max-w-[1240px] px-6 pt-28 pb-16 max-md:px-4 max-md:pt-24 max-md:pb-10">
+    <div className="lv-hero-wrap mx-auto max-w-[1680px] px-6 xl:px-10 pt-28 pb-16 max-md:px-4 max-md:pt-24 max-md:pb-10">
       <div className="lv-hero">
         <div className="lv-hero-copy flex min-w-0 flex-col items-start gap-6">
           <FxTitle key={titleFx ?? 'plain'} fx={titleFx} lines={['指向一种风格，', '整页立刻换上它。']} />

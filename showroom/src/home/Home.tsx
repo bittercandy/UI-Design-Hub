@@ -1,7 +1,7 @@
 // 沉浸式活体主页（Living Showcase）：整页根容器直接承载当前主题 + 叠加特效；悬停 120ms 预览，点击锁定。
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
-  Columns2, Command, Dices, FileDown, Menu, Monitor, Moon, RotateCcw, Shuffle, SlidersHorizontal, Sun, X
+  Columns2, Command, Dices, FileDown, Menu, PanelsTopLeft, Monitor, Moon, RotateCcw, Shuffle, SlidersHorizontal, Sun, X
 } from 'lucide-react'
 import { catalog, isCustom, lookOf, lookTitle, type Axis } from '../lib/catalog'
 import { check, ruleText } from '../lib/rules'
@@ -218,11 +218,18 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
 
   const openExport = useCallback(() => { intent.commit(); setExportOpen(true) }, [intent, setExportOpen])
 
+  const openSignature = useCallback((id = state.look.base) => {
+    intent.commit()
+    if (id !== state.look.base || isCustom(state.look)) actions.selectPreset(id)
+    actions.patch({ view: 'signature', split: false })
+  }, [actions, intent, state.look])
+
   const cmds = useMemo<Cmd[]>(() => [
     { id: 'mode', group: '操作', label: state.mode === 'dark' ? '切换到浅色' : '切换到深色', keywords: 'dark light 深浅色 主题', run: actions.toggleMode },
     { id: 'random', group: '操作', label: '随机合法组合', keywords: 'random 随机', run: actions.random },
     { id: 'reset', group: '操作', label: '一键重置主题与特效', keywords: 'reset 重置 清空', run: resetAll },
     { id: 'export', group: '操作', label: '导出 Prompt / DESIGN.md', keywords: 'export 导出 tokens', run: openExport },
+    { id: 'signature', group: '操作', label: '专属风格页', keywords: 'signature 专属样板', run: () => openSignature() },
     { id: 'samples', group: '操作', label: '多视口样板（工作台 / 状态墙 / 表单 / 长文 / Bento / 移动端 / 数据大屏）', keywords: 'viewport iframe 样板 mobile datawall', run: () => actions.patch({ view: 'samples' }) },
     { id: 'compare', group: '操作', label: '对比（2/4 宫格）', keywords: 'compare 对比', run: () => actions.toggleView('compare') },
     { id: 'blind', group: '操作', label: '盲选淘汰赛（15→8→4→3）', keywords: 'blind 盲选', run: () => actions.toggleView('blind') },
@@ -234,7 +241,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     ...TERMS.map<Cmd>(t => isPageFx(t.id)
       ? { id: t.id, group: '整页联动', label: t.zh, sub: t.en, keywords: t.principle, active: recipe.includes(t.id), preview: { kind: 'fx', id: t.id }, run: () => toggleFx(t.id) }
       : { id: t.id, group: '交互体验', label: t.zh, sub: t.en, keywords: t.principle, active: recipe.includes(t.id), run: () => interact(t.id) })
-  ], [state.mode, state.look, actions, resetAll, openExport, hoverOn, recipe, toggleFx, interact])
+  ], [state.mode, state.look, actions, resetAll, openExport, openSignature, hoverOn, recipe, toggleFx, interact])
 
   const dims = shown.look.dims
   const dark = shown.mode === 'dark'
@@ -242,6 +249,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   const presetName = lookTitle(state.look)
   const showDock = recipe.length > 0 || dirty
   const tools = [
+    { id: 'signature', label: '专属风格页', icon: PanelsTopLeft, run: () => openSignature() },
     { id: 'samples', label: '多视口样板', icon: Monitor, run: () => actions.patch({ view: 'samples' }) },
     { id: 'compare', label: '对比', icon: Columns2, run: () => actions.toggleView('compare') },
     { id: 'blind', label: '盲选', icon: Shuffle, run: () => actions.toggleView('blind') }
@@ -334,7 +342,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         </div>
 
         {/* ---------- Section 1 · 15 套基准预设 + 四维自定义 ---------- */}
-        <section id="themes" aria-labelledby="themes-h" className="lv-reveal mx-auto max-w-[1240px] px-6 pt-10 pb-20 max-md:px-4">
+        <section id="themes" aria-labelledby="themes-h" className="lv-reveal mx-auto max-w-[1680px] px-6 xl:px-10 pt-10 pb-20 max-md:px-4">
           <div className="mb-6 flex flex-wrap items-end gap-4">
             <div className="min-w-0 flex-1">
               <h2 id="themes-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text="15 套基准预设" fx={titleFx} /></h2>
@@ -349,20 +357,25 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
             {catalog.presets.map(p => {
               const exact = p.id === state.look.base && !isCustom(state.look)
               return (
-                <button key={p.id} type="button" aria-pressed={exact} onClick={() => { intent.commit(); actions.selectPreset(p.id) }}
+                <div key={p.id} data-selected={exact}
                   onPointerEnter={e => e.pointerType === 'mouse' && onHover({ kind: 'preset', id: p.id })}
                   onPointerLeave={e => e.pointerType === 'mouse' && onHover(null)}
                   data-previewing={preview?.kind === 'preset' && preview.id === p.id || undefined}
-                  className={cn('lv-card lv-lite lv-preset flex min-w-0 flex-col gap-2.5 p-2.5 text-left',
+                  className={cn('lv-card lv-lite lv-preset relative flex min-w-0 flex-col gap-2.5 p-2.5 text-left xl:gap-3 xl:p-4',
                     exact && 'outline-2 outline-offset-2 outline-primary', preview?.kind === 'preset' && preview.id === p.id && 'outline-2 outline-offset-2 outline-dashed outline-primary/70')}>
-                  <span className="lv-triad flex h-14 w-full overflow-hidden rounded-[calc(var(--lv-radius,var(--radius))*0.6)] ring-1 ring-foreground/10 transition-[height]">
-                    <Triad palette={p.dims.palette} mode={p.defaultMode} className="h-full w-full rounded-none! ring-0!" />
-                  </span>
-                  <span className="flex min-w-0 flex-col gap-0.5 px-0.5">
-                    <span className="flex items-baseline gap-1.5"><span className="sr-num text-xs text-muted-foreground">{p.id}</span><span className="truncate font-strong">{p.name}</span></span>
-                    <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{p.memoryPoint}</span>
-                  </span>
-                </button>
+                  <button type="button" aria-pressed={exact} onClick={() => { intent.commit(); actions.selectPreset(p.id) }}
+                    className="flex flex-1 flex-col gap-[inherit] text-left after:absolute after:inset-0">
+                    <span className="lv-triad flex h-14 w-full overflow-hidden rounded-[calc(var(--lv-radius,var(--radius))*0.6)] ring-1 ring-foreground/10 transition-[height]">
+                      <Triad palette={p.dims.palette} mode={p.defaultMode} className="h-full w-full rounded-none! ring-0!" />
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-0.5 px-0.5">
+                      <span className="flex items-baseline gap-1.5"><span className="sr-num text-xs text-muted-foreground">{p.id}</span><span className="truncate font-strong">{p.name}</span></span>
+                      <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{p.memoryPoint}</span>
+                    </span>
+                  </button>
+                  <button type="button" aria-label={p.name + ' 专属样板'} className="relative z-10 self-start rounded-sm px-1 py-1 text-xs font-strong text-primary hover:bg-accent"
+                    onClick={e => { e.stopPropagation(); openSignature(p.id) }}>专属样板 ↗</button>
+                </div>
               )
             })}
           </div>
@@ -383,7 +396,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         </section>
 
         {/* ---------- Section 2 · 9 大类 100 术语交互实验室 ---------- */}
-        <section id="terms" aria-labelledby="terms-h" className="mx-auto max-w-[1240px] px-6 pb-40 max-md:px-4">
+        <section id="terms" aria-labelledby="terms-h" className="mx-auto max-w-[1680px] px-6 xl:px-10 pb-40 max-md:px-4">
           <div className="mb-5">
             <h2 id="terms-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text="100 个质感术语，9 大类" fx={titleFx} /></h2>
             <p className="mt-2 max-w-[48em] text-muted-foreground">
@@ -396,7 +409,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
               titleFx={titleFx} enterFx={enterFx} />
           </Suspense>
         </section>
-        <footer className="mx-auto max-w-[1240px] px-6 pb-28 text-sm text-muted-foreground max-md:px-4">
+        <footer className="mx-auto max-w-[1680px] px-6 xl:px-10 pb-28 text-sm text-muted-foreground max-md:px-4">
           UI Design Hub · 四维 DTCG Token × 15 套预设 × 100 个术语。快捷键：← → 切预设 · D 深浅色 · R 随机 · ⌘K 搜索 · E 导出
         </footer>
       </main>
