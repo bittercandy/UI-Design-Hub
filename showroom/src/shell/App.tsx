@@ -1,11 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, Columns2, Dices, Eye, FileDown, FlaskConical, Moon, Shuffle, SlidersHorizontal, Sun, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Columns2, Dices, FileDown, FlaskConical, House, Monitor, Moon, Shuffle, SlidersHorizontal, Sun, X } from 'lucide-react'
 import { catalog, isCustom, lookTitle } from '../lib/catalog'
 import { ruleText } from '../lib/rules'
 import { PAGE_LABEL, PAGES, type AppState } from '../lib/url'
 import type { BlindSession } from '../lib/blind'
 import { cn } from '../lib/cn'
 import { normalizeRecipe, RECIPE_KEY } from '../craft/recipe'
+import { Home } from '../home/Home'
 import { Blind } from './Blind'
 import { Compare } from './Compare'
 import { ExportDrawer } from './ExportDrawer'
@@ -19,7 +20,7 @@ import { BLIND_KEY, DRAFTS_KEY, modesOf, useAppState, useIsMobile, useStored, ty
 // 实验室（100 个 Demo）按需加载，不拖慢画廊首屏
 const CraftLab = lazy(() => import('../craft/CraftLab'))
 
-function useShortcuts(actions: Actions) {
+function useShortcuts(actions: Actions, onHomeExport?: () => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
@@ -29,14 +30,14 @@ function useShortcuts(actions: Actions) {
       const map: Record<string, () => void> = {
         ArrowLeft: () => actions.stepPreset(-1), ArrowRight: () => actions.stepPreset(1),
         d: actions.toggleMode, v: actions.cycleViewport, r: actions.random,
-        b: () => actions.toggleView('blind'), c: () => actions.toggleView('compare'), e: () => actions.toggleView('export'),
+        b: () => actions.toggleView('blind'), c: () => actions.toggleView('compare'), e: onHomeExport ?? (() => actions.toggleView('export')),
         l: () => actions.toggleView('craft')
       }
       if (map[k]) { e.preventDefault(); map[k]() }
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [actions])
+  }, [actions, onHomeExport])
 }
 
 function Canvas({ state, onApplied, mobile }: { state: AppState; onApplied: (ms: number) => void; mobile: boolean }) {
@@ -81,7 +82,12 @@ export default function App() {
   const setRecipe = useCallback((fn: (r: string[]) => string[]) => setStoredRecipe(r => fn(normalizeRecipe(r))), [setStoredRecipe])
   // 在实验室里打开导出：抽屉叠加在实验室上，关闭后留在实验室
   const [labExport, setLabExport] = useState(false)
-  useShortcuts(actions)
+  // 活体主页（view=browse）：导出抽屉直接叠在主页上，不跳到样板视图
+  const [homeExport, setHomeExport] = useState(false)
+  const home = state.view === 'browse'
+  const openHomeExport = useCallback(() => setHomeExport(true), [])
+  useShortcuts(actions, home ? openHomeExport : undefined)
+  useEffect(() => { if (!home) setHomeExport(false) }, [home])
   const modes = modesOf(state)
   const closeExport = useCallback(() => { if (labExport) setLabExport(false); else actions.patch({ view: 'browse' }) }, [actions, labExport])
   useEffect(() => { if (state.view !== 'craft') setLabExport(false) }, [state.view])
@@ -111,6 +117,10 @@ export default function App() {
       invalid={violation ? ruleText(violation.rule) : undefined} onClose={closeExport} />
   )
 
+  if (home) {
+    return <Home state={state} actions={actions} recipe={recipe} setRecipe={setRecipe} violation={violation} mobile={mobile}
+      exportOpen={homeExport} setExportOpen={setHomeExport} />
+  }
   if (mobile) return <MobileShell {...{ state, actions, main, exporting, sheet, setSheet, knobs, selfCheck }} />
 
   return (
@@ -118,7 +128,7 @@ export default function App() {
       <TopBar state={state} actions={actions} panelOpen={panel} onTogglePanel={() => setPanel(p => !p)} />
       <PresetStrip state={state} actions={actions} />
       <div className="flex min-h-0 flex-1">
-        {panel && (state.view === 'browse' || state.view === 'export' || state.view === 'craft') && (
+        {panel && (state.view === 'samples' || state.view === 'export' || state.view === 'craft') && (
           <aside aria-label="四维旋钮" className="flex w-80 shrink-0 flex-col overflow-y-auto border-r border-border bg-background">
             <div className="flex flex-col gap-5 p-4">
               {knobs()}
@@ -143,7 +153,7 @@ function MobileShell({ state, actions, main, exporting, sheet, setSheet, knobs, 
   const touch = useRef<{ x: number; y: number } | null>(null)
   const preset = catalog.presets.find(p => p.id === state.look.base)!
   const views = [
-    { id: 'browse', label: '浏览', icon: Eye }, { id: 'compare', label: '对比', icon: Columns2 },
+    { id: 'browse', label: '主页', icon: House }, { id: 'samples', label: '样板', icon: Monitor }, { id: 'compare', label: '对比', icon: Columns2 },
     { id: 'blind', label: '盲选', icon: Shuffle }, { id: 'craft', label: '实验室', icon: FlaskConical },
     { id: 'export', label: '导出', icon: FileDown }
   ] as const
@@ -185,9 +195,9 @@ function MobileShell({ state, actions, main, exporting, sheet, setSheet, knobs, 
         </button>
       </div>
       <main className="shell-canvas flex min-h-0 flex-1 flex-col">{main}</main>
-      <nav aria-label="模式" className="grid shrink-0 grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="模式" className="grid shrink-0 grid-cols-6 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
         {views.map(v => (
-          <button key={v.id} type="button" aria-pressed={state.view === v.id} onClick={() => { if (state.view !== v.id) { if (v.id === 'browse') actions.patch({ view: 'browse' }); else actions.toggleView(v.id) } }}
+          <button key={v.id} type="button" aria-pressed={state.view === v.id} onClick={() => { if (state.view !== v.id) { if (v.id === 'browse' || v.id === 'samples') actions.patch({ view: v.id }); else actions.toggleView(v.id) } }}
             className={cn('flex h-14 flex-col items-center justify-center gap-0.5 text-xs', state.view === v.id ? 'text-primary' : 'text-muted-foreground')}>
             <v.icon className="size-5" />{v.label}
           </button>

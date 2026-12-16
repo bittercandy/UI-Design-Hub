@@ -1,0 +1,512 @@
+/*
+ * 活体主页（Living Showcase）：根容器 .lv 上的 data-palette / data-surface / data-density / data-typo / .dark
+ * 与 data-fx-* 共同驱动整页。只读主题运行时变量，透明度一律 color-mix 派生；高光只用 white / black 的 color-mix。
+ * 分层：.lv-bg（背景层）→ .lv-main（内容）→ .lv-card（材质层）→ .lv-fx-layer（光标层）→ .lv-nav（导航层）
+ */
+@property --lv-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+@layer components {
+  .lv {
+    position: relative; height: 100%; overflow-x: hidden; overflow-y: auto; isolation: isolate;
+    background-color: var(--background); color: var(--foreground);
+    font-family: var(--typo-body); font-size: var(--density-text-base); line-height: var(--density-leading);
+    font-weight: var(--typo-weight-body);
+    scroll-padding-top: 96px;
+    transition: background-color 280ms var(--base-ease-out), color 280ms var(--base-ease-out);
+    --lv-gap: calc(var(--density-unit) * 3);
+  }
+  .lv-main { position: relative; z-index: 1; }
+
+  /* ---------- 背景层 ---------- */
+  .lv-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background-image: var(--surface-texture); }
+  .lv-bg > i { position: absolute; inset: -12%; opacity: 0; transition: opacity 420ms var(--base-ease-out); }
+  /* 玻璃系表面需要“有东西可磨”：默认铺两团极淡的图表色光斑 */
+  .lv-bg > .lv-bg-glass {
+    background:
+      radial-gradient(52% 46% at 12% 8%, color-mix(in oklch, var(--chart-1) 28%, transparent), transparent 70%),
+      radial-gradient(44% 40% at 92% 36%, color-mix(in oklch, var(--chart-3) 22%, transparent), transparent 70%),
+      radial-gradient(40% 36% at 40% 96%, color-mix(in oklch, var(--chart-5) 16%, transparent), transparent 70%);
+  }
+  [data-surface="glass"] .lv-bg > .lv-bg-glass,
+  [data-fx-glass] .lv-bg > .lv-bg-glass,
+  [data-fx-liquid-glass] .lv-bg > .lv-bg-glass { opacity: 1; }
+
+  [data-fx-aurora] .lv-bg > .lv-bg-aurora {
+    opacity: 0.85;
+    background:
+      radial-gradient(38% 46% at 18% 24%, color-mix(in oklch, var(--chart-1) 62%, transparent), transparent 70%),
+      radial-gradient(34% 42% at 78% 16%, color-mix(in oklch, var(--chart-3) 58%, transparent), transparent 70%),
+      radial-gradient(42% 38% at 62% 78%, color-mix(in oklch, var(--chart-5) 52%, transparent), transparent 70%),
+      radial-gradient(30% 34% at 28% 86%, color-mix(in oklch, var(--brand) 44%, transparent), transparent 70%);
+    filter: blur(56px) saturate(1.35);
+    animation: lv-aurora 16s ease-in-out infinite alternate;
+  }
+  .dark[data-fx-aurora] .lv-bg > .lv-bg-aurora { opacity: 0.7; }
+  [data-fx-mesh] .lv-bg > .lv-bg-mesh {
+    opacity: 0.75;
+    background:
+      radial-gradient(at 0% 0%, color-mix(in oklch, var(--chart-2) 70%, transparent) 0, transparent 52%),
+      radial-gradient(at 100% 0%, color-mix(in oklch, var(--chart-4) 62%, transparent) 0, transparent 50%),
+      radial-gradient(at 100% 100%, color-mix(in oklch, var(--chart-6) 60%, transparent) 0, transparent 54%),
+      radial-gradient(at 0% 100%, color-mix(in oklch, var(--primary) 52%, transparent) 0, transparent 50%),
+      radial-gradient(at 52% 48%, color-mix(in oklch, var(--brand) 30%, transparent) 0, transparent 46%);
+    animation: lv-mesh 22s ease-in-out infinite alternate;
+  }
+  [data-fx-dotgrid] .lv-bg > .lv-bg-dots {
+    opacity: 1; inset: 0;
+    background-image:
+      radial-gradient(color-mix(in oklch, var(--foreground) 22%, transparent) 1.1px, transparent 1.4px),
+      linear-gradient(color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
+    background-size: 20px 20px, 100px 100px, 100px 100px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, black 35%, transparent 90%);
+    mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, black 35%, transparent 90%);
+  }
+  [data-fx-halftone] .lv-bg > .lv-bg-halftone {
+    opacity: 1; inset: 0;
+    background-image:
+      radial-gradient(circle, color-mix(in oklch, var(--primary) 46%, transparent) 0 2.6px, transparent 3px),
+      radial-gradient(circle, color-mix(in oklch, var(--foreground) 26%, transparent) 0 1.2px, transparent 1.6px);
+    background-size: 12px 12px, 12px 12px;
+    background-position: 0 0, 6px 6px;
+    -webkit-mask-image: linear-gradient(135deg, black 0%, transparent 46%, transparent 58%, black 100%);
+    mask-image: linear-gradient(135deg, black 0%, transparent 46%, transparent 58%, black 100%);
+  }
+  [data-fx-duotone] .lv-bg > .lv-bg-duo {
+    opacity: 1;
+    background: linear-gradient(160deg, color-mix(in oklch, var(--primary) 24%, transparent), color-mix(in oklch, var(--brand) 20%, transparent));
+    mix-blend-mode: multiply;
+  }
+  .dark[data-fx-duotone] .lv-bg > .lv-bg-duo { mix-blend-mode: screen; }
+  /* 视差：背景几何层以不同速率随滚动位移 */
+  [data-fx-parallax] .lv-bg > .lv-bg-par { opacity: 1; inset: 0; }
+  .lv-bg-par b {
+    position: absolute; border-radius: 9999px; border: 1.5px solid color-mix(in oklch, var(--primary) 34%, transparent);
+    background: color-mix(in oklch, var(--chart-2) 9%, transparent);
+    translate: 0 calc(var(--lv-sy, 0) * var(--rate) * -1px);
+  }
+  [data-fx-parallax] .lv-bg > .lv-bg-aurora,
+  [data-fx-parallax] .lv-bg > .lv-bg-mesh { translate: 0 calc(var(--lv-sy, 0) * -0.18px); }
+  /* 跟随光标的渐变 */
+  [data-fx-cursor-gradient] .lv-bg > .lv-bg-cursor {
+    opacity: 1; inset: 0;
+    background: radial-gradient(560px circle at var(--lv-cx, 50%) var(--lv-cy, 30%), color-mix(in oklch, var(--primary) 22%, transparent), transparent 62%);
+  }
+
+  /* 胶片颗粒：整页之上、导航之下 */
+  .lv-grain { display: none; }
+  [data-fx-grain] .lv-grain {
+    display: block; position: fixed; inset: -50%; z-index: 55; pointer-events: none; opacity: 0.16;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    animation: lv-grain 0.9s steps(6) infinite;
+  }
+  .dark[data-fx-grain] .lv-grain { opacity: 0.22; mix-blend-mode: soft-light; }
+
+  /* 渐进式模糊：视口顶部一条逐级加深的模糊带 */
+  .lv-pblur { display: none; }
+  [data-fx-progressive-blur] .lv-pblur { display: block; position: fixed; inset: 0 0 auto; height: 148px; z-index: 50; pointer-events: none; }
+  .lv-pblur > i { position: absolute; inset: 0; }
+  .lv-pblur > i:nth-child(1) { backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(black 60%, transparent); mask-image: linear-gradient(black 60%, transparent); }
+  .lv-pblur > i:nth-child(2) { backdrop-filter: blur(4px); -webkit-mask-image: linear-gradient(black 40%, transparent 75%); mask-image: linear-gradient(black 40%, transparent 75%); }
+  .lv-pblur > i:nth-child(3) { backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(black 20%, transparent 55%); mask-image: linear-gradient(black 20%, transparent 55%); }
+  .lv-pblur > i:nth-child(4) { backdrop-filter: blur(18px); -webkit-mask-image: linear-gradient(black, transparent 35%); mask-image: linear-gradient(black, transparent 35%); }
+
+  /* 滚动进度 */
+  .lv-progress { display: none; }
+  [data-fx-scroll-progress] .lv-progress {
+    display: block; position: fixed; inset: 0 0 auto; height: 3px; z-index: 80; pointer-events: none; transform-origin: 0 50%;
+    transform: scaleX(var(--lv-progress, 0));
+    background: linear-gradient(90deg, var(--primary), var(--brand), var(--chart-3));
+  }
+
+  /* ---------- 导航层：反色胶囊，任何主题/特效下都清晰 ---------- */
+  .lv-nav {
+    position: fixed; top: 12px; left: 50%; translate: -50% 0; z-index: 70;
+    width: min(1240px, calc(100% - 24px));
+    display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 16px;
+    border-radius: 9999px;
+    background-color: var(--foreground); color: var(--background);
+    box-shadow: 0 10px 30px -10px var(--shade-ink), 0 0 0 1px color-mix(in oklch, var(--background) 14%, transparent) inset;
+    transition: width 360ms var(--base-ease-out), padding 360ms var(--base-ease-out), background-color 280ms;
+  }
+  .lv-nav-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 10px;
+    border-radius: 9999px; font-size: 13px; white-space: nowrap; color: color-mix(in oklch, var(--background) 78%, transparent);
+    transition: background-color 160ms, color 160ms;
+  }
+  .lv-nav-btn:hover, .lv-nav-btn[aria-pressed="true"] { background-color: color-mix(in oklch, var(--background) 14%, transparent); color: var(--background); }
+  .lv-nav-btn:focus-visible { outline: 2px solid var(--background); outline-offset: 1px; }
+  .lv-nav-sep { width: 1px; height: 20px; background: color-mix(in oklch, var(--background) 22%, transparent); }
+  .lv-nav-badge {
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 4px; border-radius: 9999px; font-size: 12px;
+    background: color-mix(in oklch, var(--background) 12%, transparent);
+  }
+  .lv-switch { position: relative; width: 30px; height: 18px; border-radius: 9999px; background: color-mix(in oklch, var(--background) 25%, transparent); transition: background-color 160ms; }
+  .lv-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 9999px; background: var(--background); transition: translate 200ms var(--base-ease-out); }
+  [aria-pressed="true"] > .lv-switch { background: var(--primary); }
+  [aria-pressed="true"] > .lv-switch::after { translate: 12px 0; }
+
+  [data-fx-backdrop-blur] .lv-nav {
+    background-color: color-mix(in oklch, var(--foreground) 72%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  }
+  [data-fx-backdrop-blur] .lv-filterbar { background-color: color-mix(in oklch, var(--background) 62%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+  [data-fx-backdrop-blur] .lv-scrim { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  /* 粘性导航 → 灵动岛：滚动后收成小岛，悬停展开 */
+  [data-fx-island] .lv-nav { width: min(1240px, calc(100% - 24px)); }
+  [data-fx-island][data-scrolled] .lv-nav:not(:hover):not(:focus-within) { width: 300px; padding-right: 6px; }
+  [data-fx-island][data-scrolled] .lv-nav:not(:hover):not(:focus-within) .lv-nav-extra { display: none; }
+  [data-fx-island] .lv-nav::after {
+    content: ""; position: absolute; inset: -3px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 1.5px color-mix(in oklch, var(--primary) 70%, transparent); opacity: 0; transition: opacity 240ms;
+  }
+  [data-fx-island][data-scrolled] .lv-nav::after { opacity: 1; }
+
+  /* ---------- 材质层：.lv-card ---------- */
+  .lv-card {
+    --lv-sh-glow: 0 0 0 0 transparent;
+    --lv-sh-inner: inset 0 0 0 0 transparent;
+    --lv-sh-depth: 0 0 0 0 transparent;
+    --lv-sh-mat: var(--surface-shadow-sm);
+    position: relative;
+    background-color: color-mix(in oklch, var(--card) calc(var(--surface-card-alpha) * 100%), transparent);
+    color: var(--card-foreground);
+    border: max(var(--surface-border-width), 1px) solid var(--sr-edge);
+    border-radius: var(--lv-radius, var(--radius));
+    box-shadow: var(--lv-sh-glow), var(--lv-sh-inner), var(--lv-sh-depth), var(--lv-sh-mat);
+    transition: background-color 300ms var(--base-ease-out), border-color 300ms, border-radius 300ms, box-shadow 260ms var(--base-ease-out), transform 220ms var(--base-ease-out);
+  }
+  .lv-card:not(.lv-lite) { -webkit-backdrop-filter: blur(var(--surface-blur)); backdrop-filter: blur(var(--surface-blur)); }
+  [data-surface="soft"] .lv-card { border-color: transparent; }
+  [data-surface="paper"] .lv-card { background-color: color-mix(in oklch, var(--card) 55%, transparent); --lv-sh-mat: 0 0 0 0 transparent; }
+  [data-surface="brutal"] .lv-card { border-color: var(--foreground); }
+
+  /* 阴影槽 */
+  [data-fx-inner-shadow] .lv-card { --lv-sh-depth: inset 0 2px 10px 0 color-mix(in oklch, var(--foreground) 16%, transparent), inset 0 -1px 0 0 color-mix(in oklch, white 30%, transparent); }
+  [data-fx-layered-shadow] .lv-card {
+    --lv-sh-depth: 0 1px 1px color-mix(in oklch, var(--foreground) 5%, transparent), 0 2px 2px color-mix(in oklch, var(--foreground) 5%, transparent),
+      0 4px 4px color-mix(in oklch, var(--foreground) 5%, transparent), 0 8px 8px color-mix(in oklch, var(--foreground) 5%, transparent),
+      0 16px 16px color-mix(in oklch, var(--foreground) 5%, transparent), 0 32px 32px color-mix(in oklch, var(--foreground) 4%, transparent);
+  }
+  [data-fx-ambient-shadow] .lv-card {
+    --lv-sh-depth: 0 28px 56px -18px color-mix(in oklch, var(--primary) 42%, transparent), 0 10px 24px -12px color-mix(in oklch, var(--chart-3) 36%, transparent);
+  }
+  [data-fx-glow] .lv-card {
+    --lv-sh-glow: 0 0 0 1px color-mix(in oklch, var(--primary) 45%, transparent), 0 0 22px 2px color-mix(in oklch, var(--primary) 32%, transparent), 0 0 64px 6px color-mix(in oklch, var(--primary) 16%, transparent);
+  }
+  [data-fx-glow] .lv-btn-solid { box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 50%, transparent), 0 0 28px 4px color-mix(in oklch, var(--primary) 50%, transparent); }
+  [data-fx-squircle] .lv-card { --lv-radius: calc(var(--radius) + 22px); corner-shape: squircle; }
+  [data-fx-squircle] .lv-btn { corner-shape: squircle; }
+
+  /* 材质槽（互斥） */
+  [data-fx-glass] .lv-card {
+    background-color: color-mix(in oklch, var(--card) 34%, transparent);
+    border-color: color-mix(in oklch, white 38%, transparent);
+    --lv-sh-mat: 0 12px 40px -12px var(--shade-ink);
+    --lv-sh-inner: inset 0 1px 0 0 color-mix(in oklch, white 40%, transparent);
+  }
+  [data-fx-glass] .lv-card:not(.lv-lite) { -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+  .dark[data-fx-glass] .lv-card { border-color: color-mix(in oklch, white 16%, transparent); }
+
+  [data-fx-liquid-glass] .lv-card {
+    --lv-radius: calc(var(--radius) + 14px);
+    background-color: color-mix(in oklch, var(--card) 16%, transparent);
+    background-image: linear-gradient(135deg, color-mix(in oklch, white 26%, transparent) 0%, transparent 34%, transparent 66%, color-mix(in oklch, white 10%, transparent) 100%);
+    border-color: color-mix(in oklch, white 52%, transparent);
+    --lv-sh-inner: inset 0 1.5px 0 0 color-mix(in oklch, white 75%, transparent), inset 0 -1px 0 0 color-mix(in oklch, white 22%, transparent), inset 0 0 28px 0 color-mix(in oklch, white 14%, transparent);
+    --lv-sh-mat: 0 20px 50px -18px var(--shade-ink);
+  }
+  [data-fx-liquid-glass] .lv-card:not(.lv-lite) { -webkit-backdrop-filter: blur(10px) saturate(2.1) brightness(1.06); backdrop-filter: blur(10px) saturate(2.1) brightness(1.06); }
+  .dark[data-fx-liquid-glass] .lv-card { border-color: color-mix(in oklch, white 24%, transparent); }
+
+  [data-fx-neu] .lv-card {
+    background-color: var(--background); border-color: transparent;
+    --lv-sh-mat: 9px 9px 18px color-mix(in oklch, var(--background), black 16%), -9px -9px 18px color-mix(in oklch, var(--background), white 75%);
+  }
+  .dark[data-fx-neu] .lv-card { --lv-sh-mat: 9px 9px 18px color-mix(in oklch, var(--background), black 48%), -9px -9px 18px color-mix(in oklch, var(--background), white 7%); }
+  [data-fx-neu] .lv-card:not(.lv-lite) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  [data-fx-clay] .lv-card {
+    --lv-radius: calc(var(--radius) + 20px);
+    --lv-clay: var(--primary);
+    background-color: color-mix(in oklch, var(--lv-clay) 16%, var(--card));
+    border-color: transparent;
+    --lv-sh-mat: 0 18px 32px -12px color-mix(in oklch, var(--lv-clay) 42%, transparent);
+    --lv-sh-inner: inset 0 -10px 18px 0 color-mix(in oklch, black 12%, transparent), inset 0 10px 18px 0 color-mix(in oklch, white 50%, transparent);
+  }
+  [data-fx-clay] .lv-card:nth-child(3n+2) { --lv-clay: var(--chart-2); }
+  [data-fx-clay] .lv-card:nth-child(3n) { --lv-clay: var(--chart-4); }
+  .dark[data-fx-clay] .lv-card { --lv-sh-inner: inset 0 -10px 18px 0 color-mix(in oklch, black 30%, transparent), inset 0 10px 18px 0 color-mix(in oklch, white 14%, transparent); }
+  [data-fx-clay] .lv-card:not(.lv-lite) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  [data-fx-brutal] .lv-card {
+    --lv-radius: 6px;
+    background-color: var(--card); border: 2.5px solid var(--foreground);
+    --lv-sh-mat: 6px 6px 0 0 var(--foreground);
+  }
+  [data-fx-brutal] .lv-bento > .lv-card:nth-child(4n+1) { background-color: color-mix(in oklch, var(--brand) 26%, var(--card)); }
+  [data-fx-brutal] .lv-bento > .lv-card:nth-child(4n+3) { background-color: color-mix(in oklch, var(--chart-2) 30%, var(--card)); }
+  [data-fx-brutal] .lv-card:not(.lv-lite) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-fx-brutal] .lv-btn { border-radius: 6px; border: 2.5px solid var(--foreground); box-shadow: 4px 4px 0 0 var(--foreground); }
+  [data-fx-brutal] .lv-btn:active { translate: 4px 4px; box-shadow: none; }
+  [data-fx-brutal] .lv-title { letter-spacing: -0.04em; }
+
+  /* 边框槽（::before，互斥） */
+  .lv-card::before {
+    content: ""; position: absolute; inset: calc(-1 * max(var(--surface-border-width), 1px)); border-radius: inherit; padding: 1.5px;
+    pointer-events: none; z-index: 3; opacity: 0; transition: opacity 260ms;
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  }
+  [data-fx-gradient-border] .lv-card::before {
+    opacity: 1; padding: 2px;
+    background: linear-gradient(135deg, var(--primary), var(--chart-3), var(--brand), var(--chart-5));
+  }
+  [data-fx-border-beam] .lv-card::before {
+    opacity: 1; padding: 1.5px;
+    background: conic-gradient(from var(--lv-angle), transparent 0 64%, color-mix(in oklch, var(--primary) 95%, transparent) 78%, var(--chart-3) 88%, transparent 97%);
+    animation: lv-spin 4.5s linear infinite;
+  }
+  [data-fx-border-beam] .lv-card:nth-child(2n)::before { animation-delay: -2.2s; }
+  [data-fx-border-beam] .lv-lite::before { animation: none; --lv-angle: 140deg; }
+  [data-fx-border-beam] .lv-lite:hover::before { animation: lv-spin 4.5s linear infinite; }
+
+  /* 光泽槽（::after，互斥） */
+  .lv-card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0;
+    transition: opacity 240ms var(--base-ease-out);
+  }
+  [data-fx-spotlight] .lv-card::after {
+    background: radial-gradient(320px circle at var(--lv-mx, 50%) var(--lv-my, 50%), color-mix(in oklch, var(--primary) 20%, transparent), transparent 70%);
+  }
+  [data-fx-spotlight] .lv-card:hover::after { opacity: 1; }
+  [data-fx-specular] .lv-card::after {
+    opacity: 1;
+    background:
+      linear-gradient(90deg, transparent 8%, color-mix(in oklch, white 70%, transparent) 50%, transparent 92%) top / 100% 1px no-repeat,
+      linear-gradient(125deg, color-mix(in oklch, white 22%, transparent) 0%, transparent 28%);
+  }
+  .dark[data-fx-specular] .lv-card::after { opacity: 0.8; }
+
+  /* 光标层：倾斜 / 浮起（只有开启时才给 transform，避免 100 张卡常驻合成层） */
+  [data-fx-tilt] .lv-card:not(.lv-lite),
+  [data-fx-lift] .lv-card {
+    transform: perspective(1100px) rotateX(var(--lv-rx, 0deg)) rotateY(var(--lv-ry, 0deg)) translateY(var(--lv-lift, 0px));
+  }
+  [data-fx-tilt] .lv-card:not(.lv-lite) { transition: transform 120ms linear, background-color 300ms, box-shadow 260ms; }
+  [data-fx-lift] .lv-card:hover { --lv-lift: -6px; --lv-sh-depth: 0 22px 44px -16px var(--shade-ink); }
+
+  /* 悬停显现：卡片底部说明条，悬停时遮罩展开 */
+  .lv-peek { display: none; }
+  [data-fx-hover-reveal] .lv-peek {
+    display: flex; position: absolute; inset: auto 8px 8px; z-index: 4; align-items: center; gap: 6px; padding: 8px 12px;
+    border-radius: calc(var(--lv-radius, var(--radius)) * 0.6); font-size: 12px;
+    background: var(--foreground); color: var(--background);
+    clip-path: inset(100% 0 0 0 round 8px); transition: clip-path 320ms var(--base-ease-out);
+  }
+  [data-fx-hover-reveal] .lv-card:hover .lv-peek { clip-path: inset(0 0 0 0 round 8px); }
+
+  /* 按钮 */
+  .lv-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden;
+    height: calc(var(--density-control-md) + 8px); padding: 0 18px; border-radius: calc(var(--radius) * 0.9 + 4px);
+    font-size: 15px; font-weight: var(--typo-weight-strong); white-space: nowrap;
+    transition: background-color 160ms, box-shadow 220ms, translate 180ms var(--base-ease-out);
+    translate: var(--lv-bx, 0px) var(--lv-by, 0px);
+  }
+  .lv-btn-solid { background: var(--primary); color: var(--primary-foreground); }
+  .lv-btn-solid:hover { background: color-mix(in oklch, var(--primary) 88%, var(--foreground)); }
+  .lv-btn-ghost { border: 1px solid color-mix(in oklch, var(--foreground) 18%, transparent); background: color-mix(in oklch, var(--background) 60%, transparent); }
+  .lv-btn-ghost:hover { background: var(--accent); }
+  .lv-magnet { transition: translate 260ms cubic-bezier(.2, .9, .3, 1.3), background-color 160ms, box-shadow 220ms; }
+
+  /* 涟漪 / 冲击帧 / 顿帧 */
+  .lv-ripple {
+    position: absolute; border-radius: 9999px; pointer-events: none; z-index: 6; width: 16px; height: 16px; margin: -8px 0 0 -8px;
+    background: color-mix(in oklch, var(--primary) 36%, transparent); animation: lv-ripple 620ms var(--base-ease-out) forwards;
+  }
+  .lv-btn-solid .lv-ripple { background: color-mix(in oklch, var(--primary-foreground) 45%, transparent); }
+  .lv-impact { position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0; }
+  .lv-impact.is-on {
+    animation: lv-impact 260ms steps(1, end) forwards;
+    background:
+      repeating-conic-gradient(from 0deg at var(--lv-ix, 50%) var(--lv-iy, 50%), var(--foreground) 0deg 2deg, transparent 2deg 9deg),
+      radial-gradient(circle at var(--lv-ix, 50%) var(--lv-iy, 50%), var(--background) 0 80px, transparent 81px);
+  }
+  .lv-hitstop { animation: lv-hitstop 300ms linear; }
+
+  /* ---------- 标题层 ---------- */
+  .lv-title {
+    position: relative; font-family: var(--typo-heading); font-weight: var(--typo-weight-heading);
+    font-size: clamp(2.4rem, 1rem + 3.5vw, 4.5rem); line-height: 1.06; letter-spacing: calc(var(--typo-tracking-heading) - 0.025em);
+    text-wrap: balance;
+  }
+  [data-typo="song-kai"] .lv-title, [data-typo="serif-reading"] .lv-title { line-height: 1.1; }
+  [data-fx-gradient-text] .lv-title-text {
+    background: linear-gradient(100deg, var(--primary), var(--chart-3), var(--brand), var(--chart-5), var(--primary));
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: lv-pan 7s linear infinite;
+  }
+  [data-fx-text-stroke] .lv-title-text { color: transparent; -webkit-text-stroke: 1.6px var(--foreground); paint-order: stroke fill; }
+  [data-fx-text-stroke] .lv-title-text .lv-fill { color: var(--primary); -webkit-text-stroke: 0; }
+  [data-fx-chroma] .lv-title, [data-fx-chroma] .lv-h, [data-fx-chroma] .lv-num {
+    text-shadow: -2px 0 color-mix(in oklch, var(--chart-1) 85%, transparent), 2px 0 color-mix(in oklch, var(--chart-3) 85%, transparent);
+  }
+  [data-fx-chroma] .lv-art { filter: drop-shadow(-3px 0 color-mix(in oklch, var(--chart-1) 70%, transparent)) drop-shadow(3px 0 color-mix(in oklch, var(--chart-3) 70%, transparent)); }
+  [data-fx-text-reveal] .lv-h .lv-title-text { display: inline-block; animation: lv-text-reveal 900ms cubic-bezier(.7, 0, .2, 1) both; }
+  [data-fx-text-reveal] .lv-title-line { display: block; animation: lv-text-reveal 1000ms cubic-bezier(.7, 0, .2, 1) both; }
+  [data-fx-text-reveal] .lv-title-line:nth-child(2) { animation-delay: 140ms; }
+  [data-fx-variable-font] .lv-title-text { animation: lv-weight 2.6s ease-in-out infinite alternate; }
+  .lv-kin { display: inline-block; animation: lv-kinetic 1.8s cubic-bezier(.5, 0, .5, 1) infinite; animation-delay: calc(var(--k) * 55ms); }
+  [data-fx-glitch] .lv-title-text { position: relative; display: inline-block; }
+  [data-fx-glitch] .lv-title-text::before, [data-fx-glitch] .lv-title-text::after {
+    content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+  }
+  [data-fx-glitch] .lv-title-text::before { color: var(--chart-1); translate: -3px 0; animation: lv-glitch-a 2.2s steps(1) infinite; mix-blend-mode: multiply; }
+  [data-fx-glitch] .lv-title-text::after { color: var(--chart-3); translate: 3px 0; animation: lv-glitch-b 1.7s steps(1) infinite; mix-blend-mode: multiply; }
+  .dark[data-fx-glitch] .lv-title-text::before, .dark[data-fx-glitch] .lv-title-text::after { mix-blend-mode: screen; }
+  .lv-caret { display: inline-block; width: 0.08em; height: 0.9em; margin-left: 0.04em; vertical-align: -0.08em; background: var(--primary); animation: lv-caret 900ms steps(1) infinite; }
+
+  /* ---------- 动效层：入场（互斥） ---------- */
+  [data-fx-stagger] .lv-enter > * { animation: lv-rise 560ms var(--base-ease-out) both; animation-delay: calc(var(--i, 0) * 80ms); }
+  [data-fx-fade-in] .lv-enter > * { animation: lv-fade 900ms ease both; }
+  [data-fx-slide-in] .lv-enter > * { animation: lv-slide 620ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 40ms); }
+  [data-fx-scale] .lv-enter > * { animation: lv-scale 520ms var(--base-ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+  [data-fx-spring] .lv-enter > * {
+    animation: lv-rise-far 1000ms linear(0, 0.25 7%, 0.82 18%, 1.09 27%, 1.13 33%, 1.06 43%, 0.98 54%, 0.99 66%, 1.005 78%, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  [data-fx-overshoot] .lv-enter > * { animation: lv-pop 640ms cubic-bezier(.34, 1.7, .5, 1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+  [data-fx-easing] .lv-enter > * { animation: lv-slide-far 1100ms cubic-bezier(.83, 0, .17, 1) both; }
+  [data-fx-easing] .lv-enter > :nth-child(2n) { animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  [data-fx-clip-reveal] .lv-enter > * { animation: lv-clip 760ms cubic-bezier(.7, 0, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  [data-fx-morph] .lv-blob { animation: lv-morph 7s ease-in-out infinite; }
+
+  /* 滚动显现 */
+  [data-fx-scroll-reveal] .lv-reveal { transition: opacity 700ms var(--base-ease-out), translate 700ms var(--base-ease-out); }
+  [data-fx-scroll-reveal] .lv-reveal:not([data-in]) { opacity: 0; translate: 0 48px; }
+
+  /* 跑马灯 */
+  .lv-marquee { display: none; }
+  [data-fx-marquee] .lv-marquee {
+    display: flex; overflow: hidden; border-block: 1px solid var(--sr-edge); padding: 14px 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  }
+  .lv-marquee-track { display: flex; flex-shrink: 0; gap: 40px; padding-right: 40px; animation: lv-marquee 38s linear infinite; }
+  .lv-marquee:hover .lv-marquee-track { animation-play-state: paused; }
+
+  /* 悬浮操作按钮 */
+  .lv-fab { display: none; }
+  [data-fx-fab] .lv-fab { display: inline-flex; }
+
+  /* ---------- 布局层 ---------- */
+  .lv-hero { display: grid; grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr); gap: 48px; align-items: center; }
+  .lv-bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(132px, auto); gap: var(--lv-gap); }
+  [data-fx-split] .lv-hero-wrap { max-width: none; padding: 0; }
+  [data-fx-split] .lv-hero { grid-template-columns: 1fr 1fr; gap: 0; min-height: 100vh; align-items: stretch; }
+  [data-fx-split] .lv-hero-copy { padding: 120px 56px 56px max(32px, calc((100vw - 1240px) / 2)); align-self: center; }
+  [data-fx-split] .lv-hero-stage { padding: 120px 32px 48px; background: color-mix(in oklch, var(--primary) 88%, var(--background)); display: flex; align-items: center; }
+  [data-fx-asymmetric] .lv-hero { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); align-items: start; }
+  [data-fx-asymmetric] .lv-title { font-size: clamp(3rem, 1rem + 6.4vw, 7.2rem); }
+  [data-fx-asymmetric] .lv-hero-stage { margin-top: 160px; margin-left: -120px; }
+  [data-fx-asymmetric] .lv-hero-stage .lv-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-fx-asymmetric] .lv-hero-stage .lv-bento > * { grid-column: span 1 !important; }
+  [data-fx-asymmetric] .lv-hero-stage .lv-bento > :nth-child(n+5) { display: none; }
+
+  .lv-presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  [data-fx-bento] .lv-presets { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; }
+  [data-fx-bento] .lv-preset[aria-pressed="true"] { grid-column: span 2; grid-row: span 2; }
+  [data-fx-bento] .lv-preset[aria-pressed="true"] .lv-triad { height: 96px; }
+  [data-fx-bento] .lv-preset:nth-child(5n+3):not([aria-pressed="true"]) { grid-column: span 2; }
+
+  .lv-wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  [data-fx-masonry] .lv-wall-grid { display: block; columns: 4 260px; column-gap: 16px; }
+  [data-fx-masonry] .lv-wall-grid > * { break-inside: avoid; margin-bottom: 16px; }
+  [data-fx-masonry] .lv-wall-grid > :nth-child(3n+1) .lv-stage { height: 240px; }
+  [data-fx-masonry] .lv-wall-grid > :nth-child(4n+2) .lv-stage { height: 150px; }
+  [data-fx-fluid-grid] .lv-wall-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+  [data-fx-fluid-grid] .lv-wall { position: relative; }
+  [data-fx-fluid-grid] .lv-wall::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: repeating-linear-gradient(90deg, color-mix(in oklch, var(--primary) 8%, transparent) 0 calc((100% - 110px) / 12), transparent calc((100% - 110px) / 12) calc((100% - 110px) / 12 + 10px));
+  }
+
+  /* 骨架屏扫光 */
+  .lv-skel { position: absolute; inset: 0; z-index: 8; border-radius: inherit; background: var(--card);
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklch, var(--foreground) 9%, transparent) 50%, transparent 70%);
+    background-size: 200% 100%; animation: lv-shimmer 1.1s linear infinite; }
+
+  .lv-term-kind { font-size: 11px; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; white-space: nowrap; }
+  .lv-term[data-locked] { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .lv-term[data-previewing] { outline: 2px dashed color-mix(in oklch, var(--primary) 70%, transparent); outline-offset: 2px; }
+  .lv-stage {
+    position: relative; height: 188px; overflow: hidden; isolation: isolate; border-radius: calc(var(--lv-radius, var(--radius)) * 0.7);
+    background-color: var(--background); border: 1px solid color-mix(in oklch, var(--foreground) 8%, transparent);
+  }
+  .lv-filterbar { background-color: color-mix(in oklch, var(--background) 94%, transparent); }
+  .lv-scrim { background: color-mix(in oklch, var(--overlay) 46%, transparent); }
+  .lv-dock { box-shadow: 0 16px 40px -14px var(--shade-ink); }
+  .lv-island-pop { animation: lv-pop 320ms cubic-bezier(.34, 1.56, .64, 1) both; }
+  .lv-sheet-in { animation: lv-sheet 320ms var(--base-ease-out) both; }
+  .lv-drawer-in { animation: lv-drawer 320ms var(--base-ease-out) both; }
+  .lv-cursor { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; }
+  .lv-cursor-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 9999px; border: 1.5px solid var(--primary); transition: width 160ms, height 160ms, margin 160ms, background-color 160ms; }
+  .lv-cursor-ring[data-hot] { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: color-mix(in oklch, var(--primary) 16%, transparent); }
+  .lv-cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--primary); }
+  [data-fx-custom-cursor], [data-fx-custom-cursor] * { cursor: none !important; }
+  .lv-trail { position: fixed; inset: 0; z-index: 94; pointer-events: none; }
+
+  @media (max-width: 1100px) {
+    .lv-hero, [data-fx-asymmetric] .lv-hero { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    [data-fx-split] .lv-hero { grid-template-columns: minmax(0, 1fr); }
+    [data-fx-split] .lv-hero-copy { padding: 112px 24px 32px; }
+    [data-fx-asymmetric] .lv-hero-stage { margin: 0 0 0 32px; }
+    .lv-presets, [data-fx-bento] .lv-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 767px) {
+    .lv-nav { top: 8px; width: calc(100% - 16px); padding-left: 12px; }
+    .lv-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(120px, auto); }
+    .lv-bento > * { grid-column: span 2 !important; }
+    .lv-presets, [data-fx-bento] .lv-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-fx-bento] .lv-preset:nth-child(5n+3):not([aria-pressed="true"]) { grid-column: span 1; }
+    [data-fx-split] .lv-hero-stage { padding: 24px 12px; }
+    [data-fx-asymmetric] .lv-hero-stage { margin: 0; }
+    [data-fx-island][data-scrolled] .lv-nav:not(:hover):not(:focus-within) { width: 220px; }
+  }
+}
+
+@keyframes lv-spin { to { --lv-angle: 360deg; } }
+@keyframes lv-aurora { 0% { transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1); } 50% { transform: translate3d(3%, 4%, 0) rotate(8deg) scale(1.08); } 100% { transform: translate3d(5%, -3%, 0) rotate(-6deg) scale(1.02); } }
+@keyframes lv-mesh { to { transform: scale(1.12) rotate(3deg); } }
+@keyframes lv-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(4%, -8%); } 60% { transform: translate(-2%, 6%); } 80% { transform: translate(7%, 2%); } }
+@keyframes lv-pan { to { background-position: 220% 0; } }
+@keyframes lv-text-reveal { from { clip-path: inset(0 100% 0 0); translate: 0 0.12em; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
+@keyframes lv-weight { from { font-weight: 400; letter-spacing: 0.02em; } to { font-weight: 800; letter-spacing: -0.045em; } }
+@keyframes lv-kinetic { 0%, 100% { translate: 0 0; } 30% { translate: 0 -0.14em; } 60% { translate: 0 0.04em; } }
+@keyframes lv-glitch-a { 0%, 100% { clip-path: inset(0 0 100% 0); } 10% { clip-path: inset(10% 0 60% 0); } 14% { clip-path: inset(70% 0 4% 0); } 18% { clip-path: inset(0 0 100% 0); } 62% { clip-path: inset(40% 0 38% 0); } 66% { clip-path: inset(0 0 100% 0); } }
+@keyframes lv-glitch-b { 0%, 100% { clip-path: inset(0 0 100% 0); } 22% { clip-path: inset(56% 0 20% 0); } 26% { clip-path: inset(6% 0 78% 0); } 30% { clip-path: inset(0 0 100% 0); } 78% { clip-path: inset(30% 0 52% 0); } 81% { clip-path: inset(0 0 100% 0); } }
+@keyframes lv-caret { 50% { opacity: 0; } }
+@keyframes lv-rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes lv-rise-far { from { opacity: 0; translate: 0 64px; } }
+@keyframes lv-fade { from { opacity: 0; } }
+@keyframes lv-slide { from { opacity: 0; translate: -56px 0; } }
+@keyframes lv-slide-far { from { opacity: 0; translate: 120px 0; } }
+@keyframes lv-scale { from { opacity: 0; scale: 0.82; } }
+@keyframes lv-pop { from { opacity: 0; scale: 0.6; } }
+@keyframes lv-clip { from { clip-path: inset(0 0 100% 0 round 12px); } to { clip-path: inset(0 0 0 0 round 0); } }
+@keyframes lv-morph { 0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; rotate: 0deg; } 33% { border-radius: 63% 37% 38% 62% / 58% 64% 36% 42%; rotate: 40deg; } 66% { border-radius: 33% 67% 55% 45% / 31% 41% 59% 69%; rotate: -24deg; } }
+@keyframes lv-marquee { to { transform: translateX(-100%); } }
+@keyframes lv-ripple { to { transform: scale(26); opacity: 0; } }
+@keyframes lv-impact { 0% { opacity: 1; filter: invert(1); } 40% { opacity: 1; filter: none; } 100% { opacity: 0; } }
+@keyframes lv-hitstop { 0%, 30% { transform: scale(0.94); } 40% { transform: translateX(-5px) scale(1); } 55% { transform: translateX(5px); } 70% { transform: translateX(-3px); } 85% { transform: translateX(2px); } 100% { transform: none; } }
+@keyframes lv-shimmer { to { background-position: -200% 0; } }
+@keyframes lv-countdown { to { width: 0%; } }
+@keyframes lv-sheet { from { translate: 0 100%; } }
+@keyframes lv-drawer { from { translate: 100% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-bg > i, .lv-grain, .lv-card::before, .lv-title-text, .lv-kin, .lv-marquee-track, .lv-blob { animation: none !important; }
+  .lv-enter > *, .lv-title-line { animation: none !important; }
+  .lv-reveal { opacity: 1 !important; translate: none !important; }
+}
