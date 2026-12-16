@@ -2,8 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { ChevronLeft, ChevronRight, Columns2, Dices, FileDown, FlaskConical, House, Monitor, Moon, Shuffle, SlidersHorizontal, Sun, X } from 'lucide-react'
 import { catalog, isCustom, lookTitle } from '../lib/catalog'
 import { ruleText } from '../lib/rules'
-import { SignaturePage, SignatureView } from './SignatureView'
-import { PAGE_LABEL, PAGES, type AppState } from '../lib/url'
+import { SignaturePage } from './SignatureView'
+import { decodeState, PAGE_LABEL, PAGES, type AppState } from '../lib/url'
 import type { BlindSession } from '../lib/blind'
 import { cn } from '../lib/cn'
 import { normalizeRecipe, RECIPE_KEY } from '../craft/recipe'
@@ -18,8 +18,7 @@ import { PresetStrip, TopBar } from './TopBar'
 import { Segmented } from './controls'
 import { BLIND_KEY, DRAFTS_KEY, modesOf, useAppState, useIsMobile, useStored, type Actions, type Draft } from './state'
 
-// 实验室（100 个 Demo）按需加载，不拖慢画廊首屏
-const TermShowcaseView = lazy(() => import('./TermShowcaseView').then(m => ({ default: m.TermShowcaseView })))
+// 术语示例页的纯净 iframe 渲染路径（?termFrame=1）按需加载；双栏内嵌版由 Home 自行懒加载
 const TermShowcasePage = lazy(() => import('./TermShowcaseView').then(m => ({ default: m.TermShowcasePage })))
 // URL 同步会清除临时参数，保留本次文档加载时的视口标记。
 const termFrame = new URLSearchParams(location.search).get('termFrame') === '1'
@@ -44,6 +43,31 @@ function useShortcuts(actions: Actions | null, onHomeExport?: () => void) {
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [actions, onHomeExport])
+}
+
+/**
+ * 浏览历史（TASK-014）：URL 同步本身只做 replaceState；这里在「右侧画布换页」（视图 / 术语 / 专属页预设）时
+ * 把上一条地址保留为历史记录并 push 新地址，popstate 时按地址还原状态，使双栏工作台支持前进 / 后退。
+ */
+function useHistoryNav(state: AppState, patch: Actions['patch']) {
+  const page = state.view + '|' + (state.view === 'term' ? state.term : '') + '|' + (state.view === 'signature' ? state.look.base : '')
+  const last = useRef({ page, href: location.href })
+  const popping = useRef(false)
+  useEffect(() => {
+    // 在 useAppState 的 replaceState 之后执行：此刻 location 已是新地址
+    const href = location.href
+    if (page !== last.current.page && !popping.current) {
+      history.replaceState(null, '', last.current.href)
+      history.pushState(null, '', href)
+    }
+    popping.current = false
+    last.current = { page, href }
+  }, [page, state])
+  useEffect(() => {
+    const onPop = () => { popping.current = true; patch(decodeState(location.search)) }
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
+  }, [patch])
 }
 
 function Canvas({ state, onApplied, mobile }: { state: AppState; onApplied: (ms: number) => void; mobile: boolean }) {
@@ -77,6 +101,7 @@ function useDrafts(look: AppState['look'], mode: AppState['mode']) {
 
 export default function App() {
   const { state, actions, violation } = useAppState()
+  useHistoryNav(state, actions.patch)
   const mobile = useIsMobile()
   const [panel, setPanel] = useState(true)
   const [sheet, setSheet] = useState(false)
@@ -91,9 +116,11 @@ export default function App() {
   // 活体主页（view=browse）：导出抽屉直接叠在主页上，不跳到样板视图
   const [homeExport, setHomeExport] = useState(false)
   const home = state.view === 'browse'
+  // TASK-014：总览 / 术语示例页 / 预设专属页统一由 Home 双栏壳层承接（左侧目录常驻，右侧原地切换）
+  const shell = home || state.view === 'term' || state.view === 'signature'
   const openHomeExport = useCallback(() => setHomeExport(true), [])
   useShortcuts(state.view === 'signature' || state.view === 'term' ? null : actions, home ? openHomeExport : undefined)
-  useEffect(() => { if (!home) setHomeExport(false) }, [home])
+  useEffect(() => { if (!shell) setHomeExport(false) }, [shell])
   const modes = modesOf(state)
   const closeExport = useCallback(() => { if (labExport) setLabExport(false); else actions.patch({ view: 'browse' }) }, [actions, labExport])
   useEffect(() => { if (state.view !== 'craft') setLabExport(false) }, [state.view])
@@ -123,21 +150,18 @@ export default function App() {
       invalid={violation ? ruleText(violation.rule) : undefined} onClose={closeExport} />
   )
 
-  if (state.view === 'term') {
+  // 纯净 iframe 渲染路径：多视口预览时只渲染页面本身，不嵌套壳层
+  if (state.view === 'term' && termFrame) {
     return (
       <Suspense fallback={<p role="status" className="p-6">正在加载术语展厅…</p>}>
-        {termFrame ? <TermShowcasePage state={state} /> :
-          <TermShowcaseView state={state} actions={actions} recipe={recipe} setRecipe={setRecipe} />}
+        <TermShowcasePage state={state} />
       </Suspense>
     )
   }
-  if (state.view === 'signature') {
-    if (window.self !== window.top && new URLSearchParams(location.search).get('signatureFrame') === '1') {
-      return <SignaturePage state={state} />
-    }
-    return <SignatureView state={state} actions={actions} />
+  if (state.view === 'signature' && window.self !== window.top && new URLSearchParams(location.search).get('signatureFrame') === '1') {
+    return <SignaturePage state={state} />
   }
-  if (home) {
+  if (shell) {
     return <Home state={state} actions={actions} recipe={recipe} setRecipe={setRecipe} violation={violation} mobile={mobile}
       exportOpen={homeExport} setExportOpen={setHomeExport} />
   }

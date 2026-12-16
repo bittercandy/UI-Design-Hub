@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, FileDown, House, Moon, PanelRight, Sun, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FileDown, House, Maximize2, Minimize2, Moon, PanelLeft, PanelRight, Sun, X } from 'lucide-react'
 import { AXES, catalog, findPreset } from '../lib/catalog'
 import { encodeState, VIEWPORTS, type AppState, type Viewport } from '../lib/url'
 import { signatures } from '../signatures'
@@ -44,7 +44,20 @@ export function SignaturePage({ state, floatingNav = false }: { state: AppState;
   )
 }
 
-interface ShellProps {
+/**
+ * 嵌入模式（TASK-014）：由主页双栏壳层承接，左侧目录常驻，本壳层铺满右侧主画布。
+ * 悬浮胶囊条与检查器改为相对画布 absolute 定位，不遮挡左侧 240px 目录。
+ */
+export interface EmbedProps {
+  embedded?: boolean
+  /** 画布全屏（隐藏左侧目录） */
+  fullscreen?: boolean
+  onToggleFullscreen?: () => void
+  /** 窄屏（<1280px）打开目录抽屉 */
+  onOpenMenu?: () => void
+}
+
+interface ShellProps extends EmbedProps {
   state: AppState
   actions: Actions
   label: string
@@ -61,7 +74,7 @@ interface ShellProps {
 const button = 'inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary'
 
 // 此模块随 App 加载，术语页可复用壳层，反向无需引入 Craft Lab。
-export function ShowcaseShell({ state, actions, label, picker, step, tools, inspectorTitle, inspector, frame, frameTitle, children }: ShellProps) {
+export function ShowcaseShell({ state, actions, label, picker, step, tools, inspectorTitle, inspector, frame, frameTitle, children, embedded = false, fullscreen = false, onToggleFullscreen, onOpenMenu }: ShellProps) {
   const [width, setWidth] = useState<Viewport | 'fluid'>('fluid')
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -69,10 +82,15 @@ export function ShowcaseShell({ state, actions, label, picker, step, tools, insp
     setOpen(false)
     toggle.current?.focus()
   }
+  const theme = showcaseTheme(state)
+  const pin = embedded ? 'absolute' : 'fixed'
   return (
-    <div {...showcaseTheme(state)}>
-      <nav aria-label={label} className="fixed top-3 left-1/2 z-30 -translate-x-1/2 flex w-max max-w-11/12 items-center gap-1 rounded-full border border-border/70 bg-card/85 backdrop-blur-md shadow-lg p-1 text-sm max-md:w-11/12 max-md:flex-wrap max-md:justify-center max-md:px-4">
+    <div {...theme} className={theme.className + (embedded ? ' relative' : '')} data-embedded={embedded || undefined}>
+      <nav aria-label={label} className={pin + " top-3 left-1/2 z-30 -translate-x-1/2 flex w-max max-w-11/12 items-center gap-1 rounded-full border border-border/70 bg-card/85 backdrop-blur-md shadow-lg p-1 text-sm max-md:w-11/12 max-md:flex-wrap max-md:justify-center max-md:px-4"}>
         <div className="flex min-w-0 items-center max-md:w-full">
+          {embedded && onOpenMenu && (
+            <button type="button" className={button + ' xl:hidden'} aria-label="打开目录" onClick={onOpenMenu}><PanelLeft size={17} /></button>
+          )}
           <button type="button" className={button} aria-label="返回主页" onClick={() => actions.patch({ view: 'browse' })}><House size={17} /></button>
           <button type="button" className={button} aria-label="上一项" onClick={() => step(-1)}><ArrowLeft size={17} /></button>
           {picker}
@@ -93,12 +111,18 @@ export function ShowcaseShell({ state, actions, label, picker, step, tools, insp
             className={button + ' aria-expanded:bg-accent aria-expanded:text-accent-foreground'} onClick={() => setOpen(value => !value)}>
             <PanelRight size={17} />
           </button>
+          {embedded && onToggleFullscreen && (
+            <button type="button" className={button + ' max-xl:hidden'} aria-label={fullscreen ? '退出全屏' : '全屏'}
+              title={fullscreen ? '退出全屏，恢复左侧目录' : '全屏：隐藏左侧目录'} aria-pressed={fullscreen} onClick={onToggleFullscreen}>
+              {fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+            </button>
+          )}
         </div>
       </nav>
       {open && (
         <aside id="showcase-inspector" aria-label={inspectorTitle}
           onKeyDown={event => { if (event.key === 'Escape') close() }}
-          className="fixed right-3 top-19 bottom-3 z-30 flex w-80 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-lg max-md:inset-x-3 max-md:top-30 max-md:bottom-3 max-md:w-auto">
+          className={pin + " right-3 top-19 bottom-3 z-30 flex w-80 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-lg max-md:inset-x-3 max-md:top-30 max-md:bottom-3 max-md:w-auto"}>
           <header className="flex items-center justify-between border-b border-border py-1 pl-5 pr-2">
             <h2 className="text-sm font-strong">{inspectorTitle}</h2>
             <button type="button" className={button} aria-label="关闭检查器" onClick={close}><X size={17} /></button>
@@ -118,7 +142,7 @@ export function ShowcaseShell({ state, actions, label, picker, step, tools, insp
   )
 }
 
-export function SignatureView({ state, actions }: { state: AppState; actions: Actions }) {
+export function SignatureView({ state, actions, ...embed }: { state: AppState; actions: Actions } & EmbedProps) {
   const [exporting, setExporting] = useState(false)
   const close = useCallback(() => setExporting(false), [])
   const preset = findPreset(state.look.base)!
@@ -129,7 +153,7 @@ export function SignatureView({ state, actions }: { state: AppState; actions: Ac
   )
   return (
     <div {...showcaseTheme(state)}>
-      <ShowcaseShell state={state} actions={actions} label="专属风格页" step={actions.stepPreset}
+      <ShowcaseShell {...embed} state={state} actions={actions} label="专属风格页" step={actions.stepPreset}
         frame="signatureFrame" frameTitle="专属样板预览" tools={exportButton}
         picker={
           <select aria-label="选择预设" className="h-10 min-w-0 flex-1 rounded-full bg-card px-1 md:max-w-56" value={preset.id} onChange={e => actions.selectPreset(e.target.value)}>

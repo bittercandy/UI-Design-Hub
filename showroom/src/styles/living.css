@@ -554,6 +554,31 @@
     font-size: 12.5px; background-color: var(--foreground); color: var(--background); transition: background-color 140ms;
   }
   .lv-side-export:hover { background-color: color-mix(in oklch, var(--foreground) 84%, var(--primary)); }
+  /* TASK-014 可展开直选：行内快捷按钮（↗ 专属页 / ⌖ 定位）绝对定位在行尾，不改行高；子列表缩进 + 细竖线 */
+  .lv-side-row { position: relative; }
+  .lv-side-go {
+    position: absolute; top: 3px; right: 4px; display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 6px; color: var(--muted-foreground); opacity: 0.55;
+    transition: opacity 140ms, background-color 140ms, color 140ms;
+  }
+  .lv-side-row:hover > .lv-side-go, .lv-side-go:focus-visible, .lv-side-go[data-current] { opacity: 1; }
+  .lv-side-go:hover { background-color: color-mix(in oklch, var(--foreground) 8%, transparent); color: var(--foreground); }
+  .lv-side-go[data-current] { color: var(--primary); }
+  .lv-side-go:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .lv-side-chev { transition: rotate 160ms var(--base-ease-out); }
+  .lv-side-item[aria-expanded="true"] .lv-side-chev { rotate: 90deg; }
+  .lv-side-item[data-holds] { color: var(--foreground); }
+  .lv-side-sub {
+    display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px 15px; padding-left: 8px;
+    border-left: 1px solid color-mix(in oklch, var(--border) 90%, transparent);
+  }
+  .lv-side-term { height: 28px; font-size: 12.5px; }
+
+  /* TASK-014 右侧画布原地承接术语示例页 / 预设专属页：主画布定高铺满，不再整页滚动 */
+  .lv-main-embed { height: 100%; }
+  .lv[data-embedded] { overflow-y: hidden; }
+  /* 画布全屏：隐藏左侧常驻目录，主画布收回 240px 让位 */
+  .lv[data-full] .lv-side[data-variant="rail"] { display: none; }
 
   /* ≥1280px：240px 常驻目录 + 全宽主画布；顶栏胶囊居中于右侧画布，不压住侧栏 */
   @media (min-width: 1280px) {
@@ -562,6 +587,7 @@
     .lv-main { padding-left: 240px; }
     .lv-nav, [data-fx-island] .lv-nav { left: calc(50% + 120px); width: calc(100% - 240px - 64px); }
     .lv div:has(> .lv-dock) { left: 240px; }
+    .lv[data-full] .lv-main { padding-left: 0; }
   }
   .lv-dock { box-shadow: 0 16px 40px -14px var(--shade-ink); }
   .lv-island-pop { animation: lv-pop 320ms cubic-bezier(.34, 1.56, .64, 1) both; }
