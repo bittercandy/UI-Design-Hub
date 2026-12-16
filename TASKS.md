@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M2（`TASK-001` ~ `TASK-006`）已全部 VERIFIED（133/133 测试全绿，可直接上线 Cloudflare Pages）**
+> 当前进度：**M0–M3（`TASK-001` ~ `TASK-010B`）已全部 VERIFIED（178/178 测试全绿，宽屏 1680px + 15 套专属风格展示页已就绪）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`
 
 ---
@@ -84,3 +84,26 @@
   - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0 in 354ms
   - `node scripts/verify-invariants.mjs --target . --files showroom/src/samples/Mobile.tsx,showroom/src/samples/Datawall.tsx`: **PASS（0 errors, 0 warnings）**
   - `npm test`: **54/54 PASS** → 全库 **144/144 PASS**
+
+## TASK-010A：主页宽屏自适应（1680px）+ 专属风格页壳层 `SignatureView` 与自动发现注册表
+- **Status**: `VERIFIED`
+- **Owner**: Codex (`GPT-6.3 Astra @ Medium`, `[IMPL/STD]`)
+- **Commit**: `ea985d4` (merged to `main`)
+- **Changed Files**:
+  - `showroom/src/home/{Hero.tsx,Home.tsx,TermWall.tsx}`、`showroom/src/styles/living.css`（全页容器由 `1240px` 拓宽至 `1680px`，新增 15 张预设卡「专属样板 ↗」入口、顶栏与 `⌘K` 快捷入口）
+  - `showroom/src/lib/url.ts`、`showroom/src/shell/{App.tsx,SignatureView.tsx}`、`showroom/src/signatures/index.ts`（`view=signature` 路由、`SignatureView` 悬浮工具条含返回/切预设/深浅色/流式与多视口 iframe/导出抽屉、`import.meta.glob('./*.tsx')` 自动发现）
+  - `showroom/tests/{url.test.ts,living.test.ts}`
+
+## TASK-010B：15 套基准预设专属风格展示页（`GOV-01` ~ `PRO-15`）
+- **Status**: `VERIFIED`
+- **Owner**: Claude Code (`Opus 5.5 @ High`, `[ARCH/HARD]`)
+- **Commit**: `4826b72` (merged to `main@5b52d9d`)
+- **Changed Files**:
+  - `showroom/src/signatures/{GOV-01,PRO-02,PRO-03,READ-04,READ-05,READ-06,DESK-07,DESK-08,CRE-09,CRE-10,DATA-11,DATA-12,A11Y-13,MOB-14,PRO-15}.tsx`（15 套贴合各自视觉性格的交互式专属展示页，100% 语义 Token）
+  - `showroom/tests/signatures.test.ts`（32 项覆盖率、导出形态与 SSR 冒烟测试）
+- **Smoke Test Result**:
+  - `npm --prefix showroom run typecheck`: 0 errors
+  - `npm --prefix showroom test`: **118/118 PASS**（7 suites，含 `signatures.test.ts` 32 tests）
+  - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0（15 个专属页均独立懒加载分包）
+  - `node scripts/verify-invariants.mjs`（15 个专属页 + `index.ts` + `SignatureView.tsx`）：**PASS（0 errors, 0 warnings）**
+  - `npm test`: **54/54 PASS** + `agent-dev-kit` visual gate **6/6 PASS** → 全库 **178/178 PASS**
