@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + 15 套基准预设专属页 + 100 套质感术语整页展厅（`TASK-001` ~ `TASK-012C`）已全部 VERIFIED（332/332 测试全绿，0 视觉不变量违规）**
+> 当前进度：**M0–M3 + 全出血双栏画廊 + 15 预设专属页 + 100 质感术语展厅 + 悬浮检查器（`TASK-001` ~ `TASK-013B`）已全部 VERIFIED（346/346 测试全绿）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`
 
 ---
@@ -124,3 +124,15 @@
   - `npm --prefix showroom test`: **272/272 PASS**（12 suites）
   - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0 in 440ms（全部独立懒加载分包）
   - `npm test`: **54/54 PASS** + `agent-dev-kit` visual gate **6/6 PASS** → 全库 **332/332 PASS**
+
+## TASK-013A & TASK-013B：主页全出血双栏画廊（A+B）+ 展厅悬浮胶囊与 Inspector 检查器（C）
+- **Status**: `VERIFIED`
+- **Owners**:
+  - `TASK-013A`（Claude Code `a338b1c`）：新增 `showroom/src/home/Sidebar.tsx`（桌面端 `240px` 固定左侧目录含 `⌘K`、15 预设色卡快切、9 大类锚点角标与配方导出卡；移动端自动抽屉化）、去掉 `1680px` 硬上限铺满全屏、默认微点阵底纹与顶部主题光晕、紧凑 Bento Hero 与分区层次
+  - `TASK-013B`（Codex `07ce069`）：升级 `TermShowcaseView.tsx` 与 `SignatureView.tsx` 为全出血沉浸画布 + 顶部悬浮毛玻璃胶囊导航 + 可折叠右侧 Inspector 检查器（原理、参数代码块、一键复制、忌用边界与同类直跳），新增 `showroom/tests/showcase-shell.test.ts`
+- **Smoke Test Result**:
+  - `npm --prefix showroom run typecheck`: 0 errors
+  - `npm --prefix showroom test`: **286/286 PASS**（13 suites，含 `living.test.ts` 41 tests + `showcase-shell.test.ts` 6 tests）
+  - `node scripts/verify-invariants.mjs`（`SignatureView.tsx` + `TermShowcaseView.tsx`）：**PASS（0 errors, 0 warnings）**
+  - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0 in 476ms
+  - `npm test`: **54/54 PASS** + `agent-dev-kit` visual gate **6/6 PASS** → 全库 **346/346 PASS**
