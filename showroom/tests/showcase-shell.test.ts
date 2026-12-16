@@ -10,7 +10,7 @@ import type { Actions } from '../src/shell/state'
 
 type View = 'term' | 'signature'
 const actions = { patch: vi.fn(), stepPreset: vi.fn(), toggleMode: vi.fn() } as unknown as Actions
-const propsFor = (view: View) => ({ state: { ...defaultState(), view }, actions, recipe: [], setRecipe: vi.fn() })
+const propsFor = (view: View, embed: Record<string, unknown> = {}) => ({ state: { ...defaultState(), view }, actions, recipe: [], setRecipe: vi.fn(), ...embed })
 
 function findProps<T extends { children?: ReactNode }>(tree: ReactNode, match: (type: unknown, props: T) => boolean): T | undefined {
   for (const child of Children.toArray(tree)) {
@@ -29,8 +29,12 @@ interface Control {
 }
 
 // Node 下在同一 SSR 渲染周期依次触发真实处理器，让 React 应用状态更新。
-function interact(view: View, ...events: string[]) {
-  const props = propsFor(view)
+function interact(view: View | [View, Record<string, unknown>], ...events: string[]) {
+  const [v, embed] = Array.isArray(view) ? view : [view, {}]
+  return interactWith(v, embed, events)
+}
+function interactWith(view: View, embed: Record<string, unknown>, events: string[]) {
+  const props = propsFor(view, embed)
   function Probe() {
     const root = view === 'term' ? TermShowcaseView(props) : SignatureView(props)
     const shell = findProps<ComponentProps<typeof ShowcaseShell>>(root, type => type === ShowcaseShell)!
@@ -95,5 +99,32 @@ describe.each(['term', 'signature'] as const)('%s 展厅', view => {
     const page = renderToStaticMarkup(createElement(view === 'term' ? TermShowcasePage : SignaturePage, propsFor(view)))
     expect(page).toContain('data-palette')
     expect(page).not.toMatch(/检查器|返回主页|预览视口|<iframe/)
+  })
+})
+
+describe.each(['term', 'signature'] as const)('%s 展厅 · 嵌入右侧主画布（TASK-014）', view => {
+  const render = (embed: Record<string, unknown>) => renderToStaticMarkup(
+    view === 'term' ? createElement(TermShowcaseView, propsFor(view, embed)) : createElement(SignatureView, propsFor(view, embed)))
+
+  it('embedded：胶囊条与检查器改为相对右侧画布 absolute 定位，不再 fixed 压住左侧目录', () => {
+    const html = render({ embedded: true, onToggleFullscreen: vi.fn(), onOpenMenu: vi.fn() })
+    expect(html).toContain('data-embedded="true"')
+    expect(html).toContain('absolute top-3 left-1/2')
+    expect(html).not.toContain('fixed top-3')
+    const open = interact([view, { embedded: true }], '检查器')
+    expect(open).toContain('absolute right-3 top-19')
+    expect(open).not.toContain('fixed right-3')
+  })
+
+  it('embedded：提供全屏 / 退出全屏一键切换与窄屏目录按钮；独立模式不出现', () => {
+    const onToggleFullscreen = vi.fn(), onOpenMenu = vi.fn()
+    const html = interact([view, { embedded: true, onToggleFullscreen, onOpenMenu }], '全屏')
+    expect(onToggleFullscreen).toHaveBeenCalledTimes(1)
+    expect(html).toContain('aria-label="打开目录"')
+    expect(html).toMatch(/aria-label="全屏" title="全屏：隐藏左侧目录" aria-pressed="false"/)
+    const full = render({ embedded: true, fullscreen: true, onToggleFullscreen })
+    expect(full).toMatch(/aria-label="退出全屏" title="退出全屏，恢复左侧目录" aria-pressed="true"/)
+    const standalone = render({})
+    expect(standalone).not.toMatch(/全屏|打开目录|data-embedded/)
   })
 })

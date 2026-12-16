@@ -1,4 +1,5 @@
 // 沉浸式活体主页（Living Showcase）：整页根容器直接承载当前主题 + 叠加特效；悬停 120ms 预览，点击锁定。
+// TASK-014：统一双栏工作台——左侧目录常驻，右侧 .lv-main 按 view 原地渲染 总览 / 术语示例页 / 预设专属页。
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   Columns2, Command, Dices, FileDown, Menu, PanelLeft, PanelsTopLeft, Monitor, Moon, RotateCcw, Shuffle, SlidersHorizontal, Sun, X
@@ -11,6 +12,7 @@ import { TERMS } from '../craft/catalog'
 import { useReducedMotion } from '../craft/kit'
 import { ExportDrawer } from '../shell/ExportDrawer'
 import { Knobs, Triad } from '../shell/Knobs'
+import { SignatureView } from '../shell/SignatureView'
 import type { Actions } from '../shell/state'
 import { FxText, Hero } from './Hero'
 import {
@@ -24,6 +26,13 @@ import { Sidebar } from './Sidebar'
 const LAYOUT_COUNT = Object.keys(PAGE_FX).filter(isLayoutShift).length
 
 const TermWall = lazy(() => import('./TermWall'))
+// 术语示例页（100 个 Demo）按需加载，不拖慢总览首屏
+const TermShowcaseView = lazy(() => import('../shell/TermShowcaseView').then(m => ({ default: m.TermShowcaseView })))
+
+/** 双栏壳层承接的视图：总览 + 右侧原地打开的两类展厅 */
+const SHELL_VIEWS = ['browse', 'term', 'signature'] as const
+type ShellView = (typeof SHELL_VIEWS)[number]
+const isShellView = (v: AppState['view']): v is ShellView => (SHELL_VIEWS as readonly string[]).includes(v)
 const StageDialog = lazy(() => import('./TermWall').then(m => ({ default: m.StageDialog })))
 
 type Demo = 'drawer' | 'sheet' | 'lightbox' | 'approval' | null
@@ -48,6 +57,18 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   const [toasts, setToasts] = useState<Toast[]>([])
   const [aiKey, setAiKey] = useState(0)
   const [skeleton, setSkeleton] = useState(false)
+  // 右侧画布原地打开术语示例页 / 预设专属页
+  const view: ShellView = isShellView(state.view) ? state.view : 'browse'
+  const embedded = view !== 'browse'
+  const [full, setFull] = useState(false)
+  useEffect(() => { if (!embedded) setFull(false) }, [embedded])
+  const toggleFull = useCallback(() => setFull(f => !f), [])
+  const openSide = useCallback(() => setSideOpen(true), [])
+  // 回到总览时恢复离开前的滚动位置
+  const browseScroll = useRef(0)
+  useLayoutEffect(() => {
+    if (!embedded && root.current) root.current.scrollTop = browseScroll.current
+  }, [embedded])
 
   // ---------- 视口锚定：点击锁定 / 悬停预览改变布局时，让手下那张卡纹丝不动 ----------
   const anchor = useRef<{ el: HTMLElement; top: number; scroll: number; at: number } | null>(null)
@@ -103,7 +124,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   const shown = applyPreview(base, preview)
   const resolved = resolveFx(shown.recipe)
   const locked = resolveFx(recipe)
-  const fx = fxSet(resolved.active)
+  // 展厅页自带主题壳层，整页特效只作用于总览
+  const fx = fxSet(embedded ? [] : resolved.active)
   const previewing = previewDiffers(base, shown)
   const slotAttr = (slot: string) => resolved.active.map(id => PAGE_FX[id]).find(f => f.slot === slot)?.attr ?? null
   const titleFx = slotAttr('title')
@@ -151,6 +173,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   const scrollTop = () => { cancelAnchor(); root.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }) }
   /** 侧栏目录跳转：分类标题要落在粘性筛选栏下方（scroll-padding 只让开了顶栏），未加载 / 被筛掉时退回术语墙顶部 */
   const jumpTo = (id: string) => {
+    // 右侧正展示展厅时：先回到总览，渲染后再跳到对应分区
+    if (embedded) { setPendingJump(id); actions.patch({ view: 'browse' }); return }
     const r = root.current
     if (!r) return
     const el = r.querySelector<HTMLElement>(`#${id}`)
@@ -166,6 +190,13 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     const vp = r.getBoundingClientRect(), b = h.getBoundingClientRect()
     return b.bottom > vp.top + 80 && b.top < vp.bottom - 80
   }
+
+  const [pendingJump, setPendingJump] = useState<string | null>(null)
+  useEffect(() => {
+    if (embedded || !pendingJump) return
+    const id = requestAnimationFrame(() => { jumpTo(pendingJump); setPendingJump(null) })
+    return () => cancelAnimationFrame(id)
+  })
 
   const resetAll = useCallback(() => {
     intent.commit()
@@ -285,15 +316,24 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   ]
 
   const sideProps = {
+    view, term: state.term,
     look: state.look, mode: state.mode, preview, recipeCount: recipe.length, activeCount: locked.active.length, presetName,
+    // 点击预设：切换全局主题；右侧开着术语页则实时换肤，开着专属页则同步切到该预设专属页（专属页跟随 look.base）
     onHover, onPick: (id: string) => { intent.commit(); actions.selectPreset(id) },
-    onSearch: () => setCmdOpen(true), onJump: jumpTo, onExport: openExport, onHome: scrollTop
+    onSearch: () => setCmdOpen(true), onJump: jumpTo, onExport: openExport,
+    onHome: embedded ? () => actions.patch({ view: 'browse' }) : scrollTop,
+    onOpenTerm: openTerm, onOpenSignature: openSignature
   }
+  // 嵌入展厅读取含悬停预览的主题，与外层目录同步换肤（深浅色一致，避免嵌套 .dark 错位）
+  const viewState: AppState = embedded ? { ...state, look: shown.look, mode: shown.mode } : state
+  const embedProps = { embedded: true, fullscreen: full, onToggleFullscreen: toggleFull, onOpenMenu: openSide }
 
   return (
     <div ref={root} className={cn('lv', dark && 'dark')} style={{ colorScheme: shown.mode }}
       data-palette={dims.palette} data-surface={dims.surface} data-density={dims.density} data-typo={dims.typography}
-      data-previewing={previewing || undefined} {...fxAttrs(resolved.active)}
+      data-previewing={previewing || undefined} {...(embedded ? {} : fxAttrs(resolved.active))}
+      data-view={view} data-embedded={embedded || undefined} data-full={(embedded && full) || undefined}
+      onScroll={e => { if (!embedded) browseScroll.current = e.currentTarget.scrollTop }}
       onClickCapture={e => captureAnchor(e.target as Element)}
       onPointerMove={e => { if (e.pointerType === 'mouse') pointer.current = { x: e.clientX, y: e.clientY } }}>
       <div className="lv-bg" aria-hidden>
@@ -310,13 +350,13 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
       <div className="lv-pblur" aria-hidden><i /><i /><i /><i /></div>
       <div className="lv-progress" aria-hidden />
       <div ref={impact} className="lv-impact" aria-hidden />
-      <PointerLayer root={root} mode={cursorFx} reduced={reduced} />
+      <PointerLayer root={root} mode={embedded ? null : cursorFx} reduced={reduced} />
 
       {/* ---------- 左侧常驻目录（≥1280px）---------- */}
       <Sidebar variant="rail" {...sideProps} />
 
-      {/* ---------- 顶部悬浮胶囊导航 ---------- */}
-      <header className="lv-nav" aria-label="主页导航">
+      {/* ---------- 顶部悬浮胶囊导航（仅总览；展厅页由自身悬浮胶囊条承担）---------- */}
+      {!embedded && <header className="lv-nav" aria-label="主页导航">
         <button type="button" className={cn('lv-nav-btn lv-side-toggle -ml-2', mobile && 'size-10!')} aria-expanded={sideOpen} onClick={() => { setMenuOpen(false); setSideOpen(o => !o) }} aria-label="打开目录" title="目录：预设与 9 大类">
           <PanelLeft className="size-4" />
         </button>
@@ -355,8 +395,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
             </button>
           </div>
         )}
-      </header>
-      {mobile && menuOpen && (
+      </header>}
+      {!embedded && mobile && menuOpen && (
         <div className="lv-island-pop fixed inset-x-2 top-[64px] z-[71] flex flex-col gap-1 rounded-[22px] bg-foreground p-2 text-background shadow-lg">
           <button type="button" className="lv-nav-btn h-11! justify-between!" aria-pressed={hoverOn} onClick={() => setHoverOn(h => !h)}>悬停预览（手机默认关，点按即锁定）<span className="lv-switch" aria-hidden /></button>
           <button type="button" className="lv-nav-btn h-11! justify-start!" onClick={() => { setMenuOpen(false); resetAll() }}><RotateCcw className="size-4" />一键重置</button>
@@ -365,6 +405,17 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         </div>
       )}
 
+      {view === 'term' ? (
+        <main className="lv-main lv-main-embed" aria-label="术语示例页">
+          <Suspense fallback={<p role="status" className="p-6">正在加载术语展厅…</p>}>
+            <TermShowcaseView {...embedProps} state={viewState} actions={actions} recipe={recipe} setRecipe={setRecipe} />
+          </Suspense>
+        </main>
+      ) : view === 'signature' ? (
+        <main className="lv-main lv-main-embed" aria-label="预设专属页">
+          <SignatureView {...embedProps} state={viewState} actions={actions} />
+        </main>
+      ) : (
       <main className="lv-main">
         <section aria-label="首屏" className="lv-hero-section">
           <Hero titleFx={titleFx} enterKey={enterFx ?? 'none'} flip={fx.has('flip')} countKey={fx.has('count-up') ? 1 : 0} aiKey={aiKey} skeleton={skeleton}
@@ -454,11 +505,12 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
           UI Design Hub · 四维 DTCG Token × 15 套预设 × 100 个术语。快捷键：← → 切预设 · D 深浅色 · R 随机 · ⌘K 搜索 · E / ⌘E 导出
         </footer>
       </main>
+      )}
 
-      <button type="button" onClick={() => setCmdOpen(true)} aria-label="打开命令面板"
-        className="lv-fab lv-btn lv-btn-solid fixed right-5 bottom-24 z-[64] size-14! rounded-full! p-0! shadow-lg"><Command className="size-5" /></button>
+      {!embedded && <button type="button" onClick={() => setCmdOpen(true)} aria-label="打开命令面板"
+        className="lv-fab lv-btn lv-btn-solid fixed right-5 bottom-24 z-[64] size-14! rounded-full! p-0! shadow-lg"><Command className="size-5" /></button>}
 
-      {showDock && !exportOpen && (
+      {showDock && !exportOpen && !embedded && (
         <RecipeDock look={state.look} mode={state.mode} recipe={recipe} active={locked.active} shadowed={shadowedMap} previewing={previewing}
           onRemove={id => setRecipe(r => r.filter(x => x !== id))} onReset={resetAll} onExport={openExport} mobile={mobile} />
       )}

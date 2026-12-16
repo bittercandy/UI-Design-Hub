@@ -1,4 +1,4 @@
-import { createElement } from 'react'
+import { Children, createElement, isValidElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { signatures } from '../src/signatures'
 import { SignaturePage } from '../src/shell/SignatureView'
@@ -14,7 +14,9 @@ import {
   LAYOUT_AXES, LEAVE_DELAY, PAGE_DEMOS, PAGE_FX,
   pageDemoOf, pageFxStats, previewDiffers, resolveFx, targetKey, themeDirty, toggleId, type Living, type PreviewTarget
 } from '../src/home/living'
-import { decodeState, encodeState, defaultState, VIEWS } from '../src/lib/url'
+import { decodeState, encodeState, defaultState, VIEWS, type AppState } from '../src/lib/url'
+import { Home } from '../src/home/Home'
+import type { Actions } from '../src/shell/state'
 
 const preset = (id: string) => catalog.presets.find(p => p.id === id)!
 const base: Living = { look: lookOf(catalog.presets[0]), mode: catalog.presets[0].defaultMode, recipe: [] }
@@ -357,7 +359,8 @@ describe('全宽侧栏画廊与紧凑首屏（TASK-013A）', () => {
   const noop = () => {}
   const sideProps = (over: Partial<SidebarProps> = {}): SidebarProps => ({
     variant: 'rail', look: base.look, mode: base.mode, preview: null, recipeCount: 3, activeCount: 2, presetName: '默认',
-    onHover: noop, onPick: noop, onSearch: noop, onJump: noop, onExport: noop, onHome: noop, ...over
+    view: 'browse', term: 'bento-grid',
+    onHover: noop, onPick: noop, onSearch: noop, onJump: noop, onExport: noop, onHome: noop, onOpenTerm: noop, onOpenSignature: noop, ...over
   })
 
   it('主页去掉 1680px 硬居中：Home / Hero / TermWall 不再出现 max-w-[1680px]，分区改为 w-full px-6 xl:px-8', () => {
@@ -452,5 +455,119 @@ describe('全宽侧栏画廊与紧凑首屏（TASK-013A）', () => {
     const text = html.replace(/<[^>]+>/g, '')
     for (const t of ['15 预设', '100 展厅', '7 样板']) expect(text).toContain(t)
     expect(html).toContain('aria-label="主页概览"')
+  })
+})
+
+describe('左侧目录常驻 + 右侧主画布原地打开（TASK-014）', () => {
+  const src = (...p: string[]) => readFileSync(resolve(import.meta.dirname, '..', 'src', ...p), 'utf8')
+  const noop = () => {}
+  const sideProps = (over: Partial<SidebarProps> = {}): SidebarProps => ({
+    variant: 'rail', view: 'browse', term: 'bento-grid', look: base.look, mode: base.mode, preview: null, recipeCount: 0, activeCount: 0,
+    presetName: '默认', onHover: noop, onPick: noop, onSearch: noop, onJump: noop, onExport: noop, onHome: noop,
+    onOpenTerm: noop, onOpenSignature: noop, ...over
+  })
+  interface Ctl { children?: ReactNode; 'aria-label'?: string; 'data-cat'?: string; 'data-term'?: string; onClick?: (e: { preventDefault(): void }) => void }
+  function find(tree: ReactNode, match: (p: Ctl) => boolean): Ctl | undefined {
+    for (const child of Children.toArray(tree)) {
+      if (!isValidElement<Ctl>(child)) continue
+      if (match(child.props)) return child.props
+      const nested = find(child.props.children, match)
+      if (nested) return nested
+    }
+  }
+  /** 在同一 SSR 渲染周期内依次触发侧栏真实处理器（状态更新在渲染期生效） */
+  function clickSide(props: SidebarProps, ...events: ((p: Ctl) => boolean)[]) {
+    function Probe() {
+      const tree = Sidebar(props)
+      const ev = events.shift()
+      if (ev) find(tree, ev)!.onClick!({ preventDefault: noop })
+      return tree
+    }
+    const html = renderToStaticMarkup(createElement(Probe))
+    expect(events).toHaveLength(0)
+    return html
+  }
+  const actions = new Proxy({}, { get: () => vi.fn() }) as unknown as Actions
+  const homeHtml = (over: Partial<AppState>) => renderToStaticMarkup(createElement(Home, {
+    state: { ...defaultState(), ...over }, actions, recipe: [], setRecipe: noop, violation: undefined, mobile: false,
+    exportOpen: false, setExportOpen: noop
+  }))
+
+  it('App：仅保留 termFrame / signatureFrame 纯净 iframe 路径，browse / term / signature 统一交由 Home 双栏壳层', () => {
+    const app = src('shell', 'App.tsx')
+    expect(app).toMatch(/state\.view === 'term' && termFrame/)
+    expect(app).toMatch(/signatureFrame'\) === '1'/)
+    expect(app).toMatch(/const shell = home \|\| state\.view === 'term' \|\| state\.view === 'signature'/)
+    expect(app).not.toMatch(/<TermShowcaseView|<SignatureView/)
+  })
+
+  it.each(['browse', 'term', 'signature'] as const)('view=%s：左栏 Sidebar 常驻挂载，右侧 .lv-main 原地切换内容', view => {
+    const html = homeHtml({ view, term: 'glassmorphism' })
+    expect(html).toContain('aria-label="主页目录" data-variant="rail"')
+    if (view === 'browse') {
+      expect(html).toContain('aria-label="主页导航"')
+      expect(html).toContain('id="themes"')
+      expect(html).not.toContain('lv-main-embed')
+      expect(html).toMatch(/aria-current="page" data-active="true" data-testid="side-home"/)
+      return
+    }
+    expect(html).toContain('data-embedded="true"')
+    expect(html).toContain('lv-main lv-main-embed')
+    expect(html).not.toContain('aria-label="主页导航"')
+    expect(html).not.toContain('id="themes"')
+    expect(html).not.toMatch(/data-testid="side-home"[^>]*data-active|data-active="true" data-testid="side-home"/)
+    if (view === 'term') {
+      // 右侧正展示的术语：侧栏自动展开其大类并高亮
+      const t = TERM_BY_ID.get('glassmorphism')!
+      expect(html).toMatch(new RegExp(`data-cat="${t.cat}" aria-expanded="true"`))
+      expect(html).toMatch(/aria-current="page" data-active="true" data-term-active="true" data-term="glassmorphism"/)
+    } else {
+      // 专属页嵌入：悬浮胶囊条相对右侧画布 absolute 定位 + 全屏切换
+      expect(html).toContain('aria-label="专属风格页" class="absolute top-3')
+      expect(html).toContain('aria-label="全屏"')
+      expect(html).toMatch(/aria-label="打开 [^"]+ 专属页" title="在右侧打开专属风格页" data-current="true"/)
+    }
+  })
+
+  it('预设行：主按钮切换全局主题，行尾快捷按钮在右侧打开该预设专属页', () => {
+    const onPick = vi.fn(), onOpenSignature = vi.fn()
+    const html = clickSide(sideProps({ onPick, onOpenSignature }),
+      p => p['aria-label'] === '打开 ' + preset('DATA-11').name + ' 专属页')
+    expect(onOpenSignature).toHaveBeenCalledWith('DATA-11')
+    expect(onPick).not.toHaveBeenCalled()
+    expect(html.match(/class="lv-side-go"/g)!.length).toBe(15 + CATEGORIES.length)
+  })
+
+  it('9 大类默认收起；点击展开该类术语列表，点术语直接在右侧打开示例页；再点收起', () => {
+    const c = CATEGORIES[2]
+    const list = TERMS.filter(t => t.cat === c.id)
+    expect(renderToStaticMarkup(createElement(Sidebar, sideProps()))).not.toContain('lv-side-term')
+    const onOpenTerm = vi.fn()
+    const html = clickSide(sideProps({ onOpenTerm }), p => p['data-cat'] === c.id, p => p['data-term'] === list[3].id)
+    expect(html).toMatch(new RegExp(`data-cat="${c.id}" aria-expanded="true"`))
+    expect(html.match(/lv-side-item lv-side-term/g)).toHaveLength(list.length)
+    for (const t of list) expect(html).toContain(`>${t.zh}</span>`)
+    expect(onOpenTerm).toHaveBeenCalledWith(list[3].id)
+    const closed = clickSide(sideProps(), p => p['data-cat'] === c.id, p => p['data-cat'] === c.id)
+    expect(closed).not.toContain('lv-side-term')
+  })
+
+  it('总览模式分类行保留「定位到主页分类」按钮；展厅模式下隐藏，品牌与「总览首页」返回 browse', () => {
+    const onJump = vi.fn()
+    clickSide(sideProps({ onJump }), p => p['aria-label'] === `定位到主页「${CATEGORIES[0].zh}」分类`)
+    expect(onJump).toHaveBeenCalledWith(wallAnchor(CATEGORIES[0].id))
+    const term = renderToStaticMarkup(createElement(Sidebar, sideProps({ view: 'term' })))
+    expect(term).not.toContain('定位到主页')
+    const onHome = vi.fn()
+    clickSide(sideProps({ view: 'signature', onHome }), p => p.children === 'UI Design Hub')
+    expect(onHome).toHaveBeenCalledTimes(1)
+  })
+
+  it('CSS：嵌入画布定高不滚动；全屏隐藏常驻目录并收回 240px；行尾快捷按钮绝对定位不改行高', () => {
+    const css = src('styles', 'living.css')
+    expect(css).toMatch(/\.lv-main-embed \{ height: 100%; \}/)
+    expect(css).toMatch(/\.lv\[data-full\] \.lv-side\[data-variant="rail"\] \{ display: none; \}/)
+    expect(css).toMatch(/\.lv\[data-full\] \.lv-main \{ padding-left: 0; \}/)
+    expect(css).toMatch(/\.lv-side-go \{\s*position: absolute;/)
   })
 })

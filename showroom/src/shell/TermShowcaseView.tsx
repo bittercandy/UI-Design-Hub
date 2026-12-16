@@ -9,7 +9,7 @@ import { toggleId } from '../home/living'
 import { type AppState } from '../lib/url'
 import { termPages } from '../term-pages'
 import { copyText, type Actions } from './state'
-import { ShowcaseShell, showcaseTheme } from './SignatureView'
+import { ShowcaseShell, showcaseTheme, type EmbedProps } from './SignatureView'
 
 function LiveExample({ term }: { term: Term }) {
   const Demo = DEMOS[term.id]
@@ -60,7 +60,7 @@ export function TermShowcasePage({ state, floatingNav = false }: { state: AppSta
   )
 }
 
-interface Props {
+interface Props extends EmbedProps {
   state: AppState
   actions: Actions
   recipe: readonly string[]
@@ -119,7 +119,7 @@ function TermInspector({ term, actions }: { term: Term; actions: Actions }) {
   )
 }
 
-export function TermShowcaseView({ state, actions, recipe, setRecipe }: Props) {
+export function TermShowcaseView({ state, actions, recipe, setRecipe, ...embed }: Props) {
   const term = TERM_BY_ID.get(state.term)!
   const picked = recipe.includes(term.id)
   const step = (delta: number) => {
@@ -127,7 +127,7 @@ export function TermShowcaseView({ state, actions, recipe, setRecipe }: Props) {
     actions.patch({ term: TERMS[index].id })
   }
   return (
-    <ShowcaseShell state={state} actions={actions} label="术语展厅" step={step}
+    <ShowcaseShell {...embed} state={state} actions={actions} label="术语展厅" step={step}
       frame="termFrame" frameTitle={term.zh + '示例页'}
       picker={
         <select aria-label="选择术语" className="h-10 min-w-0 flex-1 rounded-full bg-card px-1 md:max-w-64" value={term.id} onChange={e => actions.patch({ term: e.target.value })}>
