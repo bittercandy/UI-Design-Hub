@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M2（`TASK-001` ~ `TASK-005`）已全部 VERIFIED（120/120 测试全绿，可直接上线 Cloudflare Pages）**
+> 当前进度：**M0–M2（`TASK-001` ~ `TASK-006`）已全部 VERIFIED（133/133 测试全绿，可直接上线 Cloudflare Pages）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`
 
 ---
@@ -28,14 +28,18 @@
 ## TASK-005：沉浸式活体主页（首页直铺 15 套主题与 100 术语 + 悬停/点击整页实时变身）
 - **Status**: `VERIFIED`
 - **Owner**: Claude Code (`Opus 5.5 @ High`, `[ARCH/HARD]`)
-- **Commit**: `7d97494` (merged to `main@c329b64`, 14 files / +2,504 lines, worktree `.worktrees/TASK-005` cleaned)
+- **Commit**: `7d97494` (merged to `main@c329b64`, 14 files / +2,504 lines, 120/120 tests PASS)
+
+## TASK-006：修复活体主页“仰卧起坐”布局跳动与悬停震荡 Bug
+- **Status**: `VERIFIED`
+- **Owner**: Claude Code (`Opus 5.5 @ Medium`, `[FIX/STD]`)
+- **Commit**: `83f2089` (merged to `main@0a10f17`, 7 files / +337 -42 lines, worktree `.worktrees/TASK-006` cleaned)
 - **Changed Files**:
-  - `showroom/src/home/{Hero.tsx,Home.tsx,Overlays.tsx,TermWall.tsx,living.ts,runtime.tsx}`
+  - `showroom/src/home/{Hero.tsx,Home.tsx,TermWall.tsx,living.ts,runtime.tsx}`
   - `showroom/src/styles/living.css`
   - `showroom/tests/living.test.ts`
-  - `showroom/src/lib/url.ts`, `showroom/src/shell/{App.tsx,ExportDrawer.tsx,Knobs.tsx,TopBar.tsx}`, `showroom/src/styles/index.css`
 - **Smoke Test Result**:
   - `npm --prefix showroom run typecheck` (`tsc --noEmit`): 0 errors
-  - `npm --prefix showroom test`: **70/70 PASS** (6 suites, incl. `living.test.ts` 19 tests)
-  - `npm run build:pages`: exit 0 in 361ms (`showroom/dist` = 1.9 MB, `_redirects` / `index.html` / `frame.html` / `assets/` intact)
-  - `npm test` (M0): **50/50 PASS** → 全库 **120/120 PASS**
+  - `npm --prefix showroom test`: **83/83 PASS** (6 suites; `living.test.ts` 32 tests incl. layout-stability & infinite-animation CSS lint)
+  - `npm run build:pages`: exit 0 in 363ms
+  - `npm test` (M0): **50/50 PASS** → 全库 **133/133 PASS**
