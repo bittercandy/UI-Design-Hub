@@ -207,14 +207,21 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     toast({ text: '已批准：主题切换为 DATA-11 并叠加点阵底纹', tone: 'ok', ms: 2600 })
   }, [actions, setRecipe, toast])
 
+  // 面板自身也会触发预览，打开时固定原卡片。
+  const [commandTerm, setCommandTerm] = useState<string | null>(null)
   // ⌘K / Ctrl+K
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmdOpen(o => !o) }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        const card = root.current?.querySelector('article.lv-term:focus-within, article.lv-term:hover')
+        setCommandTerm(card?.id.slice('term-'.length) ?? previewId)
+        setCmdOpen(o => !o)
+      }
     }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
-  }, [])
+  }, [previewId])
 
   const openExport = useCallback(() => { intent.commit(); setExportOpen(true) }, [intent, setExportOpen])
 
@@ -224,11 +231,18 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     actions.patch({ view: 'signature', split: false })
   }, [actions, intent, state.look])
 
+  const openTerm = useCallback((id: string) => {
+    intent.commit()
+    actions.patch({ view: 'term', term: id, split: false })
+  }, [actions, intent])
+
+  const currentTerm = stage ?? commandTerm ?? recipe[recipe.length - 1] ?? state.term
   const cmds = useMemo<Cmd[]>(() => [
     { id: 'mode', group: '操作', label: state.mode === 'dark' ? '切换到浅色' : '切换到深色', keywords: 'dark light 深浅色 主题', run: actions.toggleMode },
     { id: 'random', group: '操作', label: '随机合法组合', keywords: 'random 随机', run: actions.random },
     { id: 'reset', group: '操作', label: '一键重置主题与特效', keywords: 'reset 重置 清空', run: resetAll },
     { id: 'export', group: '操作', label: '导出 Prompt / DESIGN.md', keywords: 'export 导出 tokens', run: openExport },
+    { id: 'open-term', group: '操作', label: '完整示例页 · ' + termName(currentTerm), keywords: 'term 展厅', run: () => openTerm(currentTerm) },
     { id: 'signature', group: '操作', label: '专属风格页', keywords: 'signature 专属样板', run: () => openSignature() },
     { id: 'samples', group: '操作', label: '多视口样板（工作台 / 状态墙 / 表单 / 长文 / Bento / 移动端 / 数据大屏）', keywords: 'viewport iframe 样板 mobile datawall', run: () => actions.patch({ view: 'samples' }) },
     { id: 'compare', group: '操作', label: '对比（2/4 宫格）', keywords: 'compare 对比', run: () => actions.toggleView('compare') },
@@ -241,7 +255,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     ...TERMS.map<Cmd>(t => isPageFx(t.id)
       ? { id: t.id, group: '整页联动', label: t.zh, sub: t.en, keywords: t.principle, active: recipe.includes(t.id), preview: { kind: 'fx', id: t.id }, run: () => toggleFx(t.id) }
       : { id: t.id, group: '交互体验', label: t.zh, sub: t.en, keywords: t.principle, active: recipe.includes(t.id), run: () => interact(t.id) })
-  ], [state.mode, state.look, actions, resetAll, openExport, openSignature, hoverOn, recipe, toggleFx, interact])
+  ], [state.mode, state.look, actions, resetAll, openExport, openSignature, currentTerm, openTerm, hoverOn, recipe, toggleFx, interact])
 
   const dims = shown.look.dims
   const dark = shown.mode === 'dark'
@@ -404,7 +418,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
             </p>
           </div>
           <Suspense fallback={<p className="py-16 text-center text-sm text-muted-foreground">正在载入 100 个 Live Demo…</p>}>
-            <TermWall recipe={recipe} shadowed={shadowedSet} previewId={previewId} hoverOn={hoverOn} onHover={onHover}
+            <TermWall onOpenTerm={openTerm} recipe={recipe} shadowed={shadowedSet} previewId={previewId} hoverOn={hoverOn} onHover={onHover}
               onToggle={id => (fxKind(id) === 'page' ? toggleFx(id) : setRecipe(r => toggleId(r, id)))} onInteract={interact} mobile={mobile}
               titleFx={titleFx} enterFx={enterFx} />
           </Suspense>
@@ -423,10 +437,10 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
       )}
 
       <Layer>
-        {cmdOpen && <CommandPalette cmds={cmds} onClose={() => setCmdOpen(false)} onPreview={onHover} />}
+        {cmdOpen && <CommandPalette cmds={cmds} onClose={() => { setCmdOpen(false); setCommandTerm(null) }} onPreview={onHover} />}
         {stage && (
           <Suspense fallback={null}>
-            <StageDialog id={stage} picked={recipe.includes(stage)} onToggle={() => setRecipe(r => toggleId(r, stage))} onClose={() => setStage(null)} />
+            <StageDialog onOpenTerm={openTerm} id={stage} picked={recipe.includes(stage)} onToggle={() => setRecipe(r => toggleId(r, stage))} onClose={() => setStage(null)} />
           </Suspense>
         )}
         {demo === 'drawer' && <StyleDrawer look={state.look} mode={state.mode} onClose={() => setDemo(null)} onExport={openExport} />}

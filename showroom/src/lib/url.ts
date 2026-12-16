@@ -1,7 +1,8 @@
+import { TERM_BY_ID } from '../craft/catalog'
 import { AXES, catalog, findPreset, lookOf, option, sameDims, type Catalog, type Dims, type Look, type Mode } from './catalog'
 import { nearestPreset } from './distance'
 
-export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature'] as const
+export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term'] as const
 export type View = (typeof VIEWS)[number]
 export const PAGES = ['dashboard', 'states', 'form', 'reading', 'bento', 'mobile', 'datawall'] as const
 export type Page = (typeof PAGES)[number]
@@ -25,6 +26,7 @@ export interface AppState {
   split: boolean
   page: Page
   vp: Viewport
+  term: string
   view: View
   grid: 2 | 4
   cells: Look[]
@@ -39,7 +41,7 @@ export function defaultState(cat: Catalog = catalog): AppState {
   const preset = cat.presets[0]
   return {
     look: lookOf(preset), mode: preset.defaultMode, split: false, page: 'dashboard', vp: 1440,
-    view: 'browse', grid: 2, cells: defaultCells(4, preset.id, cat)
+    view: 'browse', term: 'bento-grid', grid: 2, cells: defaultCells(4, preset.id, cat)
   }
 }
 
@@ -71,10 +73,11 @@ export function encodeState(state: AppState, cat: Catalog = catalog): string {
   q.set('preset', preset.id)
   for (const k of AXES) if (state.look.dims[k] !== preset.dims[k]) q.set(PARAM[k], state.look.dims[k])
   if (state.mode !== preset.defaultMode) q.set('mode', state.mode)
-  if (state.split) q.set('split', '1')
+  if (state.split && state.view !== 'term') q.set('split', '1')
   if (state.page !== 'dashboard') q.set('page', state.page)
   if (state.vp !== 1440) q.set('vp', String(state.vp))
   if (state.view !== 'browse') q.set('view', state.view)
+  if (state.view === 'term') q.set('term', state.term)
   if (state.view === 'compare') {
     q.set('grid', String(state.grid))
     q.set('cells', state.cells.slice(0, state.grid).map(c => encodeLook(c, cat)).join(','))
@@ -99,6 +102,7 @@ export function decodeState(search: string, cat: Catalog = catalog): AppState {
   const presetId = explicit ? explicit.id : touched ? nearestPreset(dims, cat).preset.id : seed.id
   const preset = findPreset(presetId, cat)!
   const view = oneOf(VIEWS, q.get('view')) ?? 'browse'
+  const term = q.get('term') ?? ''
   const grid = q.get('grid') === '4' ? 4 : 2
   const decoded = (q.get('cells') ?? '').split(',').filter(Boolean).map(t => decodeLook(t, cat))
     .filter((l): l is Look => !!l)
@@ -106,7 +110,8 @@ export function decodeState(search: string, cat: Catalog = catalog): AppState {
   return {
     look: view === 'signature' ? lookOf(preset) : { base: preset.id, dims },
     mode: oneOf(['light', 'dark'] as const, q.get('mode')) ?? preset.defaultMode,
-    split: view !== 'signature' && q.get('split') === '1',
+    term: TERM_BY_ID.has(term) ? term : base.term,
+    split: view !== 'signature' && view !== 'term' && q.get('split') === '1',
     page: oneOf(PAGES, q.get('page')) ?? base.page,
     vp: oneOf(VIEWPORTS, q.get('vp')) ?? base.vp,
     view,

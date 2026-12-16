@@ -19,6 +19,10 @@ import { Segmented } from './controls'
 import { BLIND_KEY, DRAFTS_KEY, modesOf, useAppState, useIsMobile, useStored, type Actions, type Draft } from './state'
 
 // 实验室（100 个 Demo）按需加载，不拖慢画廊首屏
+const TermShowcaseView = lazy(() => import('./TermShowcaseView').then(m => ({ default: m.TermShowcaseView })))
+const TermShowcasePage = lazy(() => import('./TermShowcaseView').then(m => ({ default: m.TermShowcasePage })))
+// URL 同步会清除临时参数，保留本次文档加载时的视口标记。
+const termFrame = new URLSearchParams(location.search).get('termFrame') === '1'
 const CraftLab = lazy(() => import('../craft/CraftLab'))
 
 function useShortcuts(actions: Actions | null, onHomeExport?: () => void) {
@@ -88,7 +92,7 @@ export default function App() {
   const [homeExport, setHomeExport] = useState(false)
   const home = state.view === 'browse'
   const openHomeExport = useCallback(() => setHomeExport(true), [])
-  useShortcuts(state.view === 'signature' ? null : actions, home ? openHomeExport : undefined)
+  useShortcuts(state.view === 'signature' || state.view === 'term' ? null : actions, home ? openHomeExport : undefined)
   useEffect(() => { if (!home) setHomeExport(false) }, [home])
   const modes = modesOf(state)
   const closeExport = useCallback(() => { if (labExport) setLabExport(false); else actions.patch({ view: 'browse' }) }, [actions, labExport])
@@ -119,6 +123,14 @@ export default function App() {
       invalid={violation ? ruleText(violation.rule) : undefined} onClose={closeExport} />
   )
 
+  if (state.view === 'term') {
+    return (
+      <Suspense fallback={<p role="status" className="p-6">正在加载术语展厅…</p>}>
+        {termFrame ? <TermShowcasePage state={state} /> :
+          <TermShowcaseView state={state} actions={actions} recipe={recipe} setRecipe={setRecipe} />}
+      </Suspense>
+    )
+  }
   if (state.view === 'signature') {
     if (window.self !== window.top && new URLSearchParams(location.search).get('signatureFrame') === '1') {
       return <SignaturePage state={state} />
