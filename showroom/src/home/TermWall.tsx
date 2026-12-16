@@ -1,6 +1,6 @@
 // 主页 Section 2：9 大类 · 100 术语交互墙（按需加载分块：内含 100 个 Live Demo）
 import { Component, useDeferredValue, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react'
-import { Check, Copy, Layers, Lock, MousePointerClick, Plus, RotateCcw, Search, Star, X } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Layers, Lock, MousePointerClick, Plus, RotateCcw, Search, Star, X } from 'lucide-react'
 import { cn } from '../lib/cn'
 import { copyText } from '../shell/state'
 import { CATEGORIES, filterTerms, TERM_BY_ID, TERMS } from '../craft/catalog'
@@ -49,6 +49,7 @@ export interface WallProps {
   hoverOn: boolean
   onHover: (t: PreviewTarget | null) => void
   onToggle: (id: string) => void
+  onOpenTerm: (id: string) => void
   onInteract: (id: string) => void
   mobile: boolean
   /** 当前生效的标题层特效（分类标题跟随） */
@@ -57,9 +58,18 @@ export interface WallProps {
   enterFx: string | null
 }
 
-function TermCard({ term, locked, shadowed, previewing, hoverOn, onHover, onToggle, onInteract }: {
+function OpenTermButton({ id, onOpenTerm }: Pick<WallProps, 'onOpenTerm'> & { id: string }) {
+  return (
+    <button type="button" onClick={e => { e.stopPropagation(); onOpenTerm(id) }}
+      className="inline-flex h-9 items-center justify-center gap-1 rounded-md px-3 text-sm text-primary hover:bg-accent max-md:h-11">
+      完整示例页<ArrowUpRight className="size-4" />
+    </button>
+  )
+}
+
+function TermCard({ term, locked, shadowed, previewing, hoverOn, onHover, onToggle, onInteract, onOpenTerm }: {
   term: Term; locked: boolean; shadowed: boolean; previewing: boolean
-} & Pick<WallProps, 'hoverOn' | 'onHover' | 'onToggle' | 'onInteract'>) {
+} & Pick<WallProps, 'hoverOn' | 'onHover' | 'onToggle' | 'onInteract' | 'onOpenTerm'>) {
   const [replay, setReplay] = useState(0)
   const [copied, copy] = useCopied()
   const [ref, near] = useNear<HTMLDivElement>()
@@ -108,7 +118,10 @@ function TermCard({ term, locked, shadowed, previewing, hoverOn, onHover, onTogg
         <p className="line-clamp-2 text-sm leading-relaxed">{term.principle}</p>
       </div>
 
-      <div className="mt-auto flex gap-2 px-1 pb-1" onClick={e => e.stopPropagation()}>
+      <div className="mt-auto self-start">
+        <OpenTermButton id={term.id} onOpenTerm={onOpenTerm} />
+      </div>
+      <div className="flex gap-2 px-1 pb-1" onClick={e => e.stopPropagation()}>
         <button type="button" onClick={() => copy(termPrompt(term))}
           className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md border border-border px-2 text-xs hover:bg-accent max-md:h-11">
           {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}{copied ? '已复制' : '复制 Prompt'}
@@ -189,7 +202,7 @@ export default function TermWall(props: WallProps) {
             <div className="lv-wall-grid relative z-[1] xl:[--wall-columns:repeat(4,minmax(0,1fr))] 2xl:[--wall-columns:repeat(5,minmax(0,1fr))]">
               {terms.map(t => (
                 <TermCard key={t.id} term={t} locked={picked.has(t.id)} shadowed={shadowed.has(t.id)} previewing={previewId === t.id}
-                  hoverOn={props.hoverOn} onHover={props.onHover} onToggle={props.onToggle} onInteract={props.onInteract} />
+                  hoverOn={props.hoverOn} onHover={props.onHover} onToggle={props.onToggle} onInteract={props.onInteract} onOpenTerm={props.onOpenTerm} />
               ))}
             </div>
           </section>
@@ -200,7 +213,7 @@ export default function TermWall(props: WallProps) {
 }
 
 /** 交互体验类兜底：在主页弹出放大舞台，真实可操作 */
-export function StageDialog({ id, picked, onToggle, onClose }: { id: string; picked: boolean; onToggle: () => void; onClose: () => void }) {
+export function StageDialog({ id, picked, onToggle, onClose, onOpenTerm }: { onOpenTerm: WallProps['onOpenTerm']; id: string; picked: boolean; onToggle: () => void; onClose: () => void }) {
   const term = TERM_BY_ID.get(id)
   const reduced = useReducedMotion()
   const [replay, setReplay] = useState(0)
@@ -231,6 +244,7 @@ export function StageDialog({ id, picked, onToggle, onClose }: { id: string; pic
         <code className="block rounded-md bg-muted px-3 py-2 font-mono text-xs leading-5 break-words">{term.params}</code>
         <p className="text-xs leading-5 text-muted-foreground"><span className="font-strong text-foreground">忌用：</span>{term.avoid}</p>
         <div className="flex flex-wrap gap-2">
+          <OpenTermButton id={term.id} onOpenTerm={onOpenTerm} />
           <button type="button" onClick={() => copy(termPrompt(term))} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent max-md:h-11">
             {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}{copied ? '已复制' : '复制 Prompt'}
           </button>

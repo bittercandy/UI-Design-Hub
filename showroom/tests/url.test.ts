@@ -6,6 +6,20 @@ import { dimDiff, distinctness, nearestPreset } from '../src/lib/distance'
 const preset = (id: string) => catalog.presets.find(p => p.id === id)!
 
 describe('URL 状态编解码', () => {
+  it('术语展厅可分享，禁用分屏且退出后不携带术语参数', () => {
+    const state = decodeState('?view=term&term=glassmorphism&split=1')
+    expect(state).toMatchObject({ view: 'term', term: 'glassmorphism', split: false })
+    expect(encodeState(state)).toContain('view=term&term=glassmorphism')
+    expect(decodeState(encodeState(state))).toEqual(state)
+    expect(encodeState({ ...state, view: 'browse' })).not.toContain('term=')
+  })
+
+  it('未知或缺省术语回退便当网格', () => {
+    for (const query of ['view=term&term=unknown', 'view=term', 'view=term&term=']) {
+      expect(decodeState(query)).toMatchObject({ view: 'term', term: 'bento-grid' })
+    }
+  })
+
   it('15 套专属风格页保留预设、默认模式与深浅切换', () => {
     for (const p of catalog.presets) {
       const query = 'preset=' + p.id + '&view=signature'
@@ -84,9 +98,40 @@ describe('维度距离', () => {
     expect(distinctness({ ...preset('READ-04').dims, surface: 'soft' }).ok).toBe(false)
     expect(distinctness({ palette: 'plum', surface: 'brutal', density: 'spacious', typography: 'mono-tech' }).ok).toBe(true)
   })
+  it('术语展厅可分享，禁用分屏且退出后不携带术语参数', () => {
+    const state = decodeState('?view=term&term=glassmorphism&split=1')
+    expect(state).toMatchObject({ view: 'term', term: 'glassmorphism', split: false })
+    expect(encodeState(state)).toContain('view=term&term=glassmorphism')
+    expect(decodeState(encodeState(state))).toEqual(state)
+    expect(encodeState({ ...state, view: 'browse' })).not.toContain('term=')
+  })
+
+  it('未知或缺省术语回退便当网格', () => {
+    for (const query of ['view=term&term=unknown', 'view=term', 'view=term&term=']) {
+      expect(decodeState(query)).toMatchObject({ view: 'term', term: 'bento-grid' })
+    }
+  })
+
   it('15 套预设两两至少 2 维不同', () => {
     for (const a of catalog.presets) for (const b of catalog.presets) {
       if (a !== b) expect(dimDiff(a.dims, b.dims).length).toBeGreaterThanOrEqual(2)
     }
   })
+})
+
+it('展厅注册表覆盖全部术语，未合入独立页时可直接渲染互动舞台', async () => {
+  const { createElement } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { TERMS } = await import('../src/craft/catalog')
+  const { termPages } = await import('../src/term-pages')
+  const { TermShowcasePage } = await import('../src/shell/TermShowcaseView')
+  expect([...termPages.keys()]).toEqual(TERMS.map(t => t.id))
+  for (const term of TERMS) {
+    const state = decodeState('?view=term&term=' + term.id)
+    expect(state.term).toBe(term.id)
+    if (termPages.get(term.id) !== null) continue
+    const html = renderToStaticMarkup(createElement(TermShowcasePage, { state }))
+    expect(html, term.id).toContain('aria-label="互动演示"')
+    expect(html, term.id).toContain(term.zh)
+  }
 })
