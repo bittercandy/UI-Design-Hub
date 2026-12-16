@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Columns2, Dices, Eye, FileDown, FlaskConical, Moon, PanelLeft, Shuffle, Sun, SquareSplitHorizontal } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Columns2, Dices, FileDown, FlaskConical, House, Monitor, Moon, PanelLeft, Shuffle, Sun, SquareSplitHorizontal } from 'lucide-react'
 import { catalog, isCustom, lookTitle, SCENE_GROUPS, sceneOf } from '../lib/catalog'
 import { kit } from '../lib/exporters'
 import { PAGE_LABEL, PAGES, VIEWPORTS, type AppState } from '../lib/url'
@@ -45,7 +45,8 @@ export function TopBar({ state, actions, panelOpen, onTogglePanel }: {
           ]} />
         <span className="mx-1 h-6 w-px bg-border" />
         <nav aria-label="模式" className="flex items-center gap-0.5">
-          <ModeBtn active={state.view === 'browse'} onClick={() => actions.patch({ view: 'browse' })}><Eye className="size-4" /><span className="max-xl:sr-only">浏览</span></ModeBtn>
+          <ModeBtn active={false} onClick={() => actions.patch({ view: 'browse' })} title="回到活体主页"><House className="size-4" /><span className="max-xl:sr-only">主页</span></ModeBtn>
+          <ModeBtn active={state.view === 'samples'} onClick={() => actions.patch({ view: 'samples' })} title="多视口样板（真实 iframe 视口）"><Monitor className="size-4" /><span className="max-xl:sr-only">样板</span></ModeBtn>
           <ModeBtn active={state.view === 'compare'} onClick={() => state.view !== 'compare' && actions.toggleView('compare')} title="对比 C"><Columns2 className="size-4" /><span className="max-xl:sr-only">对比</span></ModeBtn>
           <ModeBtn active={state.view === 'blind'} onClick={() => state.view !== 'blind' && actions.toggleView('blind')} title="盲选 B"><Shuffle className="size-4" /><span className="max-xl:sr-only">盲选</span></ModeBtn>
           <ModeBtn active={state.view === 'craft'} onClick={() => state.view !== 'craft' && actions.toggleView('craft')} title="实验室 L · 100 术语交互"><FlaskConical className="size-4" /><span className="max-xl:sr-only">实验室</span></ModeBtn>

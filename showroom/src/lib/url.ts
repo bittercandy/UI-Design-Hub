@@ -1,7 +1,7 @@
 import { AXES, catalog, findPreset, lookOf, option, sameDims, type Catalog, type Dims, type Look, type Mode } from './catalog'
 import { nearestPreset } from './distance'
 
-export const VIEWS = ['browse', 'compare', 'blind', 'export', 'craft'] as const
+export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft'] as const
 export type View = (typeof VIEWS)[number]
 export const PAGES = ['dashboard', 'states', 'form', 'reading', 'bento'] as const
 export type Page = (typeof PAGES)[number]

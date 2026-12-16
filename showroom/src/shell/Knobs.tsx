@@ -50,8 +50,10 @@ function TypoTile({ id }: { id: string }) {
   )
 }
 
-export function Knobs({ dims, modes, onChange, preview, compact }: {
+export function Knobs({ dims, modes, onChange, preview, compact, onPreview }: {
   dims: Dims; modes: Mode[]; onChange: (axis: Axis, id: string) => void; preview: Mode; compact?: boolean
+  /** 悬停预览（活体主页）：指针进入可选项时回调 id，离开时回调 null */
+  onPreview?: (axis: Axis, id: string | null) => void
 }) {
   return (
     <div className="flex flex-col gap-5">
@@ -70,6 +72,8 @@ export function Knobs({ dims, modes, onChange, preview, compact }: {
               return (
                 <button key={o.id} type="button" aria-pressed={selected} aria-disabled={!!block || undefined} title={block ? undefined : tip}
                   onClick={() => { if (!block) onChange(axis, o.id) }}
+                  onPointerEnter={onPreview && (e => { if (e.pointerType === 'mouse' && !block && !selected) onPreview(axis, o.id) })}
+                  onPointerLeave={onPreview && (e => { if (e.pointerType === 'mouse') onPreview(axis, null) })}
                   className={cn('shell-chip group relative flex min-w-0 items-center gap-2 rounded-md border px-2 text-left text-sm transition-colors',
                     compact ? 'h-11 shrink-0' : 'h-10',
                     selected ? 'border-primary bg-primary/6 text-foreground ring-1 ring-primary' : 'border-border hover:border-foreground/30 hover:bg-accent/60')}>

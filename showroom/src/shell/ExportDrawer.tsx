@@ -3,9 +3,10 @@ import { Check, Copy, Download, FlaskConical, Link2, TriangleAlert, X } from 'lu
 import { lookTitle, type Look, type Mode } from '../lib/catalog'
 import { cliCommand, exportFiles, shareQuery, type ExportFiles } from '../lib/exporters'
 import { cn } from '../lib/cn'
+import { buildRecipePrompt } from '../craft/recipe'
 import { copyText, download } from './state'
 
-type Tab = 'DESIGN.md' | 'tokens.css' | 'tokens.json' | 'cli'
+type Tab = 'DESIGN.md' | 'tokens.css' | 'tokens.json' | 'cli' | 'prompt'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'DESIGN.md', label: 'DESIGN.md' }, { id: 'tokens.css', label: 'tokens.css' },
   { id: 'tokens.json', label: 'tokens.json' }, { id: 'cli', label: 'CLI & 锁定信息' }
@@ -39,7 +40,11 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
   /** 实验室配方：非空时 DESIGN.md 追加「## 11. 高级质感与交互配方」 */
   recipe?: readonly string[]
 }) {
-  const [tab, setTab] = useState<Tab>('DESIGN.md')
+  const [tab, setTab] = useState<Tab>(recipe.length ? 'prompt' : 'DESIGN.md')
+  // 有配方时多一个「Vibe Prompt」页签（不影响任何导出文件的字节）
+  const tabs = recipe.length ? [{ id: 'prompt' as Tab, label: 'Vibe Prompt' }, ...TABS] : TABS
+  const view: Tab = tab === 'prompt' && !recipe.length ? 'DESIGN.md' : tab
+  const prompt = recipe.length && view === 'prompt' ? buildRecipePrompt(recipe, look, mode) : ''
   const [files, setFiles] = useState<ExportFiles | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [to, setTo] = useState('./design')
@@ -74,9 +79,9 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
           <button type="button" aria-label="关闭导出（Esc）" onClick={onClose} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent max-md:size-11"><X className="size-4" /></button>
         </div>
         <div role="tablist" className="shell-scroll flex gap-1 overflow-x-auto border-b border-border px-5">
-          {TABS.map(t => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-              className={cn('-mb-px h-10 shrink-0 border-b-2 px-3 text-sm max-md:h-11', tab === t.id ? 'border-primary font-strong' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+          {tabs.map(t => (
+            <button key={t.id} type="button" role="tab" aria-selected={view === t.id} onClick={() => setTab(t.id)}
+              className={cn('-mb-px h-10 shrink-0 border-b-2 px-3 text-sm max-md:h-11', view === t.id ? 'border-primary font-strong' : 'border-transparent text-muted-foreground hover:text-foreground')}>
               {t.label}
             </button>
           ))}
@@ -89,21 +94,30 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
               <span>DESIGN.md 已追加「§11 高级质感与交互配方」（{recipe.length} 项），hub-lock.json 按含配方的内容计算；CLI 命令只生成不含配方的基础文件，清空实验室配方即恢复与 CLI 逐字节一致。</span>
             </p>
           )}
-          {invalid || error ? (
+          {view === 'prompt' ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyBtn text={prompt} label="复制 Vibe Coding Prompt" />
+                <DownloadBtn name="vibe-prompt.md" text={prompt} />
+                <span className="ml-auto text-xs text-muted-foreground">主题四维 + {recipe.length} 项配方 + 克制红线</span>
+              </div>
+              <Code text={prompt} />
+            </>
+          ) : invalid || error ? (
             <div className="flex items-start gap-2 rounded-md bg-destructive/8 px-4 py-3 text-sm text-destructive">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
               <p>当前组合无法导出：{invalid ?? error}。请在左侧调整维度或切换深浅色后再试。</p>
             </div>
           ) : !files ? (
             <p className="text-sm text-muted-foreground">正在生成…</p>
-          ) : tab !== 'cli' ? (
+          ) : view !== 'cli' ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <CopyBtn text={files[tab]} label={`复制 ${tab}`} />
-                <DownloadBtn name={tab} text={files[tab]} />
-                <span className="ml-auto text-xs text-muted-foreground">{files[tab].split('\n').length} 行 · {new Blob([files[tab]]).size.toLocaleString()} 字节</span>
+                <CopyBtn text={files[view]} label={`复制 ${view}`} />
+                <DownloadBtn name={view} text={files[view]} />
+                <span className="ml-auto text-xs text-muted-foreground">{files[view].split('\n').length} 行 · {new Blob([files[view]]).size.toLocaleString()} 字节</span>
               </div>
-              <Code text={files[tab]} />
+              <Code text={files[view]} />
             </>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
