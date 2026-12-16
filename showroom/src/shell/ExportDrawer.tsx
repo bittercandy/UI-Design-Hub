@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, Download, Link2, TriangleAlert, X } from 'lucide-react'
+import { Check, Copy, Download, FlaskConical, Link2, TriangleAlert, X } from 'lucide-react'
 import { lookTitle, type Look, type Mode } from '../lib/catalog'
 import { cliCommand, exportFiles, shareQuery, type ExportFiles } from '../lib/exporters'
 import { cn } from '../lib/cn'
@@ -34,7 +34,11 @@ function Code({ text }: { text: string }) {
   return <pre className="min-h-0 flex-1 overflow-auto rounded-md bg-muted px-4 py-3 font-mono text-xs leading-5 whitespace-pre text-foreground">{text}</pre>
 }
 
-export function ExportDrawer({ look, mode, invalid, onClose }: { look: Look; mode: Mode; invalid?: string; onClose: () => void }) {
+export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
+  look: Look; mode: Mode; invalid?: string; onClose: () => void
+  /** 实验室配方：非空时 DESIGN.md 追加「## 11. 高级质感与交互配方」 */
+  recipe?: readonly string[]
+}) {
   const [tab, setTab] = useState<Tab>('DESIGN.md')
   const [files, setFiles] = useState<ExportFiles | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -44,9 +48,9 @@ export function ExportDrawer({ look, mode, invalid, onClose }: { look: Look; mod
     let alive = true
     setError(null)
     if (invalid) { setFiles(null); return }
-    exportFiles(look, mode).then(f => { if (alive) setFiles(f) }, e => { if (alive) setError(String(e.message ?? e)) })
+    exportFiles(look, mode, undefined, undefined, { recipe }).then(f => { if (alive) setFiles(f) }, e => { if (alive) setError(String(e.message ?? e)) })
     return () => { alive = false }
-  }, [look, mode, invalid])
+  }, [look, mode, invalid, recipe])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -65,7 +69,7 @@ export function ExportDrawer({ look, mode, invalid, onClose }: { look: Look; mod
         <div className="flex items-start gap-3 border-b border-border px-5 py-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-strong">导出设计文件</h2>
-            <p className="truncate text-sm text-muted-foreground">{lookTitle(look)} · {mode === 'dark' ? '深色默认' : '浅色默认'} · 与 <code className="font-mono">hub.mjs export</code> 输出逐字节一致</p>
+            <p className="truncate text-sm text-muted-foreground">{lookTitle(look)} · {mode === 'dark' ? '深色默认' : '浅色默认'} · {recipe.length ? <>DESIGN.md 附加实验室配方 {recipe.length} 项</> : <>与 <code className="font-mono">hub.mjs export</code> 输出逐字节一致</>}</p>
           </div>
           <button type="button" aria-label="关闭导出（Esc）" onClick={onClose} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent max-md:size-11"><X className="size-4" /></button>
         </div>
@@ -79,6 +83,12 @@ export function ExportDrawer({ look, mode, invalid, onClose }: { look: Look; mod
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 p-5">
+          {recipe.length > 0 && !invalid && !error && (
+            <p className="flex items-start gap-2 rounded-md bg-info/10 px-3 py-2 text-xs leading-5">
+              <FlaskConical className="mt-0.5 size-3.5 shrink-0 text-info" />
+              <span>DESIGN.md 已追加「§11 高级质感与交互配方」（{recipe.length} 项），hub-lock.json 按含配方的内容计算；CLI 命令只生成不含配方的基础文件，清空实验室配方即恢复与 CLI 逐字节一致。</span>
+            </p>
+          )}
           {invalid || error ? (
             <div className="flex items-start gap-2 rounded-md bg-destructive/8 px-4 py-3 text-sm text-destructive">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />

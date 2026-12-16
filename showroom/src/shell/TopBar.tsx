@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Columns2, Dices, Eye, FileDown, Moon, PanelLeft, Shuffle, Sun, SquareSplitHorizontal } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Columns2, Dices, Eye, FileDown, FlaskConical, Moon, PanelLeft, Shuffle, Sun, SquareSplitHorizontal } from 'lucide-react'
 import { catalog, isCustom, lookTitle, SCENE_GROUPS, sceneOf } from '../lib/catalog'
 import { kit } from '../lib/exporters'
 import { PAGE_LABEL, PAGES, VIEWPORTS, type AppState } from '../lib/url'
@@ -28,10 +28,14 @@ export function TopBar({ state, actions, panelOpen, onTogglePanel }: {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        <Segmented label="样板页" value={state.page} onChange={page => actions.patch({ page })}
-          options={PAGES.map(p => ({ id: p, label: PAGE_LABEL[p] }))} />
-        <Segmented label="视口宽度（V）" value={state.vp} onChange={vp => actions.patch({ vp })}
-          options={VIEWPORTS.map(v => ({ id: v, label: v, title: `${v}px 真实宽度` }))} />
+        {state.view !== 'craft' && (
+          <>
+            <Segmented label="样板页" value={state.page} onChange={page => actions.patch({ page })}
+              options={PAGES.map(p => ({ id: p, label: PAGE_LABEL[p], title: p === 'bento' ? '高级 Bento 展示台' : undefined }))} />
+            <Segmented label="视口宽度（V）" value={state.vp} onChange={vp => actions.patch({ vp })}
+              options={VIEWPORTS.map(v => ({ id: v, label: v, title: `${v}px 真实宽度` }))} />
+          </>
+        )}
         <Segmented label="深浅色（D）" value={themeValue}
           onChange={v => actions.patch(v === 'split' ? { split: true } : { split: false, mode: v })}
           options={[
@@ -44,6 +48,7 @@ export function TopBar({ state, actions, panelOpen, onTogglePanel }: {
           <ModeBtn active={state.view === 'browse'} onClick={() => actions.patch({ view: 'browse' })}><Eye className="size-4" /><span className="max-xl:sr-only">浏览</span></ModeBtn>
           <ModeBtn active={state.view === 'compare'} onClick={() => state.view !== 'compare' && actions.toggleView('compare')} title="对比 C"><Columns2 className="size-4" /><span className="max-xl:sr-only">对比</span></ModeBtn>
           <ModeBtn active={state.view === 'blind'} onClick={() => state.view !== 'blind' && actions.toggleView('blind')} title="盲选 B"><Shuffle className="size-4" /><span className="max-xl:sr-only">盲选</span></ModeBtn>
+          <ModeBtn active={state.view === 'craft'} onClick={() => state.view !== 'craft' && actions.toggleView('craft')} title="实验室 L · 100 术语交互"><FlaskConical className="size-4" /><span className="max-xl:sr-only">实验室</span></ModeBtn>
           <ModeBtn active={state.view === 'export'} onClick={() => state.view !== 'export' && actions.toggleView('export')} title="导出 E"><FileDown className="size-4" /><span className="max-xl:sr-only">导出</span></ModeBtn>
         </nav>
       </div>

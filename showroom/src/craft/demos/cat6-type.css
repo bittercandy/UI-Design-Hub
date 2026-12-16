@@ -1,0 +1,69 @@
+/* 字体排印 Demo 专用样式：所有类名与 keyframes 均以 c6- 前缀，禁止全局选择器 */
+
+/* ---------- 打字机：光标闪烁（仅 opacity） ---------- */
+.c6-caret { animation: c6-blink 1s steps(1, end) infinite; }
+@keyframes c6-blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+
+/* ---------- 渐变文字：背景位移流动（仅 background-position） ---------- */
+.c6-flow { animation: c6-flow var(--c6-flow-dur, 5s) ease-in-out infinite alternate; }
+@keyframes c6-flow { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+
+/* ---------- 跑马灯：transform 无缝循环，悬停 / 聚焦暂停 ---------- */
+.c6-track { animation: c6-marquee var(--c6-dur, 18s) linear infinite; will-change: transform; }
+.c6-track.c6-rev { animation-direction: reverse; }
+.c6-marquee:hover .c6-track,
+.c6-marquee:focus-within .c6-track,
+.c6-track.c6-paused { animation-play-state: paused; }
+@keyframes c6-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+/* ---------- 故障效果：伪元素色散切片，仅在触发时运行 ---------- */
+.c6-glitch { position: relative; isolation: isolate; --c6-amp: 2; }
+.c6-glitch::before,
+.c6-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+}
+.c6-glitch::before { color: var(--chart-1); }
+.c6-glitch::after { color: var(--chart-4); }
+.c6-glitch.c6-glitch-on { animation: c6-jitter 0.32s steps(2, end) infinite; }
+.c6-glitch.c6-glitch-on::before { opacity: 0.9; animation: c6-slice-a 0.42s steps(3, end) infinite; }
+.c6-glitch.c6-glitch-on::after { opacity: 0.9; animation: c6-slice-b 0.36s steps(3, end) infinite; }
+@keyframes c6-jitter {
+  0% { transform: translate(0, 0) skewX(0deg); }
+  33% { transform: translate(calc(var(--c6-amp) * -1px), calc(var(--c6-amp) * 0.5px)) skewX(calc(var(--c6-amp) * -2deg)); }
+  66% { transform: translate(calc(var(--c6-amp) * 1px), 0) skewX(calc(var(--c6-amp) * 1deg)); }
+  100% { transform: translate(0, 0) skewX(0deg); }
+}
+@keyframes c6-slice-a {
+  0% { clip-path: inset(8% 0 62% 0); transform: translate(calc(var(--c6-amp) * -3px), calc(var(--c6-amp) * -1px)); }
+  25% { clip-path: inset(55% 0 12% 0); transform: translate(calc(var(--c6-amp) * 3px), 0); }
+  50% { clip-path: inset(30% 0 40% 0); transform: translate(calc(var(--c6-amp) * -2px), calc(var(--c6-amp) * 1px)); }
+  75% { clip-path: inset(78% 0 2% 0); transform: translate(calc(var(--c6-amp) * 4px), 0); }
+  100% { clip-path: inset(0 0 85% 0); transform: translate(calc(var(--c6-amp) * -3px), 0); }
+}
+@keyframes c6-slice-b {
+  0% { clip-path: inset(66% 0 6% 0); transform: translate(calc(var(--c6-amp) * 3px), calc(var(--c6-amp) * 1px)); }
+  25% { clip-path: inset(12% 0 70% 0); transform: translate(calc(var(--c6-amp) * -4px), 0); }
+  50% { clip-path: inset(44% 0 30% 0); transform: translate(calc(var(--c6-amp) * 2px), calc(var(--c6-amp) * -1px)); }
+  75% { clip-path: inset(4% 0 80% 0); transform: translate(calc(var(--c6-amp) * -3px), 0); }
+  100% { clip-path: inset(85% 0 0 0); transform: translate(calc(var(--c6-amp) * 3px), 0); }
+}
+
+/* ---------- 减少动效兜底：停掉持续运动，给出静止终态 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .c6-caret { animation: none; opacity: 1; }
+  .c6-flow { animation: none; background-position: 50% 50%; }
+  .c6-track { animation: none; transform: none; }
+  .c6-glitch.c6-glitch-on { animation: none; }
+  .c6-glitch.c6-glitch-on::before { animation: none; clip-path: inset(10% 0 55% 0); transform: translate(calc(var(--c6-amp) * -2px), 0); }
+  .c6-glitch.c6-glitch-on::after { animation: none; clip-path: inset(55% 0 10% 0); transform: translate(calc(var(--c6-amp) * 2px), 0); }
+}
+/* 组件内 reduced=true 时同样走静止态（与系统媒体查询解耦，便于外壳强制） */
+.c6-still .c6-caret { animation: none; opacity: 1; }
+.c6-still .c6-glitch.c6-glitch-on { animation: none; }
+.c6-still .c6-glitch.c6-glitch-on::before { animation: none; clip-path: inset(10% 0 55% 0); transform: translate(calc(var(--c6-amp) * -2px), 0); }
+.c6-still .c6-glitch.c6-glitch-on::after { animation: none; clip-path: inset(55% 0 10% 0); transform: translate(calc(var(--c6-amp) * 2px), 0); }

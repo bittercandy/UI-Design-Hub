@@ -4,6 +4,7 @@ import kitJson from '../generated/export-kit.json'
 import { AXES, catalog, findPreset, type Catalog, type Dims, type Look, type Mode, type Preset } from './catalog'
 import { PARAM } from './url'
 import { check } from './rules'
+import { appendRecipe } from '../craft/recipe'
 
 type Vars = Record<string, string>
 interface Compiled { vars: Vars; semantic: Record<string, unknown> }
@@ -72,8 +73,13 @@ function renderDesign(cat: Catalog, k: ExportKit, preset: Preset, dims: Dims, mo
   return result
 }
 
-/** 生成与 `node scripts/hub.mjs export` 一致的 5 个文件 */
-export async function exportFiles(look: Look, mode: Mode, cat: Catalog = catalog, k: ExportKit = kit): Promise<ExportFiles> {
+/**
+ * 生成与 `node scripts/hub.mjs export` 一致的 5 个文件。
+ * opts.recipe 非空时 DESIGN.md 追加「## 11. 高级质感与交互配方」，hub-lock.json 的 sha256 随之按最终内容计算；
+ * 空配方时输出与 CLI 逐字节一致。
+ */
+export async function exportFiles(look: Look, mode: Mode, cat: Catalog = catalog, k: ExportKit = kit,
+  opts: { recipe?: readonly string[] } = {}): Promise<ExportFiles> {
   const preset = findPreset(look.base, cat)
   if (!preset) throw new Error('Unknown preset ' + look.base)
   const dims = look.dims
@@ -92,7 +98,7 @@ export async function exportFiles(look: Look, mode: Mode, cat: Catalog = catalog
     'tokens.css': css,
     'theme.css': k.templates.theme,
     'tokens.json': stringify({ meta, primitive, semantic: { ...semantic, light, dark }, component }),
-    'DESIGN.md': renderDesign(cat, k, preset, dims, mode, vars, await sha256(css), k.hubVersion)
+    'DESIGN.md': appendRecipe(renderDesign(cat, k, preset, dims, mode, vars, await sha256(css), k.hubVersion), opts.recipe ?? [])
   }
   const sha = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([f, d]) => [f, await sha256(d)])))
   return { ...files, 'hub-lock.json': stringify({ ...meta, sha256: sha }) }

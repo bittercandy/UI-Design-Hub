@@ -1,0 +1,41 @@
+/* 布局 Demo 专用样式：所有类名与 keyframes 均以 c7- 前缀，禁止全局选择器；动画只用 transform / opacity */
+
+/* ---------- 瀑布流：新卡片弹入 ---------- */
+.c7-pop { animation: c7-pop 300ms cubic-bezier(.2, .9, .3, 1.25) both; }
+@keyframes c7-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+
+/* ---------- 通用淡入 / 上浮淡入 ---------- */
+.c7-fade { animation: c7-fade 220ms ease-out both; }
+@keyframes c7-fade { from { opacity: 0; } to { opacity: 1; } }
+.c7-rise { animation: c7-rise 260ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes c7-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 灯箱：左右切换滑入 ---------- */
+.c7-slide-l { animation: c7-slide-l 260ms cubic-bezier(.2, .8, .2, 1) both; }
+.c7-slide-r { animation: c7-slide-r 260ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes c7-slide-l { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes c7-slide-r { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Dock：点击启动弹跳 ---------- */
+.c7-bounce { animation: c7-bounce 760ms cubic-bezier(.3, .7, .4, 1) both; }
+@keyframes c7-bounce {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-12px); }
+  50% { transform: translateY(0); }
+  70% { transform: translateY(-5px); }
+}
+
+/* ---------- 灵动岛：均衡器条（仅 transform，默认暂停，可视且播放时运行） ---------- */
+.c7-eq-bar {
+  transform-origin: 50% 100%;
+  animation: c7-eq 760ms ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.c7-eq-bar:nth-child(2) { animation-delay: -240ms; animation-duration: 620ms; }
+.c7-eq-bar:nth-child(3) { animation-delay: -480ms; animation-duration: 880ms; }
+.c7-eq.c7-run .c7-eq-bar { animation-play-state: running; }
+@keyframes c7-eq { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c7-pop, .c7-fade, .c7-rise, .c7-slide-l, .c7-slide-r, .c7-bounce, .c7-eq-bar { animation: none; }
+}

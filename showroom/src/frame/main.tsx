@@ -4,11 +4,12 @@ import '../styles/index.css'
 import Dashboard from '../samples/Dashboard'
 import FormSample from '../samples/Form'
 import Reading from '../samples/Reading'
+import Bento from '../samples/Bento'
 import States from '../samples/States'
 import { applyTheme, type FromFrame, type ToFrame } from '../lib/protocol'
 import { decodeState, PAGES, type Page } from '../lib/url'
 
-const SAMPLES: Record<Page, () => JSX.Element> = { dashboard: Dashboard, states: States, form: FormSample, reading: Reading }
+const SAMPLES: Record<Page, () => JSX.Element> = { dashboard: Dashboard, states: States, form: FormSample, reading: Reading, bento: Bento }
 
 // 首帧前同步写入主题属性，避免闪烁；iframe 地址本身即可独立复现
 const initial = decodeState(location.search)
@@ -46,7 +47,7 @@ function Frame() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return
-      if (['ArrowLeft', 'ArrowRight', 'd', 'D', 'v', 'V', 'b', 'B', 'c', 'C', 'e', 'E', 'r', 'R'].includes(e.key)) {
+      if (['ArrowLeft', 'ArrowRight', 'd', 'D', 'v', 'V', 'b', 'B', 'c', 'C', 'e', 'E', 'r', 'R', 'l', 'L'].includes(e.key)) {
         post({ type: 'hub:key', key: e.key, shift: e.shiftKey })
       }
     }

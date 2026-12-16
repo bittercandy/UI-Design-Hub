@@ -1,0 +1,35 @@
+/* 光影与纹理 Demo 专用样式：类名与 keyframes 均以 c2- 开头，不写任何全局选择器 */
+
+/* 辉光呼吸：只动 opacity / transform */
+@keyframes c2-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+.c2-breathe { animation: c2-breathe 2.8s ease-in-out infinite; }
+
+/* 边框流光：光束沿 offset-path 圆角矩形跑一圈（offset-distance 只影响该小元素的变换，开销极低） */
+@keyframes c2-beam-run {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+.c2-beam {
+  offset-path: rect(0 auto auto 0 round var(--radius));
+  offset-rotate: auto;
+  animation: c2-beam-run var(--c2-dur, 3s) linear infinite;
+}
+/* 第二道光束错开半圈 */
+.c2-beam-b { animation-delay: calc(var(--c2-dur, 3s) / -2); }
+
+/* 不支持 offset-path rect() 的浏览器：隐藏光束，改为静态渐变描边兜底 */
+.c2-beam-fallback { display: none; }
+@supports not (offset-path: rect(0 auto auto 0)) {
+  .c2-beam { display: none; }
+  .c2-beam-fallback { display: block; }
+}
+
+/* 离开视口或用户暂停时冻结动画 */
+.c2-paused { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c2-breathe, .c2-beam { animation: none; }
+}

@@ -1,0 +1,118 @@
+/* Craft Lab · 第 4 类「鼠标交互」专用样式：类名 / keyframes / 自定义属性一律 c4- 前缀，无全局选择器 */
+
+/* —— 3D 倾斜 —— */
+.c4-tilt-card {
+  transform: rotateX(var(--c4-rx, 0deg)) rotateY(var(--c4-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.c4-tilt-card[data-active="1"] { transition-duration: 0.12s; }
+.c4-tilt-layer { transform: translateZ(28px); }
+.c4-tilt-layer-deep { transform: translateZ(44px); }
+.c4-tilt-glare {
+  background: radial-gradient(circle at var(--c4-gx, 50%) var(--c4-gy, 50%),
+    color-mix(in oklch, white 42%, transparent), transparent 58%);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.c4-tilt-card[data-active="1"] .c4-tilt-glare[data-on="1"] { opacity: 1; }
+
+/* —— 悬停显现 —— */
+.c4-reveal-panel { transition: opacity 0.2s ease-out; }
+.c4-reveal-panel[data-open="1"] {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease-out;
+}
+.c4-reveal-inner { animation: c4-reveal 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes c4-reveal {
+  from { clip-path: inset(50% 0 50% 0); transform: scale(1.18); }
+  to { clip-path: inset(0 0 0 0); transform: scale(1); }
+}
+
+/* —— 自定义光标（cursor: none 仅作用于舞台容器及其后代） —— */
+.c4-nocursor, .c4-nocursor * { cursor: none !important; }
+.c4-cursor-ring {
+  width: 28px; height: 28px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  background-color: transparent;
+  transition: width 0.2s ease-out, height 0.2s ease-out, border-radius 0.2s ease-out,
+    background-color 0.2s ease-out, border-color 0.2s ease-out, opacity 0.15s, scale 0.12s ease-out;
+}
+.c4-cursor-ring[data-mode="button"] {
+  width: 52px; height: 52px;
+  background-color: color-mix(in oklch, var(--primary) 16%, transparent);
+  border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+}
+.c4-cursor-ring[data-mode="text"] {
+  width: 3px; height: 22px;
+  border-radius: 2px;
+  border-color: transparent;
+  background-color: var(--primary);
+}
+.c4-cursor-ring[data-down="1"] { scale: 0.78; }
+.c4-cursor-dot { transition: opacity 0.15s; }
+.c4-cursor-dot[data-mode="button"], .c4-cursor-dot[data-mode="text"] { opacity: 0 !important; }
+
+/* —— 涟漪 —— */
+.c4-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: scale(0);
+  animation: c4-ripple 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.c4-ripple-static { animation-name: c4-ripple-fade; animation-duration: 0.3s; }
+@keyframes c4-ripple {
+  0% { transform: scale(0); opacity: 1; }
+  60% { opacity: 0.85; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes c4-ripple-fade {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+/* —— 跟随光标的渐变（Spotlight） —— */
+@property --c4-spot-x { syntax: '<length>'; inherits: true; initial-value: -400px; }
+@property --c4-spot-y { syntax: '<length>'; inherits: true; initial-value: -400px; }
+.c4-spot { transition: --c4-spot-x 0.15s ease-out, --c4-spot-y 0.15s ease-out; }
+.c4-spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(160px circle at var(--c4-spot-x) var(--c4-spot-y),
+    color-mix(in oklch, var(--primary) 18%, transparent), transparent 70%);
+  opacity: var(--c4-spot-o, 0);
+  transition: opacity 0.3s ease-out;
+}
+.c4-spot[data-mode="border"]::before { display: none; }
+.c4-spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(120px circle at var(--c4-spot-x) var(--c4-spot-y),
+    var(--primary), transparent 70%);
+  -webkit-mask: linear-gradient(var(--foreground) 0 0) content-box, linear-gradient(var(--foreground) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--foreground) 0 0) content-box, linear-gradient(var(--foreground) 0 0);
+  mask-composite: exclude;
+  opacity: var(--c4-spot-o, 0);
+  transition: opacity 0.3s ease-out;
+}
+
+/* —— 减少动效：属性开关（reduced=true）与系统媒体查询双保险 —— */
+.c4-reduced .c4-tilt-card,
+.c4-reduced .c4-reveal-panel,
+.c4-reduced .c4-cursor-ring,
+.c4-reduced .c4-spot { transition: none; }
+.c4-reduced .c4-reveal-inner { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .c4-tilt-card, .c4-reveal-panel, .c4-reveal-panel[data-open="1"], .c4-cursor-ring, .c4-spot { transition: none; }
+  .c4-reveal-inner { animation: none; }
+  .c4-ripple { animation-name: c4-ripple-fade; animation-duration: 0.3s; }
+}

@@ -1,0 +1,64 @@
+/* Craft Lab · 第 8 类「UX 模式」专用样式：类名 / keyframes 一律 c8- 前缀，无全局选择器 */
+
+/* —— 通用：弹出层入场 —— */
+.c8-pop { animation: c8-pop-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 50% 0; }
+@keyframes c8-pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* —— 通用：恢复后的高亮闪烁 —— */
+.c8-flash { animation: c8-flash 0.9s ease-out both; }
+@keyframes c8-flash {
+  from { background-color: color-mix(in oklch, var(--primary) 22%, transparent); }
+  to { background-color: transparent; }
+}
+
+/* —— 防抖：等待计时条 —— */
+.c8-deb-bar { transform-origin: 0 50%; animation-name: c8-grow; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes c8-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* —— 点赞心形弹跳 —— */
+.c8-heart-pop { animation: c8-heart 0.34s cubic-bezier(0.2, 0.8, 0.2, 1.4) both; }
+@keyframes c8-heart {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
+
+/* —— 感知延迟：假进度条（快速冲到 88% 后等待） —— */
+.c8-fake-prog { transform-origin: 0 50%; animation-name: c8-fake-prog; animation-timing-function: cubic-bezier(0.1, 0.7, 0.2, 1); animation-fill-mode: both; }
+@keyframes c8-fake-prog { from { transform: scaleX(0.04); } to { transform: scaleX(0.88); } }
+.c8-prog-done { transform-origin: 0 50%; transform: scaleX(1); opacity: 0; transition: transform 0.18s ease-out, opacity 0.3s ease-out 0.2s; }
+
+/* —— 骨架屏：扫光 / 脉冲 —— */
+.c8-sk { position: relative; overflow: hidden; background-color: var(--muted); }
+.c8-sk[data-fx="shimmer"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, transparent, color-mix(in oklch, white 38%, transparent) 50%, transparent);
+  animation: c8-shimmer 1.4s ease-in-out infinite;
+}
+.c8-sk[data-fx="pulse"] { animation: c8-pulse 1.4s ease-in-out infinite; }
+@keyframes c8-shimmer { to { transform: translateX(100%); } }
+@keyframes c8-pulse { 50% { opacity: 0.45; } }
+
+/* —— 内容淡入（骨架替换为真实内容） —— */
+.c8-fade-in { animation: c8-fade-in 0.32s ease-out both; }
+@keyframes c8-fade-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* —— 长按完成脉冲 —— */
+.c8-ring-done { animation: c8-ring-done 0.42s ease-out both; }
+@keyframes c8-ring-done {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c8-pop, .c8-flash, .c8-heart-pop, .c8-fade-in, .c8-ring-done { animation: none; }
+  .c8-sk[data-fx="shimmer"]::after { animation: none; opacity: 0; }
+  .c8-sk[data-fx="pulse"] { animation: none; }
+  .c8-prog-done { transition: none; }
+}
