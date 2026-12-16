@@ -41,19 +41,31 @@ function useScrambled(text: string, on: boolean) {
   return out
 }
 
+const SIZED_FX = new Set(['typewriter', 'scramble', 'variable-font'])
+
 /** 响应标题层特效的一段文字（首屏标题、分区标题、分类标题共用） */
 export function FxText({ text, fx, caret }: { text: string; fx: string | null; caret?: boolean }) {
   const typed = useTyped(text, fx === 'typewriter')
   const scrambled = useScrambled(text, fx === 'scramble')
   const shown = fx === 'typewriter' ? text.slice(0, typed) : fx === 'scramble' ? scrambled : text
-  return (
-    <span className="lv-title-text" data-text={text}>
+  const body = (
+    <>
       {fx === 'kinetic'
         ? shown.split('').map((ch, j) => <span key={j} className="lv-kin" style={{ '--k': j } as CSSProperties}>{ch}</span>)
         : shown || '\u00a0'}
       {fx === 'typewriter' && caret !== false && typed < text.length && <span className="lv-caret" />}
-    </span>
+    </>
   )
+  // 文字宽度会随时间变化的特效（逐字打出 / 乱码 / 字重呼吸）：用不可见的完整文字占位锁住行盒，杜绝反复折行导致的整页跳动
+  if (fx && SIZED_FX.has(fx)) {
+    return (
+      <span className="lv-title-text lv-fx-sized" data-text={text}>
+        <span className="lv-fx-ghost" aria-hidden>{text}</span>
+        <span className="lv-fx-live">{body}</span>
+      </span>
+    )
+  }
+  return <span className="lv-title-text" data-text={text}>{body}</span>
 }
 
 export function FxTitle({ lines, fx, id }: { lines: string[]; fx: string | null; id?: string }) {

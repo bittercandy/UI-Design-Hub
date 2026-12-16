@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { catalog, lookOf } from '../src/lib/catalog'
 import { TERM_BY_ID, TERMS } from '../src/craft/catalog'
 import {
-  applyPreview, createHoverIntent, EXCLUSIVE_SLOTS, fxAttrs, fxKind, HOVER_DELAY, LEAVE_DELAY, PAGE_DEMOS, PAGE_FX,
+  anchorDelta, applyPreview, canPreview, createHoverIntent, EXCLUSIVE_SLOTS, fxAttrs, fxKind, HOVER_DELAY, isHoverable, isLayoutShift,
+  LAYOUT_AXES, LEAVE_DELAY, PAGE_DEMOS, PAGE_FX,
   pageDemoOf, pageFxStats, previewDiffers, resolveFx, targetKey, themeDirty, toggleId, type Living, type PreviewTarget
 } from '../src/home/living'
 import { decodeState, encodeState, defaultState, VIEWS } from '../src/lib/url'
@@ -93,9 +96,10 @@ describe('槽位互斥与叠加', () => {
 })
 
 describe('悬停预览合成', () => {
-  it('预设：套用四维与默认深浅色，不改动锁定态', () => {
+  it('预设：只套用配色 / 材质与默认深浅色（密度与字体保持锁定值），不改动锁定态', () => {
     const shown = applyPreview(base, { kind: 'preset', id: 'DATA-11' })
-    expect(shown.look.dims).toEqual(preset('DATA-11').dims)
+    const p = preset('DATA-11').dims
+    expect(shown.look.dims).toEqual({ ...base.look.dims, palette: p.palette, surface: p.surface })
     expect(shown.mode).toBe('dark')
     expect(base.look.base).toBe(catalog.presets[0].id)
     expect(previewDiffers(base, shown)).toBe(true)
@@ -190,5 +194,133 @@ describe('首页 URL 兼容', () => {
     const back = decodeState(encodeState(s))
     expect(back.view).toBe('samples')
     expect(back.page).toBe('bento')
+  })
+})
+
+describe('防跳：悬停预览不改变页面几何（TASK-006）', () => {
+  const LAYOUT_IDS = ['bento-grid', 'split-screen', 'asymmetric-layout', 'marquee', 'masonry', 'responsive-grid']
+
+  it('六项布局变动类术语显式标记 layoutShift，且仅它们被标记', () => {
+    for (const id of LAYOUT_IDS) {
+      expect(PAGE_FX[id]?.layoutShift, id).toBe(true)
+      expect(isLayoutShift(id), id).toBe(true)
+      expect(isHoverable(id), id).toBe(false)
+    }
+    expect(Object.keys(PAGE_FX).filter(isLayoutShift).sort()).toEqual([...LAYOUT_IDS].sort())
+    // 其余整页联动（视觉 / 光影 / 纹理 / 动效等）继续保留悬停预览
+    for (const id of Object.keys(PAGE_FX)) if (!LAYOUT_IDS.includes(id)) expect(isHoverable(id), id).toBe(true)
+    // 交互类与未知 ID 不可悬停
+    expect(isHoverable('drawer')).toBe(false)
+    expect(isHoverable('nope')).toBe(false)
+  })
+
+  it('布局变动类术语不触发悬停布局预览：applyPreview 原样返回，无“预览中”差异', () => {
+    const locked: Living = { ...base, recipe: ['aurora-gradient'] }
+    for (const id of LAYOUT_IDS) {
+      const t: PreviewTarget = { kind: 'fx', id }
+      expect(canPreview(t), id).toBe(false)
+      expect(applyPreview(locked, t), id).toBe(locked)
+      expect(previewDiffers(locked, applyPreview(locked, t)), id).toBe(false)
+    }
+  })
+
+  it('布局类点击锁定仍然生效（同槽位互斥照旧）', () => {
+    expect(resolveFx(toggleId([], 'masonry')).active).toEqual(['masonry'])
+    const r = resolveFx(['split-screen', 'asymmetric-layout'])
+    expect(r.active).toEqual(['asymmetric-layout'])
+    expect(fxAttrs(['bento-grid'])).toEqual({ 'data-fx-bento': '' })
+  })
+
+  it('非布局类特效悬停照常 120ms 预览', () => {
+    for (const id of ['aurora-gradient', 'film-grain', 'glow', 'spotlight', 'variable-font', 'hover-lift', 'stagger']) {
+      const t: PreviewTarget = { kind: 'fx', id }
+      expect(canPreview(t), id).toBe(true)
+      expect(resolveFx(applyPreview(base, t).recipe).active, id).toContain(id)
+    }
+  })
+
+  it('15 套预设悬停预览保持布局稳定：density / typography 永远等于锁定值', () => {
+    for (const locked of catalog.presets) {
+      const b: Living = { look: lookOf(locked), mode: locked.defaultMode, recipe: [] }
+      for (const p of catalog.presets) {
+        const shown = applyPreview(b, { kind: 'preset', id: p.id })
+        expect(shown.look.dims.density, `${locked.id}→${p.id}`).toBe(b.look.dims.density)
+        expect(shown.look.dims.typography, `${locked.id}→${p.id}`).toBe(b.look.dims.typography)
+        expect(shown.look.dims.palette).toBe(p.dims.palette)
+        expect(shown.look.dims.surface).toBe(p.dims.surface)
+        expect(shown.mode).toBe(p.defaultMode)
+        expect(shown.recipe).toBe(b.recipe)
+      }
+    }
+  })
+
+  it('四维悬停：密度 / 字体不预览，配色 / 材质照常预览', () => {
+    expect([...LAYOUT_AXES].sort()).toEqual(['density', 'typography'])
+    for (const axis of ['density', 'typography'] as const) {
+      const other = catalog.dimensions[axis].find(o => o.id !== base.look.dims[axis])!
+      const t: PreviewTarget = { kind: 'dim', axis, id: other.id }
+      expect(canPreview(t), axis).toBe(false)
+      expect(applyPreview(base, t), axis).toBe(base)
+    }
+    for (const axis of ['palette', 'surface'] as const) {
+      const other = catalog.dimensions[axis].find(o => o.id !== base.look.dims[axis])!
+      expect(applyPreview(base, { kind: 'dim', axis, id: other.id }).look.dims[axis]).toBe(other.id)
+    }
+  })
+
+  it('悬停意图：布局类目标被路由为 leave，不会形成“移入 → 改高度 → 移出”循环', () => {
+    vi.useFakeTimers()
+    try {
+      const seen: (PreviewTarget | null)[] = []
+      const h = createHoverIntent<PreviewTarget>(t => seen.push(t), { key: targetKey })
+      // 与 Home.tsx onHover 同一路由规则
+      const onHover = (t: PreviewTarget | null) => (!t || !canPreview(t) ? h.leave() : h.enter(t))
+      onHover({ kind: 'fx', id: 'masonry' })
+      vi.advanceTimersByTime(1000)
+      expect(seen).toEqual([])
+      onHover({ kind: 'fx', id: 'glow' }); vi.advanceTimersByTime(HOVER_DELAY)
+      onHover({ kind: 'dim', axis: 'density', id: 'compact' }); vi.advanceTimersByTime(LEAVE_DELAY)
+      expect(seen).toEqual([{ kind: 'fx', id: 'glow' }, null])
+    } finally { vi.useRealTimers() }
+  })
+
+  it('视口锚定补偿量：before/after 差值，亚像素忽略', () => {
+    expect(anchorDelta(300, 420)).toBe(120)
+    expect(anchorDelta(300, 180)).toBe(-120)
+    expect(anchorDelta(300, 300.3)).toBe(0)
+  })
+})
+
+describe('防跳：living.css 无限动画不改变文档流（TASK-006）', () => {
+  const css = readFileSync(resolve(import.meta.dirname, '..', 'src', 'styles', 'living.css'), 'utf8')
+  const keyframes = new Map<string, string>()
+  for (const m of css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}/g)) keyframes.set(m[1], m[2])
+  const infinite = new Set([...css.matchAll(/animation:\s*([\w-]+)[^;]*\binfinite\b/g)].map(m => m[1]))
+  /** 会改变文档流宽高的属性（字重单独由占位方案约束） */
+  const LAYOUT_PROPS = /(^|[\s{;])(width|height|min-width|min-height|max-width|max-height|margin[\w-]*|padding[\w-]*|letter-spacing|word-spacing|font-size|line-height|top|left|right|bottom|inset|border-width|grid-[\w-]+|flex[\w-]*)\s*:/
+
+  it('解析到全部无限循环动画', () => {
+    expect(infinite.size).toBeGreaterThanOrEqual(10)
+    for (const name of infinite) expect(keyframes.has(name), name).toBe(true)
+  })
+
+  it('任何无限循环动画都不触碰布局属性（只用 transform / opacity / 背景 / 裁切 / 自定义属性 / 字重）', () => {
+    for (const name of infinite) expect(LAYOUT_PROPS.test(keyframes.get(name)!), name).toBe(false)
+  })
+
+  it('variable-font：lv-weight 不再拉宽 letter-spacing，且标题用最大字重隐形占位锁住行盒', () => {
+    expect(keyframes.get('lv-weight')).not.toMatch(/letter-spacing/)
+    expect(css).toMatch(/\[data-fx-variable-font\] \.lv-fx-ghost \{ font-weight: 800; \}/)
+    expect(css).toMatch(/\.lv-fx-sized > \* \{ grid-area: 1 \/ 1;/)
+  })
+
+  it('hover-lift：不再 translateY 上移（底边不动，命中区域始终包住原位置）', () => {
+    expect(css).not.toMatch(/translateY\(var\(--lv-lift/)
+    expect(css).toMatch(/\[data-fx-lift\] \.lv-card \{ transform-origin: 50% 100%; \}/)
+  })
+
+  it('悬停可预览的整页特效不改变卡片边框宽度（粗野主义用内描边加粗）', () => {
+    const brutal = css.match(/\[data-fx-brutal\] \.lv-card \{([^}]*)\}/)![1]
+    expect(brutal).not.toMatch(/border:\s*[\d.]+px/)
   })
 })

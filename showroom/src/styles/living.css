@@ -12,6 +12,8 @@
     font-family: var(--typo-body); font-size: var(--density-text-base); line-height: var(--density-leading);
     font-weight: var(--typo-weight-body);
     scroll-padding-top: 96px;
+    /* 视口锚定由 Home.tsx 在点击/预览后自行补偿，关闭浏览器原生锚定避免两套补偿互相打架 */
+    overflow-anchor: none;
     transition: background-color 280ms var(--base-ease-out), color 280ms var(--base-ease-out);
     --lv-gap: calc(var(--density-unit) * 3);
   }
@@ -242,7 +244,9 @@
 
   [data-fx-brutal] .lv-card {
     --lv-radius: 6px;
-    background-color: var(--card); border: 2.5px solid var(--foreground);
+    /* 边框宽度不变，加粗部分用内描边画：悬停预览粗野主义时卡片尺寸不变、整页不跳 */
+    background-color: var(--card); border-color: var(--foreground);
+    --lv-sh-inner: inset 0 0 0 1.5px var(--foreground);
     --lv-sh-mat: 6px 6px 0 0 var(--foreground);
   }
   [data-fx-brutal] .lv-bento > .lv-card:nth-child(4n+1) { background-color: color-mix(in oklch, var(--brand) 26%, var(--card)); }
@@ -292,10 +296,15 @@
   /* 光标层：倾斜 / 浮起（只有开启时才给 transform，避免 100 张卡常驻合成层） */
   [data-fx-tilt] .lv-card:not(.lv-lite),
   [data-fx-lift] .lv-card {
-    transform: perspective(1100px) rotateX(var(--lv-rx, 0deg)) rotateY(var(--lv-ry, 0deg)) translateY(var(--lv-lift, 0px));
+    transform: perspective(1100px) rotateX(var(--lv-rx, 0deg)) rotateY(var(--lv-ry, 0deg)) scale(var(--lv-lift, 1));
   }
   [data-fx-tilt] .lv-card:not(.lv-lite) { transition: transform 120ms linear, background-color 300ms, box-shadow 260ms; }
-  [data-fx-lift] .lv-card:hover { --lv-lift: -6px; --lv-sh-depth: 0 22px 44px -16px var(--shade-ink); }
+  /*
+   * 浮起：以卡片底边为原点等比放大（顶边与两侧外扩、底边纹丝不动），配合加深投影读作“浮起”。
+   * 变换后的命中区域始终包住原位置，指针停在底边 1–6px 处不会因卡片上移而移出、复原、再移入（高频抖动）。
+   */
+  [data-fx-lift] .lv-card { transform-origin: 50% 100%; }
+  [data-fx-lift] .lv-card:hover { --lv-lift: 1.025; --lv-sh-depth: 0 22px 44px -16px var(--shade-ink); z-index: 2; }
 
   /* 悬停显现：卡片底部说明条，悬停时遮罩展开 */
   .lv-peek { display: none; }
@@ -357,7 +366,12 @@
   [data-fx-text-reveal] .lv-h .lv-title-text { display: inline-block; animation: lv-text-reveal 900ms cubic-bezier(.7, 0, .2, 1) both; }
   [data-fx-text-reveal] .lv-title-line { display: block; animation: lv-text-reveal 1000ms cubic-bezier(.7, 0, .2, 1) both; }
   [data-fx-text-reveal] .lv-title-line:nth-child(2) { animation-delay: 140ms; }
-  [data-fx-variable-font] .lv-title-text { animation: lv-weight 2.6s ease-in-out infinite alternate; }
+  /* 宽度随时间变化的标题特效：完整文字以最大字重隐形占位，活动文字叠在同一格，行盒尺寸恒定 */
+  .lv-fx-sized { display: inline-grid; max-width: 100%; }
+  .lv-fx-sized > * { grid-area: 1 / 1; min-width: 0; }
+  .lv-fx-ghost { visibility: hidden; pointer-events: none; user-select: none; }
+  [data-fx-variable-font] .lv-fx-ghost { font-weight: 800; }
+  [data-fx-variable-font] .lv-fx-live { animation: lv-weight 2.6s ease-in-out infinite alternate; }
   .lv-kin { display: inline-block; animation: lv-kinetic 1.8s cubic-bezier(.5, 0, .5, 1) infinite; animation-delay: calc(var(--k) * 55ms); }
   [data-fx-glitch] .lv-title-text { position: relative; display: inline-block; }
   [data-fx-glitch] .lv-title-text::before, [data-fx-glitch] .lv-title-text::after {
@@ -482,7 +496,8 @@
 @keyframes lv-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(4%, -8%); } 60% { transform: translate(-2%, 6%); } 80% { transform: translate(7%, 2%); } }
 @keyframes lv-pan { to { background-position: 220% 0; } }
 @keyframes lv-text-reveal { from { clip-path: inset(0 100% 0 0); translate: 0 0.12em; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
-@keyframes lv-weight { from { font-weight: 400; letter-spacing: 0.02em; } to { font-weight: 800; letter-spacing: -0.045em; } }
+/* 只做字重呼吸，不动 letter-spacing：旧版 +0.02em ↔ −0.045em 会让标题在 1 行 / 2 行之间反复折行 */
+@keyframes lv-weight { from { font-weight: 400; } to { font-weight: 800; } }
 @keyframes lv-kinetic { 0%, 100% { translate: 0 0; } 30% { translate: 0 -0.14em; } 60% { translate: 0 0.04em; } }
 @keyframes lv-glitch-a { 0%, 100% { clip-path: inset(0 0 100% 0); } 10% { clip-path: inset(10% 0 60% 0); } 14% { clip-path: inset(70% 0 4% 0); } 18% { clip-path: inset(0 0 100% 0); } 62% { clip-path: inset(40% 0 38% 0); } 66% { clip-path: inset(0 0 100% 0); } }
 @keyframes lv-glitch-b { 0%, 100% { clip-path: inset(0 0 100% 0); } 22% { clip-path: inset(56% 0 20% 0); } 26% { clip-path: inset(6% 0 78% 0); } 30% { clip-path: inset(0 0 100% 0); } 78% { clip-path: inset(30% 0 52% 0); } 81% { clip-path: inset(0 0 100% 0); } }
@@ -506,7 +521,7 @@
 @keyframes lv-drawer { from { translate: 100% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lv-bg > i, .lv-grain, .lv-card::before, .lv-title-text, .lv-kin, .lv-marquee-track, .lv-blob { animation: none !important; }
+  .lv-bg > i, .lv-grain, .lv-card::before, .lv-title-text, .lv-fx-live, .lv-kin, .lv-marquee-track, .lv-blob { animation: none !important; }
   .lv-enter > *, .lv-title-line { animation: none !important; }
   .lv-reveal { opacity: 1 !important; translate: none !important; }
 }

@@ -8,7 +8,7 @@ import { DEMOS } from '../craft/demos'
 import { useReducedMotion } from '../craft/kit'
 import { termPrompt } from '../craft/recipe'
 import { SCENES, type CategoryId, type Scene, type Term } from '../craft/types'
-import { fxKind, PAGE_FX, pageDemoOf, type PreviewTarget } from './living'
+import { fxKind, isLayoutShift, PAGE_FX, pageDemoOf, type PreviewTarget } from './living'
 import { FxText } from './Hero'
 
 class DemoBoundary extends Component<{ children: ReactNode; name: string }, { failed: boolean }> {
@@ -68,11 +68,13 @@ function TermCard({ term, locked, shadowed, previewing, hoverOn, onHover, onTogg
   const page = fxKind(term.id) === 'page'
   const fx = PAGE_FX[term.id]
   const demo = pageDemoOf(term.id)
+  // 布局类：改变文档流几何，不做悬停预览，只能点击锁定生效
+  const clickOnly = page && isLayoutShift(term.id)
   const activate = () => (page ? onToggle(term.id) : onInteract(term.id))
 
   return (
     <article id={`term-${term.id}`} aria-labelledby={`t-${term.id}`} data-locked={locked || undefined} data-previewing={previewing || undefined}
-      onPointerEnter={e => { if (page && hoverOn && e.pointerType === 'mouse') onHover({ kind: 'fx', id: term.id }) }}
+      onPointerEnter={e => { if (page && !clickOnly && hoverOn && e.pointerType === 'mouse') onHover({ kind: 'fx', id: term.id }) }}
       onPointerLeave={e => { if (page && e.pointerType === 'mouse') onHover(null) }}
       onClick={activate}
       className="lv-card lv-lite lv-term flex min-w-0 cursor-pointer flex-col gap-3 p-3">
@@ -96,7 +98,9 @@ function TermCard({ term, locked, shadowed, previewing, hoverOn, onHover, onTogg
         </div>
         <div className="flex flex-wrap items-center gap-1">
           {page
-            ? <span className="lv-term-kind bg-primary/12 text-primary" title={`悬停整页预览，点击卡片锁定 · 作用于${fx.layer}`}><Layers className="size-3" />整页联动 · {fx.layer}</span>
+            ? clickOnly
+              ? <span className="lv-term-kind bg-primary/12 text-primary" title={`会改变页面布局，悬停不预览，点击卡片锁定生效 · 作用于${fx.layer}`}><Layers className="size-3" />整页联动 · {fx.layer} · 点击生效</span>
+              : <span className="lv-term-kind bg-primary/12 text-primary" title={`悬停整页预览，点击卡片锁定 · 作用于${fx.layer}`}><Layers className="size-3" />整页联动 · {fx.layer}</span>
             : <span className="lv-term-kind bg-info/12 text-info" title={demo === 'stage' ? '点击卡片在主页放大演示' : '点击卡片在主页真实弹出'}><MousePointerClick className="size-3" />交互体验</span>}
           {shadowed && <span className="lv-term-kind bg-warning/14 text-warning" title="同槽位的后加入效果正在生效">已被覆盖</span>}
           {term.scenes.map(s => <span key={s} className="lv-term-kind bg-muted text-muted-foreground">{s}</span>)}

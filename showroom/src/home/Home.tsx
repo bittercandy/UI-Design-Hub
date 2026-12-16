@@ -1,5 +1,5 @@
 // 沉浸式活体主页（Living Showcase）：整页根容器直接承载当前主题 + 叠加特效；悬停 120ms 预览，点击锁定。
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   Columns2, Command, Dices, FileDown, Menu, Monitor, Moon, RotateCcw, Shuffle, SlidersHorizontal, Sun, X
 } from 'lucide-react'
@@ -14,11 +14,13 @@ import { Knobs, Triad } from '../shell/Knobs'
 import type { Actions } from '../shell/state'
 import { FxText, Hero } from './Hero'
 import {
-  applyPreview, createHoverIntent, fxAttrs, fxKind, fxSet, isPageFx, PAGE_FX, pageDemoOf, previewDiffers, resolveFx,
+  anchorDelta, applyPreview, canPreview, createHoverIntent, fxAttrs, fxKind, fxSet, isLayoutShift, isPageFx, PAGE_FX, pageDemoOf, previewDiffers, resolveFx,
   targetKey, termName, themeDirty, toggleId, type Living, type PreviewTarget
 } from './living'
 import { ApprovalCard, CommandPalette, Lightbox, QuickSheet, RecipeDock, StyleDrawer, Toasts, type Cmd, type Toast } from './Overlays'
 import { fireHitstop, fireImpact, PointerLayer, useLivingRuntime } from './runtime'
+
+const LAYOUT_COUNT = Object.keys(PAGE_FX).filter(isLayoutShift).length
 
 const TermWall = lazy(() => import('./TermWall'))
 const StageDialog = lazy(() => import('./TermWall').then(m => ({ default: m.StageDialog })))
@@ -44,13 +46,52 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   const [aiKey, setAiKey] = useState(0)
   const [skeleton, setSkeleton] = useState(false)
 
+  // ---------- 视口锚定：点击锁定 / 悬停预览改变布局时，让手下那张卡纹丝不动 ----------
+  const anchor = useRef<{ el: HTMLElement; top: number; scroll: number; at: number } | null>(null)
+  const pinRaf = useRef(0)
+  const pointer = useRef<{ x: number; y: number } | null>(null)
+  const captureAnchor = useCallback((target: Element | null) => {
+    const r = root.current
+    if (!r) return
+    const el = pickAnchor(r, target)
+    anchor.current = el ? { el, top: layoutTop(el, r), scroll: r.scrollTop, at: performance.now() } : null
+  }, [])
+  useLayoutEffect(() => {
+    const a = anchor.current, r = root.current
+    anchor.current = null
+    if (!a || !r || !a.el.isConnected || performance.now() - a.at > ANCHOR_TTL) return
+    // 布局更新后立即补偿；过渡（如便当格放大）期间再追几帧，用户自己滚动则立刻放手
+    // 目标滚动位置 = 点击时的 scrollTop + 锚点的布局位移（绝对值，追帧时重复计算也不会累加）
+    const fix = () => {
+      const want = a.scroll + anchorDelta(a.top, layoutTop(a.el, r))
+      if (Math.abs(r.scrollTop - want) >= 0.5) r.scrollTop = want
+      return r.scrollTop
+    }
+    let last = fix()
+    const until = performance.now() + ANCHOR_PIN_MS
+    cancelAnimationFrame(pinRaf.current)
+    const loop = () => {
+      if (!a.el.isConnected || Math.abs(r.scrollTop - last) > 1) return
+      last = fix()
+      if (performance.now() < until) pinRaf.current = requestAnimationFrame(loop)
+    }
+    pinRaf.current = requestAnimationFrame(loop)
+  })
+  useEffect(() => () => cancelAnimationFrame(pinRaf.current), [])
+
   // ---------- 悬停预览（120ms 防抖） ----------
-  const intent = useMemo(() => createHoverIntent<PreviewTarget>(setPreview, { key: targetKey }), [])
+  const intent = useMemo(() => createHoverIntent<PreviewTarget>(t => {
+    // 预览生效 / 复原前锚定指针下的元素（命令面板等浮层里则锚定视口中央的内容）
+    const p = pointer.current
+    captureAnchor(p ? document.elementFromPoint(p.x, p.y) : null)
+    setPreview(t)
+  }, { key: targetKey }), [captureAnchor])
   useEffect(() => () => intent.dispose(), [intent])
   const hoverRef = useRef(hoverOn)
   hoverRef.current = hoverOn
   const onHover = useCallback((t: PreviewTarget | null) => {
-    if (!t) intent.leave()
+    // 布局类特效、密度 / 字体维度不做悬停预览：进入它们等同于离开，杜绝“改高度 → 移出 → 复原 → 移入”震荡
+    if (!t || !canPreview(t)) intent.leave()
     else if (hoverRef.current) intent.enter(t)
   }, [intent])
   useEffect(() => { if (!hoverOn) intent.commit() }, [hoverOn, intent])
@@ -101,8 +142,16 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     }
   }, [intent, recipe, setRecipe, toast])
 
-  const scrollToId = (id: string) => root.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
-  const scrollTop = () => root.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+  // 主动导航（回页顶 / 跳到分区）时作废锚点，避免补偿与平滑滚动互相拉扯
+  const cancelAnchor = () => { anchor.current = null; cancelAnimationFrame(pinRaf.current) }
+  const scrollToId = (id: string) => { cancelAnchor(); root.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }) }
+  const scrollTop = () => { cancelAnchor(); root.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }) }
+  const heroInView = () => {
+    const r = root.current, h = r?.querySelector('.lv-hero-section .lv-bento') ?? r?.querySelector('.lv-hero-section')
+    if (!r || !h) return true
+    const vp = r.getBoundingClientRect(), b = h.getBoundingClientRect()
+    return b.bottom > vp.top + 80 && b.top < vp.bottom - 80
+  }
 
   const resetAll = useCallback(() => {
     intent.commit()
@@ -136,8 +185,18 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         } else toast({ text: '配方为空：先锁定几个特效，再试一次「撤销」', tone: 'info', ms: 3000 })
         break
       }
-      case 'stream': scrollTop(); setAiKey(k => k + 1); break
-      case 'skeleton': scrollTop(); setSkeleton(true); setTimeout(() => setSkeleton(false), 1400); break
+      case 'stream':
+      case 'skeleton': {
+        // 不再把用户拽回页顶：首屏在视口内就原地联动；否则在当前视口弹出舞台演示，并轻提示可回首屏看联动
+        const kind = pageDemoOf(id)
+        if (kind === 'stream') setAiKey(k => k + 1)
+        else { setSkeleton(true); setTimeout(() => setSkeleton(false), 1400) }
+        if (!heroInView()) {
+          setStage(id)
+          toast({ text: <>首屏便当格已同步演示「{termName(id)}」</>, tone: 'info', ms: 3600, action: { label: '回首屏看联动', run: () => scrollTop() } })
+        }
+        break
+      }
       default: setStage(id)
     }
   }, [intent, recipe, setRecipe, toast, reduced])
@@ -191,7 +250,9 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   return (
     <div ref={root} className={cn('lv', dark && 'dark')} style={{ colorScheme: shown.mode }}
       data-palette={dims.palette} data-surface={dims.surface} data-density={dims.density} data-typo={dims.typography}
-      data-previewing={previewing || undefined} {...fxAttrs(resolved.active)}>
+      data-previewing={previewing || undefined} {...fxAttrs(resolved.active)}
+      onClickCapture={e => captureAnchor(e.target as Element)}
+      onPointerMove={e => { if (e.pointerType === 'mouse') pointer.current = { x: e.clientX, y: e.clientY } }}>
       <div className="lv-bg" aria-hidden>
         <i className="lv-bg-glass" /><i className="lv-bg-aurora" /><i className="lv-bg-mesh" /><i className="lv-bg-dots" />
         <i className="lv-bg-halftone" /><i className="lv-bg-duo" /><i className="lv-bg-cursor" />
@@ -277,7 +338,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
           <div className="mb-6 flex flex-wrap items-end gap-4">
             <div className="min-w-0 flex-1">
               <h2 id="themes-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text="15 套基准预设" fx={titleFx} /></h2>
-              <p className="mt-2 max-w-[44em] text-muted-foreground">{mobile && !hoverOn ? '点按任意预设即锁定整页主题。' : '指针停留 0.12 秒整页预览，移开复原，点击锁定。'}也可以展开四维旋钮自己拼。</p>
+              <p className="mt-2 max-w-[44em] text-muted-foreground">{mobile && !hoverOn ? '点按任意预设即锁定整页主题。' : '指针停留 0.12 秒预览配色与材质，移开复原；点击锁定后再完整应用密度与字体。'}也可以展开四维旋钮自己拼。</p>
             </div>
             <button type="button" onClick={actions.random} className="lv-btn lv-btn-ghost"><Dices className="size-4" />随机合法组合</button>
             <button type="button" onClick={() => setKnobsOpen(o => !o)} aria-expanded={knobsOpen} aria-controls="knobs" className={cn('lv-btn', knobsOpen ? 'lv-btn-solid' : 'lv-btn-ghost')}>
@@ -309,7 +370,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
             <div id="knobs" className="lv-card lv-island-pop mt-6 p-5 max-md:p-4">
               <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <h3 className="sr-h text-lg">四维自定义</h3>
-                <p className="text-sm text-muted-foreground">悬停选项整页预览、点击锁定。置灰项会与当前组合冲突（剪枝规则），悬停查看原因。</p>
+                <p className="text-sm text-muted-foreground">悬停配色 / 材质选项整页预览；密度与字体会改变页面高度，点击生效。置灰项会与当前组合冲突（剪枝规则），悬停查看原因。</p>
               </div>
               {violation && <p role="alert" className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">当前组合不合法：{ruleText(violation.rule)}</p>}
               <div className="[&>div]:grid [&>div]:grid-cols-4 [&>div]:gap-6 max-lg:[&>div]:grid-cols-2 max-md:[&>div]:grid-cols-1">
@@ -326,7 +387,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
           <div className="mb-5">
             <h2 id="terms-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text="100 个质感术语，9 大类" fx={titleFx} /></h2>
             <p className="mt-2 max-w-[48em] text-muted-foreground">
-              标着「整页联动」的 {Object.keys(PAGE_FX).length} 项会直接改变这一页：悬停预览，点击锁定叠加（再点取消）。标着「交互体验」的 {100 - Object.keys(PAGE_FX).length} 项点击后在主页上真实弹出。每张卡都能单独试玩、复制 Prompt。
+              标着「整页联动」的 {Object.keys(PAGE_FX).length} 项会直接改变这一页：悬停预览，点击锁定叠加（再点取消）；其中 {LAYOUT_COUNT} 项布局类会改变页面结构，悬停不预览，点击生效。标着「交互体验」的 {100 - Object.keys(PAGE_FX).length} 项点击后在主页上真实弹出。每张卡都能单独试玩、复制 Prompt。
             </p>
           </div>
           <Suspense fallback={<p className="py-16 text-center text-sm text-muted-foreground">正在载入 100 个 Live Demo…</p>}>
@@ -367,6 +428,40 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
       </Layer>
     </div>
   )
+}
+
+/** 锚点有效期：点击 / 预览后超过这个时间仍未发生渲染则作废，避免陈旧锚点误补偿 */
+const ANCHOR_TTL = 400
+/** 补偿后继续追帧的时长（覆盖便当格 / 色块高度过渡） */
+const ANCHOR_PIN_MS = 420
+
+/**
+ * 选出视口锚点：被点 / 悬停的元素若在主内容流里，取它所在的卡片或按钮；
+ * 若在固定浮层（导航、命令面板、抽屉、配方条）里，取视口中央的主内容元素。
+ */
+function pickAnchor(root: HTMLElement, target: Element | null): HTMLElement | null {
+  const main = root.querySelector('.lv-main')
+  if (!main) return null
+  if (target && main.contains(target)) return target.closest<HTMLElement>('.lv-card, button, section')
+  const vp = root.getBoundingClientRect()
+  const mid = document.elementFromPoint(vp.left + vp.width / 2, vp.top + vp.height / 2)
+  return mid && main.contains(mid) ? mid.closest<HTMLElement>('.lv-card, section') : null
+}
+
+/**
+ * 元素在滚动容器内容坐标中的布局 top：沿 offsetParent 链累加 offsetTop。
+ * 不受 transform（浮起 / 倾斜 / 入场动画）影响，只反映真实的文档流位移，避免把视觉动效当成布局跳动去补偿。
+ */
+function layoutTop(el: HTMLElement, root: HTMLElement) {
+  let y = 0
+  let n: HTMLElement | null = el
+  while (n && n !== root) {
+    y += n.offsetTop
+    const parent = n.offsetParent as HTMLElement | null
+    if (parent && parent !== root && !root.contains(parent)) return el.getBoundingClientRect().top + root.scrollTop
+    n = parent
+  }
+  return y
 }
 
 /** 浮层统一放在导航之上的层叠上下文里 */
