@@ -1,7 +1,8 @@
 /*
  * 活体主页（Living Showcase）：根容器 .lv 上的 data-palette / data-surface / data-density / data-typo / .dark
  * 与 data-fx-* 共同驱动整页。只读主题运行时变量，透明度一律 color-mix 派生；高光只用 white / black 的 color-mix。
- * 分层：.lv-bg（背景层）→ .lv-main（内容）→ .lv-card（材质层）→ .lv-fx-layer（光标层）→ .lv-nav（导航层）
+ * 分层：.lv-bg（背景层）→ .lv-main（内容）→ .lv-card（材质层）→ .lv-side（目录侧栏）→ .lv-fx-layer（光标层）→ .lv-nav（导航层）
+ * TASK-013A：≥1280px 为「240px 常驻目录 + 全宽画布」，默认背景铺一层极克制的微点阵 + 顶部主题光晕。
  */
 @property --lv-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
@@ -22,6 +23,25 @@
   /* ---------- 背景层 ---------- */
   .lv-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background-image: var(--surface-texture); }
   .lv-bg > i { position: absolute; inset: -12%; opacity: 0; transition: opacity 420ms var(--base-ease-out); }
+  /* 默认氛围底纹：静态微点阵 + 顶部极淡主题光晕，随 --foreground / --primary 自动适配深浅色；
+     在所有 <i> 特效层之下绘制，开启整页背景特效时让位（opacity 0），特效层清晰压过它 */
+  .lv-bg::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(120% 56% at 50% -8%, color-mix(in oklch, var(--primary) 9%, transparent), transparent 64%),
+      radial-gradient(color-mix(in oklch, var(--foreground) 9%, transparent) 0.9px, transparent 1.25px);
+    background-size: 100% 100%, 22px 22px;
+    -webkit-mask-image: linear-gradient(to bottom, black, black 55%, color-mix(in oklch, black 35%, transparent));
+    mask-image: linear-gradient(to bottom, black, black 55%, color-mix(in oklch, black 35%, transparent));
+    transition: opacity 420ms var(--base-ease-out);
+  }
+  .dark .lv-bg::before {
+    background-image:
+      radial-gradient(120% 56% at 50% -8%, color-mix(in oklch, var(--primary) 14%, transparent), transparent 64%),
+      radial-gradient(color-mix(in oklch, var(--foreground) 11%, transparent) 0.9px, transparent 1.25px);
+  }
+  [data-fx-dotgrid] .lv-bg::before, [data-fx-aurora] .lv-bg::before, [data-fx-mesh] .lv-bg::before,
+  [data-fx-halftone] .lv-bg::before { opacity: 0; }
   /* 玻璃系表面需要“有东西可磨”：默认铺两团极淡的图表色光斑 */
   .lv-bg > .lv-bg-glass {
     background:
@@ -415,11 +435,24 @@
   [data-fx-fab] .lv-fab { display: inline-flex; }
 
   /* ---------- 布局层 ---------- */
-  .lv-hero { display: grid; grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr); gap: 48px; align-items: center; }
+  .lv-hero { display: grid; grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr); gap: 40px; align-items: center; }
+  /* 首屏信息徽章行：15 预设 · 100 展厅 · 7 样板 */
+  .lv-hero-badges {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 30px; padding: 4px 14px;
+    border-radius: 9999px; border: 1px solid color-mix(in oklch, var(--border) 90%, transparent);
+    background-color: color-mix(in oklch, var(--background) 72%, transparent);
+    font-size: 12.5px; line-height: 1.3; color: var(--muted-foreground);
+  }
+  .lv-hero-dot { opacity: 0.55; }
+  /* 分区层次：预设区用极淡的 muted 渐层与术语墙拉开节奏 */
+  .lv-zone { position: relative; }
+  .lv-zone-alt {
+    background-image: linear-gradient(to bottom, color-mix(in oklch, var(--muted) 52%, transparent), color-mix(in oklch, var(--muted) 16%, transparent) 72%, transparent);
+  }
   .lv-bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(132px, auto); gap: var(--lv-gap); }
   [data-fx-split] .lv-hero-wrap { max-width: none; padding: 0; }
   [data-fx-split] .lv-hero { grid-template-columns: 1fr 1fr; gap: 0; min-height: 100vh; align-items: stretch; }
-  [data-fx-split] .lv-hero-copy { padding: 120px 56px 56px max(32px, calc((100vw - 1680px) / 2)); align-self: center; }
+  [data-fx-split] .lv-hero-copy { padding: 112px 48px 48px 32px; align-self: center; }
   [data-fx-split] .lv-hero-stage { padding: 120px 32px 48px; background: color-mix(in oklch, var(--primary) 88%, var(--background)); display: flex; align-items: center; }
   [data-fx-asymmetric] .lv-hero { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); align-items: start; }
   [data-fx-asymmetric] .lv-title { font-size: clamp(3rem, 1rem + 6.4vw, 7.2rem); }
@@ -464,6 +497,72 @@
   }
   .lv-filterbar { background-color: color-mix(in oklch, var(--background) 94%, transparent); }
   .lv-scrim { background: color-mix(in oklch, var(--overlay) 46%, transparent); }
+
+  /* ---------- 目录侧栏（TASK-013A）：rail ≥1280px 常驻；drawer 窄屏抽屉 ---------- */
+  .lv-side {
+    display: none; position: fixed; inset: 0 auto 0 0; z-index: 60; width: 240px; flex-direction: column;
+    color: var(--foreground); font-size: 13px; line-height: 1.35;
+    background-color: color-mix(in oklch, var(--background) 90%, transparent);
+    border-right: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+    transition: background-color 280ms var(--base-ease-out), color 280ms var(--base-ease-out);
+  }
+  .lv-side-drawer {
+    display: flex; position: absolute; width: min(300px, 86vw); background-color: var(--background);
+    box-shadow: 0 24px 60px -20px var(--shade-ink);
+  }
+  .lv-drawer-side-in { animation: lv-drawer-left 280ms var(--base-ease-out) both; }
+  .lv-side-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .lv-side-label {
+    display: flex; width: 100%; align-items: center; height: 28px; padding: 0 8px; border-radius: 6px;
+    font-size: 11px; letter-spacing: 0.04em; color: var(--muted-foreground); transition: color 140ms;
+  }
+  .lv-side-label:hover { color: var(--foreground); }
+  /* 悬停只换背景 / 文字色，不改尺寸、字重、边框宽度，保证 0 跳动 */
+  .lv-side-item {
+    display: flex; width: 100%; align-items: center; gap: 8px; height: 30px; padding: 0 8px;
+    border-radius: calc(var(--radius) * 0.6); color: color-mix(in oklch, var(--foreground) 86%, transparent);
+    transition: background-color 140ms, color 140ms;
+  }
+  .lv-side-item:hover { background-color: color-mix(in oklch, var(--foreground) 6%, transparent); color: var(--foreground); }
+  .lv-side-item[data-active] { background-color: color-mix(in oklch, var(--primary) 13%, transparent); color: var(--foreground); box-shadow: inset 2px 0 0 var(--primary); }
+  .lv-side-item[data-previewing] { outline: 1.5px dashed color-mix(in oklch, var(--primary) 70%, transparent); outline-offset: -1.5px; }
+  .lv-side-item:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .lv-side-count {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 18px; padding: 0 6px; border-radius: 9999px;
+    font-size: 11px; color: var(--muted-foreground); background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
+  }
+  .lv-side-search {
+    display: flex; width: 100%; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 12px; border-radius: 9999px;
+    border: 1px solid var(--border); background-color: color-mix(in oklch, var(--background) 70%, transparent);
+    font-size: 12px; color: var(--muted-foreground); transition: border-color 140ms, color 140ms;
+  }
+  .lv-side-search:hover { border-color: color-mix(in oklch, var(--primary) 50%, var(--border)); color: var(--foreground); }
+  .lv-side-kbd {
+    display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; font-size: 10.5px;
+    color: var(--muted-foreground); background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
+  }
+  .lv-side-kbd-inv { color: inherit; background-color: color-mix(in oklch, var(--background) 18%, transparent); }
+  .lv-side-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; transition: background-color 140ms; }
+  .lv-side-icon:hover { background-color: color-mix(in oklch, var(--foreground) 7%, transparent); }
+  .lv-side-foot {
+    margin: 8px; padding: 12px; border-radius: calc(var(--radius) * 1.1); border: 1px solid var(--border);
+    background-color: var(--card); color: var(--card-foreground);
+  }
+  .lv-side-export {
+    display: flex; width: 100%; align-items: center; gap: 8px; height: 34px; margin-top: 10px; padding: 0 6px 0 12px; border-radius: 9999px;
+    font-size: 12.5px; background-color: var(--foreground); color: var(--background); transition: background-color 140ms;
+  }
+  .lv-side-export:hover { background-color: color-mix(in oklch, var(--foreground) 84%, var(--primary)); }
+
+  /* ≥1280px：240px 常驻目录 + 全宽主画布；顶栏胶囊居中于右侧画布，不压住侧栏 */
+  @media (min-width: 1280px) {
+    .lv-side[data-variant="rail"] { display: flex; }
+    .lv-side-layer, .lv-nav .lv-side-toggle, .lv-nav .lv-nav-brand { display: none; }
+    .lv-main { padding-left: 240px; }
+    .lv-nav, [data-fx-island] .lv-nav { left: calc(50% + 120px); width: calc(100% - 240px - 64px); }
+    .lv div:has(> .lv-dock) { left: 240px; }
+  }
   .lv-dock { box-shadow: 0 16px 40px -14px var(--shade-ink); }
   .lv-island-pop { animation: lv-pop 320ms cubic-bezier(.34, 1.56, .64, 1) both; }
   .lv-sheet-in { animation: lv-sheet 320ms var(--base-ease-out) both; }
@@ -523,9 +622,10 @@
 @keyframes lv-countdown { to { width: 0%; } }
 @keyframes lv-sheet { from { translate: 0 100%; } }
 @keyframes lv-drawer { from { translate: 100% 0; } }
+@keyframes lv-drawer-left { from { translate: -100% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .lv-bg > i, .lv-grain, .lv-card::before, .lv-title-text, .lv-fx-live, .lv-kin, .lv-marquee-track, .lv-blob { animation: none !important; }
-  .lv-enter > *, .lv-title-line { animation: none !important; }
+  .lv-enter > *, .lv-title-line, .lv-drawer-side-in { animation: none !important; }
   .lv-reveal { opacity: 1 !important; translate: none !important; }
 }

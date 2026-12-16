@@ -163,7 +163,7 @@ export default function TermWall(props: WallProps) {
 
   return (
     <div className="lv-wall">
-      <div className="lv-filterbar sticky top-[68px] z-30 -mx-6 flex flex-col gap-2 border-y border-border px-6 py-3 max-md:top-[64px] max-md:-mx-4 max-md:px-4">
+      <div className="lv-filterbar sticky top-[68px] z-30 -mx-6 flex flex-col gap-2 border-y border-border px-6 py-3 xl:-mx-8 xl:px-8 max-md:top-[64px] max-md:-mx-4 max-md:px-4">
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative w-72 max-md:w-full">
             <span className="sr-only">搜索术语</span>
@@ -179,11 +179,11 @@ export default function TermWall(props: WallProps) {
           </div>
           {!mobile && <p className="ml-auto text-xs text-muted-foreground">显示 <span className="sr-num text-foreground">{list.length}</span> / {TERMS.length}</p>}
         </div>
-        <div key={props.enterFx ?? 'none'} className="lv-enter shell-scroll -mx-6 flex gap-1.5 overflow-x-auto px-6 max-md:-mx-4 max-md:px-4">
+        <div key={props.enterFx ?? 'none'} className="lv-enter shell-scroll -mx-6 flex gap-1.5 overflow-x-auto px-6 xl:-mx-8 xl:px-8 max-md:-mx-4 max-md:px-4">
           <Chip active={cat === 'all'} onClick={() => setCat('all')} count={base.length}>全部</Chip>
           {CATEGORIES.map(c => <Chip key={c.id} active={cat === c.id} onClick={() => setCat(c.id)} count={counts[c.id]}>{c.index} {c.zh}</Chip>)}
         </div>
-        <div className="shell-scroll -mx-6 flex items-center gap-1.5 overflow-x-auto px-6 max-md:-mx-4 max-md:px-4">
+        <div className="shell-scroll -mx-6 flex items-center gap-1.5 overflow-x-auto px-6 xl:-mx-8 xl:px-8 max-md:-mx-4 max-md:px-4">
           <span className="shrink-0 text-xs text-muted-foreground">场景</span>
           <Chip active={scene === 'all'} onClick={() => setScene('all')}>全部</Chip>
           {SCENES.map(s => <Chip key={s} active={scene === s} onClick={() => setScene(s)}>{s}</Chip>)}
@@ -193,13 +193,13 @@ export default function TermWall(props: WallProps) {
       <div className="flex flex-col gap-12 pt-8">
         {groups.length === 0 && <p className="py-16 text-center text-sm text-muted-foreground">没有匹配的术语。换个关键词，或把档位切回「全部」。</p>}
         {groups.map(({ c, terms }) => (
-          <section key={c.id} aria-labelledby={`wall-${c.id}`} className="lv-reveal relative">
+          <section key={c.id} aria-labelledby={`wall-${c.id}`} data-wall={c.id} className="lv-reveal relative">
             <div className="mb-4 flex items-baseline gap-3">
               <span className="sr-num text-sm text-muted-foreground">{c.index}</span>
               <h3 id={`wall-${c.id}`} className="lv-h sr-h text-xl"><FxText key={props.titleFx ?? 'plain'} text={c.zh} fx={props.titleFx} /></h3>
               <span className="text-sm text-muted-foreground">{c.en} · {terms.length} 项</span>
             </div>
-            <div className="lv-wall-grid relative z-[1] xl:[--wall-columns:repeat(4,minmax(0,1fr))] 2xl:[--wall-columns:repeat(5,minmax(0,1fr))]">
+            <div className="lv-wall-grid relative z-[1] xl:[--wall-columns:repeat(4,minmax(0,1fr))] min-[1720px]:[--wall-columns:repeat(5,minmax(0,1fr))]">
               {terms.map(t => (
                 <TermCard key={t.id} term={t} locked={picked.has(t.id)} shadowed={shadowed.has(t.id)} previewing={previewId === t.id}
                   hoverOn={props.hoverOn} onHover={props.onHover} onToggle={props.onToggle} onInteract={props.onInteract} onOpenTerm={props.onOpenTerm} />
