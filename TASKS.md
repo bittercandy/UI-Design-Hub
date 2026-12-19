@@ -149,3 +149,24 @@
   - `node scripts/verify-invariants.mjs`（`TermShowcaseView.tsx` + `SignatureView.tsx`）：**PASS（0 errors, 0 warnings）**
   - `node scripts/hub.mjs build && npm --prefix showroom run build`: exit 0 in 506ms
   - `npm test`: **54/54 PASS** + `agent-dev-kit` visual gate **6/6 PASS** → 全库 **358/358 PASS**
+
+---
+
+## P0 自主审美闭环试点（`RFC-TASTE-FINAL`）
+
+### [TASK-015] [IMPL/STD] 离线浏览器采证器 `capture-ui.mjs` + 30 组带锁静态回归测试
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ Medium` (Fallback: `Claude Code | Opus 5.5 @ Medium`) — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-015@f1784b4` 至 `main`，`npm test` 95/95 PASS，原 54 + 带锁 30 + 采证器 11）
+- **Package & Allowed Paths:** `hub-scripts` | `scripts/capture-ui.mjs`, `tests/capture-ui.test.mjs`, `tests/fixtures/taste/pilot.json`, `tests/signature-lock.test.mjs`
+- **Acceptance Criteria:**
+  1. `tests/signature-lock.test.mjs` 在隔离临时目录循环导出 15 预设 × 浅/深（30 组）五件套，验证目标签名页 `errors === 0` 且 `uncovered === 0`，逐文件确认 `filesScanned === 1`；
+  2. `scripts/capture-ui.mjs` 实现零端口虚拟同源（`https://hub.invalid/` + `browserContext.route`）离线装载 `showroom/dist`（支持 `signatureFrame=1` 纯画布与 `review.html`），按 `tests/fixtures/taste/pilot.json` 覆盖 `GOV-01` / `CRE-09` 静动分离采证并输出 `evidence.json`，无 Playwright 时明确退出码 2 且不自动 `npx` 下载；
+  3. `tests/capture-ui.test.mjs` 使用 Node 内置测试覆盖路径防穿越、缓存键、退出码 0/1/2 与报告结构校验，执行 `npm test` 全部通过且两仓 `AGENTS.md` / 现有 Token 零改动。
+
+### [TASK-016] [IMPL/STD] 双页自主审美闭环试点（`GOV-01` 公文审批大厅 + `CRE-09` 黑客松报名页）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` (Quota-Burn 倾斜；Fallback: `Claude Code | Opus 5.5 @ Medium`) — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-016` 至 `main`，宿主真实 Playwright 盲评 R1 全面胜出 R0，全库测试与 30 组带锁门禁全绿）
+- **Package & Allowed Paths:** `showroom-signatures` | `showroom/src/signatures/GOV-01.tsx`, `showroom/src/signatures/CRE-09.tsx`
+- **Acceptance Criteria:**
+  1. 严格遵循 `agent-dev-kit/skills/pm-dispatch/references/ui-taste.md` 自主定调改造 R1（保留现有 Token、功能与固定数据）：`GOV-01`（`ops`）突出临期公文与批复路径、补齐键盘 Tab/Enter 打开详情、倒计时行位移 ≤ 1px、可见待批行数不低于 R0；`CRE-09`（`showcase`）突出 48H 黑客松记忆点与首屏报名 CTA、票档快速 A→B→A 切换无叠影、`reduced-motion` 立即可用；
+  2. 经宿主离线采证 R0/R1 与独立干净上下文匿名换序盲审（最多集中精修 1 轮），`npm --prefix showroom run typecheck`、`npm --prefix showroom test`、`npm test`（含 30 组带锁测试）全绿。

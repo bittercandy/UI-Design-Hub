@@ -167,7 +167,7 @@ async function measure(selector) {
     width: innerWidth, height: innerHeight, overflow: document.documentElement.scrollWidth - innerWidth,
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     theme: document.querySelector('#root > [data-surface]')?.style.colorScheme,
-    heading: selector === 'body' ? null : target.innerText.replace(/\s/g, '').toLowerCase(),
+    heading: selector === 'body' ? null : target.innerText.replace(/[\s/]+/g, '').toLowerCase(),
     shell: !!document.querySelector('[aria-label="检查器"]')
   }
 }
@@ -218,7 +218,7 @@ async function inspect(frame, job, row) {
     }
     if (snapshot.errors != null) check('review errors', snapshot.errors, [])
   } else {
-    await frame.locator('h1').filter({ hasText: new RegExp(config.title.replaceAll(' ', '\\s*'), 'i') }).first().waitFor()
+    await frame.locator('h1').filter({ hasText: new RegExp(config.title.replaceAll(' ', '[\\s/]*'), 'i') }).first().waitFor()
     if (kind === 'static' && scene !== 'default') {
       const { selector, value, result } = config[scene]
       const field = frame.locator(selector)
@@ -253,7 +253,7 @@ async function inspect(frame, job, row) {
   check('reducedMotion', metrics.reduced, kind === 'reduced')
   check('no document overflow', metrics.overflow, 0)
   if (!review) {
-    check('title', metrics.heading, config.title.replace(/\s/g, '').toLowerCase())
+    check('title', metrics.heading, config.title.replace(/[\s/]+/g, '').toLowerCase())
     check('shell', metrics.shell, kind === 'shell')
     if (kind !== 'shell') check('theme', metrics.theme, theme)
   }

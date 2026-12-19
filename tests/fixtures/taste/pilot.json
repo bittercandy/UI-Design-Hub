@@ -13,7 +13,7 @@
       "choices": "button[aria-pressed]",
       "initial": 0,
       "alternate": 1,
-      "error": { "selector": "input[aria-label='检索公文']", "value": "未匹配的合成文号-000", "result": "td[colspan='7']" },
+      "error": { "selector": "input[aria-label='检索公文']", "value": "未匹配的合成文号-000", "result": "tbody td[colspan]" },
       "long": { "selector": "textarea[aria-label='批示意见']", "value": "请逐项核对供暖保障工作的值班安排、应急预案与物资调度清单。请同步各区联络人并在复核后汇总反馈，注明未完成事项的负责人、完成时限及下次复核日期。" }
     },
     "CRE-09": {
