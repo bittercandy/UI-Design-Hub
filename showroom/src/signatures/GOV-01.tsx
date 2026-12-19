@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle, Archive, CheckCircle2, ClipboardCheck, FileSignature, FileText, Inbox,
   Landmark, Search, Send, Stamp, Undo2, Users
@@ -22,6 +22,7 @@ interface Doc {
 }
 
 const H = 3600
+const isUrgent = (d: Doc) => d.status === '待批' && d.remain < 4 * H
 const INITIAL: Doc[] = [
   { id: 'd1', no: '市政办发〔2026〕148号', title: '关于做好今冬明春城乡供暖保障工作的通知', from: '市住房和城乡建设局', level: '特急', secret: '内部', remain: 2 * H + 1260, status: '待批', summary: '请各区于 12 月 20 日前完成老旧小区供热管网排查，建立应急抢修台账并报市专班备案。' },
   { id: 'd2', no: '市政办函〔2026〕96号', title: '关于申请 2027 年度政务云扩容专项资金的请示', from: '市大数据管理局', level: '急件', secret: '内部', remain: 9 * H + 420, status: '待批', summary: '拟申请专项资金 1,280 万元，用于政务云算力扩容与等保三级测评，附可研报告一份。' },
@@ -60,7 +61,8 @@ export default function GovApprovalHall() {
   const [checked, setChecked] = useState<string[]>([])
   const [tab, setTab] = useState<Status | '全部'>('待批')
   const [q, setQ] = useState('')
-  const [opinion, setOpinion] = useState('同意。请按程序办理。')
+  const [opinions, setOpinions] = useState<Record<string, string>>({})
+  const review = useRef<HTMLElement>(null)
   const [nav, setNav] = useState(0)
   const [archive, setArchive] = useState(true)
 
@@ -73,23 +75,32 @@ export default function GovApprovalHall() {
     .filter(d => tab === '全部' || d.status === tab)
     .filter(d => !q || d.title.includes(q) || d.no.includes(q) || d.from.includes(q))
     .sort((a, b) => a.remain - b.remain), [docs, tab, q])
-  const active = docs.find(d => d.id === activeId) ?? docs[0]
+  // 筛选隐藏当前件时收起批复入口，不自动改批第一条结果。
+  const active = list.find(d => d.id === activeId)
+  const opinion = opinions[activeId] ?? '同意。请按程序办理。'
+  const setOpinion = (value: string) => setOpinions(prev => ({ ...prev, [activeId]: value }))
+  const firstDue = list.find(d => d.status === '待批')
+  const openDoc = (id: string) => {
+    setActiveId(id)
+    review.current?.focus({ preventScroll: true })
+    review.current?.scrollIntoView({ block: active ? 'nearest' : 'start' })
+  }
   const pending = docs.filter(d => d.status === '待批')
-  const urgent = pending.filter(d => d.remain < 4 * H).length
+  const urgent = pending.filter(isUrgent).length
 
   const decide = (ids: string[], status: Status) => {
-    setDocs(ds => ds.map(d => (ids.includes(d.id) ? { ...d, status } : d)))
+    setDocs(ds => ds.map(d => (d.status === '待批' && ids.includes(d.id) ? { ...d, status } : d)))
     setChecked([])
   }
 
   return (
     <div className="mx-auto flex w-full max-w-[1680px] flex-col bg-background text-foreground lg:flex-row">
-      <aside className="sr-sidebar flex shrink-0 flex-col gap-1 bg-sidebar p-3 text-sidebar-foreground lg:w-60">
-        <div className="flex items-center gap-2 px-2 pb-3 pt-1">
+      <aside className="sr-sidebar flex min-w-0 shrink-0 flex-col gap-1 bg-sidebar p-3 text-sidebar-foreground lg:w-52">
+        <div className="flex items-center gap-2 px-2 pb-2 pt-1">
           <Landmark className="size-5 text-sidebar-primary" aria-hidden />
           <div>
             <div className="sr-h text-sm">协同办公平台</div>
-            <div className="text-xs opacity-70">市人民政府办公厅</div>
+            <div className="text-xs opacity-80">市人民政府办公厅</div>
           </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto lg:flex-col" aria-label="公文导航">
@@ -99,7 +110,7 @@ export default function GovApprovalHall() {
                 nav === i ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground')}>
               <n.icon className="size-4" aria-hidden />
               <span className="flex-1">{n.label}</span>
-              {n.count && <span className="sr-num rounded-sm bg-destructive px-1.5 text-xs text-destructive-foreground">{pending.length}</span>}
+              {n.count && <span className="sr-num px-1.5 text-xs">{pending.length}</span>}
             </button>
           ))}
         </nav>
@@ -109,119 +120,145 @@ export default function GovApprovalHall() {
       </aside>
 
       <main className="min-w-0 flex-1 p-4 lg:p-5">
-        <header className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3">
-          <div>
-            <h1 className="sr-h text-xl">公文审批流转大厅</h1>
-            <p className="text-sm text-muted-foreground">按办理时限排序 · 时限不足 4 小时自动标红</p>
-          </div>
-          <div className="grid grid-cols-3 gap-px overflow-hidden rounded-md border border-border bg-border text-center">
-            {[['待批', pending.length, ''], ['临期', urgent, 'text-destructive'], ['今日已办', docs.filter(d => d.status !== '待批').length, '']].map(([l, v, c]) => (
-              <div key={l as string} className="bg-card px-4 py-1.5">
-                <div className={cn('sr-num text-lg font-strong', c as string)}>{v}</div>
-                <div className="text-xs text-muted-foreground">{l}</div>
-              </div>
-            ))}
-          </div>
+        <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="sr-h text-xl">公文审批流转大厅</h1>
+          <p className="sr-num text-sm text-muted-foreground">
+            待批 {pending.length}　临期 {urgent}　今日已办 {docs.length - pending.length}
+          </p>
         </header>
 
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_440px]">
-          <section className="min-w-0 rounded-md border border-border bg-card">
+        <div className="grid items-start gap-4 xl:grid-cols-3">
+          <section className="min-w-0 border border-border bg-card xl:col-span-2" aria-label="公文列表">
             <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
               {(['待批', '已批', '退回', '全部'] as const).map(t => (
-                <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t}
+                <button key={t} type="button" onClick={() => { setTab(t); setChecked([]) }} aria-pressed={tab === t}
                   className={cn('rounded-sm px-3 py-1 text-sm', tab === t ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted')}>{t}</button>
               ))}
               <div className="relative ml-auto w-full sm:w-64">
                 <Search className="pointer-events-none absolute left-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input value={q} onChange={e => setQ(e.target.value)} placeholder="文号 / 标题 / 来文单位" className="pl-8" aria-label="检索公文" />
+                <Input value={q} onChange={e => { setQ(e.target.value); setChecked([]) }} placeholder="文号 / 标题 / 来文单位" className="pl-8" aria-label="检索公文" />
               </div>
             </div>
             {checked.length > 0 && (
-              <div className="flex items-center gap-2 border-b border-border bg-muted px-3 py-2 text-sm">
+              <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted px-3 py-2 text-sm">
                 已选 <span className="sr-num font-strong">{checked.length}</span> 件
                 <Button size="sm" className="ml-auto" onClick={() => decide(checked, '已批')}><Stamp className="size-4" aria-hidden />一键批复同意</Button>
                 <Button size="sm" variant="outline" onClick={() => setChecked([])}>取消</Button>
               </div>
             )}
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-sm">
-                <thead className="bg-muted text-left text-xs text-muted-foreground">
-                  <tr>
-                    <th className="w-10 px-3 py-2"><span className="sr-only">选择</span></th>
-                    <th className="px-2 py-2 font-strong">文号</th>
-                    <th className="px-2 py-2 font-strong">标题</th>
-                    <th className="px-2 py-2 font-strong">来文单位</th>
-                    <th className="px-2 py-2 font-strong">缓急</th>
-                    <th className="px-2 py-2 text-right font-strong">剩余时限</th>
-                    <th className="px-2 py-2 font-strong">状态</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.map(d => {
-                    const hot = d.status === '待批' && d.remain < 4 * H
-                    return (
-                      <tr key={d.id} onClick={() => setActiveId(d.id)}
-                        className={cn('cursor-pointer border-t border-border', d.id === active.id ? 'bg-primary/8' : 'hover:bg-muted')}>
-                        <td className="px-3 py-1.5" onClick={e => e.stopPropagation()}>
-                          {d.status === '待批' && (
-                            <input type="checkbox" aria-label={`选择 ${d.no}`} className="size-4 accent-primary"
+            <table className="w-full table-fixed text-left text-sm">
+              <thead className="bg-muted text-muted-foreground">
+                <tr>
+                  <th scope="col" className="w-11"><span className="sr-only">选择</span></th>
+                  <th scope="col" className="px-2 py-2 font-strong">公文标题 / 文号</th>
+                  <th scope="col" className="hidden w-56 px-2 font-strong md:table-cell">来文单位</th>
+                  <th scope="col" className="w-36 px-3 text-right font-strong sm:w-44">剩余时限 ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map(d => {
+                  const current = d.id === active?.id
+                  const hot = isUrgent(d)
+                  return (
+                    <tr key={d.id} onClick={() => openDoc(d.id)}
+                      className={cn('cursor-pointer border-t border-border', current ? 'bg-primary/8' : 'hover:bg-muted')}>
+                      <td onClick={e => e.stopPropagation()}
+                        className={cn('border-l-4', current ? 'border-primary' : 'border-transparent')}>
+                        {d.status === '待批' && (
+                          <label className="flex min-h-touch cursor-pointer items-center justify-center">
+                            <input type="checkbox" aria-label={`选择 ${d.no}`} className="size-5 accent-primary"
                               checked={checked.includes(d.id)}
                               onChange={e => setChecked(c => (e.target.checked ? [...c, d.id] : c.filter(x => x !== d.id)))} />
-                          )}
-                        </td>
-                        <td className="whitespace-nowrap px-2 py-1.5 sr-num text-xs">{d.no}</td>
-                        <td className="px-2 py-1.5">{d.title}</td>
-                        <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{d.from}</td>
-                        <td className="px-2 py-1.5"><Badge tone={levelTone[d.level]} subtle>{d.level}</Badge></td>
-                        <td className={cn('whitespace-nowrap px-2 py-1.5 text-right sr-num', hot && 'font-strong text-destructive')}>
-                          {d.status === '待批' ? <>{hot && <AlertTriangle className="mr-1 inline size-3.5" aria-hidden />}{fmt(d.remain)}</> : '—'}
-                        </td>
-                        <td className="px-2 py-1.5"><Badge tone={statusTone[d.status]} subtle>{d.status}</Badge></td>
-                      </tr>
-                    )
-                  })}
-                  {list.length === 0 && <tr><td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">没有符合条件的公文</td></tr>}
-                </tbody>
-              </table>
-            </div>
+                          </label>
+                        )}
+                      </td>
+                      <th scope="row" className="px-2 py-2 font-body">
+                        <button type="button" aria-current={current || undefined} aria-controls="gov01-review"
+                          onClick={e => { e.stopPropagation(); openDoc(d.id) }}
+                          className={cn('block w-full text-left text-base underline-offset-2 hover:underline focus-visible:underline',
+                            current && 'font-strong text-primary')}>
+                          {d.title}
+                        </button>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          {current && <Badge>当前</Badge>}
+                          <Badge tone={levelTone[d.level]} subtle>{d.level}</Badge>
+                          <span className="sr-num text-muted-foreground">{d.no}</span>
+                          <span className="text-muted-foreground md:hidden">{d.from}</span>
+                        </div>
+                      </th>
+                      <td className="hidden px-2 text-muted-foreground md:table-cell">{d.from}</td>
+                      <td className="whitespace-nowrap px-3 text-right">
+                        {d.status === '待批' ? (
+                          <>
+                            <div className={cn('sr-num text-base', hot && 'font-strong text-destructive')}>{fmt(d.remain)}</div>
+                            <div className={cn('mt-1 text-sm', hot ? 'text-destructive' : 'text-muted-foreground')}>
+                              {hot && <AlertTriangle className="mr-1 inline size-4" aria-hidden />}
+                              {hot && d.remain > 0 ? (d.id === firstDue?.id ? '最先到期' : '临期') : d.status}
+                            </div>
+                          </>
+                        ) : <Badge tone={statusTone[d.status]} subtle>{d.status}</Badge>}
+                      </td>
+                    </tr>
+                  )
+                })}
+                {list.length === 0 && <tr><td colSpan={4} className="px-3 py-10 text-center text-muted-foreground">没有符合条件的公文</td></tr>}
+              </tbody>
+            </table>
+            <p className="border-t border-border px-3 py-2 text-sm text-muted-foreground">按办理时限排序 · 不足 4 小时标红</p>
           </section>
 
-          <section className="rounded-md border border-border bg-card" aria-label="公文阅批">
-            <div className="border-b-2 border-destructive px-6 pb-3 pt-6 text-center">
-              <div className="sr-h text-2xl tracking-widest text-destructive">市人民政府办公厅文件</div>
-              <div className="mt-3 flex justify-between text-xs text-muted-foreground">
-                <span>密级：{active.secret}</span><span className="sr-num">{active.no}</span><span>{active.level}</span>
-              </div>
-            </div>
-            <div className="space-y-3 px-6 py-4">
-              <h2 className="sr-h text-center text-base">{active.title}</h2>
-              <p className="text-sm text-muted-foreground">各区人民政府，市政府各部门：</p>
-              <p className="indent-8 text-sm leading-relaxed">{active.summary}</p>
-              <p className="text-right text-xs text-muted-foreground">来文单位：{active.from}</p>
-              <div className="rounded-md border border-border p-3">
-                <div className="mb-2 flex items-center gap-1 text-xs text-muted-foreground"><FileText className="size-3.5" aria-hidden />领导批示意见</div>
-                {active.status === '待批' ? (
-                  <>
-                    <Textarea rows={3} value={opinion} onChange={e => setOpinion(e.target.value)} aria-label="批示意见" />
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {['同意。请按程序办理。', '请分管副市长阅示。', '请会同财政局研究后报。'].map(t => (
-                        <button key={t} type="button" onClick={() => setOpinion(t)} className="rounded-sm border border-border px-2 py-0.5 text-xs hover:bg-muted">{t}</button>
-                      ))}
-                    </div>
-                    <div className="mt-3 flex gap-2">
-                      <Button onClick={() => decide([active.id], '已批')}><CheckCircle2 className="size-4" aria-hidden />批复同意</Button>
-                      <Button variant="outline" onClick={() => decide([active.id], '退回')}><Undo2 className="size-4" aria-hidden />退回重办</Button>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex items-center justify-between text-sm">
-                    <span>{active.status === '已批' ? opinion : '已退回承办单位重新论证。'}</span>
-                    <Badge tone={statusTone[active.status]} subtle>{active.status}</Badge>
+          <section ref={review} id="gov01-review" tabIndex={-1} aria-label="公文阅批"
+            className="min-w-0 scroll-mt-40 border border-border bg-card">
+            {!active ? (
+              <p className="p-5 text-muted-foreground" role="status">
+                {list.length ? '请选择列表中的公文，核对后再批复。' : '当前没有可阅批的公文。'}
+              </p>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-4 py-3">
+                  <span className="font-strong text-primary">当前阅批 · {active.no}</span>
+                  {active.status === '待批' ? (
+                    <span className={cn('sr-num whitespace-nowrap font-strong', isUrgent(active) && 'text-destructive')}>
+                      {isUrgent(active) && <AlertTriangle className="mr-1 inline size-4" aria-hidden />}
+                      {active.remain > 0 && (isUrgent(active) ? '临期 · 剩余 ' : '剩余 ')}{fmt(active.remain)}
+                    </span>
+                  ) : <Badge tone={statusTone[active.status]} subtle>{active.status}</Badge>}
+                </div>
+                <div className="space-y-3 px-4 py-4">
+                  <div className="flex flex-wrap justify-between gap-1 text-sm text-muted-foreground">
+                    <span>市人民政府办公厅文件</span>
+                    <span>密级：{active.secret} · {active.level}</span>
                   </div>
-                )}
-              </div>
-              <Checkbox label="办结后自动归档至 2026 年度永久卷" checked={archive} onChange={setArchive} />
-            </div>
+                  <h2 className="sr-h text-lg">{active.title}</h2>
+                  <p className="text-sm text-muted-foreground">来文单位：{active.from}</p>
+                  <p>各区人民政府，市政府各部门：</p>
+                  <p className="indent-8 leading-relaxed">{active.summary}</p>
+                  <div className="border-t border-border pt-3">
+                    <div className="mb-2 flex items-center gap-1 text-xs text-muted-foreground"><FileText className="size-3.5" aria-hidden />领导批示意见</div>
+                    {active.status === '待批' ? (
+                      <>
+                        <Textarea rows={3} value={opinion} onChange={e => setOpinion(e.target.value)} aria-label="批示意见" />
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {['同意。请按程序办理。', '请分管副市长阅示。', '请会同财政局研究后报。'].map(t => (
+                            <button key={t} type="button" onClick={() => setOpinion(t)} className="rounded-sm border border-border px-2 py-0.5 text-xs hover:bg-muted">{t}</button>
+                          ))}
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <Button onClick={() => decide([active.id], '已批')}><CheckCircle2 className="size-4" aria-hidden />批复同意</Button>
+                          <Button variant="outline" onClick={() => decide([active.id], '退回')}><Undo2 className="size-4" aria-hidden />退回重办</Button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2 text-sm wrap-anywhere">
+                        <span>{active.status === '已批' ? opinion : '已退回承办单位重新论证。'}</span>
+                        <Badge tone={statusTone[active.status]} subtle>{active.status}</Badge>
+                      </div>
+                    )}
+                  </div>
+                  <Checkbox label="办结后自动归档至 2026 年度永久卷" checked={archive} onChange={setArchive} />
+                </div>
+              </>
+            )}
           </section>
         </div>
       </main>
