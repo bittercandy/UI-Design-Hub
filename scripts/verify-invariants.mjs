@@ -8,6 +8,7 @@
 // 退出码：0 通过 / 1 存在阻断级违规 / 2 参数或环境错误
 
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { resolve, relative, join, dirname, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -263,11 +264,11 @@ function collectContrastPairs(reg) {
 
 function loadContext(target) {
   const ctx = { target, lock: null, lockPath: null, designDir: null, registry: BUILTIN_REGISTRY, registrySource: 'builtin', contrastPairs: null, themeVars: new Set(), uncovered: [] };
-  for (const cand of ['design/hub-lock.json', 'hub-lock.json']) {
+  for (const cand of ['design/hub-lock.json', 'hub-lock.json', 'design/ui-kit.lock.json', 'ui-kit.lock.json']) {
     const p = join(target, cand);
     if (existsSync(p)) {
       ctx.lockPath = p;
-      ctx.lock = readJson(p, 'hub-lock.json');
+      ctx.lock = readJson(p, cand);
       ctx.designDir = dirname(p);
       break;
     }
@@ -306,6 +307,27 @@ function lockHash(lock, basename) {
 
 // ———————————————————————————————— 项目级检查（I1 / I4-tokens / I5 / I6 / V06）————————————————————————————————
 
+// 只从 Hub 自身加载纯数据模块，不执行 --target 工程中的代码。
+// 与 Craft Lab normalizeRecipe 一致，去重并忽略未知 ID。
+function checkRecipe(recipe, lockPath, report) {
+  if (!Array.isArray(recipe) || !recipe.length) return;
+  const dir = join(import.meta.dirname, '../showroom/src/craft/terms');
+  const require = createRequire(import.meta.url);
+  const stars = new Set();
+  for (const file of readdirSync(dir)) {
+    const match = /^cat(\d+)-[\w-]+\.ts$/.exec(file);
+    if (!match) continue;
+    const terms = require(join(dir, file))['TERMS_CAT' + match[1]];
+    for (const term of terms) if (term.showpiece === true) stars.add(term.id);
+  }
+  const ids = [...new Set(recipe)].filter(id => stars.has(id));
+  if (ids.length > 2) {
+    report.warn('W-SHOWPIECE', lockPath, 1, 1,
+      `recipe 含 ${ids.length} 个 Showpiece ★（${ids.join('、')}），超过单页上限 2 个`,
+      '精简星标术语或拆分到不同页面');
+  }
+}
+
 function checkProject(ctx, report) {
   const { target, designDir, lock } = ctx;
   const rel = (p) => toPosix(relative(target, p));
@@ -317,15 +339,17 @@ function checkProject(ctx, report) {
     if (hasTokens) report.error('V06', rel(tokensPath), 1, 1, '存在 tokens.css 但缺少 hub-lock.json，无法确认设计主稿来源', '通过 hub export 重新导出并提交 hub-lock.json');
     else report.uncover('I1/V06', '未发现 hub-lock.json 与 tokens.css：锁完整性、对比度、表面一致性未覆盖');
   } else {
+    const lockName = rel(ctx.lockPath);
+    checkRecipe(lock.recipe, lockName, report);
     for (const f of ['tokens.css', 'theme.css']) {
       const p = join(designDir, f);
       const expected = lockHash(lock, f);
-      if (!existsSync(p)) { report.error('I1', rel(p), 1, 1, `${f} 缺失（hub-lock.json 已锁定）`, '从 Hub 重新导出，不得手工重建'); continue; }
-      if (!expected) { report.error('I1', rel(ctx.lockPath), 1, 1, `hub-lock.json 未记录 ${f} 的 sha256`, '重新执行 hub export 生成完整锁'); continue; }
+      if (!existsSync(p)) { report.error('I1', rel(p), 1, 1, `${f} 缺失（${lockName} 已锁定）`, '从 Hub 重新导出，不得手工重建'); continue; }
+      if (!expected) { report.error('I1', rel(ctx.lockPath), 1, 1, `${lockName} 未记录 ${f} 的 sha256`, '重新执行 hub export 生成完整锁'); continue; }
       const actual = sha256(readFileSync(p));
       if (actual !== expected) report.error('I1', rel(p), 1, 1, `${f} sha256 与锁不一致（锁 ${expected.slice(0, 8)}，实际 ${actual.slice(0, 8)}），文件被改动`, '还原该文件；风格变更须走 Showroom 确认 → hub export → 更新 lock');
     }
-    if (!lock.preset) report.error('V06', rel(ctx.lockPath), 1, 1, 'hub-lock.json 缺少 preset 字段，无法追溯批准的主稿', '重新导出锁文件');
+    if (!lock.preset) report.error('V06', rel(ctx.lockPath), 1, 1, `${lockName} 缺少 preset 字段，无法追溯批准的主稿`, '重新导出锁文件');
     const appr = lock.approval?.sha256?.['tokens.css'] ?? lock.approval?.tokensSha256;
     if (appr && lockHash(lock, 'tokens.css') && appr !== lockHash(lock, 'tokens.css')) {
       report.error('V06', rel(ctx.lockPath), 1, 1, '批准记录中的 tokens.css 摘要与锁不符，主稿已过期', '重新在 review.html 审片并更新批准记录');
@@ -453,7 +477,7 @@ export function scanSource(src, relPath, ctx, report) {
       err('I8', valueStart, `font-family 写死字体 ${value.trim()}`, '使用 font-sans / font-heading / var(--typo-*)');
     }
     // V03：未批准的渐变 / 阴影
-    if (RE_CSS_GRADIENT.test(v) && !approvedGradient) err('V03', valueStart, `未批准的渐变 ${prop}`, '渐变须在 hub-lock.json approved.gradients 中登记该文件');
+    if (RE_CSS_GRADIENT.test(v) && !approvedGradient) err('V03', valueStart, `未批准的渐变 ${prop}`, '渐变须在锁文件 approved.gradients 中登记该文件');
     if ((prop === 'box-shadow' || prop === 'text-shadow') && !SAFE_KEYWORDS.test(v) && !isVarOnly(v) && !approvedShadow) {
       err('V03', valueStart, `未批准的 ${prop} 字面量`, '使用 shadow-sm/md/lg（映射 --surface-shadow-*）或 none');
     }
@@ -542,7 +566,7 @@ export function scanSource(src, relPath, ctx, report) {
       while ((m = reShadow.exec(code))) if (!inCss(m.index)) err('I7', m.index, `flat 表面不允许阴影类 ${m[0]}`, '只靠描边与留白分层');
     }
   } else if (/backdrop-blur|shadow-/.test(code)) {
-    report.uncover('I7', `${relPath}：未读取到 hub-lock.json 的 surface，表面条件检查未覆盖`);
+    report.uncover('I7', `${relPath}：未读取到锁文件的 surface，表面条件检查未覆盖`);
   }
 
   // —— 警告级 ——

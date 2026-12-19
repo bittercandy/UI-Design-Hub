@@ -1,0 +1,18 @@
+[data-craft-press] {
+  transition: translate var(--base-duration-press) var(--base-ease-out);
+}
+
+[data-craft-press][data-pressed="true"] {
+  translate: 0 calc(var(--density-unit) / 3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-craft-press] {
+    transition: none;
+  }
+
+  [data-craft-press][data-pressed="true"] {
+    translate: none;
+    text-decoration: underline;
+  }
+}
