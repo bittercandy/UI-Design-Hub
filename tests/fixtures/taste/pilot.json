@@ -1,0 +1,30 @@
+{
+  "task": "TASK-015",
+  "viewports": [{ "width": 1440, "height": 900 }, { "width": 390, "height": 844 }],
+  "themes": ["light", "dark"],
+  "scenes": ["default", "error", "long"],
+  "reviewExtras": ["empty", "loading", "pressed"],
+  "reverseAt": [0.3, 0.7],
+  "cases": {
+    "GOV-01": {
+      "intent": "ops",
+      "title": "公文审批流转大厅",
+      "primary": "input[aria-label='检索公文']",
+      "choices": "button[aria-pressed]",
+      "initial": 0,
+      "alternate": 1,
+      "error": { "selector": "input[aria-label='检索公文']", "value": "未匹配的合成文号-000", "result": "td[colspan='7']" },
+      "long": { "selector": "textarea[aria-label='批示意见']", "value": "请逐项核对供暖保障工作的值班安排、应急预案与物资调度清单。请同步各区联络人并在复核后汇总反馈，注明未完成事项的负责人、完成时限及下次复核日期。" }
+    },
+    "CRE-09": {
+      "intent": "showcase",
+      "title": "Make Break Ship.",
+      "primary": "a[href='#cre09-reg']",
+      "choices": "#cre09-reg button[aria-pressed]",
+      "initial": 1,
+      "alternate": 0,
+      "error": { "selector": "form input[type='email']", "value": "invalid-email", "result": "form input:invalid" },
+      "long": { "selector": "form input[placeholder='怎么称呼你']", "value": "独立开发者与交互设计研究小组第四十八小时联合创作计划临时联络人" }
+    }
+  }
+}
