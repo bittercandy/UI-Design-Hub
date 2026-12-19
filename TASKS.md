@@ -170,3 +170,11 @@
 - **Acceptance Criteria:**
   1. 严格遵循 `agent-dev-kit/skills/pm-dispatch/references/ui-taste.md` 自主定调改造 R1（保留现有 Token、功能与固定数据）：`GOV-01`（`ops`）突出临期公文与批复路径、补齐键盘 Tab/Enter 打开详情、倒计时行位移 ≤ 1px、可见待批行数不低于 R0；`CRE-09`（`showcase`）突出 48H 黑客松记忆点与首屏报名 CTA、票档快速 A→B→A 切换无叠影、`reduced-motion` 立即可用；
   2. 经宿主离线采证 R0/R1 与独立干净上下文匿名换序盲审（最多集中精修 1 轮），`npm --prefix showroom run typecheck`、`npm --prefix showroom test`、`npm test`（含 30 组带锁测试）全绿。
+
+### [TASK-017] [IMPL/STD] P1 跨框架双交互原语（按压反馈 + 选中项切换）与门禁锁名/星标校验
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-017@f504457` 至 `main`，`npm test` 103/103 PASS，原语扫描 5/5 `errors=0, uncovered=0`）
+- **Package & Allowed Paths:** `hub-primitives` | `scripts/verify-invariants.mjs`, `primitives/craft/press.css`, `primitives/craft/press.mjs`, `primitives/craft/active-switch.css`, `primitives/craft/active-switch.mjs`, `primitives/craft/index.mjs`, `tests/craft-primitives.test.mjs`, `tests/verify-invariants.test.mjs`
+- **Acceptance Criteria:**
+  1. `verify-invariants.mjs` 补齐四路径锁名探测与 `recipe` Showpiece ★ 去重超 2 项警告 `W-SHOWPIECE`；
+  2. `primitives/craft/` 提供零依赖、跨框架 `attachPress` 与 `attachActiveSwitch` 及作用域 CSS（100% 语义 Token、支持键盘与 `prefers-reduced-motion`），带锁静态扫描 0 违规 0 未覆盖。
