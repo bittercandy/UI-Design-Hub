@@ -1,7 +1,7 @@
 // verify-invariants.mjs 正反样例测试：node --test tests/verify-invariants.test.mjs
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, renameSync, rmSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,6 +92,41 @@ describe('I4 / V04 变量来源', () => {
 });
 
 describe('I1 / V06 锁与主稿', () => {
+  for (const lock of ['design/ui-kit.lock.json', 'ui-kit.lock.json']) {
+    test(`${lock} 与同目录的导出文件一起校验`, () => {
+      const dir = project();
+      const base = dirname(join(dir, lock));
+      if (base === dir) {
+        for (const file of ['tokens.css', 'theme.css']) renameSync(join(dir, 'design', file), join(dir, file));
+      }
+      renameSync(join(dir, 'design/hub-lock.json'), join(dir, lock));
+      const result = verify({ target: dir });
+      assert.equal(result.context.lock, lock);
+      assert.equal(result.summary.errors, 0);
+      assert.equal(result.summary.uncovered, 0);
+      appendFileSync(join(base, 'tokens.css'), '\n');
+      assert.deepEqual(rulesOf(verify({ target: dir })), ['I1']);
+    });
+  }
+
+  test('recipe 跨类别星标按 ID 去重，恰好 2 项放行，3 项给出明确警告', () => {
+    const dir = project();
+    const path = join(dir, 'design/hub-lock.json');
+    const lock = JSON.parse(readFileSync(path, 'utf8'));
+    lock.recipe = ['glassmorphism', 'bento-grid', 'glow', 'glow', 'unknown'];
+    writeFileSync(path, JSON.stringify(lock));
+    assert.deepEqual(warnRulesOf(verify({ target: dir })), []);
+    lock.recipe.push('parallax');
+    writeFileSync(join(dir, 'design/ui-kit.lock.json'), JSON.stringify(lock));
+    assert.deepEqual(warnRulesOf(verify({ target: dir })), [], '优先检查 hub-lock.json');
+    rmSync(path);
+    const result = verify({ target: dir });
+    assert.equal(result.exitCode, 0);
+    assert.deepEqual(warnRulesOf(result), ['W-SHOWPIECE']);
+    assert.equal(result.warnings[0].path, 'design/ui-kit.lock.json');
+    assert.match(result.warnings[0].message, /3 个 Showpiece ★.*glassmorphism、glow、parallax.*上限 2/);
+  });
+
   test('篡改 tokens.css → I1 sha256 不一致', () => {
     const r = verify({ target: project({ overlay: 'tampered-tokens' }) });
     assert.ok(rulesOf(r).includes('I1'));

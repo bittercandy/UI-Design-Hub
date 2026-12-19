@@ -1,0 +1,26 @@
+[data-craft-switch-item] {
+  position: relative;
+}
+
+[data-craft-switch-item]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline: var(--density-unit);
+  inset-block-end: 0;
+  block-size: calc(var(--density-unit) / 2);
+  background-color: var(--primary);
+  border-radius: var(--radius);
+  transform: scaleX(0);
+  transition: transform var(--base-duration-hover) var(--base-ease-out);
+}
+
+[data-craft-switch-item][data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-craft-switch-item]::after {
+    transition: none;
+  }
+}
