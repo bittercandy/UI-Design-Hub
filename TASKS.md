@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 六批 29 任务（`TASK-001` ~ `TASK-052`）已全部 VERIFIED（319 Node + 790 Vitest = 1,109/1,109 全绿，18 套正式预设 + 2 套二批候选 + 5 原语）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 七批 35 任务（`TASK-001` ~ `TASK-058`）已全部 VERIFIED（373 Node + 870 Vitest = 1,243/1,243 全绿，18 套正式预设 + 2 套二批预演全齐 + 6 原语）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -399,3 +399,37 @@
 - **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-052@1b63b48` 至 `main`，+1,343 行，含 18 套预设 4D 距离排行与 CSS/Tailwind/JSON 片段导出，`token-analytics.test.ts` 全绿，`verify-invariants` 0 errors）
 - **Changed Files:** showroom/src/lib/token-analytics.ts, showroom/src/shell/TokenInspectorModal.tsx, showroom/src/shell/TopBar.tsx, showroom/tests/token-analytics.test.ts
+
+---
+
+## M3+ 二批预设审查页与预演签名页、第六原语、五大原语实验室与 Compare 报告升级（三 Agent · 6 路零冲突并行批次）
+
+### [TASK-053] [ARCH/HARD] 新增 `EDU-19` 在线课程/知识学院预演签名页（暂存 `staged/`）与单测
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-053@9804954` 至 `main`，含 `staged-shop18.test.ts` 逐文件校验收窄，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/signatures/staged/EDU-19.tsx, showroom/tests/staged-edu19.test.ts, showroom/tests/staged-shop18.test.ts
+
+### [TASK-054] [ARCH/HARD] 新增 `MED-20` 医疗健康/临床问诊预演签名页（暂存 `staged/`）与单测
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-054@0242fcc` 至 `main`，648 行临床问诊工作台签名页 + 完整单测，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/signatures/staged/MED-20.tsx, showroom/tests/staged-med20.test.ts
+
+### [TASK-055] [ARCH/HARD] M3+ 第二批候选预设 Preview-First 视觉审查页 `design/m3-batch2-review.html` 与单测
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-055@856edd3` 至 `main`，1,983 行零依赖双模式对比审查工作室 + 自动化单测，`verify-invariants` 0/0）
+- **Changed Files:** design/m3-batch2-review.html, tests/m3-batch2-review.test.mjs
+
+### [TASK-056] [ARCH/HARD] 升级 `design/primitives-playground.html` 为五大原语交互实验室（含 `disclosure` 折叠/手风琴）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-056@a536232` 至 `main`，+2,219 行，含单多选手风琴/披露浮层与实时 ARIA 监视器，`verify-invariants` 0/0）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
+
+### [TASK-057] [ARCH/HARD] 新增第 6 个跨框架交互原语 `primitives/craft/toast-queue`（无障碍通知队列与暂停计时）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-057@a1d05b3` 至 `main`，29/29 对抗性 DOM/计时单测全绿，`verify-invariants` 0/0）
+- **Changed Files:** primitives/craft/toast-queue.{mjs,css}, primitives/craft/index.mjs, tests/craft-primitives.test.mjs, tests/toast-queue.test.mjs
+
+### [TASK-058] [ARCH/HARD] 升级 `Compare.tsx`（按 4D 距离快选最近/最远对比项 + 一键复制 Markdown 对比报告）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-058@891fe28` 至 `main`，`compare.test.ts` 扩充至 34 项全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/shell/Compare.tsx, showroom/tests/compare.test.ts

@@ -49,5 +49,9 @@
 - [x] [P1+ / TASK-050] 新增第 5 个跨框架交互原语 `primitives/craft/disclosure.{mjs,css}`（折叠/手风琴/弹出披露）+ 完整对抗 DOM 单测
 - [x] [P1+ / TASK-051] 升级 `design/primitives-playground.html` 为四大原语交互实验室（深度接入 `roving-tabindex` 与实时焦点键盘追踪条）+ 结构单测
 - [x] [M3+ / TASK-052] 新增 Showroom 实时主题分析弹窗 `TokenInspectorModal` + 纯逻辑分析引擎 `token-analytics.ts` + 接入 `TopBar`
-- [ ] [M3+] 为 `EDU-19` / `MED-20` 制作 Preview-First 对比审查页 + 2 套预演签名页，准备 18→20 预设原子转正
-- [ ] [P1+] 将第 5 原语 `disclosure`（折叠/手风琴）接入 `design/primitives-playground.html`
+- [x] [M3+ / TASK-053..055] 为 `EDU-19` / `MED-20` 补齐 Preview-First 对比审查页（`design/m3-batch2-review.html`）+ 2 套预演签名页（`staged/{EDU-19,MED-20}.tsx`）
+- [x] [P1+ / TASK-056] 将第 5 原语 `disclosure`（折叠/手风琴）接入 `design/primitives-playground.html`（升级五大原语交互实验室）
+- [x] [P1+ / TASK-057] 新增第 6 个跨框架交互原语 `primitives/craft/toast-queue.{mjs,css}`（无障碍通知队列/暂停计时）+ 29 项对抗单测
+- [x] [M3+ / TASK-058] 升级 `Compare.tsx`（按 4D 距离快选对比项 + 一键复制 Markdown 对比报告 + 34 项单测）
+- [ ] [M3+] 原子转正：将 `EDU-19` / `MED-20` 正式升格至 `presets/` 与 `signatures/`（18→20 预设）并刷新 `token-audit-studio.html` 20 套快照
+- [ ] [P1+] 将第 6 原语 `toast-queue` 接入 `design/primitives-playground.html`
