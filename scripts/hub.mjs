@@ -104,7 +104,7 @@ function compile(registry, owner, tree) {
 
 // M0 resolver profile: independent groups and a mode alias layer.
 // Each palette loads both branches, so no interpolated file references are needed.
-function loadSets(registry) {
+function loadSets(registry, json) {
   const resolver = json('tokens/resolver.json')
   const source = ref => json('tokens/' + ref.$ref)
   const order = resolver.resolutionOrder.map(ref => ref.$ref)
@@ -166,11 +166,17 @@ function violation(rules, selection) {
 }
 
 export function loadHub() {
+  return loadHubFrom(root)
+}
+
+// Allow a read-only audit of an isolated repository without changing process.cwd().
+export function loadHubFrom(root) {
+  const json = path => JSON.parse(readFileSync(join(root, path), 'utf8'))
   const registry = json('registry/token-registry.json')
   const { rules } = json('registry/compat-rules.json')
   const names = registry.tokens.map(t => t.css).filter(Boolean)
   check(new Set(names).size === names.length, 'Duplicate CSS variable')
-  const sets = loadSets(registry)
+  const sets = loadSets(registry, json)
   const contrasts = audit(registry, sets)
   const presets = readdirSync(join(root, 'presets')).filter(f => f.endsWith('.preset.json'))
     .sort().map(f => json('presets/' + f)).sort((a, b) => Number(a.id.split('-')[1]) - Number(b.id.split('-')[1]))
@@ -326,14 +332,21 @@ async function main([command, ...args]) {
     return
   }
   const commands = {
-    combos: ['valid', 'json', 'mode'], build: [],
+    combos: ['valid', 'json', 'mode'], build: [], doctor: ['json'],
     export: ['preset', ...axes, 'mode', 'to', 'out', 'components', 'blocks', 'starter']
   }
-  check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export|assets')
+  check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export|assets|doctor')
   const options = Object.fromEntries(commands[command].map(k => [k, {
     type: ['json', 'valid', 'starter'].includes(k) ? 'boolean' : 'string'
   }]))
   const { values } = parseArgs({ args, options })
+  if (command === 'doctor') {
+    const { runDoctor, formatDoctorText } = await import('./doctor.mjs')
+    const report = runDoctor()
+    console.log(values.json ? JSON.stringify(report) : formatDoctorText(report))
+    process.exitCode = report.ok ? 0 : 1
+    return
+  }
   const hub = loadHub()
   if (command === 'combos') {
     const result = combos(hub, values.mode, !!values.valid)
