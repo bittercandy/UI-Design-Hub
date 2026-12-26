@@ -229,7 +229,10 @@
 
 ### [TASK-021B] [ARCH/HARD] P2 8 个高频页面区块实现与响应式单测
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** TODO
+- **Status:** DONE（`wt/TASK-021B` 本地提交，待 `review-gate` 终审与合并）
+- **Changed Files:** showroom/src/components-kit/blocks/index.ts, showroom/src/components-kit/blocks/hero-cta.tsx, showroom/src/components-kit/blocks/feature-bento.tsx, showroom/src/components-kit/blocks/pricing-tiers.tsx, showroom/src/components-kit/blocks/auth-card.tsx, showroom/src/components-kit/blocks/app-shell.tsx, showroom/src/components-kit/blocks/dashboard-kpi.tsx, showroom/src/components-kit/blocks/empty-error.tsx, showroom/src/components-kit/blocks/ai-composer.tsx, showroom/tests/components-blocks.test.ts, TASKS.md
+- **Smoke Test Result:** showroom typecheck 0 errors；showroom test 367/367 PASS（新增 69）；`verify-invariants.mjs` 对 index.ts 0 errors / 0 warnings，对全部 9 个区块文件 0 errors / 1 warning；浏览器 15 预设 × 320/375/768/1280 零横向溢出
+- **Notes:** 唯一警告为重试图标 `motion-safe:animate-spin`。`codeSnippet` 取自源码 `?raw`，只依赖 react 与 lucide-react。`block-app-shell` 含 `<main>`，TASK-022 接入时避免外层再套 `<main>`。无邻近修补。
 - **Package & Allowed Paths:** `showroom-components-blocks` | `showroom/src/components-kit/blocks/**`, `showroom/tests/components-blocks.test.ts`
 - **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 8 个 `page-block` ID（`block-hero-cta`, `block-feature-bento`, `block-pricing-tiers`, `block-auth-card`, `block-app-shell`, `block-dashboard-kpi`, `block-empty-error`, `block-ai-composer`），导出统一映射表 `pageBlockComponents`（100% 语义 Token，零硬编码裸色，支持桌面/移动自适应与 `prefers-reduced-motion`）；环境受限标 `BLOCKED_ENV`，连续 2 轮失败标 `BLOCKED_LOGIC`。
 - **Acceptance Criteria:**
