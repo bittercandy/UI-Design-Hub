@@ -1,9 +1,10 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { AXES, AXIS_CN, AXIS_LABEL, catalog, type Axis, type Dims, type Mode } from '../lib/catalog'
 import { swatch } from '../lib/contrast'
 import { kit } from '../lib/exporters'
 import { optionBlock, ruleText } from '../lib/rules'
 import { cn } from '../lib/cn'
+import { Kbd } from './controls'
 
 /** 色板三联色块：底色 / 主色 / 品牌色（真实取值） */
 export function Triad({ palette, mode, className }: { palette: string; mode: Mode; className?: string }) {
@@ -50,17 +51,40 @@ function TypoTile({ id }: { id: string }) {
   )
 }
 
+/** 只在当前旋钮组内查找，换肤后直接跟随最新选项，不触发点击。 */
+export function focusKnobShortcut(event: KeyboardEvent, root: HTMLElement | null) {
+  if (!root || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
+  if (!/^[1-4]$/.test(event.key)) return
+  const target = event.target as HTMLElement | null
+  if (target?.isContentEditable || target?.closest?.('input, textarea, select, [contenteditable="true"]')) return
+  const modal = target?.closest?.('[aria-modal="true"]')
+  if (modal && !modal.contains(root)) return
+
+  const button = root.querySelector<HTMLButtonElement>(`button[aria-keyshortcuts="${event.key}"]`)
+  if (!button || button.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) === false) return
+  button.focus()
+  if (button === root.ownerDocument.activeElement) event.preventDefault()
+}
+
 export function Knobs({ dims, modes, onChange, preview, compact, onPreview }: {
   dims: Dims; modes: Mode[]; onChange: (axis: Axis, id: string) => void; preview: Mode; compact?: boolean
   /** 悬停预览（活体主页）：指针进入可选项时回调 id，离开时回调 null */
   onPreview?: (axis: Axis, id: string | null) => void
 }) {
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => focusKnobShortcut(event, root.current)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   return (
-    <div className="flex flex-col gap-5">
-      {AXES.map(axis => (
+    <div ref={root} className="flex flex-col gap-5">
+      {AXES.map((axis, index) => (
         <fieldset key={axis} className="min-w-0">
           <legend className="mb-2 flex w-full items-baseline gap-2 text-sm">
             <span className="font-strong">{AXIS_LABEL[axis]}</span>
+            <Kbd>{index + 1}</Kbd>
             <span className="text-muted-foreground">{AXIS_CN[axis]} · {catalog.dimensions[axis].find(o => o.id === dims[axis])?.name}</span>
           </legend>
           <div className={cn(compact ? 'shell-scroll -mx-4 flex gap-2 overflow-x-auto px-4 pb-1' :
@@ -71,6 +95,7 @@ export function Knobs({ dims, modes, onChange, preview, compact, onPreview }: {
               const tip = block ? `不可选 · ${ruleText(block.rule)}${modes.length > 1 ? `（${block.mode === 'light' ? '浅色' : '深色'}下）` : ''}` : `${o.name}：${o.description}`
               return (
                 <button key={o.id} type="button" aria-pressed={selected} aria-disabled={!!block || undefined} title={block ? undefined : tip}
+                  aria-keyshortcuts={selected ? String(index + 1) : undefined}
                   onClick={() => { if (!block) onChange(axis, o.id) }}
                   onPointerEnter={onPreview && (e => { if (e.pointerType === 'mouse' && !block && !selected) onPreview(axis, o.id) })}
                   onPointerLeave={onPreview && (e => { if (e.pointerType === 'mouse') onPreview(axis, null) })}

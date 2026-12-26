@@ -45,7 +45,7 @@ export function AppShell({ defaultPage = 'docs', defaultDoc = null, defaultColla
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
   const [menuOpen, setMenuOpen] = useState(false)
   const [reviews, setReviews] = useState(REVIEWS)
-  const main = useRef<HTMLElement>(null)
+  const main = useRef<HTMLDivElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const nav = useRef<HTMLElement>(null)
   const shownDoc = useRef(doc)
@@ -140,7 +140,8 @@ export function AppShell({ defaultPage = 'docs', defaultDoc = null, defaultColla
             </nav>
           </header>
 
-          <main ref={main} id={`${id}-main`} tabIndex={-1} className="order-3 flex-1 px-5 py-6 outline-none @3xl:order-none @3xl:px-8 @3xl:py-8">
+          {/* 嵌入画廊时使用命名区域。独立作为整页时，可将此 div 换为唯一的 <main>，移除 role 和示例标签，保留跳转目标并将 ref 类型改为 HTMLElement。 */}
+          <div role="region" aria-label="示例主内容区" ref={main} id={`${id}-main`} tabIndex={-1} className="order-3 flex-1 px-5 py-6 outline-none @3xl:order-none @3xl:px-8 @3xl:py-8">
             <h1 className="text-2xl" style={HEADING}>{crumbs[crumbs.length - 1]}</h1>
 
             {page === 'docs' && !current && (
@@ -192,7 +193,7 @@ export function AppShell({ defaultPage = 'docs', defaultDoc = null, defaultColla
                 {MEMBERS.map(m => <li key={m.name} className={ROW}><span className="font-strong">{m.name}</span><span className="text-sm text-muted-foreground">{m.role}</span></li>)}
               </ul>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </div>
