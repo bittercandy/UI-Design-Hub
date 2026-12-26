@@ -53,5 +53,10 @@
 - [x] [P1+ / TASK-056] 将第 5 原语 `disclosure`（折叠/手风琴）接入 `design/primitives-playground.html`（升级五大原语交互实验室）
 - [x] [P1+ / TASK-057] 新增第 6 个跨框架交互原语 `primitives/craft/toast-queue.{mjs,css}`（无障碍通知队列/暂停计时）+ 29 项对抗单测
 - [x] [M3+ / TASK-058] 升级 `Compare.tsx`（按 4D 距离快选对比项 + 一键复制 Markdown 对比报告 + 34 项单测）
-- [ ] [M3+] 原子转正：将 `EDU-19` / `MED-20` 正式升格至 `presets/` 与 `signatures/`（18→20 预设）并刷新 `token-audit-studio.html` 20 套快照
-- [ ] [P1+] 将第 6 原语 `toast-queue` 接入 `design/primitives-playground.html`
+- [x] [M3+ / TASK-059] 原子转正：将 `EDU-19` / `MED-20` 正式升格至 `presets/` 与 `signatures/`（18→20 预设）并刷新 `token-audit-studio.html` 20 套快照
+- [x] [P1+ / TASK-060] 将第 6 原语 `toast-queue` 接入 `design/primitives-playground.html`（升级六大原语交互实验室）
+- [x] [M3+ / TASK-061] 新增 Showroom 全局快捷键手册弹窗 `ShortcutsModal` + `shortcuts.ts` + `Overlays.tsx` `?` 唤起接线
+- [x] [P1+ / TASK-062] 新增第 7 个跨框架交互原语 `primitives/craft/tooltip.{mjs,css}` + 29 项对抗单测
+- [x] [M3+ / TASK-063] 新增 `scripts/doctor.mjs` 与 `hub.mjs doctor [--json]` 全库健康一键体检子命令 + 19 项单测
+- [x] [M3+ / TASK-064] 升级 `SignatureView.tsx`（4D 标签条 + CLI Starter 一键复制 + `[` / `]` 快切）
+- [ ] [P2+] 组件与区块库二期大扩编（28 → 60 项，+32 款高频经典组件、热门动效微交互与整页业务区块）

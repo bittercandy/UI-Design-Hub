@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 七批 35 任务（`TASK-001` ~ `TASK-058`）已全部 VERIFIED（373 Node + 870 Vitest = 1,243/1,243 全绿，18 套正式预设 + 2 套二批预演全齐 + 6 原语）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 八批 41 任务（`TASK-001` ~ `TASK-064`）已全部 VERIFIED（437 Node + 958 Vitest = 1,395/1,395 全绿，20 套正式预设 + 7 原语 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -433,3 +433,37 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-058@891fe28` 至 `main`，`compare.test.ts` 扩充至 34 项全绿，`verify-invariants` 0/0）
 - **Changed Files:** showroom/src/shell/Compare.tsx, showroom/tests/compare.test.ts
+
+---
+
+## M3+ 18→20 预设原子转正、第七原语、全库体检与六原语/快捷键工作台（三 Agent · 6 路零冲突并行批次）
+
+### [TASK-059] [ARCH/HARD] 18 → 20 预设原子转正（`EDU-19` / `MED-20` 正式入库 + 审计快照刷新）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-059@06a5fbf` 至 `main`，20 套正式预设 + 840 对比度 + 190 对 4D 距离 ≥ 2 全绿，`token-audit-studio.html` 20 套快照同步）
+- **Changed Files:** presets/{EDU-19,MED-20}.preset.json, showroom/src/signatures/{EDU-19,MED-20}.tsx, registry/components-registry.json, design/token-audit-studio.html, showroom/src/lib/catalog.ts, 11 项回归单测
+
+### [TASK-060] [ARCH/HARD] 升级 `design/primitives-playground.html` 为六大原语交互实验室（含 `toast-queue`）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-060@743ea84` 至 `main`，+1,940 行，含通知队列排队/暂停/ARIA 双播报监视器，`verify-invariants` 0/0）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
+
+### [TASK-061] [ARCH/HARD] Showroom 全局快捷键手册弹窗 `ShortcutsModal` + `shortcuts.ts` + `Overlays` 接线
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-061@cf137c5` 至 `main`，+1,410 行，43/43 PASS，支持 `?` 唤起与 Markdown 速查表复制，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/lib/shortcuts.ts, showroom/src/shell/ShortcutsModal.tsx, showroom/src/home/Overlays.tsx, showroom/tests/shortcuts-modal.test.ts
+
+### [TASK-062] [ARCH/HARD] 新增第 7 个跨框架交互原语 `primitives/craft/tooltip`（悬浮提示/延迟防抖/Escape）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-062@0262b85` 至 `main`，29/29 对抗性 DOM/计时单测全绿，`verify-invariants` 0/0）
+- **Changed Files:** primitives/craft/tooltip.{mjs,css}, primitives/craft/index.mjs, tests/craft-primitives.test.mjs, tests/tooltip.test.mjs
+
+### [TASK-063] [ARCH/HARD] 新增 `scripts/doctor.mjs` 与 `hub.mjs doctor [--json]` 全库健康体检子命令
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-063@e55f1ca` 至 `main`，19/19 单测全绿，实跑 4/4 PASS）
+- **Changed Files:** scripts/doctor.mjs, scripts/hub.mjs, tests/doctor.test.mjs
+
+### [TASK-064] [ARCH/HARD] 升级 `SignatureView.tsx`（4D 维度标签条 + CLI Starter 一键复制 + `[` / `]` 快切）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-064@9c07854` 至 `main`，`signature-view-upgrade.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/shell/SignatureView.tsx, showroom/tests/signature-view-upgrade.test.ts
