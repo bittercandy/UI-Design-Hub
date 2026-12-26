@@ -1,15 +1,71 @@
-// 活体主页的浮层：⌘K 命令面板、风格档案抽屉、底部面板、灯箱、AI 人机审批卡、Toast、底部配方条
+// 活体主页的浮层：⌘K 命令面板、快捷键指挥手册、风格档案抽屉、底部面板、灯箱、AI 人机审批卡、Toast、底部配方条
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Bot, Check, CornerDownLeft, FileDown, Layers, Search, ShieldCheck, Star, TriangleAlert, Undo2, X } from 'lucide-react'
+import { Bot, Check, CornerDownLeft, FileDown, Keyboard, Layers, Search, ShieldCheck, Star, TriangleAlert, Undo2, X } from 'lucide-react'
 import { AXES, AXIS_CN, AXIS_LABEL, catalog, isCustom, lookTitle, option, type Look, type Mode } from '../lib/catalog'
 import { cn } from '../lib/cn'
+import { isShortcutsHelpKey } from '../lib/shortcuts'
 import { lintRecipe } from '../craft/recipe'
 import { TERM_BY_ID } from '../craft/catalog'
 import { CATEGORY_NAMES, decodeState, encodeState } from '../lib/url'
 import { trapDrawerFocus } from '../shell/ExportDrawer'
 import { Triad } from '../shell/Knobs'
+import { ShortcutsModal } from '../shell/ShortcutsModal'
 import { Art } from './Hero'
 import { isPageFx, type PreviewTarget } from './living'
+
+const shortcutsListeners = new Set<(next?: boolean) => void>()
+
+/** 跨浮层开关全局快捷键指挥手册（不传参时取反） */
+export function toggleShortcutsModal(next?: boolean) {
+  for (const listener of shortcutsListeners) listener(next)
+}
+
+/** 处理全局 `?` 键盘事件：非输入框状态下消费事件并切换快捷键手册 */
+export function handleShortcutsKeyEvent(event: KeyboardEvent, toggle: () => void): boolean {
+  if (!isShortcutsHelpKey(event)) return false
+  event.preventDefault()
+  toggle()
+  return true
+}
+
+/** 全局快捷键指挥手册控制器：监听 `?` 开关，并在页面角落提供轻量唤起入口 */
+export function ShortcutsOverlay({ initialOpen = false, showTrigger = true }: { initialOpen?: boolean; showTrigger?: boolean }) {
+  const [open, setOpen] = useState(initialOpen)
+
+  useEffect(() => {
+    const sync = (next?: boolean) => setOpen(prev => (typeof next === 'boolean' ? next : !prev))
+    shortcutsListeners.add(sync)
+    return () => { shortcutsListeners.delete(sync) }
+  }, [])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      handleShortcutsKeyEvent(event, () => setOpen(prev => !prev))
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
+
+  return (
+    <>
+      {showTrigger ? (
+        <button
+          type="button"
+          onClick={() => setOpen(prev => !prev)}
+          aria-label="快捷键指挥手册（?）"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-keyshortcuts="?"
+          title="快捷键指挥手册（按 ? 开关）"
+          className="fixed right-5 bottom-40 z-[64] inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground motion-reduce:transition-none"
+        >
+          <Keyboard className="size-4" aria-hidden="true" />
+        </button>
+      ) : null}
+      {open ? <ShortcutsModal onClose={() => setOpen(false)} /> : null}
+    </>
+  )
+}
 
 function useEsc(onClose: () => void) {
   useEffect(() => {
@@ -127,6 +183,19 @@ export function CommandPalette({ cmds, onClose, onPreview }: { cmds: Cmd[]; onCl
           })}
           {!lib && <p role="status" className="px-3 py-2 text-xs text-muted-foreground">{libFailed ? '组件与区块加载失败，请检查网络后刷新页面。' : '正在加载组件与区块…'}</p>}
         </div>
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-4 py-2 text-xs text-muted-foreground">
+          <span>↑↓ 选择预览 · Enter 执行</span>
+          <button
+            type="button"
+            onClick={() => { close(); toggleShortcutsModal(true) }}
+            aria-haspopup="dialog"
+            className="inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground motion-reduce:transition-none"
+          >
+            <Keyboard className="size-3.5" aria-hidden="true" />
+            <span>快捷键手册</span>
+            <kbd className="rounded border border-border px-1 font-mono text-xs">?</kbd>
+          </button>
+        </footer>
       </section>
     </div>
   )
@@ -244,9 +313,12 @@ export interface Toast { id: number; text: ReactNode; action?: { label: string; 
 
 export function Toasts({ list, dismiss }: { list: Toast[]; dismiss: (id: number) => void }) {
   return (
-    <div aria-live="polite" className="pointer-events-none fixed top-20 left-1/2 z-[92] flex w-[min(440px,calc(100%-24px))] -translate-x-1/2 flex-col gap-2">
-      {list.map(t => <ToastItem key={t.id} t={t} dismiss={dismiss} />)}
-    </div>
+    <>
+      <div aria-live="polite" className="pointer-events-none fixed top-20 left-1/2 z-[92] flex w-[min(440px,calc(100%-24px))] -translate-x-1/2 flex-col gap-2">
+        {list.map(t => <ToastItem key={t.id} t={t} dismiss={dismiss} />)}
+      </div>
+      <ShortcutsOverlay />
+    </>
   )
 }
 
@@ -310,6 +382,17 @@ export function RecipeDock({ look, mode, recipe, active, shadowed, previewing, o
             <TriangleAlert className="size-3.5" />{warnings.length}
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => toggleShortcutsModal(true)}
+          aria-label="快捷键指挥手册（?）"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="?"
+          title="快捷键指挥手册（?）"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-background/15 motion-reduce:transition-none"
+        >
+          <Keyboard className="size-4" aria-hidden="true" />
+        </button>
         <button type="button" onClick={onReset} className="inline-flex h-9 shrink-0 items-center rounded-full px-3 text-xs hover:bg-background/15 max-md:px-2">重置</button>
         <button type="button" onClick={onExport} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-background px-3.5 text-xs font-strong text-foreground">
           <FileDown className="size-3.5" />{mobile ? '导出' : '导出 Prompt / DESIGN.md'}
