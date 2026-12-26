@@ -24,9 +24,11 @@
 - [x] [P2 / TASK-023] `review-gate` + Playwright 离线采证与「真对抗搞崩」终审验收
 
 ## 后续延期项（M3+）
-- [ ] [P2 存量] 导出抽屉打开后焦点仍留在背景页（连按 25 次 Tab 未进入抽屉），补齐抽屉焦点捕获与关闭还焦
-- [ ] [P2 存量] 「经典核心」「热门动效」分类下页面缺少 `<main>` 地标（其他分类下唯一 `<main>` 来自 `block-app-shell` 演示）
-- [ ] [M3+] 清理 P2 接入前存量 invariants 债（`living.css` 121 条、`Sidebar.tsx` 5 条）
-- [ ] [M2+] 手机端盲选改为卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分）
-- [ ] [M2+] 导出抽屉增加“全部”打包下载（zip），以及 `1–4` 键聚焦对应旋钮
+- [x] [P2 存量 / TASK-024] 导出抽屉打开后焦点捕获与关闭还焦（含 `Home.tsx` `RecipeDock` 触发节点保活）
+- [x] [P2 存量 / TASK-025] 「经典核心」「热门动效」等全部 4 分类统一为唯一 `<main>` 地标（`block-app-shell` 降为非顶级 `region`）
+- [x] [M2+ / TASK-024] 导出抽屉增加零依赖“全部”打包下载（ZIP，含 CRC32 与配方 prompt）
+- [x] [M2+ / TASK-025] 键盘 `1–4` 键聚焦对应四维旋钮（含输入框与修饰键防误触）
+- [x] [M2+ / TASK-026] 手机端盲选改为卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分 + 撤销）
+- [x] [M3+ / TASK-027] 清零 `Sidebar.tsx` 5 条 `I2` 存量违规，并在 `verify-invariants.mjs` 建立有界 `EFFECT_LAYERS` 豁免（`living.css` 121→17 条非特效 chrome 项）
+- [ ] [M3+] 清理 `living.css` 剩余 17 条非特效导航/侧栏字号与阴影字面量债（V02/V03）
 - [ ] [M3+] 按合规边界批量收编 `awesome-design-md` / `ui-ux-pro-max-skill` / `tweakcn` 扩充预设池
