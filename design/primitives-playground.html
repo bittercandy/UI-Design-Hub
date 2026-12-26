@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Design Hub · 跨框架交互原语实验室</title>
+  <title>UI Design Hub · 四大跨框架交互原语实验室</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
@@ -251,6 +251,28 @@
     }
 
     :root[data-reduced-motion="true"] :where([data-craft-focus-trap]:focus-visible) {
+      transition: none;
+    }
+
+    /* --- primitives/craft/roving-tabindex.css --- */
+    /* 仅标记键盘焦点，选中状态由宿主维护。 */
+    [data-roving-active="true"]:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / 2);
+    }
+
+    :where([data-roving-active="true"]:focus-visible) {
+      border-radius: var(--radius);
+      transition: outline-offset var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :where([data-roving-active="true"]:focus-visible) {
+        transition: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] :where([data-roving-active="true"]:focus-visible) {
       transition: none;
     }
 
@@ -1160,6 +1182,409 @@
     }
 
     /* ==========================================================================
+       8.5. Primitive 4: Roving-Tabindex Lab & DOM/Keyboard Tracker Bar
+       ========================================================================== */
+    .roving-tracker {
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      overflow: hidden;
+    }
+
+    .roving-tracker-head {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .roving-tracker-title {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-heading);
+      font-size: var(--density-text-base);
+      font-weight: var(--typo-weight-heading);
+      color: var(--foreground);
+    }
+
+    .roving-tracker-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .roving-state-strip {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .roving-state-card {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1);
+      min-width: 0;
+    }
+
+    .roving-state-card[data-focused-stage="true"] {
+      border-color: var(--primary);
+      background-color: color-mix(in oklch, var(--primary) 8%, var(--card));
+    }
+
+    .roving-state-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 1.5);
+    }
+
+    .roving-state-mode {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+      color: var(--muted-foreground);
+    }
+
+    .roving-state-badge {
+      padding: 0 calc(var(--density-unit) * 1.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      color: var(--primary);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.8);
+      font-weight: var(--typo-weight-strong);
+      white-space: nowrap;
+    }
+
+    .roving-state-card[data-focused-stage="true"] .roving-state-badge {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .roving-state-val {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.88);
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .roving-keylog-wrap {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .roving-keylog-cols,
+    .roving-keylog-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 104px 86px;
+      gap: calc(var(--density-unit) * 2.5);
+      align-items: center;
+    }
+
+    .roving-keylog-cols {
+      padding: 0 calc(var(--density-unit) * 2.5);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.8);
+      color: var(--muted-foreground);
+    }
+
+    .roving-keylog-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1.5);
+      max-height: 224px;
+      overflow-y: auto;
+    }
+
+    .roving-keylog-row {
+      padding: calc(var(--density-unit) * 1.75) calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.84);
+    }
+
+    .roving-keylog-row[data-outcome="wrap"] {
+      border-color: color-mix(in oklch, var(--chart-2) 55%, var(--border));
+    }
+
+    .roving-keylog-row[data-outcome="stop"] {
+      border-color: color-mix(in oklch, var(--warning) 55%, var(--border));
+    }
+
+    .roving-keylog-empty {
+      padding: calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) dashed var(--border);
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      font-size: calc(var(--density-text-base) * 0.88);
+      text-align: center;
+    }
+
+    .roving-stage-card {
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 3.5);
+    }
+
+    .roving-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+    }
+
+    .roving-status-note {
+      margin-inline-start: auto;
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.84);
+      color: var(--muted-foreground);
+    }
+
+    /* Stage A: Horizontal Toolbar */
+    .roving-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      padding: calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+    }
+
+    .roving-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      min-height: var(--density-control-lg);
+      padding: 0 calc(var(--density-unit) * 3.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      font-weight: var(--typo-weight-strong);
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                  border-color var(--base-duration-hover) var(--base-ease-out),
+                  color var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    .roving-tool-btn:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .roving-tool-btn[data-roving-active="true"] {
+      border-color: var(--primary);
+      background-color: color-mix(in oklch, var(--primary) 12%, var(--card));
+      color: var(--primary);
+    }
+
+    /* Stage B: Vertical Menu */
+    .roving-menu-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+      gap: calc(var(--density-unit) * 3.5);
+      align-items: start;
+    }
+
+    .roving-menu {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1.5);
+      padding: calc(var(--density-unit) * 2);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+    }
+
+    .roving-menu-item {
+      width: 100%;
+      min-height: var(--density-control-lg);
+      padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 3.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2.5);
+      text-align: left;
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                  border-color var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    .roving-menu-item[hidden] {
+      display: none;
+    }
+
+    .roving-menu-item:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .roving-menu-item[data-roving-active="true"] {
+      border-color: var(--primary);
+      background-color: color-mix(in oklch, var(--primary) 12%, var(--card));
+      color: var(--primary);
+    }
+
+    .roving-menu-item-main {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2.5);
+      font-weight: var(--typo-weight-strong);
+      min-width: 0;
+    }
+
+    .roving-menu-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 1.5);
+      flex-shrink: 0;
+    }
+
+    .roving-side-note {
+      padding: calc(var(--density-unit) * 3.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) dashed var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+      font-size: calc(var(--density-text-base) * 0.9);
+      color: var(--muted-foreground);
+    }
+
+    .roving-side-note strong {
+      color: var(--foreground);
+      font-family: var(--typo-heading);
+    }
+
+    /* Stage C: 3×4 Grid Matrix */
+    .roving-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 2.5);
+      padding: calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+    }
+
+    .roving-grid-cell {
+      min-height: calc(var(--density-control-lg) * 1.75);
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 1.5);
+      text-align: left;
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                  border-color var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    .roving-grid-cell:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .roving-grid-cell[data-roving-active="true"] {
+      border-color: var(--primary);
+      background-color: color-mix(in oklch, var(--primary) 12%, var(--card));
+      color: var(--primary);
+    }
+
+    .roving-cell-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 1.5);
+    }
+
+    .roving-cell-coord {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.8);
+      color: var(--muted-foreground);
+    }
+
+    .roving-cell-label {
+      font-weight: var(--typo-weight-strong);
+      font-size: calc(var(--density-text-base) * 0.92);
+    }
+
+    .roving-idx {
+      padding: 0 calc(var(--density-unit) * 1.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      color: var(--muted-foreground);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.78);
+      white-space: nowrap;
+    }
+
+    [data-roving-active="true"] > .roving-idx,
+    [data-roving-active="true"] .roving-idx-active {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .roving-grid-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-size: calc(var(--density-text-base) * 0.88);
+      color: var(--muted-foreground);
+    }
+
+    .roving-sync-alert {
+      color: var(--warning);
+      font-weight: var(--typo-weight-strong);
+    }
+
+    /* ==========================================================================
        9. Snippet Box (Copyable Integration Code per Primitive)
        ========================================================================== */
     .snippet-box {
@@ -1338,6 +1763,11 @@
       color: var(--chart-4);
     }
 
+    .log-source[data-source="roving-tabindex"] {
+      background-color: color-mix(in oklch, var(--chart-2) 16%, var(--card));
+      color: var(--chart-2);
+    }
+
     .log-source[data-source="system"] {
       background-color: var(--muted);
       color: var(--muted-foreground);
@@ -1421,8 +1851,34 @@
 
       .press-card-grid,
       .compare-grid,
-      .checklist-grid {
+      .checklist-grid,
+      .roving-state-strip,
+      .roving-menu-shell {
         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .roving-keylog-cols,
+      .roving-keylog-row {
+        grid-template-columns: 88px minmax(0, 1fr) 84px;
+      }
+
+      .roving-keylog-time {
+        display: none;
+      }
+
+      .roving-grid {
+        gap: calc(var(--density-unit) * 1.5);
+        padding: calc(var(--density-unit) * 2);
+      }
+
+      .roving-grid-cell {
+        padding: calc(var(--density-unit) * 1.75);
+        min-height: calc(var(--density-control-lg) * 1.55);
+      }
+
+      .roving-status-note {
+        margin-inline-start: 0;
+        width: 100%;
       }
 
       .module-header,
@@ -1459,8 +1915,8 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-title">UI Design Hub · 交互原语实验室</div>
-            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap</div>
+            <div class="brand-title">UI Design Hub · 四大跨框架交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex</div>
           </div>
         </div>
 
@@ -1468,6 +1924,7 @@
           <a class="nav-anchor" href="#sec-press">01 press</a>
           <a class="nav-anchor" href="#sec-switch">02 active-switch</a>
           <a class="nav-anchor" href="#sec-trap">03 focus-trap</a>
+          <a class="nav-anchor" href="#sec-roving">04 roving-tabindex</a>
         </nav>
 
         <div class="toolbar-controls">
@@ -1493,10 +1950,11 @@
         <!-- Intro Strip -->
         <section class="intro-strip" aria-label="实验室概览">
           <div class="intro-copy">
-            <h1>跨框架交互原语手感与无障碍标定台</h1>
-            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、roving 焦点切换、模态焦点闭环及安全还焦。</p>
+            <h1>四大跨框架交互原语手感与无障碍标定台</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环及多模式 Roving Tabindex 复合控件漫游。</p>
           </div>
           <div class="spec-badges">
+            <span class="spec-pill" data-tone="ok">4 大交互原语</span>
             <span class="spec-pill" data-tone="ok">0 外部依赖</span>
             <span class="spec-pill">100% 语义变量</span>
             <span class="spec-pill">A11y 键盘闭环</span>
@@ -1784,6 +2242,275 @@ const trap = attachFocusTrap(dialog, {
             </div>
           </div>
         </section>
+
+        <!-- ================================================================
+             Primitive 4: roving-tabindex
+             ================================================================ -->
+        <section class="module-card" id="sec-roving" aria-labelledby="heading-roving">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-roving">原语 4：roving-tabindex 复合控件键盘漫游</h2>
+                <span class="module-file">primitives/craft/roving-tabindex.{mjs,css}</span>
+              </div>
+              <p class="module-desc">通过 <code>attachRovingTabindex(container, { orientation, columns, loop })</code> 在工具栏、菜单、网格矩阵中维护单一 <code>tabindex="0"</code> 入口与 <code>data-roving-active="true"</code> 标记，支持水平/垂直/网格四向导航、残行同列回绕、动态跳过禁用/隐藏项及 <code>sync()</code> 热同步。</p>
+            </div>
+            <div class="module-meter" id="rovingLiveMeter" data-live="true">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="rovingLiveText">H:#0 · V:#0 · G:#0</span>
+            </div>
+          </div>
+
+          <div class="module-body">
+            <!-- Real-time DOM Focus & Keyboard Event Tracker Bar -->
+            <div class="roving-tracker" id="rovingTrackerBar" aria-label="DOM 焦点与键盘事件实时追踪条">
+              <div class="roving-tracker-head">
+                <div class="roving-tracker-title">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <path d="M6 10h2M11 10h2M16 10h2M7 14h10"></path>
+                  </svg>
+                  <span>DOM 焦点与键盘事件追踪条</span>
+                </div>
+                <div class="roving-tracker-actions">
+                  <span class="spec-pill num" id="rovingEventCountPill">最近事件 0 / 12</span>
+                  <button type="button" class="btn btn-sm" id="rovingClearTrackerBtn">清空追踪</button>
+                </div>
+              </div>
+
+              <div class="roving-state-strip" aria-live="polite">
+                <div class="roving-state-card" id="rovingStateHorizontal" data-focused-stage="false">
+                  <div class="roving-state-top">
+                    <span class="roving-state-mode">horizontal · toolbar</span>
+                    <span class="roving-state-badge num" id="rovingIdxHorizontal">tabindex="0": #0</span>
+                  </div>
+                  <div class="roving-state-val" id="rovingDetailHorizontal">data-roving-active → 加粗 (#0/6)</div>
+                </div>
+
+                <div class="roving-state-card" id="rovingStateVertical" data-focused-stage="false">
+                  <div class="roving-state-top">
+                    <span class="roving-state-mode">vertical · menu</span>
+                    <span class="roving-state-badge num" id="rovingIdxVertical">tabindex="0": #0</span>
+                  </div>
+                  <div class="roving-state-val" id="rovingDetailVertical">data-roving-active → 新建规范 (#0/6)</div>
+                </div>
+
+                <div class="roving-state-card" id="rovingStateGrid" data-focused-stage="false">
+                  <div class="roving-state-top">
+                    <span class="roving-state-mode">grid · 3×4 matrix</span>
+                    <span class="roving-state-badge num" id="rovingIdxGrid">tabindex="0": #0</span>
+                  </div>
+                  <div class="roving-state-val" id="rovingDetailGrid">data-roving-active → 槽位 01 (#0/10)</div>
+                </div>
+              </div>
+
+              <div class="roving-keylog-wrap">
+                <div class="roving-keylog-cols" aria-hidden="true">
+                  <span>Key</span>
+                  <span>Prev → Next</span>
+                  <span>Orientation</span>
+                  <span class="roving-keylog-time">时间</span>
+                </div>
+                <ol class="roving-keylog-list" id="rovingKeyLogList" aria-live="polite"></ol>
+              </div>
+            </div>
+
+            <!-- Mode A: Horizontal Toolbar -->
+            <div class="roving-stage-card" id="rovingStageHorizontal">
+              <div class="stage-label">
+                <h3>模式 A：Horizontal Toolbar（水平工具栏）</h3>
+                <span class="stage-hint">聚焦后使用 <kbd>←</kbd> <kbd>→</kbd> 与 <kbd>Home</kbd> / <kbd>End</kbd> 导航；<kbd>↑</kbd> <kbd>↓</kbd> 透传不拦截</span>
+              </div>
+
+              <div class="roving-controls">
+                <button type="button" class="btn btn-sm" id="rovingHFocusFirstBtn">focusIndex(0)</button>
+                <button type="button" class="btn btn-sm" id="rovingHFocusLastBtn">focusIndex(5)</button>
+                <span class="roving-status-note num" id="rovingHStatus">orientation="horizontal" · loop=true · 6 items</span>
+              </div>
+
+              <div
+                class="roving-toolbar"
+                id="rovingHorizontalToolbar"
+                role="toolbar"
+                aria-label="水平工具栏 roving-tabindex 舞台"
+                data-roving-mode="horizontal"
+              >
+                <button type="button" class="roving-tool-btn" data-roving-label="加粗">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z"></path></svg>
+                  <span>加粗</span>
+                  <span class="roving-idx roving-idx-active num">#0</span>
+                </button>
+                <button type="button" class="roving-tool-btn" data-roving-label="斜体">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="4" x2="10" y2="4"></line><line x1="14" y1="20" x2="5" y2="20"></line><line x1="15" y1="4" x2="9" y2="20"></line></svg>
+                  <span>斜体</span>
+                  <span class="roving-idx roving-idx-active num">#1</span>
+                </button>
+                <button type="button" class="roving-tool-btn" data-roving-label="代码">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span>代码</span>
+                  <span class="roving-idx roving-idx-active num">#2</span>
+                </button>
+                <button type="button" class="roving-tool-btn" data-roving-label="引用">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2z"></path><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4z"></path></svg>
+                  <span>引用</span>
+                  <span class="roving-idx roving-idx-active num">#3</span>
+                </button>
+                <button type="button" class="roving-tool-btn" data-roving-label="对齐">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="18" y2="18"></line></svg>
+                  <span>对齐</span>
+                  <span class="roving-idx roving-idx-active num">#4</span>
+                </button>
+                <button type="button" class="roving-tool-btn" data-roving-label="导出">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  <span>导出</span>
+                  <span class="roving-idx roving-idx-active num">#5</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mode B: Vertical Menu -->
+            <div class="roving-stage-card" id="rovingStageVertical">
+              <div class="stage-label">
+                <h3>模式 B：Vertical Menu（垂直菜单 · 动态禁用与隐藏项）</h3>
+                <span class="stage-hint">聚焦菜单项后用 <kbd>↑</kbd> <kbd>↓</kbd> 与 <kbd>Home</kbd> / <kbd>End</kbd> 导航；切换下方开关验证跳过与 <code>sync()</code> 回退</span>
+              </div>
+
+              <div class="roving-controls">
+                <button type="button" class="toggle-btn" id="rovingMenuToggleDisabledBtn" aria-pressed="true">
+                  <span class="toggle-dot" aria-hidden="true"></span>
+                  <span id="rovingMenuDisabledLabel">禁用 #2 项：已开启</span>
+                </button>
+                <button type="button" class="toggle-btn" id="rovingMenuToggleHiddenBtn" aria-pressed="false">
+                  <span class="toggle-dot" aria-hidden="true"></span>
+                  <span id="rovingMenuHiddenLabel">隐藏 #4 项：已关闭</span>
+                </button>
+                <span class="roving-status-note num" id="rovingVStatus">可用 5 / 6 项 · disabled:#2</span>
+              </div>
+
+              <div class="roving-menu-shell">
+                <div
+                  class="roving-menu"
+                  id="rovingVerticalMenu"
+                  role="menu"
+                  aria-label="垂直菜单 roving-tabindex 舞台"
+                  data-roving-mode="vertical"
+                >
+                  <button type="button" class="roving-menu-item" role="menuitem" data-roving-label="新建规范">
+                    <span class="roving-menu-item-main">
+                      <span class="roving-idx roving-idx-active num">#0</span>
+                      <span>新建设计规范</span>
+                    </span>
+                    <span class="roving-menu-meta"><span class="roving-idx num" data-slot-state>active</span></span>
+                  </button>
+                  <button type="button" class="roving-menu-item" role="menuitem" data-roving-label="对比快照">
+                    <span class="roving-menu-item-main">
+                      <span class="roving-idx roving-idx-active num">#1</span>
+                      <span>对比 Token 快照</span>
+                    </span>
+                    <span class="roving-menu-meta"><span class="roving-idx num" data-slot-state>ready</span></span>
+                  </button>
+                  <button type="button" class="roving-menu-item" role="menuitem" id="rovingMenuDisableTarget" data-roving-label="发布锁文件" disabled aria-disabled="true">
+                    <span class="roving-menu-item-main">
+                      <span class="roving-idx roving-idx-active num">#2</span>
+                      <span>发布 hub-lock.json（可切换禁用）</span>
+                    </span>
+                    <span class="roving-menu-meta"><span class="roving-idx num" data-slot-state>disabled</span></span>
+                  </button>
+                  <button type="button" class="roving-menu-item" role="menuitem" data-roving-label="运行门禁">
+                    <span class="roving-menu-item-main">
+                      <span class="roving-idx roving-idx-active num">#3</span>
+                      <span>运行 verify-invariants</span>
+                    </span>
+                    <span class="roving-menu-meta"><span class="roving-idx num" data-slot-state>ready</span></span>
+                  </button>
+                  <button type="button" class="roving-menu-item" role="menuitem" id="rovingMenuHideTarget" data-roving-label="归档历史">
+                    <span class="roving-menu-item-main">
+                      <span class="roving-idx roving-idx-active num">#4</span>
+                      <span>归档历史版本（可切换隐藏）</span>
+                    </span>
+                    <span class="roving-menu-meta"><span class="roving-idx num" data-slot-state>ready</span></span>
+                  </button>
+                  <button type="button" class="roving-menu-item" role="menuitem" data-roving-label="清理缓存">
+                    <span class="roving-menu-item-main">
+                      <span class="roving-idx roving-idx-active num">#5</span>
+                      <span>清理本地预览缓存</span>
+                    </span>
+                    <span class="roving-menu-meta"><span class="roving-idx num" data-slot-state>ready</span></span>
+                  </button>
+                </div>
+
+                <div class="roving-side-note">
+                  <strong>垂直漫游核验要点</strong>
+                  <p>1. 按 <kbd>↓</kbd> 从 <code>#1</code> 自动跳过已禁用的 <code>#2</code> 直达 <code>#3</code>。</p>
+                  <p>2. 聚焦到 <code>#4</code> 后点击「隐藏 #4 项」，触发 <code>sync()</code> 后 <code>tabindex="0"</code> 自动安全迁回首个可用项。</p>
+                  <p>3. <code>←</code> / <code>→</code> 在垂直模式下自动透传，不劫持外层快捷键。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode C: 3×4 Grid Matrix -->
+            <div class="roving-stage-card" id="rovingStageGrid">
+              <div class="stage-label">
+                <h3>模式 C：3×4 Grid Matrix（四向网格 · 残行回绕 · 动态节点与 sync()）</h3>
+                <span class="stage-hint">默认 10 格（3×4 残行）便于立即测试第 3/4 列同列回绕；按 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 实测并切换 <code>loop</code> 或增删节点</span>
+              </div>
+
+              <div class="roving-controls">
+                <button type="button" class="toggle-btn" id="rovingGridLoopToggle" aria-pressed="true">
+                  <span class="toggle-dot" aria-hidden="true"></span>
+                  <span id="rovingGridLoopLabel">loop 循环：开启</span>
+                </button>
+                <button type="button" class="btn btn-sm" id="rovingGridAddBtn">+ 新增节点</button>
+                <button type="button" class="btn btn-sm" id="rovingGridRemoveBtn">- 删除末节点</button>
+                <button type="button" class="btn btn-sm" id="rovingGridDisableCellBtn">切换禁用 #5</button>
+                <button type="button" class="btn btn-primary btn-sm" id="rovingGridSyncBtn">调用 sync()</button>
+                <button type="button" class="btn btn-sm" id="rovingGridResetBtn">重置 10 格残行</button>
+              </div>
+
+              <div
+                class="roving-grid"
+                id="rovingGridMatrix"
+                role="grid"
+                aria-label="3×4 网格矩阵 roving-tabindex 舞台"
+                data-roving-mode="grid"
+                data-columns="4"
+              ></div>
+
+              <div class="roving-grid-foot">
+                <span class="num" id="rovingGridFootMeta">columns=4 · 共 10 节点（末行残行 2/4，#2 与 #6、#3 与 #7 同列回绕）</span>
+                <span id="rovingGridSyncHint">DOM 状态已同步</span>
+              </div>
+            </div>
+
+            <!-- Copyable Code Snippet -->
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/roving-tabindex.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-roving">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>复制接入代码</span>
+                </button>
+              </div>
+              <pre class="snippet-pre" id="snippet-roving"><code>import '@ui-hub/primitives/craft/roving-tabindex.css'
+import { attachRovingTabindex } from '@ui-hub/primitives/craft/roving-tabindex.mjs'
+
+// orientation 支持 'horizontal' | 'vertical' | 'grid'
+const grid = attachRovingTabindex(document.querySelector('#matrix-grid'), {
+  orientation: 'grid',
+  columns: 4,
+  loop: true,
+})
+
+// 动态增删节点、切换 disabled / hidden 后调用 sync() 同步单一 Tab 入口
+// grid.sync()
+// grid.focusIndex(0)
+// grid.destroy()</code></pre>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -1815,6 +2542,7 @@ const trap = attachFocusTrap(dialog, {
           <button type="button" class="filter-chip" data-log-filter="press" aria-pressed="false">press</button>
           <button type="button" class="filter-chip" data-log-filter="active-switch" aria-pressed="false">switch</button>
           <button type="button" class="filter-chip" data-log-filter="focus-trap" aria-pressed="false">trap</button>
+          <button type="button" class="filter-chip" data-log-filter="roving-tabindex" aria-pressed="false">roving</button>
         </div>
 
         <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
@@ -2137,6 +2865,126 @@ const trap = attachFocusTrap(dialog, {
         return { detach, focusFirst };
       }
 
+      /** primitives/craft/roving-tabindex.mjs */
+      const ROVING_ITEMS = 'button, a[href], [tabindex], [data-roving-item], [role="button"], [role="tab"], [role="option"], [role="radio"], [role="menuitem"], [role="gridcell"]';
+      const ROVING_HIDDEN = '[hidden], [inert], [aria-hidden="true"]';
+      const ROVING_LAYOUT = { visibilityProperty: true, checkVisibilityCSS: true };
+      const ROVING_ACTIVE = 'data-roving-active';
+
+      function rovingEnabled(item) {
+        return !item.disabled && item.getAttribute('disabled') === null && !item.matches?.(':disabled')
+          && item.getAttribute('aria-disabled') !== 'true' && item.type !== 'hidden'
+          && !item.hidden && item.getAttribute('hidden') === null && !item.closest?.(ROVING_HIDDEN)
+          && item.checkVisibility?.(ROVING_LAYOUT) !== false;
+      }
+
+      function attachRovingTabindex(container, {
+        selector = ROVING_ITEMS, orientation = 'horizontal', columns = 1, loop = true,
+      } = {}) {
+        if (!container?.querySelectorAll) return { focusIndex() {}, sync() {}, destroy() {} };
+
+        const stride = orientation === 'grid' && Number.isInteger(columns) && columns > 0 ? columns : 1;
+        const original = new Map();
+        let items = [];
+        let current;
+        let destroyed = false;
+
+        function render(next) {
+          current = next;
+          for (const item of items) {
+            const active = item === current;
+            item.setAttribute('tabindex', active ? '0' : '-1');
+            if (active) item.setAttribute(ROVING_ACTIVE, 'true');
+            else item.removeAttribute(ROVING_ACTIVE);
+          }
+        }
+
+        function focusIndex(i) {
+          if (destroyed || !Number.isInteger(i) || !items[i] || !rovingEnabled(items[i])) return;
+          render(items[i]);
+          current.focus();
+        }
+
+        function focus(event) {
+          const item = event.currentTarget;
+          if (item !== current && rovingEnabled(item)) render(item);
+        }
+
+        function neighbor(from, step) {
+          const width = Math.abs(step);
+          const first = from % width;
+          const last = first + Math.floor((items.length - 1 - first) / width) * width;
+          let i = from;
+          while (true) {
+            i += step;
+            if (i < first || i > last) {
+              if (!loop) return -1;
+              i = step > 0 ? first : last;
+            }
+            if (i === from) return -1;
+            if (rovingEnabled(items[i])) return i;
+          }
+        }
+
+        function keydown(event) {
+          if (event.defaultPrevented || event.isComposing || event.shiftKey || event.altKey
+            || event.ctrlKey || event.metaKey || !rovingEnabled(event.currentTarget)) return;
+          const { key } = event;
+          const from = items.indexOf(event.currentTarget);
+          let next;
+          if (key === 'Home') next = items.findIndex(rovingEnabled);
+          else if (key === 'End') next = items.findLastIndex(rovingEnabled);
+          else if (orientation !== 'vertical' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+            next = neighbor(from, key === 'ArrowLeft' ? -1 : 1);
+          } else if (orientation !== 'horizontal' && (key === 'ArrowUp' || key === 'ArrowDown')) {
+            next = neighbor(from, key === 'ArrowUp' ? -stride : stride);
+          } else return;
+          event.preventDefault();
+          if (next !== from) focusIndex(next);
+        }
+
+        function release(item) {
+          item.removeEventListener('focus', focus);
+          item.removeEventListener('keydown', keydown);
+          for (const [name, value] of original.get(item)) {
+            if (value === null) item.removeAttribute(name);
+            else item.setAttribute(name, value);
+          }
+          original.delete(item);
+        }
+
+        function sync() {
+          if (destroyed) return;
+          items = [...container.querySelectorAll(selector)];
+          const present = new Set(items);
+          for (const item of original.keys()) {
+            if (!present.has(item)) release(item);
+          }
+          for (const item of items) {
+            if (original.has(item)) continue;
+            original.set(item, ['tabindex', ROVING_ACTIVE].map((name) => [name, item.getAttribute(name)]));
+            item.addEventListener('focus', focus);
+            item.addEventListener('keydown', keydown);
+          }
+          const initial = (item) => item.getAttribute('tabindex') === '0' || item.getAttribute(ROVING_ACTIVE) === 'true';
+          const focused = container.getRootNode?.().activeElement;
+          if (present.has(focused) && rovingEnabled(focused)) render(focused);
+          else if (present.has(current) && rovingEnabled(current)) render(current);
+          else render(items.find((item) => initial(item) && rovingEnabled(item)) ?? items.find(rovingEnabled));
+        }
+
+        function destroy() {
+          if (destroyed) return;
+          destroyed = true;
+          for (const item of items) release(item);
+          items = [];
+          current = undefined;
+        }
+
+        sync();
+        return { focusIndex, sync, destroy };
+      }
+
       /* ========================================================================
          2. Laboratory Event Logger, Telemetry & Clipboard Utilities
          ======================================================================== */
@@ -2159,7 +3007,7 @@ const trap = attachFocusTrap(dialog, {
         if (!el || el === document.body) return 'body';
         const tag = el.tagName.toLowerCase();
         if (el.id) return `${tag}#${el.id}`;
-        const label = el.dataset?.pressDemo || el.dataset?.tabKey || el.textContent?.trim().slice(0, 18);
+        const label = el.dataset?.rovingLabel || el.dataset?.pressDemo || el.dataset?.tabKey || el.textContent?.trim().slice(0, 18);
         return label ? `${tag}("${label}")` : tag;
       }
 
@@ -2501,6 +3349,423 @@ const trap = attachFocusTrap(dialog, {
       });
 
       /* ========================================================================
+         6.5. Wire Primitive 4: roving-tabindex (3 Modes + Real-time Tracker Bar)
+         ======================================================================== */
+      const MAX_ROVING_EVENTS = 12;
+      const GRID_COLUMNS = 4;
+      const rovingNavEvents = [];
+
+      const rovingLiveText = document.getElementById('rovingLiveText');
+      const rovingEventCountPill = document.getElementById('rovingEventCountPill');
+      const rovingKeyLogList = document.getElementById('rovingKeyLogList');
+      const rovingClearTrackerBtn = document.getElementById('rovingClearTrackerBtn');
+
+      const rovingHorizontalToolbar = document.getElementById('rovingHorizontalToolbar');
+      const rovingVerticalMenu = document.getElementById('rovingVerticalMenu');
+      const rovingGridMatrix = document.getElementById('rovingGridMatrix');
+
+      const rovingStateHorizontal = document.getElementById('rovingStateHorizontal');
+      const rovingStateVertical = document.getElementById('rovingStateVertical');
+      const rovingStateGrid = document.getElementById('rovingStateGrid');
+      const rovingIdxHorizontal = document.getElementById('rovingIdxHorizontal');
+      const rovingIdxVertical = document.getElementById('rovingIdxVertical');
+      const rovingIdxGrid = document.getElementById('rovingIdxGrid');
+      const rovingDetailHorizontal = document.getElementById('rovingDetailHorizontal');
+      const rovingDetailVertical = document.getElementById('rovingDetailVertical');
+      const rovingDetailGrid = document.getElementById('rovingDetailGrid');
+
+      const rovingMenuToggleDisabledBtn = document.getElementById('rovingMenuToggleDisabledBtn');
+      const rovingMenuDisabledLabel = document.getElementById('rovingMenuDisabledLabel');
+      const rovingMenuToggleHiddenBtn = document.getElementById('rovingMenuToggleHiddenBtn');
+      const rovingMenuHiddenLabel = document.getElementById('rovingMenuHiddenLabel');
+      const rovingMenuDisableTarget = document.getElementById('rovingMenuDisableTarget');
+      const rovingMenuHideTarget = document.getElementById('rovingMenuHideTarget');
+      const rovingVStatus = document.getElementById('rovingVStatus');
+
+      const rovingGridLoopToggle = document.getElementById('rovingGridLoopToggle');
+      const rovingGridLoopLabel = document.getElementById('rovingGridLoopLabel');
+      const rovingGridAddBtn = document.getElementById('rovingGridAddBtn');
+      const rovingGridRemoveBtn = document.getElementById('rovingGridRemoveBtn');
+      const rovingGridDisableCellBtn = document.getElementById('rovingGridDisableCellBtn');
+      const rovingGridSyncBtn = document.getElementById('rovingGridSyncBtn');
+      const rovingGridResetBtn = document.getElementById('rovingGridResetBtn');
+      const rovingGridFootMeta = document.getElementById('rovingGridFootMeta');
+      const rovingGridSyncHint = document.getElementById('rovingGridSyncHint');
+
+      const GRID_CELL_NAMES = [
+        '槽位 01', '槽位 02', '槽位 03', '槽位 04',
+        '槽位 05', '槽位 06', '槽位 07', '槽位 08',
+        '槽位 09', '槽位 10', '槽位 11', '槽位 12',
+        '槽位 13', '槽位 14', '槽位 15', '槽位 16',
+      ];
+
+      let gridLoopEnabled = true;
+      let gridCellCounter = 0;
+      let gridRoving = null;
+
+      function createGridCell(slotIndex) {
+        const row = Math.floor(slotIndex / GRID_COLUMNS) + 1;
+        const col = (slotIndex % GRID_COLUMNS) + 1;
+        const label = GRID_CELL_NAMES[slotIndex] || `槽位 ${String(slotIndex + 1).padStart(2, '0')}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'roving-grid-cell';
+        btn.setAttribute('role', 'gridcell');
+        btn.dataset.rovingLabel = label;
+
+        const head = document.createElement('span');
+        head.className = 'roving-cell-head';
+
+        const coord = document.createElement('span');
+        coord.className = 'roving-cell-coord num';
+        coord.textContent = `R${row}·C${col}`;
+
+        const idxBadge = document.createElement('span');
+        idxBadge.className = 'roving-idx roving-idx-active num';
+        idxBadge.textContent = `#${slotIndex}`;
+
+        head.append(coord, idxBadge);
+
+        const title = document.createElement('span');
+        title.className = 'roving-cell-label';
+        title.textContent = label;
+
+        btn.append(head, title);
+        return btn;
+      }
+
+      function populateGridCells(count) {
+        rovingGridMatrix.innerHTML = '';
+        gridCellCounter = 0;
+        for (let i = 0; i < count; i += 1) {
+          rovingGridMatrix.appendChild(createGridCell(gridCellCounter));
+          gridCellCounter += 1;
+        }
+      }
+
+      function getStageItems(container) {
+        return [...container.querySelectorAll('button')];
+      }
+
+      function getActiveRovingIndex(container) {
+        const items = getStageItems(container);
+        return items.findIndex((item) => item.getAttribute('tabindex') === '0' && item.getAttribute('data-roving-active') === 'true');
+      }
+
+      function mountGridRoving(preserveIndex) {
+        if (gridRoving) gridRoving.destroy();
+        if (Number.isInteger(preserveIndex) && preserveIndex >= 0) {
+          const items = getStageItems(rovingGridMatrix);
+          if (items[preserveIndex] && rovingEnabled(items[preserveIndex])) {
+            items.forEach((item, idx) => {
+              if (idx === preserveIndex) item.setAttribute('tabindex', '0');
+              else item.removeAttribute('tabindex');
+              item.removeAttribute('data-roving-active');
+            });
+          }
+        }
+        gridRoving = attachRovingTabindex(rovingGridMatrix, {
+          selector: 'button',
+          orientation: 'grid',
+          columns: GRID_COLUMNS,
+          loop: gridLoopEnabled,
+        });
+      }
+
+      populateGridCells(10);
+
+      const horizontalRoving = attachRovingTabindex(rovingHorizontalToolbar, {
+        selector: 'button',
+        orientation: 'horizontal',
+        loop: true,
+      });
+
+      const verticalRoving = attachRovingTabindex(rovingVerticalMenu, {
+        selector: 'button',
+        orientation: 'vertical',
+        loop: true,
+      });
+
+      mountGridRoving(0);
+
+      function renderRovingKeyLogs() {
+        rovingEventCountPill.textContent = `最近事件 ${rovingNavEvents.length} / ${MAX_ROVING_EVENTS}`;
+        rovingKeyLogList.innerHTML = '';
+        if (!rovingNavEvents.length) {
+          const empty = document.createElement('li');
+          empty.className = 'roving-keylog-empty';
+          empty.textContent = '聚焦下方任意 roving 舞台并按方向键 / Home / End，此处实时记录最近 12 条键盘导航事件。';
+          rovingKeyLogList.appendChild(empty);
+          return;
+        }
+        for (const ev of rovingNavEvents) {
+          const li = document.createElement('li');
+          li.className = 'roving-keylog-row';
+          li.dataset.outcome = ev.outcome;
+
+          const keyCell = document.createElement('span');
+          const kbd = document.createElement('kbd');
+          kbd.textContent = ev.key;
+          keyCell.appendChild(kbd);
+
+          const moveCell = document.createElement('span');
+          moveCell.textContent = ev.transition;
+
+          const orientCell = document.createElement('span');
+          orientCell.textContent = ev.orientation;
+
+          const timeCell = document.createElement('span');
+          timeCell.className = 'roving-keylog-time num';
+          timeCell.textContent = ev.time;
+
+          li.append(keyCell, moveCell, orientCell, timeCell);
+          rovingKeyLogList.appendChild(li);
+        }
+      }
+
+      function pushRovingKeyEvent({ key, prevIdx, nextIdx, orientation, outcome }) {
+        const prevText = prevIdx >= 0 ? `#${prevIdx}` : '-';
+        const nextText = nextIdx >= 0 ? `#${nextIdx}` : '-';
+        const suffix = outcome === 'wrap' ? ' (回绕)'
+          : outcome === 'stop' ? ' (边界停驻)'
+            : outcome === 'passthrough' ? ' (透传)' : '';
+        const transition = `${prevText} → ${nextText}${suffix}`;
+        rovingNavEvents.unshift({
+          key,
+          transition,
+          orientation,
+          outcome,
+          time: formatTime(new Date()),
+        });
+        if (rovingNavEvents.length > MAX_ROVING_EVENTS) rovingNavEvents.length = MAX_ROVING_EVENTS;
+        renderRovingKeyLogs();
+        pushLog('roving-tabindex', `[${orientation}] ${key} · ${transition}`);
+      }
+
+      function refreshStageBadges(container, idxEl, detailEl, cardEl) {
+        const items = getStageItems(container);
+        const activeIdx = getActiveRovingIndex(container);
+        const isFocused = container.contains(document.activeElement);
+        cardEl.dataset.focusedStage = String(isFocused);
+        idxEl.textContent = activeIdx >= 0 ? `tabindex="0": #${activeIdx}` : 'tabindex="0": none';
+
+        if (activeIdx >= 0 && items[activeIdx]) {
+          const label = items[activeIdx].dataset.rovingLabel || `#${activeIdx}`;
+          detailEl.textContent = `data-roving-active → ${label} (#${activeIdx}/${items.length})`;
+        } else {
+          detailEl.textContent = `data-roving-active → 无可用节点 (0/${items.length})`;
+        }
+
+        items.forEach((item, idx) => {
+          const stateBadge = item.querySelector('[data-slot-state]');
+          if (stateBadge) {
+            if (item.hidden) stateBadge.textContent = 'hidden';
+            else if (item.disabled || item.getAttribute('aria-disabled') === 'true') stateBadge.textContent = 'disabled';
+            else if (item.getAttribute('data-roving-active') === 'true') stateBadge.textContent = 'tab=0';
+            else stateBadge.textContent = 'tab=-1';
+          }
+          const idxBadge = item.querySelector('.roving-idx-active');
+          if (idxBadge) {
+            const active = item.getAttribute('tabindex') === '0' && item.getAttribute('data-roving-active') === 'true';
+            idxBadge.textContent = active ? `#${idx}·t0` : `#${idx}`;
+          }
+        });
+        return activeIdx;
+      }
+
+      function refreshAllRovingTelemetry() {
+        const hIdx = refreshStageBadges(rovingHorizontalToolbar, rovingIdxHorizontal, rovingDetailHorizontal, rovingStateHorizontal);
+        const vIdx = refreshStageBadges(rovingVerticalMenu, rovingIdxVertical, rovingDetailVertical, rovingStateVertical);
+        const gIdx = refreshStageBadges(rovingGridMatrix, rovingIdxGrid, rovingDetailGrid, rovingStateGrid);
+
+        rovingLiveText.textContent = `H:${hIdx >= 0 ? `#${hIdx}` : '-'} · V:${vIdx >= 0 ? `#${vIdx}` : '-'} · G:${gIdx >= 0 ? `#${gIdx}` : '-'}`;
+
+        const vItems = getStageItems(rovingVerticalMenu);
+        const vEnabledCount = vItems.filter(rovingEnabled).length;
+        const vFlags = [];
+        if (rovingMenuDisableTarget.disabled) vFlags.push('disabled:#2');
+        if (rovingMenuHideTarget.hidden) vFlags.push('hidden:#4');
+        rovingVStatus.textContent = `可用 ${vEnabledCount} / ${vItems.length} 项${vFlags.length ? ` · ${vFlags.join(' ')}` : ' · 全部可用'}`;
+
+        const gItems = getStageItems(rovingGridMatrix);
+        const rem = gItems.length % GRID_COLUMNS;
+        const rows = Math.ceil(gItems.length / GRID_COLUMNS);
+        const raggedText = rem > 0 ? `末行残行 ${rem}/${GRID_COLUMNS}` : `${rows}×${GRID_COLUMNS} 满行`;
+        rovingGridFootMeta.textContent = `columns=${GRID_COLUMNS} · loop=${gridLoopEnabled} · 共 ${gItems.length} 节点（${raggedText}）`;
+      }
+
+      const NAV_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
+
+      function bindStageTracker(container, orientation) {
+        let pendingKey = null;
+
+        container.addEventListener('keydown', (event) => {
+          if (!NAV_KEYS.has(event.key) || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+          const items = getStageItems(container);
+          const prevIdx = items.indexOf(event.target.closest('button'));
+          if (prevIdx < 0) return;
+          pendingKey = { key: event.key, prevIdx };
+        }, true);
+
+        container.addEventListener('keydown', (event) => {
+          if (!pendingKey || pendingKey.key !== event.key) return;
+          const { key, prevIdx } = pendingKey;
+          pendingKey = null;
+          const nextIdx = getActiveRovingIndex(container);
+
+          let outcome = 'move';
+          if (!event.defaultPrevented) {
+            outcome = 'passthrough';
+          } else if (nextIdx === prevIdx) {
+            outcome = 'stop';
+          } else if (
+            ((key === 'ArrowRight' || key === 'ArrowDown') && nextIdx < prevIdx)
+            || ((key === 'ArrowLeft' || key === 'ArrowUp') && nextIdx > prevIdx)
+          ) {
+            outcome = 'wrap';
+          }
+
+          refreshAllRovingTelemetry();
+          pushRovingKeyEvent({ key, prevIdx, nextIdx, orientation, outcome });
+        }, false);
+
+        container.addEventListener('focusin', () => {
+          refreshAllRovingTelemetry();
+        });
+        container.addEventListener('focusout', () => {
+          window.setTimeout(refreshAllRovingTelemetry, 0);
+        });
+      }
+
+      bindStageTracker(rovingHorizontalToolbar, 'horizontal');
+      bindStageTracker(rovingVerticalMenu, 'vertical');
+      bindStageTracker(rovingGridMatrix, 'grid');
+
+      document.getElementById('rovingHFocusFirstBtn').addEventListener('click', () => {
+        horizontalRoving.focusIndex(0);
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', '[horizontal] 调用 focusIndex(0)');
+      });
+
+      document.getElementById('rovingHFocusLastBtn').addEventListener('click', () => {
+        horizontalRoving.focusIndex(5);
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', '[horizontal] 调用 focusIndex(5)');
+      });
+
+      rovingMenuToggleDisabledBtn.addEventListener('click', () => {
+        const nextDisabled = !rovingMenuDisableTarget.disabled;
+        rovingMenuDisableTarget.disabled = nextDisabled;
+        if (nextDisabled) rovingMenuDisableTarget.setAttribute('aria-disabled', 'true');
+        else rovingMenuDisableTarget.removeAttribute('aria-disabled');
+        rovingMenuToggleDisabledBtn.setAttribute('aria-pressed', String(nextDisabled));
+        rovingMenuDisabledLabel.textContent = nextDisabled ? '禁用 #2 项：已开启' : '禁用 #2 项：已关闭';
+        verticalRoving.sync();
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', `[vertical] #2 切换为 ${nextDisabled ? 'disabled' : 'enabled'} 并执行 sync()`);
+      });
+
+      rovingMenuToggleHiddenBtn.addEventListener('click', () => {
+        const nextHidden = !rovingMenuHideTarget.hidden;
+        rovingMenuHideTarget.hidden = nextHidden;
+        rovingMenuToggleHiddenBtn.setAttribute('aria-pressed', String(nextHidden));
+        rovingMenuHiddenLabel.textContent = nextHidden ? '隐藏 #4 项：已开启' : '隐藏 #4 项：已关闭';
+        verticalRoving.sync();
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', `[vertical] #4 切换为 ${nextHidden ? 'hidden' : 'visible'} 并执行 sync()`);
+      });
+
+      rovingGridLoopToggle.addEventListener('click', () => {
+        const keepIdx = getActiveRovingIndex(rovingGridMatrix);
+        gridLoopEnabled = !gridLoopEnabled;
+        rovingGridLoopToggle.setAttribute('aria-pressed', String(gridLoopEnabled));
+        rovingGridLoopLabel.textContent = gridLoopEnabled ? 'loop 循环：开启' : 'loop 循环：关闭';
+        mountGridRoving(keepIdx);
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', `[grid] 切换 loop=${gridLoopEnabled}（保留活跃入口 #${Math.max(keepIdx, 0)}）`);
+      });
+
+      rovingGridAddBtn.addEventListener('click', () => {
+        const items = getStageItems(rovingGridMatrix);
+        if (items.length >= 16) {
+          showToast('网格演示上限为 16 个节点（4×4）');
+          return;
+        }
+        const cell = createGridCell(items.length);
+        rovingGridMatrix.appendChild(cell);
+        gridRoving.sync();
+        rovingGridSyncHint.className = '';
+        rovingGridSyncHint.textContent = `已新增节点 #${items.length} 并自动 sync()`;
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', `[grid] 动态新增节点 #${items.length} + sync() → 共 ${items.length + 1} 节点`);
+      });
+
+      rovingGridRemoveBtn.addEventListener('click', () => {
+        const items = getStageItems(rovingGridMatrix);
+        if (!items.length) {
+          showToast('当前网格已无节点可删');
+          return;
+        }
+        const removedIdx = items.length - 1;
+        items[removedIdx].remove();
+        gridRoving.sync();
+        rovingGridSyncHint.className = '';
+        rovingGridSyncHint.textContent = `已移除末节点 #${removedIdx} 并自动 sync()`;
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', `[grid] 动态移除末节点 #${removedIdx} + sync() → 剩余 ${removedIdx} 节点`);
+      });
+
+      rovingGridDisableCellBtn.addEventListener('click', () => {
+        const items = getStageItems(rovingGridMatrix);
+        const target = items[5];
+        if (!target) {
+          showToast('当前节点数不足 6 个，无法切换 #5');
+          return;
+        }
+        const nextDisabled = !target.disabled;
+        target.disabled = nextDisabled;
+        if (nextDisabled) target.setAttribute('aria-disabled', 'true');
+        else target.removeAttribute('aria-disabled');
+        const wasActive = target.getAttribute('data-roving-active') === 'true';
+        if (nextDisabled && wasActive) {
+          rovingGridSyncHint.className = 'roving-sync-alert';
+          rovingGridSyncHint.textContent = '活跃节点 #5 已禁用：请点击「调用 sync()」迁回可用入口';
+        } else {
+          rovingGridSyncHint.className = '';
+          rovingGridSyncHint.textContent = `#5 已设为 ${nextDisabled ? 'disabled（方向键将跳过，保留同列索引）' : 'enabled'}`;
+        }
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', `[grid] 节点 #5 切换为 ${nextDisabled ? 'disabled' : 'enabled'}（可点击 sync() 校验入口）`);
+      });
+
+      rovingGridSyncBtn.addEventListener('click', () => {
+        gridRoving.sync();
+        const activeIdx = getActiveRovingIndex(rovingGridMatrix);
+        rovingGridSyncHint.className = '';
+        rovingGridSyncHint.textContent = `已手动执行 sync() · 当前入口 #${activeIdx >= 0 ? activeIdx : 'none'}`;
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', `[grid] 手动调用 sync() → tabindex="0" 位于 #${activeIdx >= 0 ? activeIdx : 'none'}`);
+      });
+
+      rovingGridResetBtn.addEventListener('click', () => {
+        populateGridCells(10);
+        gridRoving.sync();
+        rovingGridSyncHint.className = '';
+        rovingGridSyncHint.textContent = '已重置为 10 节点（3×4 残行）并执行 sync()';
+        refreshAllRovingTelemetry();
+        pushLog('roving-tabindex', '[grid] 重置为 10 格残行矩阵 + sync()');
+      });
+
+      rovingClearTrackerBtn.addEventListener('click', () => {
+        rovingNavEvents.length = 0;
+        renderRovingKeyLogs();
+      });
+
+      attachPress(rovingGridSyncBtn, { keyboard: true });
+      attachPress(rovingGridAddBtn, { keyboard: true });
+      attachPress(rovingGridRemoveBtn, { keyboard: true });
+
+      /* ========================================================================
          7. Copy Snippets & Log Panel Controls
          ======================================================================== */
       for (const btn of document.querySelectorAll('[data-copy-target]')) {
@@ -2543,8 +3808,10 @@ const trap = attachFocusTrap(dialog, {
       syncThemeUi();
       syncMotionUi(false);
       updateSwitchMeter();
+      renderRovingKeyLogs();
+      refreshAllRovingTelemetry();
       updateActiveElementTelemetry();
-      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap 三个跨框架原语');
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex 四个跨框架原语');
     })();
   </script>
 </body>
