@@ -219,7 +219,10 @@
 
 ### [TASK-022] [BATCH/BURN] P2 Showroom 左栏「组件与区块」工作台接入、实时换肤与导出抽屉联动
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
-- **Status:** TODO
+- **Status:** DONE
+- **Changed Files:** showroom/scripts/sync-hub.mjs, showroom/src/components-kit/index.ts, showroom/src/components/ExportDrawer.tsx, [ADJACENT_PATCH] showroom/src/home/Home.tsx, showroom/src/home/Sidebar.tsx, showroom/src/lib/url.ts, showroom/src/shell/App.tsx, showroom/src/shell/ComponentsGalleryView.tsx, [ADJACENT_PATCH] showroom/src/shell/ExportDrawer.tsx, showroom/src/styles/living.css, showroom/tests/components-gallery.test.ts, showroom/tests/url.test.ts
+- **Smoke Test Result:** typecheck 0 errors, Showroom 465/465, build exit 0, root 111/111, verify-invariants 2 files 0 errors 0 warnings (I1/V06 uncovered).
+- **Notes:** d3d3938 授权隔离副本验证。Home 挂载与原抽屉接线合计 23 行。同步目录由 sync 生成且 cmp 一致。离线浏览器验证清单持久化与导出。
 - **Package & Allowed Paths:** `showroom-components-integration` | `showroom/scripts/sync-hub.mjs`, `showroom/src/generated/**`, `showroom/src/components-kit/index.ts`, `showroom/src/lib/url.ts`, `showroom/src/home/Sidebar.tsx`, `showroom/src/shell/App.tsx`, `showroom/src/shell/ComponentsGalleryView.tsx`, `showroom/src/components/ExportDrawer.tsx`, `showroom/src/styles/living.css`, `showroom/tests/components-gallery.test.ts`, `showroom/tests/url.test.ts`
 - **Interface & Stop Conditions:** 聚合 4 个已合入模块（28 项）并同步 `registry/components-registry.json` 至 Showroom；参考 `design/p2-components-review.html` 交互布局；渲染 `block-app-shell` 时外层用 `<div>` 而非嵌套 `<main>`；沙箱受限标 `BLOCKED_ENV`，同逻辑报错连续 2 轮失败标 `BLOCKED_LOGIC`。
 - **Acceptance Criteria:**
