@@ -7,7 +7,7 @@
 //   node scripts/verify-invariants.mjs [--target <dir>] [--files a,b] [--files-from -] [--json]
 // 退出码：0 通过 / 1 存在阻断级违规 / 2 参数或环境错误
 
-import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { resolve, relative, join, dirname, extname, sep } from 'node:path';
@@ -66,6 +66,106 @@ const RE_HEX = /(?<![\w&#-])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?!
 const RE_COLOR_FN = /(?<![\w-])(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/gi;
 const RE_CSS_GRADIENT = /(?<![\w-])(?:repeating-)?(?:linear|radial|conic)-gradient\(/i;
 const VISUAL_STYLE_PROPS = /^(?:color|background|background-color|background-image|border|border-color|border-[a-z]+-color|border-radius|box-shadow|text-shadow|font|font-family|font-size|fill|stroke|outline|outline-color|filter|backdrop-filter)$/;
+
+// ———————————————————————————————— 特效展示层有界豁免 ————————————————————————————————
+//
+// Craft Lab 100 的特效展示层必须直接写渐变 / 多重阴影 / 运行时局部变量，无法用现有 Token 表达。
+// 豁免只登记在本文件：被扫描文件里的任何注释或声明都不能自我豁免。同时满足以下条件才放行：
+//   1. 文件：Hub 自身仓库内的精确路径（其他工程的同名路径不命中）；
+//   2. 位置：声明所在规则的每一个选择器都逐字登记（侧栏 / 导航 / 按钮等界面外壳不登记，照常拦截）；
+//   3. 取值：只由 Token 变量、color-mix 与几何参数构成（见 isTokenDerived），裸色照报 V01、命名色不放行；
+//   4. 变量：只认逐个登记的名字，不按前缀放行；受管变量重定义照报 V04。
+// 命中数写入报告的 exemptions（文本输出为 EXEMPT 行），扩充清单必须改本文件并走评审。
+const HUB_ROOT = realpathSync(join(import.meta.dirname, '..'));
+export const EFFECT_LAYERS = {
+  'showroom/src/styles/living.css': {
+    // 本文件可定义并引用：材质 / 阴影 / 圆角槽位，以及 @property 动画角度
+    defines: ['--lv-gap', '--lv-radius', '--lv-clay', '--lv-lift', '--lv-angle', '--lv-sh-glow', '--lv-sh-inner', '--lv-sh-depth', '--lv-sh-mat'],
+    // 仅可引用：由 runtime.tsx / Hero / Home / TermWall 注入，或由 materials.css 定义
+    refs: ['--lv-sy', '--lv-cx', '--lv-cy', '--lv-mx', '--lv-my', '--lv-rx', '--lv-ry', '--lv-bx', '--lv-by', '--lv-ix', '--lv-iy',
+      '--lv-progress', '--rate', '--k', '--i', '--wall-columns', '--sr-edge'],
+    gradients: [
+      // 背景层
+      '.lv-bg::before', '.dark .lv-bg::before', '.lv-bg > .lv-bg-glass',
+      '[data-fx-aurora] .lv-bg > .lv-bg-aurora', '[data-fx-mesh] .lv-bg > .lv-bg-mesh', '[data-fx-dotgrid] .lv-bg > .lv-bg-dots',
+      '[data-fx-halftone] .lv-bg > .lv-bg-halftone', '[data-fx-duotone] .lv-bg > .lv-bg-duo', '[data-fx-cursor-gradient] .lv-bg > .lv-bg-cursor',
+      '.lv-pblur > i:nth-child(1)', '.lv-pblur > i:nth-child(2)', '.lv-pblur > i:nth-child(3)', '.lv-pblur > i:nth-child(4)',
+      '.lv-zone-alt',
+      // 材质 / 边框 / 光泽槽
+      '[data-fx-liquid-glass] .lv-card', '.lv-card::before', '[data-fx-gradient-border] .lv-card::before', '[data-fx-border-beam] .lv-card::before',
+      '[data-fx-spotlight] .lv-card::after', '[data-fx-specular] .lv-card::after',
+      // 滚动 / 点击 / 文字 / 骨架 / 网格
+      '[data-fx-scroll-progress] .lv-progress', '.lv-impact.is-on', '[data-fx-gradient-text] .lv-title-text', '[data-fx-marquee] .lv-marquee',
+      '.lv-skel', '[data-fx-fluid-grid] .lv-wall::before',
+    ],
+    shadows: [
+      '.lv-card', '[data-fx-island] .lv-nav::after', '[data-fx-glow] .lv-btn-solid', '[data-fx-brutal] .lv-btn',
+      '[data-fx-chroma] .lv-title', '[data-fx-chroma] .lv-h', '[data-fx-chroma] .lv-num', '[data-fx-chroma] .lv-art',
+    ],
+    // 流体展示标题：仅限 clamp()
+    displayType: ['.lv-title', '[data-fx-asymmetric] .lv-title'],
+  },
+};
+
+// 取值白名单：渐变 / 阴影 / 遮罩语法用到的标识符。命名色、未知函数、转义序列一律不在内 → 不豁免
+const EFFECT_WORDS = new Set(('var calc color-mix in oklch transparent inset drop-shadow clamp '
+  + 'linear-gradient radial-gradient conic-gradient repeating-linear-gradient repeating-conic-gradient '
+  + 'from at to top bottom left right center circle ellipse no-repeat content-box exclude '
+  + 'px rem em vw vh deg').split(' '));
+
+/** 值是否只由 Token 变量、color-mix 与几何参数构成；裸 black / white 只允许出现在 color-mix 内，或作为 mask 的不透明度 */
+export function isTokenDerived(prop, value) {
+  if (/[^\w\s.,%()/*+-]/.test(value)) return false; // 引号、反斜杠、#、!important 等
+  const v = value.replace(/--[\w-]+/g, ' ');
+  const words = v.match(/[a-z][a-z-]*/gi) || [];
+  const mono = /^(?:black|white)$/;
+  if (!words.every((w) => EFFECT_WORDS.has(w) || mono.test(w))) return false;
+  if (/^(?:-webkit-)?mask(?:-image)?$/.test(prop)) return true;
+  let rest = v, prev;
+  do { prev = rest; rest = rest.replace(/(?<![\w-])color-mix\((?:[^()]|\([^()]*\))*\)/g, ' '); } while (rest !== prev);
+  return !/(?<![\w-])(?:black|white)(?![\w-])/.test(rest);
+}
+
+/** 返回 (pos) => 该位置所属规则的选择器列表。嵌套规则、无规则，或存在任何解析歧义时返回空数组（按未登记处理） */
+export function selectorLookup(css) {
+  const none = () => [];
+  if (/[\r\f\0]/.test(css)) return none;
+  const rules = [], stack = [];
+  let head = 0, depth = 0; // depth：() 与 [] 的嵌套层数，其中的花括号不是规则边界
+  for (let i = 0; i < css.length; i++) {
+    const c = css[i];
+    if (c === '\\') i++;
+    else if (c === '"' || c === "'") {
+      while (++i < css.length && css[i] !== c) {
+        if (css[i] === '\n') return none;
+        if (css[i] === '\\') i++;
+      }
+    } else if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') { if (--depth < 0) return none; }
+    else if (c === '{' || c === '}') {
+      if (depth) return none;
+      if (c === '{') stack.push({ start: i, prelude: css.slice(head, i).trim().replace(/\s+/g, ' ') });
+      else {
+        const top = stack.pop();
+        if (!top) return none;
+        const plain = [top, ...stack].filter((b) => !b.prelude.startsWith('@'));
+        const direct = plain.length === 1 && plain[0] === top;
+        rules.push({ start: top.start, end: i, selectors: direct ? top.prelude.split(',').map((x) => x.trim()) : [] });
+      }
+      head = i + 1;
+    } else if (c === ';') head = i + 1;
+  }
+  if (stack.length || depth) return none;
+  // rules 按闭合顺序排列，第一个包含 pos 的就是最内层
+  return (pos) => rules.find((r) => pos > r.start && pos < r.end)?.selectors ?? [];
+}
+
+function effectPolicy(ctx, relPath) {
+  if (!ctx.target) return null;
+  const abs = resolve(realpathSync(ctx.target), relPath);
+  const key = Object.keys(EFFECT_LAYERS).find((k) => join(HUB_ROOT, k) === abs);
+  return key ? EFFECT_LAYERS[key] : null;
+}
 
 // ———————————————————————————————— 颜色与对比度 ————————————————————————————————
 
@@ -126,9 +226,12 @@ export function contrastRatio(fg, bg) {
 
 const blank = (str) => str.replace(/[^\n]/g, ' ');
 
+// 先匹配字符串与无引号 url()：其中的 /* 不是注释，否则 content:"/*" 可以藏住后续声明
+const RE_CSS_COMMENT = /"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|url\(\s*(?!["'\s])(?:\\[\s\S]|[^)\\])*\)|\/\*[\s\S]*?\*\//gi;
+
 /** 抹掉 CSS 注释（保留行列位置） */
 export function stripCssComments(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, blank);
+  return src.replace(RE_CSS_COMMENT, (x) => (x.startsWith('/*') ? blank(x) : x));
 }
 
 /** 抹掉 JS/TS 注释，保留字符串内容与行列位置 */
@@ -444,6 +547,15 @@ export function scanSource(src, relPath, ctx, report) {
   const surface = ctx.surface;
   const approvedGradient = (ctx.approved.gradients || []).includes(relPath);
   const approvedShadow = (ctx.approved.shadows || []).includes(relPath);
+  const policy = effectPolicy(ctx, relPath);
+  const selectorsAt = policy ? selectorLookup(code) : null;
+  // 命中豁免则记账并返回 true；kind 对应 EFFECT_LAYERS 中的选择器清单
+  const exempt = (rule, ok) => { if (ok) report.exempt(rule, relPath); return ok; };
+  const exemptAt = (rule, kind, pos, prop, value) => {
+    if (!policy) return false;
+    const sels = selectorsAt(pos);
+    return exempt(rule, sels.length > 0 && sels.every((s) => policy[kind].includes(s)) && isTokenDerived(prop, value));
+  };
 
   // CSS 区段：只看声明值，选择器中的 #id 天然不进入判定
   const inCss = (pos) => cssRanges.some(([a, b]) => pos >= a && pos < b);
@@ -461,7 +573,7 @@ export function scanSource(src, relPath, ctx, report) {
     // I4/V04：业务代码定义自定义属性
     if (prop.startsWith('--')) {
       if (ctx.registry.has(prop) || ctx.themeVars.has(prop)) err('V04', propStart, `业务代码重定义受管变量 ${prop}`, '受管变量只能由 design/tokens.css 提供');
-      else err('I4', propStart, `业务代码定义了未登记的 CSS 变量 ${prop}`, '缺少语义键时提议增补 registry，不要私造局部变量');
+      else if (!(policy && exempt('I4', policy.defines.includes(code.slice(propStart, propStart + prop.length)) && isTokenDerived(prop, value)))) err('I4', propStart, `业务代码定义了未登记的 CSS 变量 ${prop}`, '缺少语义键时提议增补 registry，不要私造局部变量');
     }
     // V01：色值字面量
     let m;
@@ -470,18 +582,20 @@ export function scanSource(src, relPath, ctx, report) {
     RE_COLOR_FN.lastIndex = 0;
     while ((m = RE_COLOR_FN.exec(v))) err('V01', valueStart + m.index, `CSS 声明 ${prop} 中直接使用 ${m[1]}() 色值`, '改用 var(--语义变量)');
     // V02：字阶字面量
-    if ((prop === 'font-size' || prop === 'font') && /\d(?:px|rem|em|pt|%|vw|vh|ch)\b/i.test(v) && !isVarOnly(v)) {
+    if ((prop === 'font-size' || prop === 'font') && /\d(?:px|rem|em|pt|%|vw|vh|ch)\b/i.test(v) && !isVarOnly(v)
+      && !(/^\s*clamp\([^()]*\)\s*$/.test(v) && exemptAt('V02', 'displayType', propStart, prop, value))) {
       err('V02', valueStart, `${prop} 使用字面量字号 ${value.trim()}`, '使用 text-* 语义字阶或 var(--density-text-base) 派生值');
     }
     if (prop === 'font-family' && !isVarOnly(v) && !/^\s*(inherit|initial|unset)\s*$/i.test(v)) {
       err('I8', valueStart, `font-family 写死字体 ${value.trim()}`, '使用 font-sans / font-heading / var(--typo-*)');
     }
     // V03：未批准的渐变 / 阴影
-    if (RE_CSS_GRADIENT.test(v) && !approvedGradient) err('V03', valueStart, `未批准的渐变 ${prop}`, '渐变须在锁文件 approved.gradients 中登记该文件');
-    if ((prop === 'box-shadow' || prop === 'text-shadow') && !SAFE_KEYWORDS.test(v) && !isVarOnly(v) && !approvedShadow) {
+    if (RE_CSS_GRADIENT.test(v) && !approvedGradient && !exemptAt('V03', 'gradients', propStart, prop, value)) err('V03', valueStart, `未批准的渐变 ${prop}`, '渐变须在锁文件 approved.gradients 中登记该文件');
+    if ((prop === 'box-shadow' || prop === 'text-shadow') && !SAFE_KEYWORDS.test(v) && !isVarOnly(v) && !approvedShadow
+      && !exemptAt('V03', 'shadows', propStart, prop, value)) {
       err('V03', valueStart, `未批准的 ${prop} 字面量`, '使用 shadow-sm/md/lg（映射 --surface-shadow-*）或 none');
     }
-    if (prop === 'filter' && /drop-shadow\(/i.test(v) && !approvedShadow) err('V03', valueStart, '未批准的 drop-shadow() 滤镜', '使用表面阴影 Token');
+    if (prop === 'filter' && /drop-shadow\(/i.test(v) && !approvedShadow && !exemptAt('V03', 'shadows', propStart, prop, value)) err('V03', valueStart, '未批准的 drop-shadow() 滤镜', '使用表面阴影 Token');
     // I7：表面一致性
     if (surface && surface !== 'glass' && /backdrop-filter/.test(prop) && /blur\(/i.test(v)) err('I7', valueStart, `当前表面 ${surface} 不允许 backdrop-filter: blur`, '仅 glass 表面可使用毛玻璃');
     if (surface === 'flat' && prop === 'box-shadow' && !SAFE_KEYWORDS.test(v)) err('I7', valueStart, 'flat 表面不允许阴影', '只靠描边与留白分层');
@@ -554,6 +668,7 @@ export function scanSource(src, relPath, ctx, report) {
     const name = m[1];
     if (allowedRefs.has(name) || name.startsWith('--tw-')) continue;
     if (inCss(m.index) && definedLocally(code, name)) continue; // 本地定义已在 I4 报出，避免重复
+    if (policy && exempt('V04', policy.refs.includes(name))) continue;
     err('V04', m.index, `引用了未登记的 CSS 变量 ${name}`, '只引用 registry 中的语义变量');
   }
 
@@ -628,14 +743,18 @@ const cleanPath = (p) => p.replace(/\[ADJACENT_PATCH\]/g, '').trim().replace(/^\
 // ———————————————————————————————— 报告 ————————————————————————————————
 
 function createReport() {
-  const errors = [], warnings = [], uncovered = [], notes = [];
+  const errors = [], warnings = [], uncovered = [], notes = [], exemptions = [];
   const mk = (severity, rule, path, line, column, message, suggestion) => ({ rule, severity, path, line, column, message, suggestion });
   return {
-    errors, warnings, uncovered, notes,
+    errors, warnings, uncovered, notes, exemptions,
     error: (...a) => errors.push(mk('error', ...a)),
     warn: (...a) => warnings.push(mk('warning', ...a)),
     uncover: (rule, reason) => { if (!uncovered.some((u) => u.rule === rule && u.reason === reason)) uncovered.push({ rule, reason }); },
     note: (n) => notes.push(n),
+    exempt: (rule, path) => {
+      const hit = exemptions.find((e) => e.rule === rule && e.path === path);
+      if (hit) hit.count++; else exemptions.push({ rule, path, count: 1 });
+    },
   };
 }
 
@@ -699,6 +818,7 @@ export function verify({ target, files = null }) {
     warnings: report.warnings,
     uncovered: report.uncovered,
     notes: report.notes,
+    exemptions: report.exemptions,
   };
 }
 
@@ -721,6 +841,7 @@ function formatText(r) {
   for (const w of r.warnings) lines.push(fmt(w));
   if (r.truncated.warnings) lines.push(`…… 另有 ${r.truncated.warnings} 条警告未显示`);
   for (const u of r.uncovered) lines.push(`UNCOVERED ${u.rule}  ${u.reason}`);
+  for (const e of r.exemptions) lines.push(`EXEMPT ${e.rule}  ${e.path} ×${e.count}  特效展示层登记豁免（EFFECT_LAYERS）`);
   for (const n of r.notes) lines.push(`NOTE  ${n}`);
   lines.push(`${r.ok ? 'PASS' : 'FAIL'} · errors=${r.summary.errors} warnings=${r.summary.warnings} files=${r.summary.filesScanned} uncovered=${r.summary.uncovered} · exit ${r.exitCode}`);
   return lines.join('\n');

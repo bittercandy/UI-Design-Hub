@@ -2,6 +2,7 @@ import { Children, createElement, isValidElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { signatures } from '../src/signatures'
 import { SignaturePage } from '../src/shell/SignatureView'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -415,6 +416,19 @@ describe('全宽侧栏画廊与紧凑首屏（TASK-013A）', () => {
     expect(html).toContain('9 大类 · 100 展厅')
     expect(html).toContain('15 套基准预设')
     expect(html).toMatch(/data-testid="side-recipe">3</)
+  })
+
+  it('Sidebar 字阶与圆角只用 Token 刻度：品牌 text-lg、小字 text-sm，无像素任意值（TASK-027）', () => {
+    const file = 'showroom/src/home/Sidebar.tsx'
+    const root = resolve(import.meta.dirname, '..', '..')
+    const out = JSON.parse(execFileSync(process.execPath,
+      [resolve(root, 'scripts/verify-invariants.mjs'), '--target', root, '--files', file, '--json'], { encoding: 'utf8' }))
+    expect(out.summary).toMatchObject({ errors: 0, warnings: 0, filesScanned: 1 })
+    expect(out.exemptions).toEqual([])
+    const html = renderToStaticMarkup(createElement(Sidebar, sideProps()))
+    expect(html).toMatch(/class="[^"]*text-lg\/snug font-strong[^"]*">UI Design Hub</)
+    expect(html.match(/text-sm\/snug whitespace-nowrap/g)).toHaveLength(catalog.presets.length)
+    expect(html).not.toMatch(/(text|rounded)-\[/)
   })
 
   it('Sidebar 悬停预览项虚线高亮；抽屉模式带遮罩与关闭按钮', () => {
