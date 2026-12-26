@@ -1,0 +1,27 @@
+{
+  "id": "EDIT-16",
+  "name": "黑白刊眉",
+  "version": "1.0.0",
+  "status": "candidate",
+  "dims": {
+    "palette": "mono",
+    "surface": "paper",
+    "density": "comfortable",
+    "typography": "serif-reading"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "期刊长文专栏",
+    "人物访谈实录",
+    "书评与编者按"
+  ],
+  "keywords": {
+    "positive": ["黑白纸纹", "衬线正文", "细线分栏"],
+    "negative": ["卡片切段", "彩色底纹", "通栏大图"]
+  },
+  "memoryPoint": "栏名和期号分居一根细线两端，线下是大字篇名。正文沿着同一条左边线排下去，只有引文向内退两格。",
+  "provenance": {
+    "source": "UI-Design-Hub",
+    "license": "original"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "FIN-17",
+  "name": "深蓝对账簿",
+  "version": "1.0.0",
+  "status": "candidate",
+  "dims": {
+    "palette": "ocean-data",
+    "surface": "soft",
+    "density": "compact",
+    "typography": "mono-tech"
+  },
+  "defaultMode": "dark",
+  "scenes": [
+    "银行流水勾对",
+    "总账与明细账核验",
+    "月末差额复核"
+  ],
+  "keywords": {
+    "positive": ["冷蓝底色", "等宽金额", "紧凑行距"],
+    "negative": ["行情跑马灯", "渐变仪表盘", "整行红绿铺色"]
+  },
+  "memoryPoint": "借方与贷方各排成一列，等宽数字从元到分逐位对齐。账面上方轻轻浮起一条差额栏，只突出还没对平的那笔数。",
+  "provenance": {
+    "source": "UI-Design-Hub",
+    "license": "original"
+  }
+}

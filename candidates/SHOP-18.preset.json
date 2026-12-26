@@ -1,0 +1,27 @@
+{
+  "id": "SHOP-18",
+  "name": "砂色橱窗",
+  "version": "1.0.0",
+  "status": "candidate",
+  "dims": {
+    "palette": "sand",
+    "surface": "flat",
+    "density": "spacious",
+    "typography": "display-grotesk"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "精品零售店铺首页",
+    "当季系列陈列",
+    "手作器物商品详情"
+  ],
+  "keywords": {
+    "positive": ["暖砂留白", "大幅单品图", "展签式标价"],
+    "negative": ["满屏折扣贴", "密集货架", "厚重投影"]
+  },
+  "memoryPoint": "粗体系列名横跨橱窗，单品四周留出一圈暖砂色空白。图下只落一行展签，左端写品名与材质，右端标价。",
+  "provenance": {
+    "source": "UI-Design-Hub",
+    "license": "original"
+  }
+}
