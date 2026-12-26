@@ -7,7 +7,7 @@
 3. Enforces deterministic guardrails:
    - Blocks silent empty commits (aborts if READY_TO_COMMIT has no matched valid files).
    - Verifies [ADJACENT_PATCH] files <= 2 and cumulative diff lines <= 25 (unless --allow-adjacent-overflow).
-4. Runs host-side full tests (pnpm/npm typecheck + test, smoke_test.py, pytest/unittest).
+4. Runs .agent-verify.json commands or detects Node, Cargo and Python checks. No tests blocks submission.
 5. On pass, performs whitelist `git add` per task, creates per-task commits, flips
    READY_TO_COMMIT -> DONE in TASKS.md, commits TASKS.md, and warns if stray dirty files remain.
 """
@@ -29,6 +29,7 @@ VISUAL_LOCK_CANDIDATES = (
     "design/hub-lock.json",
     "hub-lock.json",
     "design/ui-kit.lock.json",
+    "ui-kit.lock.json",
 )
 VISUAL_FULL_SCAN_PREFIXES = ("design/", "registry/")
 VISUAL_FULL_SCAN_BASENAMES = ("hub-lock.json", "ui-kit.lock.json", "tokens.css", "theme.css")
@@ -166,19 +167,22 @@ def git_run(args: list[str], cwd: Path, check: bool = True) -> subprocess.Comple
 
 
 def count_file_diff_lines(repo_root: Path, rel_path: str) -> int:
-    """Count added + deleted lines for tracked or untracked file."""
-    p = repo_root / rel_path
-    proc = git_run(["diff", "--numstat", "--", rel_path], repo_root, check=False)
-    lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
-    if lines:
-        parts = lines[0].split("\t")
-        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
-            return int(parts[0]) + int(parts[1])
-    if p.is_file():
-        try:
-            return len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
-        except OSError:
-            return 0
+    """Count the net worktree delta including staged changes, never a clean tracked file."""
+    has_head = git_run(["rev-parse", "--verify", "--quiet", "HEAD"], repo_root, check=False).returncode == 0
+    base = "HEAD" if has_head else "--cached"
+    diff = git_run(["diff", base, "--numstat", "--", rel_path], repo_root)
+    if diff.stdout:
+        total = 0
+        for row in diff.stdout.splitlines():
+            added, deleted, _ = row.split("\t", 2)
+            if not added.isdigit() or not deleted.isdigit():
+                raise ValueError(f"无法统计二进制文件的改动行数：{rel_path}")
+            total += int(added) + int(deleted)
+        return total
+    path = repo_root / rel_path
+    if path.is_file() and git_run(["ls-files", "--others", "--", rel_path], repo_root).stdout:
+        with path.open("rb") as source:
+            return sum(1 for _ in source)
     return 0
 
 
@@ -206,7 +210,11 @@ def check_guardrails(repo_root: Path, cards: list[TaskCard], allow_adj_overflow:
                     f"{card.task_id}: [ADJACENT_PATCH] 文件数超限（{len(card.adjacent_files)} > 2）："
                     f"{', '.join(card.adjacent_files)}"
                 )
-            total_adj_lines = sum(count_file_diff_lines(repo_root, f) for f in card.adjacent_files)
+            try:
+                total_adj_lines = sum(count_file_diff_lines(repo_root, f) for f in card.adjacent_files)
+            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                errors.append(f"{card.task_id}: [ADJACENT_PATCH] 无法核查改动行数：{exc}")
+                continue
             if total_adj_lines > 25:
                 errors.append(
                     f"{card.task_id}: [ADJACENT_PATCH] 累计改动行数超限（{total_adj_lines} > 25 行）："
@@ -232,33 +240,54 @@ def check_guardrails(repo_root: Path, cards: list[TaskCard], allow_adj_overflow:
 
 
 def pick_python(repo_root: Path) -> str:
-    for rel in (".venv-api/bin/python", ".venv/bin/python"):
+    for rel in (".venv-api/bin/python", ".venv/bin/python", "backend/.venv/bin/python"):
         cand = repo_root / rel
         if cand.is_file() and os.access(cand, os.X_OK):
             return str(cand)
     return sys.executable
 
 
+def configured_commands(repo_root: Path, data: dict) -> list[tuple[list[str], Path]]:
+    if not isinstance(data.get("commands"), list):
+        raise ValueError("commands must be an array")
+    result = []
+    for i, item in enumerate(data["commands"]):
+        cmd = item.get("cmd") if isinstance(item, dict) else None
+        if not isinstance(cmd, list) or not cmd or not all(isinstance(arg, str) for arg in cmd) or not cmd[0].strip():
+            raise ValueError(f"commands[{i}].cmd must be a non-empty array of strings")
+        directory = item.get("cwd", ".")
+        if not isinstance(directory, str) or Path(directory).is_absolute():
+            raise ValueError(f"commands[{i}].cwd must be a relative directory")
+        cwd = (repo_root / directory).resolve()
+        if not cwd.is_relative_to(repo_root.resolve()) or not cwd.is_dir():
+            raise ValueError(f"commands[{i}].cwd must be an existing directory inside the project")
+        result.append((cmd, cwd))
+    return result
+
+
 def detect_test_commands(repo_root: Path, py: str) -> list[tuple[list[str], Path]]:
     cmds: list[tuple[list[str], Path]] = []
-
-    # 1. Node / pnpm TypeScript Monorepo support
-    pkg_json = repo_root / "package.json"
-    if pkg_json.is_file():
-        try:
-            scripts = json.loads(pkg_json.read_text(encoding="utf-8")).get("scripts", {})
-        except Exception:
-            scripts = {}
-        is_pnpm = (repo_root / "pnpm-workspace.yaml").is_file() or (repo_root / "pnpm-lock.yaml").is_file()
-        runner = "pnpm" if is_pnpm else "npm"
-        if (repo_root / "pnpm-workspace.yaml").is_file():
-            cmds.append((["pnpm", "-r", "typecheck"], repo_root))
+    workspace = (repo_root / "pnpm-workspace.yaml").is_file()
+    for directory in (repo_root, repo_root / "frontend", repo_root / "showroom"):
+        pkg_json = directory / "package.json"
+        if not pkg_json.is_file():
+            continue
+        package = json.loads(pkg_json.read_text(encoding="utf-8"))
+        if not isinstance(package, dict) or not isinstance(package.get("scripts", {}), dict):
+            raise ValueError(f"{pkg_json}: expected a package object with an optional scripts object")
+        scripts = package.get("scripts", {})
+        runner = "pnpm" if workspace or (directory / "pnpm-lock.yaml").is_file() else "npm"
+        if workspace and directory == repo_root:
+            cmds.append((["pnpm", "-r", "typecheck"], directory))
         elif "typecheck" in scripts:
-            cmds.append(([runner, "run", "typecheck"], repo_root))
+            cmds.append(([runner, "run", "typecheck"], directory))
         if "test" in scripts:
-            cmds.append(([runner, "test"] if is_pnpm else [runner, "run", "test"], repo_root))
+            cmds.append(([runner, "test"] if runner == "pnpm" else [runner, "run", "test"], directory))
 
-    # 2. Python smoke_test / pytest / unittest support
+    if (repo_root / "Cargo.toml").is_file():
+        cmds.append((["cargo", "test"], repo_root))
+
+    # Python smoke_test / pytest / unittest support
     if (repo_root / "tests" / "smoke_test.py").is_file():
         cmds.append(([py, "-B", "tests/smoke_test.py"], repo_root))
     elif (repo_root / "backend" / "smoke_test.py").is_file():
@@ -268,10 +297,10 @@ def detect_test_commands(repo_root: Path, py: str) -> list[tuple[list[str], Path
 
     has_py_project = any(
         (repo_root / marker).exists()
-        for marker in ("pyproject.toml", "pytest.ini", "requirements.txt", "backend", "tests")
-    )
+        for marker in ("pyproject.toml", "pytest.ini", "requirements.txt", "backend")
+    ) or any((repo_root / "tests").rglob("*.py"))
     if has_py_project:
-        has_pytest = subprocess.run([py, "-c", "import pytest"], capture_output=True, text=True).returncode == 0
+        has_pytest = subprocess.run([py, "-B", "-c", "import pytest"], cwd=repo_root, capture_output=True).returncode == 0
         if has_pytest:
             test_cwd = repo_root / "backend" if (repo_root / "backend").is_dir() else repo_root
             cmds.append(([py, "-m", "pytest", "--tb=short", "-q"], test_cwd))
@@ -282,14 +311,24 @@ def detect_test_commands(repo_root: Path, py: str) -> list[tuple[list[str], Path
     return cmds
 
 
-def run_tests(cmds: list[tuple[list[str], Path]], ready_ids: list[str]) -> bool:
+def run_tests(cmds: list[tuple[list[str], Path]], ready_ids: list[str]) -> str:
     if not cmds:
-        print("Warning: no test suite detected; skipping tests.")
-        return True
+        print(
+            "NO_TESTS: no test commands detected. Configure .agent-verify.json or explicitly use --skip-tests.",
+            file=sys.stderr,
+        )
+        return "NO_TESTS"
     for cmd, cwd in cmds:
         print(f"Running: {' '.join(cmd)} (cwd={cwd})")
-        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-        if proc.returncode != 0 and not ("pytest" in cmd and proc.returncode == 5):
+        try:
+            proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+        except (OSError, ValueError) as exc:
+            print(f"Aborted: cannot run {cmd[0]}: {exc}", file=sys.stderr)
+            return "FAIL"
+        if proc.returncode == 5 and any(Path(arg).name in ("pytest", "py.test", "pytest.exe") for arg in cmd):
+            print("NO_TESTS: pytest collected 0 tests (exit 5). Git history untouched.", file=sys.stderr)
+            return "NO_TESTS"
+        if proc.returncode != 0:
             combined = (proc.stdout + "\n" + proc.stderr).strip().splitlines()
             tail = "\n".join(combined[-50:])
             print("\n--- TEST FAILURE (truncated last 50 lines) ---", file=sys.stderr)
@@ -299,9 +338,8 @@ def run_tests(cmds: list[tuple[list[str], Path]], ready_ids: list[str]) -> bool:
                 f"{', '.join(ready_ids)}. Git history untouched.",
                 file=sys.stderr,
             )
-            return False
-    print("All host tests passed.")
-    return True
+            return "FAIL"
+    return "PASS"
 
 
 def has_visual_lock(repo_root: Path) -> bool:
@@ -470,6 +508,48 @@ def run_visual_gate(
     return False, diags
 
 
+def validate_evidence(path: Path) -> None:
+    def reject_constant(value: str):
+        raise ValueError(f"invalid JSON constant {value}")
+
+    data = json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_constant)
+    if not isinstance(data, dict):
+        raise ValueError("expected a JSON object")
+
+    def require_int(obj: dict, key: str, expected: int, prefix: str = "") -> None:
+        actual = obj.get(key)
+        if type(actual) is not int or actual != expected:
+            raise ValueError(f"{prefix}{key} must be {expected}, got {actual!r}")
+
+    require_int(data, "schemaVersion", 1)
+    require_int(data, "exitCode", 0)
+    results = data.get("results")
+    if not isinstance(results, list) or not results:
+        raise ValueError("results must be a non-empty array")
+    if "expected" in data:
+        require_int(data, "expected", len(results))
+    for index, item in enumerate(results):
+        if not isinstance(item, dict):
+            raise ValueError(f"results[{index}] must be an object")
+        require_int(item, "exitCode", 0, f"results[{index}].")
+
+
+def run_evidence_gate(repo_root: Path, evidence: object, mode: str, dry_run: bool) -> bool:
+    try:
+        if not isinstance(evidence, str) or not evidence.strip():
+            raise ValueError("evidence must be a non-empty path string")
+        path = repo_root / evidence
+        if dry_run:
+            print(f"[dry-run] evidence: {path}")
+            return True
+        validate_evidence(path)
+    except (OSError, ValueError, RecursionError) as exc:
+        label = "Warning" if mode == "warn" else "BLOCKED"
+        print(f"{label}: browser evidence {evidence!r}: {exc}", file=sys.stderr)
+        return mode == "warn"
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify READY_TO_COMMIT tasks and commit them cleanly (v2.1).")
     parser.add_argument("--repo", default=".", help="Path inside target repository (default: cwd)")
@@ -484,13 +564,14 @@ def main(argv: list[str] | None = None) -> int:
         "--visual-gate-mode",
         choices=("enforce", "warn", "off"),
         default="enforce",
-        help="UI Design Hub invariant gate mode when hub-lock.json is present (default: enforce)",
+        help="Visual invariant and browser evidence gate mode (default: enforce)",
     )
     parser.add_argument(
         "--visual-verifier",
         default=None,
         help="Explicit path to UI-Design-Hub scripts/verify-invariants.mjs",
     )
+    parser.add_argument("--evidence", help="Browser evidence JSON path (relative to repo root or absolute)")
     args = parser.parse_args(argv)
 
     repo_root = find_repo_root(Path(args.repo))
@@ -529,17 +610,49 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    py = pick_python(repo_root)
-    cmds = [] if args.skip_tests else detect_test_commands(repo_root, py)
+    config = {}
+    try:
+        config_path = repo_root / ".agent-verify.json"
+        need_evidence_config = args.evidence is None and args.visual_gate_mode != "off"
+        if (not args.skip_tests or need_evidence_config) and config_path.exists():
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            if not isinstance(config, dict):
+                raise ValueError("expected a configuration object")
+            if not args.skip_tests and "commands" not in config and "evidence" not in config:
+                raise ValueError("commands must be an array")
+    except (OSError, ValueError) as exc:
+        print(f"Aborted: invalid .agent-verify.json: {exc}", file=sys.stderr)
+        return 1
+
+    if args.visual_gate_mode != "off" and (args.evidence is not None or "evidence" in config):
+        evidence = args.evidence if args.evidence is not None else config["evidence"]
+        if not run_evidence_gate(repo_root, evidence, args.visual_gate_mode, args.dry_run):
+            return 2
+
+    if args.skip_tests:
+        print("Test result: SKIPPED (--skip-tests)")
+    else:
+        try:
+            if "commands" in config:
+                cmds = configured_commands(repo_root, config)
+            else:
+                cmds = detect_test_commands(repo_root, pick_python(repo_root))
+        except (OSError, ValueError) as exc:
+            print(f"Aborted: invalid test configuration (.agent-verify.json or package.json): {exc}", file=sys.stderr)
+            return 1
+        if args.dry_run and cmds:
+            for cmd, cwd in cmds:
+                print(f"[dry-run] test: {' '.join(cmd)} (cwd={cwd})")
+        else:
+            result = run_tests(cmds, ready_ids)
+            print(f"Test result: {result}")
+            if result != "PASS":
+                return 1
+
     if args.dry_run:
-        for cmd, cwd in cmds:
-            print(f"[dry-run] test: {' '.join(cmd)} (cwd={cwd})")
         for card in cards:
             print(f"[dry-run] commit {card.task_id}: {card.changed_files}")
         return 0
-
-    if not run_tests(cmds, ready_ids):
-        return 1
 
     committed_ids: list[str] = []
     for card in cards:

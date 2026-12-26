@@ -10,7 +10,7 @@ if [[ -z "${CMD}" ]]; then
 Usage:
   scripts/wt.sh new <TASK-ID> [base-branch]   # Create isolated .worktrees/<TASK-ID> & branch wt/<TASK-ID>
   scripts/wt.sh list                          # List active worktrees
-  scripts/wt.sh merge <TASK-ID>               # Merge wt/<TASK-ID> into current branch & remove worktree
+  scripts/wt.sh merge <TASK-ID>               # Merge wt/<TASK-ID> into clean main/master & remove worktree
   scripts/wt.sh clean <TASK-ID>               # Remove worktree (and delete branch if already merged)
 EOF
   exit 1
@@ -47,8 +47,25 @@ case "${CMD}" in
     fi
     BRANCH="wt/${TASK_ID}"
     TARGET="${WT_ROOT}/${TASK_ID}"
-    if [[ -d "${TARGET}" ]]; then
-      if [[ -n "$(git -C "${TARGET}" status --porcelain)" ]]; then
+    CURRENT="$(git branch --show-current)"
+    if [[ "${CURRENT}" != main && "${CURRENT}" != master ]]; then
+      echo "Aborted: merge requires main or master (current: ${CURRENT:-detached HEAD})." >&2
+      exit 2
+    fi
+    DIRTY="$(git status --porcelain)"
+    if [[ -n "${DIRTY}" ]]; then
+      echo "Aborted: main workspace has uncommitted changes. Commit or clean first." >&2
+      exit 2
+    fi
+    if [[ -e "${TARGET}" || -L "${TARGET}" ]]; then
+      if [[ ! -e "${TARGET}/.git" ]] ||
+         ! CHECKED_OUT="$(git -C "${TARGET}" branch --show-current)" ||
+         [[ "${CHECKED_OUT}" != "${BRANCH}" ]]; then
+        echo "Aborted: ${TARGET} must have branch ${BRANCH} checked out (found: ${CHECKED_OUT:-no branch})." >&2
+        exit 2
+      fi
+      DIRTY="$(git -C "${TARGET}" status --porcelain)"
+      if [[ -n "${DIRTY}" ]]; then
         echo "Aborted: worktree ${TARGET} has uncommitted changes. Commit or clean first." >&2
         exit 2
       fi

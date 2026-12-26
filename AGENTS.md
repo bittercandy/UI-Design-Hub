@@ -7,15 +7,16 @@
 
 - **先从无到有，再从有到好。** 先交付真实可运行、用户可体验的功能，再按用户实际反馈优化。
 - **方案联网同步优先。** 凡起草技术架构、工具链选型、工作流设计、产品 UI 或美术方案（含派单调研提示词），必须先联网同步最新生态与合适开源方案，再结合项目约束给出建议。
+- **软硬规则分离。** 保持 `CLAUDE.md` / `AGENTS.md` 精简，只将零例外红线放进 Hook / deny rules / 确定性脚本校验；代码风格偏好与阶段性提醒不塞进硬规则文件。
 - 不因低概率边界情况、假设性扩展、无关重构或重复审查而延迟交付。
 - 例外：涉及数据完整性、权限、事务、不可逆操作的实际风险，必须保留必要验证。
 - 不得为了节省 Token 跳过必要的代码理解和验证。
 
 ## 2. 交付优先
 
-- 开工前明确验收标准。用户未给出时，拟定最小可验收标准（可运行、可观察的结果），并在报告中注明“由 Agent 拟定”。
+- 开工前明确验收标准与可执行校验命令（`tests` / `lint` / `typecheck` / `benchmark`）；不得只写“请自行检查”或停在口头完成。用户未给出时，拟定最小可运行验收命令并在报告中注明“由 Agent 拟定”。
 - 尽早形成真实可运行的检查点：能启动、能调用、能看到结果。
-- **Feature Ready**：验收标准全部满足，且每项都有实际运行的验证证据。未达到 Feature Ready 不得宣称功能完成。
+- **Feature Ready（实证交卷）**：验收标准全部满足，每条完成结论均映射到真实命令输出或可验证来源，并显式列出未验证项。未达到 Feature Ready 不得宣称功能完成。
 - 达到 Feature Ready 即停止无关优化并交付；所有进一步改进必须追加写入项目根目录 `BACKLOG.md`（格式 `- [ ] [阶段] 问题描述`），不得仅停留在对话报告中。
 
 ## 3. 自主权与授权边界
@@ -36,10 +37,10 @@
 
 ## 4. 并行、分工与 Worktree 隔离
 
-- 默认一个业务功能一条主线；简单任务不要求多 Agent。
+- **简单编排优先**：默认优先单步直跑或简单文件隔离并行，不默认上重型多 Agent 编排；简单任务不要求多 Agent。
 - **单工作区单写者**：同一个目录同一时刻只允许一个写者（见 `workspace-handoff`）。
-- **Git Worktree 物理隔离真并行**：需要多端同时开工独立长任务时，使用 `scripts/wt.sh new <TASK-ID>` 为每个 Agent 分配独立 `.worktrees/<TASK-ID>` 与分支；各 Agent 仅修改各自归属文件，严禁在子 worktree 中并发改写主分支共享账本，验完后统一合并清理。
-- 不引入重型调度平台；协作依靠：接口契约 + `Allowed Paths` + Worktree/分支 + 交接记录。
+- **Git Worktree 物理隔离真并行**：需要多端同时开工独立长任务时，使用 `scripts/wt.sh new <TASK-ID>` 为每个 Agent 分配独立 `.worktrees/<TASK-ID>` 与分支（分支名固定为 `wt/<TASK-ID>`，如 `wt/TASK-013`）；各 Agent 仅修改各自归属文件，严禁在子 worktree 中并发改写主分支共享账本，验完后统一合并清理。
+- 不引入重型调度平台；协作与派单必须明确：接口契约 + `Allowed Paths` 边界 + 失败/停止条件（`BLOCKED_ENV` / `BLOCKED_LOGIC`） + Worktree/分支 + 交接记录。
 - 所有 Agent 遵守同一套规则，职责与授权边界不因模型或客户端而不同。
 
 ## 5. 问题分级
@@ -76,7 +77,9 @@
 ## 8. 模型、思考强度与视觉门禁
 
 - **模型真源**：具体模型代号、推荐思考强度、任务分层标签（`[ARCH/HARD]`、`[IMPL/STD]`、`[BATCH/BURN]`）、Antigravity `Direct` vs `Orchestrator` 路由及 `QUOTA_BURN` 扩量规则统一以根目录 **`MODEL_MATRIX.md`** 为唯一真源。
-- **视觉与 UI 预览门禁（Preview-First）**：凡涉及新建界面、布局改版或游戏视觉资产，必须先基于 `DESIGN_BIBLE.md` + `tokens.json`（参见 `agent-dev-kit/visual/`）交付零依赖高保真预览（`review.html`）并遵守 Anti-slop 禁止清单，经人类审美确认后再进入业务实现。
+- **视觉与 UI 预览门禁（Preview-First + UI-Design-Hub 契约）**：
+  - 凡涉及新建前端界面或大改版，优先从 `UI-Design-Hub`（词表见 `agent-dev-kit/visual/UI_VOCABULARY.md`）选定 **1 套基准预设（`GOV-01`~`PRO-15`）+ 精确术语配方 IDs**（带 `★` 的 Showpiece 特效单页最多 **2 项**），通过 `hub.mjs export` 导出 `design/hub-lock.json` 与 `tokens.css` 锁定视觉基准。
+  - 交付前须先经高保真预览（效果图或零依赖 `review.html`）并遵守 Anti-slop 禁止清单，人类确认后再进入业务实现；含 `design/hub-lock.json` 的仓库由 `scripts/finish_batch.py` 自动触发 `verify-invariants.mjs` 视觉防漂移门禁。
 - 进行中的复杂调试优先由原 Agent 继续；不假定所有 Agent 拥有相同的本地文件、Git、终端权限。
 
 ## 9. 汇报格式
@@ -112,7 +115,7 @@
    - 任何任务执行完毕后，**严禁仅在对话框口头汇报**，必须将结果更新至 `TASKS.md` 对应条目下（严格限制在 5 行以内：`Status`、`Changed Files`、`Smoke Test Result`、`Notes`）。
    - **路径格式硬约束**：`Changed Files` 必须逐个列出完整相对路径并以**英文逗号 `, `**分隔，禁止使用 `{a,b}` 花括号简写、通配符或中文顿号，确保宿主机确定性脚本完整暂存。
    - 标准状态流转：`TODO` -> `IN_PROGRESS` -> `READY_TO_COMMIT`（沙箱内代码与内存单测通过，待宿主机脚本入库） -> `DONE`（宿主机跑通全量测试并已 `git commit`） -> `VERIFIED`（已通过 `review-gate` 终审）。
-   - 异常状态严格二分：`BLOCKED_ENV`（沙箱/端口/锁权限受限，代码已自检通过）与 `BLOCKED_LOGIC`（同一逻辑问题连续 **2 轮** 修复失败，触发熔断停止修改并移交异构端接管）。
+   - 异常状态严格二分：`BLOCKED_ENV`（沙箱/端口/锁权限受限，代码已自检通过）与 `BLOCKED_LOGIC`（按第 7 节纠偏后再连续两轮无进展，停止修改并移交异构端接管）。
 2. **25 行邻近兼容豁免权（确定性脚本强校验）**
    - 允许施工 Agent 在 `Allowed Paths` 之外的**最多 2 个直接关联文件**内，进行**累计不超过 25 行**的最小兼容性修补（仅限导入路径、字段对齐、构建/类型配置适配，严禁夹带新业务）。
    - 必须在 `Changed Files` 中明确标注 `[ADJACENT_PATCH]`，由 `scripts/finish_batch.py` 自动核查并在 `review-gate` 终审追认。

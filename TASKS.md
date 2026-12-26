@@ -1,7 +1,7 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + 左栏常驻/右侧原地示例工作台 + 15 预设专属页 + 100 质感术语展厅（`TASK-001` ~ `TASK-014`）已全部 VERIFIED（358/358 测试全绿）**
-> 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`
+> 当前进度：**M0–M3 + Master-Detail + P0 审美试点 + P1 跨框架原语（`TASK-001` ~ `TASK-017`）已全部 VERIFIED（103 Node + 298 Vitest 全绿）；当前进入 P2 热门与经典组件/区块选品库**
+> 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
 
@@ -178,3 +178,28 @@
 - **Acceptance Criteria:**
   1. `verify-invariants.mjs` 补齐四路径锁名探测与 `recipe` Showpiece ★ 去重超 2 项警告 `W-SHOWPIECE`；
   2. `primitives/craft/` 提供零依赖、跨框架 `attachPress` 与 `attachActiveSwitch` 及作用域 CSS（100% 语义 Token、支持键盘与 `prefers-reduced-motion`），带锁静态扫描 0 违规 0 未覆盖。
+
+---
+
+## P2 热门与经典组件/区块选品库（`docs/P2_COMPONENTS_PLAN.md`）
+
+### [TASK-018] [ARCH/HARD] P2 组件/区块注册表契约（20 组件 + 8 区块）与 `hub.mjs` 导出扩展
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` (Fallback: `Claude Code | Opus 5.6 @ High`) — *已核对 `MODEL_MATRIX.md`*
+- **Status:** TODO
+- **Package & Allowed Paths:** `hub-registry` | `schemas/components-registry.v1.schema.json`, `registry/components-registry.json`, `scripts/hub.mjs`, `tests/components-registry.test.mjs`
+- **Interface & Stop Conditions:** 契约按 `docs/P2_COMPONENTS_PLAN.md` 落地 `components-registry.v1.schema.json`（含 `id`/`kind`/`category`/`tier`/`a11y`/`tokensUsed`/`snippet` 等字段）并保持既有 `hub.mjs export` 向后兼容；沙箱/权限受限标 `BLOCKED_ENV`，同逻辑报错连续 2 轮失败标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:**
+  1. `registry/components-registry.json` 覆盖 12 经典核心组件 + 8 热门动效组件（`spotlight-card`、`shimmer-button` 标 `tier: "showpiece"`）+ 8 高频页面区块，100% 通过 JSON Schema 校验且所有引用 Token 均存在于 `registry/token-registry.json`；
+  2. `node scripts/hub.mjs export --preset PRO-02 --components button-group,command-palette --blocks block-hero-cta --out <tmp>` 可在 `DESIGN.md` 与 `hub-lock.json` 中落盘选定组件/区块清单，且不破坏原有导出契约；
+  3. 可执行验收命令：`npm test`（含新增 `tests/components-registry.test.mjs`）全部通过退出码 `0`。
+- **Phase Clause (Optional):** `复述对齐`（动手前复述 Schema 字段、CLI 兼容边界与下游 Showroom 消费方式，并指出 1 个关键歧义）
+
+### [TASK-019] [ARCH/HARD] P2 Showroom 组件与区块选品工作台视觉预览门禁（`review.html`）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` (Fallback: `Claude Code | Opus 5.6 @ High`) — *已核对 `MODEL_MATRIX.md`*
+- **Status:** TODO
+- **Package & Allowed Paths:** `p2-preview` | `design/p2-components-review.html`
+- **Interface & Stop Conditions:** 仅产出单文件零外部依赖 `design/p2-components-review.html`（严禁提前改动 `showroom/src/` 业务代码）；覆盖桌面 `1440×900` / 手机 `390×844` / 深浅主题切换 / 预设实时换肤 / 分类筛选（经典组件、热门动效、页面区块）/ 代码复制抽屉预览；环境受限标 `BLOCKED_ENV`，连续 2 轮失败标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:**
+  1. 100% 语义 Token、遵守 Anti-slop 禁止清单、单页 Showpiece `★` ≤ 2，覆盖默认/加载/空态/错误/按压状态；
+  2. 可执行验收命令：`node scripts/verify-invariants.mjs --target . --files design/p2-components-review.html`（0 errors）且内置浏览器预览确认 `0 Console Error`。
+- **Phase Clause (Optional):** `实证交卷`（每条结论映射到真实命令/浏览器预览输出，显式列出未验证项）

@@ -1,13 +1,27 @@
-# BACKLOG.md — UI-Design-Hub 后续事项
+# BACKLOG.md — UI-Design-Hub 阶段待办与路线图
+
+> **Current Milestone**: `P2 — 热门与经典组件/区块选品库（Components & Blocks Registry）`
+> **Exit Criteria**: 落地 `registry/components-registry.json`（20 经典+热门组件 & 8 高频页面区块）、`hub.mjs export --components/--blocks` CLI 导出、Showroom 组件/区块实时换肤选品工作台与一键复制/导出，全库 `npm test` + `showroom` Vitest + `verify-invariants.mjs` 0 违规全绿。
+> **Frozen Zone**: 既有 15 套预设 Token 数值、100 质感术语 ID、4 路径锁名协议（`hub-lock.json` / `ui-kit.lock.json`）及 P1 原语公开 API。
 
 ## 已完成
 - [x] [M1] 仓库根目录加 `.nvmrc`（`24`），并在 `HANDOFF.md` 注明 Cloudflare Pages 需设置 `NODE_VERSION=24`
 - [x] [M2] Showroom 接入 `@fontsource` 加载 Inter / IBM Plex Sans / Source Serif 4 / JetBrains Mono / Space Grotesk
 - [x] [M2] 新增 9 大类 100 术语交互实验室（Craft Lab）+ 配方拼装器 + 高级 Bento 样板页
-
-## 待办
-- [ ] [M2+] 手机端盲选改为卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分）
-- [ ] [M2+] 导出抽屉增加“全部”打包下载（zip），以及 `1–4` 键聚焦对应旋钮
 - [x] [M3] 补齐 `mobile` 与 `datawall` 其余 2 套业务样板页
 - [x] [M3] 落地 Google Drive 冷层 `manifest.json` + `rclone copyto --immutable` 同步与 `agent-dev-kit/scripts/finish_batch.py` 门禁挂载
-- [ ] [M3] 按 Codex 合规边界批量收编 `awesome-design-md` / `ui-ux-pro-max-skill` / `tweakcn` 扩充预设池
+- [x] [P0] 自主审美闭环试点（`TASK-015` 离线采证器 + 30 组带锁测试，`TASK-016` `GOV-01`/`CRE-09` R1 盲审胜出）
+- [x] [P1] 跨框架双交互原语（`TASK-017` `primitives/craft/{press,active-switch}` + 4 路径锁名与 `W-SHOWPIECE` 门禁）
+
+## P2 待办（热门与经典组件/区块选品库）
+- [ ] [P2 / TASK-018] 制定 `schemas/components-registry.v1.schema.json` 与 `registry/components-registry.json`（20 组件 + 8 区块元数据契约），扩展 `hub.mjs export` 支持 `--components` / `--blocks` 导出及 `DESIGN.md` 组件选型段
+- [ ] [P2 / TASK-019] 视觉预览门禁：产出零依赖 `design/p2-components-review.html`（Showroom 组件/区块选品页、分类筛选、实时换肤与代码复制抽屉预览），待人工确认后进入 Showroom 业务实现
+- [ ] [P2 / TASK-020] 实现 12 个经典核心组件（Button/Input/Select/Dialog/Command ⌘K/Tabs/DataTable/Toast/Badge/Tooltip/Accordion/Pagination），100% 语义 Token + A11y 键盘支持
+- [ ] [P2 / TASK-021] 实现 8 个热门动效组件（Bento/Spotlight ★/Shimmer CTA ★/Number Ticker/Marquee/Floating Dock/Animated Tabs/AI Thinking Skeleton）与 8 个高频页面区块（Hero/Feature Bento/Pricing/Auth/App Shell/Dashboard KPI/Empty-Error/AI Prompt Composer）
+- [ ] [P2 / TASK-022] 接入 Showroom Master-Detail 左栏「组件与区块」工作台、实时换肤预览、属性/代码 Inspector 与一键导出抽屉
+- [ ] [P2 / TASK-023] `review-gate` + Playwright 离线采证与「真对抗搞崩」终审验收
+
+## 后续延期项（M3+）
+- [ ] [M2+] 手机端盲选改为卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分）
+- [ ] [M2+] 导出抽屉增加“全部”打包下载（zip），以及 `1–4` 键聚焦对应旋钮
+- [ ] [M3+] 按合规边界批量收编 `awesome-design-md` / `ui-ux-pro-max-skill` / `tweakcn` 扩充预设池

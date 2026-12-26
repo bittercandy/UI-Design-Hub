@@ -1,21 +1,30 @@
-# HANDOFF.md — UI-Design-Hub 交接记录
+# HANDOFF.md — UI-Design-Hub 指挥官交接快照
 
-## 当前阶段（全库 133/133 测试全绿，可直接上线 Cloudflare Pages）
-- **M0（VERIFIED）**：四维 DTCG 2025.10 Token 源（10 色板 light/dark × 6 表面 × 3 密度 × 6 字体）、15 套基准预设、`scripts/hub.mjs` 与 `scripts/verify-invariants.mjs`（50/50 PASS）。
-- **M1（VERIFIED）**：`showroom/`（Vite 8 + React 19 + Tailwind v4）Style Showroom，含 15 套预设、794+ 四维实时搭配（6.5ms 换肤）、多视口 iframe、浅深分屏、2/4 宫格对比、15→8→4→3 盲选淘汰赛、一键导出抽屉（与 CLI 逐字节一致）与手机端适配。
-- **M2 Craft Lab（VERIFIED，`TASK-004`）**：
-  - 9 大类 **精确 100 个真实可交互 Vibe Coding 术语 Live Demo**（视觉风格 11 / 光影纹理 13 / 动画 13 / 鼠标交互 10 / 滚动 10 / 字体排印 10 / 布局 11 / UX 模式 14 / AI 原生 UX 8）。
-  - 配方拼装器（防光污染与冲突提醒、持久化 `localStorage`、一键生成精准中英 Vibe Prompt，并融合进 `ExportDrawer` 的 `DESIGN.md` §11）。
-  - 第 5 套标杆样板页 **`bento`（高级 Bento 展示台）** + 5 套 `@fontsource` 开源拉丁 Web 字体（Inter / IBM Plex Sans / Source Serif 4 / JetBrains Mono / Space Grotesk）。
-- **M2 沉浸式活体主页与防抖稳定化（VERIFIED，`TASK-005` + `TASK-006`）**：
-  - 默认打开 `/` 直接进入**活体展示台（Living Showcase）**：整页直接承载当前主题与叠加特效，15 套预设 + 四维旋钮 + 9 大类 100 术语交互墙全部平铺在首页。
-  - **零跳动交互护栏（`TASK-006`）**：6 项布局变动类特效改为「点击生效」，预设悬停仅预览不改高度的色板/表面/深浅色，点击锁定与预览采用 `offsetTop` 视口锚定，`variable-font`/`typewriter`/`scramble` 使用幽灵占位锁高，`hover-lift` 底部不缩热区，`neo-brutalism` 改用内描边不改盒高，`scroll-reveal` 仅对视口外区块生效。全库 **83/83 Vitest + 50/50 M0 = 133/133 PASS**。
+> 硬性约束：全篇严格 ≤ 50 行；过期信息随手清理；每次切换新 Task 对话前由旧指挥官更新。
 
-## Cloudflare Pages 部署参数
-- **Build command**：`npm run build:pages`
-- **Build output directory**：`showroom/dist`
-- **Environment variable**：`NODE_VERSION=24`（配合根目录 `.nvmrc` 双保险）
+## 1. 当前坐标
+- **当前里程碑**：`P2 - 热门与经典组件/区块选品库（Components & Blocks Registry）`
+- **建议对话标题**：`UI-Design-Hub · P2 组件与区块选品库规划与首轮派单`
+- **已完成基线**：`main @ d0b2a04`（上线域名 `ui.zzxgrid.com`）
+  - M0–M3 + 左栏常驻 Master-Detail 工作台（15 预设专属页 + 100 质感术语展厅，`TASK-001..014` VERIFIED）
+  - P0 自主审美闭环试点（`TASK-015..016` VERIFIED：`capture-ui.mjs` + 30 组带锁测试 + `GOV-01`/`CRE-09` R1 胜出）
+  - P1 跨框架交互原语（`TASK-017` VERIFIED：`primitives/craft/{press,active-switch}` + 4 路径锁名 + `W-SHOWPIECE`）
+- **下一批次目标**：`TASK-018`（组件/区块注册表契约 + `hub.mjs` CLI 导出）与 `TASK-019`（P2 Showroom 视觉预览门禁 `review.html`），详见 `docs/P2_COMPONENTS_PLAN.md`。
 
-## 下一步
-1. 推公开 GitHub 仓库并连 Cloudflare Pages 上线体验（绑定自定义子域名）。
-2. 后续按需推进 M3：Google Drive 冷层 `manifest.json` + `rclone` 同步、`agent-dev-kit/scripts/finish_batch.py` 门禁挂载、上游开源方案池收编。
+## 2. 环境与配置约定
+- **运行环境**：Node 24（`.nvmrc`）、Cloudflare Pages（`npm run build:pages` → `showroom/dist`，`NODE_VERSION=24`）
+- **核心验证命令**：
+  - 根仓逻辑与带锁回归：`npm test`（基线 103/103 PASS）
+  - Showroom 类型与单测：`npm --prefix showroom run typecheck && npm --prefix showroom test`（基线 298/298 PASS）
+  - 视觉防漂移校验：`node scripts/verify-invariants.mjs --target . --files <file1,file2>`
+- **目录与分工红线**：
+  - 所有组件与区块必须 **100% 使用语义 Token**（零硬编码裸色、`prefers-reduced-motion` 完整降级、单页 Showpiece `★` ≤ 2）。
+  - 并行 Worktree 统一使用 `scripts/wt.sh new <TASK-ID>`，分支固定为 `wt/<TASK-ID>`；严禁 `git push`。
+
+## 3. 已踩过的坑与临时豁免
+- Showroom 新增入口/改版须走 Preview-First 门禁（先出 `review.html` 经人类确认后再动 `showroom/src/` 业务代码）。
+- Codex 沙箱禁止 `git commit` 与绑定真实 TCP 端口；完成后状态置 `READY_TO_COMMIT`，由宿主机 `scripts/finish_batch.py` 统一验证入库。
+
+## 4. 当前额度策略
+- **记录时间**：`2026-12-26`
+- **默认策略**：未声明当日水位时按黄灯巡航（主力档位见根目录 `MODEL_MATRIX.md` v2.1：Codex `GPT-6.3 Astra @ Medium/High`、Claude `Opus 5.6 / Sonnet 5.6 @ Medium/High`、Antigravity `Direct: Carbon/Neon @ Medium/High`）。
