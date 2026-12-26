@@ -1,0 +1,27 @@
+{
+  "id": "EDU-19",
+  "name": "夜课书签",
+  "version": "1.0.0",
+  "status": "candidate",
+  "dims": {
+    "palette": "ink-night",
+    "surface": "inset",
+    "density": "spacious",
+    "typography": "humanist"
+  },
+  "defaultMode": "dark",
+  "scenes": [
+    "在线课程跟读",
+    "知识学院分章研习",
+    "沉浸式听课与笔记回放"
+  ],
+  "keywords": {
+    "positive": ["深墨讲台", "内嵌课纲", "宽行讲义"],
+    "negative": ["滚动弹幕", "悬浮打卡榜", "连播倒计时"]
+  },
+  "memoryPoint": "课纲嵌在左侧窄栏里，一枚短书签停在当前小节旁。右侧讲义每段留出一行空白，记笔记时，播放时刻就落在那一行的页边。",
+  "provenance": {
+    "source": "UI-Design-Hub",
+    "license": "original"
+  }
+}
