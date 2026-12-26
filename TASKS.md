@@ -254,3 +254,39 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-027@84893c0` 至 `main`，`Sidebar.tsx` 5→0 errors；`living.css` 特效层 104 项归入有界 `EFFECT_LAYERS` 豁免、精准保留 17 条非特效 chrome 真债；根仓 `npm test` 155/155 +44 项对抗测试全绿）
 - **Changed Files:** showroom/src/home/Sidebar.tsx, scripts/verify-invariants.mjs, tests/verify-invariants.test.mjs, showroom/tests/living.test.ts
+
+---
+
+## M3+ 零存量债收口与扩展地基（4 路零冲突并行批次）
+
+### [TASK-028] [IMPL/STD] 清零 `living.css` 剩余 17 条非特效 chrome 字号/阴影债
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `showroom-living-hygiene` | `showroom/src/styles/living.css`, `showroom/tests/living.test.ts`
+- **Interface & Stop Conditions:** 将 `living.css` 剩余 17 条非特效导航/侧栏字号（V02）与阴影（V03）字面量替换为 `var(--density-text-base)` 派生值与 `var(--surface-shadow-*)` 语义变量，保持视觉层次不跳变；严禁修改 `verify-invariants.mjs`；沙箱受限标 `BLOCKED_ENV`，连续 2 轮同错标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:** `node scripts/verify-invariants.mjs --target . --files showroom/src/styles/living.css` 输出 `0 errors`，`typecheck`、`showroom test`、`showroom build` 全绿。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-029] [IMPL/STD] 对比模式（`Compare.tsx`）增强：逐维差异徽标 + 一键随机/重置
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `showroom-compare-enhance` | `showroom/src/shell/Compare.tsx`, `showroom/tests/compare.test.ts`
+- **Interface & Stop Conditions:** 保持现有 2/4 宫格与 URL 状态兼容；各对比格头部展示相对第 1 格基准的差异维度徽标，顶部增加「全部随机」与「重置为基准」按钮；100% 语义 Token、0 硬编码裸色；沙箱受限标 `BLOCKED_ENV`，连续 2 轮同错标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:** `showroom/tests/compare.test.ts`、`typecheck`、`showroom test`、`showroom build`、`verify-invariants`（`Compare.tsx` 0 errors）全绿。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-030] [ARCH/HARD] `⌘K` 命令面板接入 28 项组件/区块直搜直跳 + `SelfCheck` 摘要复制与债清理
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `showroom-cmdk-selfcheck` | `showroom/src/home/Overlays.tsx`, `showroom/src/shell/SelfCheck.tsx`, `showroom/tests/overlays-selfcheck.test.ts`
+- **Interface & Stop Conditions:** `⌘K` 面板支持搜索全部 28 项 P2 组件/区块并一键跳转展开 Inspector；`SelfCheck.tsx` 清零 `text-[11px]` 违规并新增「复制自检摘要（Markdown）」；100% 语义 Token、0 硬编码裸色。
+- **Acceptance Criteria:** `showroom/tests/overlays-selfcheck.test.ts`、`typecheck`、`showroom test`、`showroom build`、`verify-invariants`（`Overlays.tsx` + `SelfCheck.tsx` 0 errors）全绿。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-031] [ARCH/HARD] M3+ 外部预设池扩编合规规范与候选预设准入校验器
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `hub-preset-expansion` | `docs/M3_PRESET_EXPANSION_PLAN.md`, `scripts/validate-preset-candidate.mjs`, `tests/validate-preset-candidate.test.mjs`
+- **Interface & Stop Conditions:** 不触碰冻结的既有 15 套预设；制定开源合规与区分度准入规范，实现零依赖 Node 24 候选预设准入校验 CLI（Schema / R1–R4 / WCAG 对比度 / 区分度距离 / 开源溯源），并通过正反对抗测试验证。
+- **Acceptance Criteria:** `npm test` 全部通过（含新增 `validate-preset-candidate.test.mjs`），CLI 退出码 0/1/2 契约清晰。
+- **Phase Clause (Optional):** `真对抗搞崩`
