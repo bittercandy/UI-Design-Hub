@@ -87,6 +87,30 @@ describe('URL 状态编解码', () => {
   })
 })
 
+describe('组件与区块路由', () => {
+  it.each(['all', 'classic-core', 'popular-motion', 'page-block'])('分类 %s 与自定义换肤往返', category => {
+    const state = decodeState('?view=components&category=' + category + '&mode=dark&density=compact&split=1')
+    expect(state).toMatchObject({ view: 'components', category, component: '', split: false, mode: 'dark' })
+    expect(state.look.dims.density).toBe('compact')
+    expect(decodeState(encodeState(state))).toEqual(state)
+  })
+  it('单项链接打开检查器，离开时不泄漏参数', () => {
+    const state = decodeState('?view=components&component=block-app-shell&category=page-block')
+    expect(state.component).toBe('block-app-shell')
+    expect(decodeState(encodeState(state))).toEqual(state)
+    expect(encodeState({ ...state, view: 'browse' })).not.toMatch(/component=|category=/)
+    expect(decodeState('?view=term&component=button-group&category=classic-core')).toMatchObject({ component: '', category: 'all' })
+  })
+  it('非法分类回退全部，未知或与分类冲突的 ID 关闭检查器', () => {
+    expect(decodeState('view=components&category=invalid&component=spotlight-card')).toMatchObject({ category: 'all', component: 'spotlight-card' })
+    for (const id of ['unknown', '__proto__', 'block-app-shell', 'button-group%26x']) {
+      const state = decodeState('view=components&category=classic-core&component=' + id)
+      expect(state.component).toBe('')
+      expect(encodeState(state)).not.toContain('component=')
+    }
+  })
+})
+
 describe('维度距离', () => {
   it('dimDiff 与最近预设', () => {
     const d = { ...preset('READ-04').dims, surface: 'soft' }

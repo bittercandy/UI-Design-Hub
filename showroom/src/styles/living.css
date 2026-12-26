@@ -655,3 +655,69 @@
   .lv-enter > *, .lv-title-line, .lv-drawer-side-in { animation: none !important; }
   .lv-reveal { opacity: 1 !important; translate: none !important; }
 }
+
+/* P2 工作台沿用 .lv 的主题作用域。画布独立滚动，预览区不裁掉下拉菜单。 */
+@layer components {
+  .gallery-workspace {
+    height: 100%; display: flex; flex-direction: column; min-width: 0;
+  }
+  .gallery-tools {
+    position: relative; z-index: 2; padding: calc(4 * var(--density-unit));
+    background: var(--background); border-bottom: 1px solid var(--border);
+    max-height: 52%; overflow: auto; flex: none;
+  }
+  .gallery-workspace :is(h1, h2) { font-family: var(--typo-heading); }
+  .gallery-control {
+    display: inline-flex; align-items: center; justify-content: center; gap: .375rem;
+    min-height: var(--density-control-md); max-width: 100%; padding: .375rem .625rem;
+    border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--card); color: var(--foreground); font-size: calc(var(--density-text-base) / var(--typo-scale-ratio));
+  }
+  .gallery-control:is(:hover, [aria-pressed="true"], [aria-expanded="true"], :has(:checked)) {
+    border-color: var(--primary); background: var(--accent); color: var(--accent-foreground);
+  }
+  .gallery-primary, .gallery-primary:hover {
+    background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+  }
+  .gallery-control:focus-within, .gallery-selection button:focus-visible {
+    outline: 2px solid var(--ring); outline-offset: 2px;
+  }
+  .gallery-knobs { padding: calc(4 * var(--density-unit)) 1rem 0; }
+  .gallery-stage {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start;
+    min-height: 0; flex: 1; gap: calc(4 * var(--density-unit)); padding: calc(4 * var(--density-unit));
+    overflow: auto; scroll-padding: calc(4 * var(--density-unit));
+  }
+  .gallery-grid {
+    display: grid; min-width: 0; align-items: stretch;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: calc(4 * var(--density-unit));
+  }
+  .gallery-card, .gallery-inspector {
+    min-width: 0; border-radius: var(--radius); border: var(--surface-border-width) solid var(--border);
+    background: var(--card); color: var(--card-foreground); box-shadow: var(--surface-shadow-sm);
+  }
+  .gallery-card { display: flex; flex-direction: column; }
+  .gallery-card[data-kind="block"] { grid-column: 1 / -1; }
+  .gallery-card[data-active] { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .gallery-card:focus-within { position: relative; z-index: 1; }
+  .gallery-preview {
+    display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); align-items: center;
+    min-height: 11rem; padding: calc(4 * var(--density-unit));
+  }
+  .gallery-preview > * { min-width: 0; }
+  .gallery-inspector { padding: calc(4 * var(--density-unit)); overflow-wrap: anywhere; }
+  .gallery-selection { flex: none; max-height: 24dvh; overflow: auto; }
+  @media (min-width: 960px) {
+    .gallery-stage:has(.gallery-inspector) { grid-template-columns: minmax(0, 1fr) min(32%, 25rem); }
+    .gallery-inspector {
+      position: sticky; top: 0; grid-column: 2; grid-row: 1;
+      max-height: 100%; overflow: auto; overscroll-behavior: contain;
+    }
+    .gallery-grid { grid-column: 1; grid-row: 1; }
+  }
+  @media (max-width: 767px) {
+    .gallery-control { min-height: var(--base-touch-min); }
+    .gallery-tools { max-height: 44%; }
+    .gallery-preview { padding: .625rem; }
+  }
+}

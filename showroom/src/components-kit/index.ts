@@ -1,0 +1,30 @@
+import registry from '../generated/components-catalog.json'
+import { classicBaseComponents } from './classic-base'
+import { classicComplexComponents } from './classic-complex'
+import { popularMotionComponents } from './popular'
+import { pageBlockComponents } from './blocks'
+import { CATEGORY_NAMES, type ComponentCategory } from '../lib/url'
+
+// 保留注册表顺序，对重复实现、缺项和孤立实现立即报错，避免 spread 覆盖同名项。
+const modules = [classicBaseComponents, classicComplexComponents, popularMotionComponents, pageBlockComponents]
+const entries = modules.flatMap(group => Object.entries(group))
+const demos = new Map(entries)
+if (demos.size !== entries.length || demos.size !== registry.items.length) throw new Error('组件实现与注册表数量不符')
+
+export const galleryItems = registry.items.map(item => {
+  const impl = demos.get(item.id)
+  if (!impl || impl.id !== item.id) throw new Error('组件映射缺失 ' + item.id)
+  demos.delete(item.id)
+  const category = item.category as Exclude<ComponentCategory, 'all'>
+  return { ...item, category, Demo: impl.Demo, codeSnippet: impl.codeSnippet }
+})
+export type GalleryItem = (typeof galleryItems)[number]
+
+export function filterGallery(category: ComponentCategory, query: string) {
+  const words = query.toLowerCase().trim().split(/\s+/)
+  return galleryItems.filter(item => {
+    if (category !== 'all' && item.category !== category) return false
+    const text = [item.name, item.id, CATEGORY_NAMES[item.category], ...item.tokensUsed].join(' ').toLowerCase()
+    return words.every(word => text.includes(word))
+  })
+}
