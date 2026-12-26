@@ -199,7 +199,10 @@
 
 ### [TASK-020A] [BATCH/BURN] P2 6 个基础表单/反馈经典组件实现与 A11y 单测
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
-- **Status:** TODO
+- **Status:** DONE
+- **Changed Files:** showroom/src/components-kit/classic-base/ButtonGroup.tsx, showroom/src/components-kit/classic-base/Feedback.tsx, showroom/src/components-kit/classic-base/Fields.tsx, showroom/src/components-kit/classic-base/classic-base.css, showroom/src/components-kit/classic-base/index.ts, showroom/tests/components-classic-base.test.ts
+- **Smoke Test Result:** typecheck exit 0，Vitest 327/327（新增 29/29），verify-invariants 入口及全部 5 个源文件均 0 errors / 0 warnings。
+- **Notes:** 6 个 classic-core ID 与片段对齐注册表。无锁文件，I1/V06、I7 未覆盖。浏览器环境受限，未实测焦点、窄屏和控制台。
 - **Package & Allowed Paths:** `showroom-components-classic-base` | `showroom/src/components-kit/classic-base/**`, `showroom/tests/components-classic-base.test.ts`
 - **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 6 个 `classic-core` ID（`button-group`, `input-field`, `select-combobox`, `toast-alert`, `badge-status`, `tooltip-popover`），导出统一的组件展示元数据与 React 组件映射表 `classicBaseComponents`（100% 语义 Token，零硬编码裸色，支持键盘与 `prefers-reduced-motion`）；沙箱受限标 `BLOCKED_ENV`，同逻辑报错 2 轮失败标 `BLOCKED_LOGIC`。
 - **Acceptance Criteria:**
