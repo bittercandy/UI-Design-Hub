@@ -209,7 +209,10 @@
 
 ### [TASK-020B] [BATCH/BURN] P2 6 个复杂容器/数据经典组件实现与 A11y 单测
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
-- **Status:** TODO
+- **Status:** DONE
+- **Changed Files:** showroom/src/components-kit/classic-complex/Controls.tsx, showroom/src/components-kit/classic-complex/DataTable.tsx, showroom/src/components-kit/classic-complex/Overlays.tsx, showroom/src/components-kit/classic-complex/classic-complex.css, showroom/src/components-kit/classic-complex/index.ts, showroom/tests/components-classic-complex.test.ts, TASKS.md
+- **Smoke Test Result:** typecheck exit 0，Vitest 14 文件 318/318（新增 20/20），verify-invariants 入口及全部 5 个源码文件 0 errors / 0 warnings，离线浏览器 23 项交互与布局检查通过，0 Console Error。
+- **Notes:** 6 个 classic-core ID 与片段复用注册表，390px 下 15 预设 × 深浅模式无页面横溢。缺设计锁与配套 tokens.css，I1/V06、I7 未覆盖。未接入展厅壳层，未提交。
 - **Package & Allowed Paths:** `showroom-components-classic-complex` | `showroom/src/components-kit/classic-complex/**`, `showroom/tests/components-classic-complex.test.ts`
 - **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 6 个 `classic-core` ID（`dialog-drawer`, `command-palette`, `tabs-segmented`, `data-table`, `accordion-collapsible`, `pagination-stepper`），导出统一映射表 `classicComplexComponents`（100% 语义 Token，零硬编码裸色，支持键盘与 `prefers-reduced-motion`）；沙箱受限标 `BLOCKED_ENV`，同逻辑报错 2 轮失败标 `BLOCKED_LOGIC`。
 - **Acceptance Criteria:**
