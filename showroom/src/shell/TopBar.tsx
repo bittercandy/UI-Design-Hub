@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Columns2, Dices, FileDown, FlaskConical, House, Monitor, Moon, PanelLeft, Shuffle, Sun, SquareSplitHorizontal } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Columns2, Dices, FileDown, FlaskConical, House, Monitor, Moon, PanelLeft, ScanSearch, Shuffle, Sun, SquareSplitHorizontal } from 'lucide-react'
 import { catalog, isCustom, lookTitle, SCENE_GROUPS, sceneOf } from '../lib/catalog'
-import { kit } from '../lib/exporters'
 import { PAGE_LABEL, PAGES, VIEWPORTS, type AppState } from '../lib/url'
 import { cn } from '../lib/cn'
 import { Triad } from './Knobs'
+import { TokenInspectorModal } from './TokenInspectorModal'
 import { IconBtn, Kbd, ModeBtn, Segmented } from './controls'
 import type { Actions } from './state'
 
 export function TopBar({ state, actions, panelOpen, onTogglePanel }: {
   state: AppState; actions: Actions; panelOpen: boolean; onTogglePanel: () => void
 }) {
+  const [inspectorOpen, setInspectorOpen] = useState(false)
   const custom = isCustom(state.look)
   const themeValue = state.split ? 'split' : state.mode
   return (
@@ -50,14 +51,21 @@ export function TopBar({ state, actions, panelOpen, onTogglePanel }: {
           <ModeBtn active={state.view === 'compare'} onClick={() => state.view !== 'compare' && actions.toggleView('compare')} title="对比 C"><Columns2 className="size-4" /><span className="max-xl:sr-only">对比</span></ModeBtn>
           <ModeBtn active={state.view === 'blind'} onClick={() => state.view !== 'blind' && actions.toggleView('blind')} title="盲选 B"><Shuffle className="size-4" /><span className="max-xl:sr-only">盲选</span></ModeBtn>
           <ModeBtn active={state.view === 'craft'} onClick={() => state.view !== 'craft' && actions.toggleView('craft')} title="实验室 L · 100 术语交互"><FlaskConical className="size-4" /><span className="max-xl:sr-only">实验室</span></ModeBtn>
+          <ModeBtn active={inspectorOpen} aria-haspopup="dialog" aria-expanded={inspectorOpen} onClick={() => setInspectorOpen(true)} title="实时令牌分析"><ScanSearch className="size-4" /><span className="max-xl:sr-only">令牌分析</span></ModeBtn>
           <ModeBtn active={state.view === 'export'} onClick={() => state.view !== 'export' && actions.toggleView('export')} title="导出 E"><FileDown className="size-4" /><span className="max-xl:sr-only">导出</span></ModeBtn>
         </nav>
       </div>
+      {inspectorOpen ? (
+        <TokenInspectorModal
+          look={state.look}
+          mode={state.mode}
+          onClose={() => setInspectorOpen(false)}
+          onSelectPreset={id => actions.selectPreset(id)}
+        />
+      ) : null}
     </header>
   )
 }
-
-const radiusOf = (surface: string) => kit.sets.surface[surface]?.vars['--radius'] ?? '4px'
 
 export function PresetStrip({ state, actions }: { state: AppState; actions: Actions }) {
   const [scene, setScene] = useState<string>('all')
@@ -79,7 +87,7 @@ export function PresetStrip({ state, actions }: { state: AppState; actions: Acti
               title={`${p.id} ${p.name} · ${p.memoryPoint}`}
               className={cn('flex h-8 shrink-0 items-center gap-2 rounded-full border pr-3 pl-1.5 text-sm transition-colors',
                 exact ? 'border-primary bg-primary text-primary-foreground' : active ? 'border-primary text-foreground' : 'border-border hover:bg-accent')}>
-              <span className="flex h-5 w-8 overflow-hidden ring-1 ring-foreground/15" style={{ borderRadius: `min(${radiusOf(p.dims.surface)}, 6px)` }}>
+              <span data-surface={p.dims.surface} className="flex h-5 w-8 overflow-hidden rounded-sm ring-1 ring-foreground/15">
                 <Triad palette={p.dims.palette} mode={p.defaultMode} className="h-full w-full rounded-none! ring-0!" />
               </span>
               <span className="font-strong">{p.id}</span>
