@@ -126,4 +126,10 @@ describe('工作台 SSR 与语义 Token', () => {
       expect(section, path).not.toMatch(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(|:\s*(?:white|black|red|blue|green)\b/i)
     }
   })
+  it('.gallery-stage 建立定位上下文，防止区块内 .sr-only 逃逸撑高外层 .lv 导致窄屏工具栏滚出视口', () => {
+    const css = readFileSync(join(root, 'showroom/src/styles/living.css'), 'utf8')
+    const match = css.match(/\.gallery-stage\s*\{([^}]*)\}/)
+    expect(match).not.toBeNull()
+    expect(match![1]).toMatch(/position\s*:\s*relative\b/)
+  })
 })

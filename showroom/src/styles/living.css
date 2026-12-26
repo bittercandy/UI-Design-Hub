@@ -684,6 +684,7 @@
   }
   .gallery-knobs { padding: calc(4 * var(--density-unit)) 1rem 0; }
   .gallery-stage {
+    position: relative;
     display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start;
     min-height: 0; flex: 1; gap: calc(4 * var(--density-unit)); padding: calc(4 * var(--density-unit));
     overflow: auto; scroll-padding: calc(4 * var(--density-unit));
