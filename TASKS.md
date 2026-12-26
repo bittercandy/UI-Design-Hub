@@ -278,3 +278,39 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-031@7b04d6e` 至 `main`，根仓 `npm test` 175/175 +20 项准入与对抗校验测试全绿）
 - **Changed Files:** docs/M3_PRESET_EXPANSION_PLAN.md, scripts/validate-preset-candidate.mjs, tests/validate-preset-candidate.test.mjs
+
+---
+
+## M3+ 首批 3 套新预设提案、预览门禁与原语/模板扩展（4 路零冲突并行批次）
+
+### [TASK-032] [IMPL/STD] M3+ 首批 3 套合规候选预设（`EDIT-16` / `FIN-17` / `SHOP-18`）与批量准入回归测试
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `hub-m3-candidates` | `candidates/EDIT-16.preset.json`, `candidates/FIN-17.preset.json`, `candidates/SHOP-18.preset.json`, `tests/m3-candidates.test.mjs`
+- **Interface & Stop Conditions:** 严格遵循 `docs/M3_PRESET_EXPANSION_PLAN.md`，不触碰 `presets/` 下冻结的 15 套预设；3 套候选均为原创中文定位（`provenance.license: "original"`），双模式 R1–R4 与 WCAG 对比度全通过，与既有 15 套及彼此之间均 ≥ 2 维区分度；沙箱受限标 `BLOCKED_ENV`，连续 2 轮同错标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:** 3 套候选全部通过 `node scripts/validate-preset-candidate.mjs <file> --json`（exit 0，0 violations，0 warnings），`npm test` 全绿。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-033] [IMPL/STD] 零依赖单页 `Starter HTML` 模板生成器（`showroom/src/lib/starter.ts`）与单测
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `showroom-starter-html` | `showroom/src/lib/starter.ts`, `showroom/tests/starter.test.ts`
+- **Interface & Stop Conditions:** 纯函数 `generateStarterHtml(look, mode, selectedIds)` 产出零外部依赖、单文件可打开的 HTML5 主题样张骨架（含语义 Token 作用域、色板、字阶、交互示例与已选组件清单摘要，严格 HTML 转义防 XSS，0 硬编码裸色）；沙箱受限标 `BLOCKED_ENV`，连续 2 轮同错标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:** `showroom/tests/starter.test.ts`、`typecheck`、`showroom test`、`showroom build`、`verify-invariants`（`starter.ts` 0 errors）全绿。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-034] [ARCH/HARD] M3+ 首批 3 套新预设 Preview-First 视觉门禁页（`design/m3-presets-review.html`）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `hub-m3-preview` | `design/m3-presets-review.html`
+- **Interface & Stop Conditions:** 严格遵循 `docs/M3_PRESET_EXPANSION_PLAN.md` 第 3 步，产出零外部依赖单文件视觉审查页：展示 `EDIT-16`（编辑出版）、`FIN-17`（金融账务）、`SHOP-18`（精品零售）浅/深双模式样张与最近既有预设并排对比、Anti-slop 人工核对清单，100% 语义 Token 作用域、0 硬编码裸色、`prefers-reduced-motion` 降级与 390px 零溢出。
+- **Acceptance Criteria:** `node scripts/verify-invariants.mjs --target . --files design/m3-presets-review.html` 0 errors，零外部 CDN 依赖。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-035] [ARCH/HARD] P1 跨框架第 3 个高频原语：焦点捕获与还焦（`primitives/craft/focus-trap`）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `hub-primitives-focus` | `primitives/craft/focus-trap.mjs`, `primitives/craft/focus-trap.css`, `primitives/craft/index.mjs`, `tests/craft-primitives.test.mjs`
+- **Interface & Stop Conditions:** 零外部依赖跨框架原语 `attachFocusTrap(container, options)`（初始聚焦、Tab/Shift+Tab 闭环、Escape 回调、销毁安全还焦与 disabled/hidden 过滤），`focus-trap.css` 100% 语义 Token、0 硬编码裸色。
+- **Acceptance Criteria:** `npm test` 全部通过（含新增焦点原语边界单测），`node scripts/verify-invariants.mjs --target . --files primitives/craft/focus-trap.mjs,primitives/craft/focus-trap.css,primitives/craft/index.mjs` 0 errors。
+- **Phase Clause (Optional):** `真对抗搞崩`
