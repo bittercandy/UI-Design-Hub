@@ -1,0 +1,17 @@
+/* 仅在容器兜底聚焦时出现。内部控件的焦点样式由宿主决定。 */
+[data-craft-focus-trap]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / -2);
+}
+
+/* 零优先级，不覆盖宿主自己的圆角与开合过渡。 */
+:where([data-craft-focus-trap]:focus-visible) {
+  border-radius: var(--radius);
+  transition: outline-offset var(--base-duration-hover) var(--base-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where([data-craft-focus-trap]:focus-visible) {
+    transition: none;
+  }
+}
