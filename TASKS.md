@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 五批 23 任务（`TASK-001` ~ `TASK-046`）已全部 VERIFIED（255 Node + 745 Vitest = 1,000/1,000 全绿，18 套正式预设）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 六批 29 任务（`TASK-001` ~ `TASK-052`）已全部 VERIFIED（319 Node + 790 Vitest = 1,109/1,109 全绿，18 套正式预设 + 2 套二批候选 + 5 原语）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -365,3 +365,37 @@
 - **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-046@00b216e` 至 `main` 并刷新 18 套预设内嵌快照，`export-audit-data.test.mjs` 20/20 PASS，`--check` exit 0，`verify-invariants` 0 errors）
 - **Changed Files:** scripts/export-audit-data.mjs, design/token-audit-studio.html, tests/export-audit-data.test.mjs
+
+---
+
+## M3+ 存量不变量清零、二批候选预设、第五原语与实时令牌分析器（三 Agent · 6 路零冲突并行批次）
+
+### [TASK-047] [IMPL/STD] 清零 `Hero.tsx` 与 `Bento.tsx` 存量 M2 `verify-invariants` 违规项
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-047@e64e39b` 至 `main`，`Hero.tsx` + `Bento.tsx` 均达成 0 errors / 0 warnings，新增 `hero-bento-invariants.test.ts`）
+- **Changed Files:** showroom/src/home/Hero.tsx, showroom/src/samples/Bento.tsx, showroom/tests/hero-bento-invariants.test.ts
+
+### [TASK-048] [IMPL/STD] 清零 `Home.tsx` 存量 M2 `verify-invariants` 违规项与 Emoji 警告
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-048@dc2172a` 至 `main`，`Home.tsx` 11 errors + 1 warning → 0/0，新增 `home-invariants.test.ts`）
+- **Changed Files:** showroom/src/home/Home.tsx, showroom/tests/home-invariants.test.ts
+
+### [TASK-049] [IMPL/STD] M3+ 第二批 2 套原创合规候选预设（`EDU-19` 在线课程 + `MED-20` 医疗健康）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-049@2ce5296` 至 `main`，两套候选对 18 套正式预设与彼此均距离 ≥ 2 且五关全 pass，14/14 PASS）
+- **Changed Files:** candidates/EDU-19.preset.json, candidates/MED-20.preset.json, tests/m3-batch2-candidates.test.mjs
+
+### [TASK-050] [ARCH/HARD] 新增第 5 个跨框架交互原语 `primitives/craft/disclosure`（折叠/手风琴/披露）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-050@0a44c4a` 至 `main`，`disclosure.test.mjs` 对抗单测全绿，`verify-invariants` 0 errors / 0 warnings）
+- **Changed Files:** primitives/craft/disclosure.{mjs,css}, primitives/craft/index.mjs, tests/craft-primitives.test.mjs, tests/disclosure.test.mjs
+
+### [TASK-051] [ARCH/HARD] 升级 `design/primitives-playground.html` 为四大原语交互实验室（含 `roving-tabindex`）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-051@80159b4` 至 `main`，+1,520 行，含水平/垂直/3×4 网格实操区与实时焦点键盘追踪条，`primitives-playground.test.mjs` 全绿，`verify-invariants` 0 errors）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
+
+### [TASK-052] [ARCH/HARD] Showroom 实时主题分析弹窗 `TokenInspectorModal` + 纯逻辑引擎 `token-analytics.ts` + `TopBar` 接线
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-052@1b63b48` 至 `main`，+1,343 行，含 18 套预设 4D 距离排行与 CSS/Tailwind/JSON 片段导出，`token-analytics.test.ts` 全绿，`verify-invariants` 0 errors）
+- **Changed Files:** showroom/src/lib/token-analytics.ts, showroom/src/shell/TokenInspectorModal.tsx, showroom/src/shell/TopBar.tsx, showroom/tests/token-analytics.test.ts

@@ -44,5 +44,10 @@
 - [x] [M3+ / TASK-044] `ComponentsGalleryView` 升级（当前预设推荐筛选 + CLI 一键复制 + `/` / `Esc` 快捷键与 76 项回归单测）
 - [x] [M3+ / TASK-045] Craft Lab 配方工作台深度升级（健康分仪表 + 5 套精选配方模板 + 分享码/JSON 导入导出 + 32 项单测）
 - [x] [M3+ / TASK-046] 全库 Token 对比度/4D 距离 CLI 导出器（`scripts/export-audit-data.mjs`）+ 零依赖交互式审计台（`design/token-audit-studio.html`）+ 20 项单测
-- [ ] [M3+] 清理 `Hero.tsx` / `Home.tsx` / `Bento.tsx` 存量 M2 `verify-invariants` 违规项（实现全仓零存量债）
-- [ ] [M3+] 扩编第二批合规预设（如 `EDU-19` 在线课程、`MED-20` 医疗健康）或补齐 `primitives-playground.html` 第 4 原语演示
+- [x] [M3+ / TASK-047 & TASK-048] 清零 `Hero.tsx` / `Home.tsx` / `Bento.tsx` 存量 M2 `verify-invariants` 违规项（0 errors / 0 warnings + 回归锁测）
+- [x] [M3+ / TASK-049] 新增第二批 2 套原创合规候选预设（`candidates/{EDU-19,MED-20}.preset.json`）+ 14 项批量准入单测
+- [x] [P1+ / TASK-050] 新增第 5 个跨框架交互原语 `primitives/craft/disclosure.{mjs,css}`（折叠/手风琴/弹出披露）+ 完整对抗 DOM 单测
+- [x] [P1+ / TASK-051] 升级 `design/primitives-playground.html` 为四大原语交互实验室（深度接入 `roving-tabindex` 与实时焦点键盘追踪条）+ 结构单测
+- [x] [M3+ / TASK-052] 新增 Showroom 实时主题分析弹窗 `TokenInspectorModal` + 纯逻辑分析引擎 `token-analytics.ts` + 接入 `TopBar`
+- [ ] [M3+] 为 `EDU-19` / `MED-20` 制作 Preview-First 对比审查页 + 2 套预演签名页，准备 18→20 预设原子转正
+- [ ] [P1+] 将第 5 原语 `disclosure`（折叠/手风琴）接入 `design/primitives-playground.html`

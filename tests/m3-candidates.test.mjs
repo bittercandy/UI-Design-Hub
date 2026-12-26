@@ -28,7 +28,7 @@ for (const id of batch) {
 }
 
 test('首批三套均为本仓原创且已转正，彼此至少相差两维', () => {
-  assert.equal(existsSync(join(root, 'candidates')), false)
+  for (const id of batch) assert.equal(existsSync(join(root, 'candidates', id + '.preset.json')), false)
   const presets = batch.map(id => {
     const preset = JSON.parse(read(id))
     assert.equal(preset.id, id)
