@@ -1,0 +1,16 @@
+/* 来源卡叠在固定槽位里淡入淡出，正文与下方对比块都不会移动 */
+.pcd-cite { position: relative; }
+.pcd-cite::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--density-unit) * -1.5) calc(var(--density-unit) * -1);
+}
+.pcd-source { transition: opacity var(--base-duration-hover) var(--base-ease-out); }
+.pcd-char { transition: opacity var(--base-duration-enter) var(--base-ease-out); }
+.pcd-char[data-written="false"] { opacity: 0; }
+
+/* 静止终态：脚本直接给出完整改写，不逐字显示 */
+@media (prefers-reduced-motion: reduce) {
+  .pcd-source,
+  .pcd-char { transition: none; }
+}

@@ -1,0 +1,15 @@
+/* 关键帧只写起点，动画关闭时文字直接停在完整可读的终态 */
+.pwr-char {
+  display: inline-block;
+  animation: pwr-reveal 420ms var(--base-ease-out) backwards;
+}
+
+@keyframes pwr-reveal {
+  from { opacity: 0; translate: 0 40%; }
+}
+
+/* 静止终态：脚本不再自动轮播，播放按钮失去意义故隐藏，仍可手动切换 */
+@media (prefers-reduced-motion: reduce) {
+  .pwr-char { animation: none; }
+  .pwr-toggle { display: none; }
+}

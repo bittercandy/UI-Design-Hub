@@ -1,0 +1,17 @@
+/* 透视由外层提供，卡片只旋转，图层只沿 Z 轴抬起；裁切会压平 3D，因此卡片不设 overflow */
+.ptc-stage { perspective: calc(var(--density-unit) * 200); }
+.ptc-card {
+  transform-style: preserve-3d;
+  transition: transform var(--base-duration-enter) var(--base-ease-out);
+}
+/* 静止时图层贴合卡面，文字保持清晰；悬停才抬起 */
+.ptc-near,
+.ptc-mid { transition: transform var(--base-duration-enter) var(--base-ease-out); }
+.ptc-stage:hover .ptc-near { transform: translateZ(calc(var(--density-unit) * 10)); }
+.ptc-stage:hover .ptc-mid { transform: translateZ(calc(var(--density-unit) * 5)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ptc-card { transition: none; transform: none !important; }
+  .ptc-near,
+  .ptc-mid { transition: none; transform: none !important; }
+}

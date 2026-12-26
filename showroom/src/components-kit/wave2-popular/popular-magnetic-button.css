@@ -1,0 +1,9 @@
+/* 按钮与文字跟随幅度不同，形成轻微层次；位移由脚本写入行内 translate */
+.pmb-button,
+.pmb-label { transition: translate var(--base-duration-enter) var(--base-ease-out); }
+.pmb-label { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pmb-button,
+  .pmb-label { transition: none; translate: none !important; }
+}

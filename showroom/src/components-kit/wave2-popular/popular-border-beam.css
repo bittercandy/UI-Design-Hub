@@ -1,0 +1,58 @@
+/* 光臂绕卡片中心旋转，内层卡面盖住中间，只在边框缝隙露出流光。
+   仅扫描期间播放固定圈数，结束后整圈边框点亮 */
+.pbb-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: max(var(--surface-border-width), calc(var(--density-unit) / 2));
+  background-color: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--surface-shadow-sm);
+}
+.pbb-face {
+  position: relative;
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border-radius: calc(var(--radius) - max(var(--surface-border-width), calc(var(--density-unit) / 2)));
+}
+.pbb-edge {
+  position: absolute;
+  inset: 0;
+  background-color: var(--primary);
+  opacity: 0;
+  transition: opacity var(--base-duration-enter) var(--base-ease-out);
+}
+.pbb-card[data-phase="done"] > .pbb-edge { opacity: 1; }
+.pbb-orbit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.pbb-card[data-phase="scanning"] > .pbb-orbit {
+  opacity: 1;
+  animation: pbb-orbit 2000ms linear 3;
+}
+.pbb-arm {
+  position: absolute;
+  top: calc(50% - var(--density-unit) * 8);
+  left: 50%;
+  width: 100%;
+  height: calc(var(--density-unit) * 16);
+  background-color: var(--primary);
+  filter: blur(calc(var(--density-unit) * 2));
+  transform-origin: 0 50%;
+}
+.pbb-arm:nth-child(2) { opacity: 0.5; rotate: -14deg; }
+.pbb-arm:nth-child(3) { opacity: 0.2; rotate: -28deg; }
+
+@keyframes pbb-orbit {
+  to { rotate: 360deg; }
+}
+
+/* 静止终态：扫描期间直接显示点亮的整圈边框 */
+@media (prefers-reduced-motion: reduce) {
+  .pbb-orbit { display: none; animation: none; }
+  .pbb-edge { transition: none; }
+  .pbb-card[data-phase="scanning"] > .pbb-edge { opacity: 1; }
+}
