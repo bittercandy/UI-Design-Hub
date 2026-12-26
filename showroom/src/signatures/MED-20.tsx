@@ -1,9 +1,9 @@
 import { useId, useReducer, useRef, type Dispatch, type KeyboardEvent } from 'react'
 import { ArrowDown, ArrowUp, Check, ChevronRight, FileCheck2, Lock, ShieldAlert, ShieldCheck, Undo2 } from 'lucide-react'
-import { Badge, type Tone } from '../../components/ui/badge'
-import { Button } from '../../components/ui/button'
-import { Select } from '../../components/ui/form'
-import { cn } from '../../lib/cn'
+import { Badge, type Tone } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
+import { Select } from '../components/ui/form'
+import { cn } from '../lib/cn'
 
 // 人物、病历与检查结果全部虚构，仅用于界面演示。
 

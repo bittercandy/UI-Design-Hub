@@ -2,7 +2,7 @@
   "id": "EDU-19",
   "name": "夜课书签",
   "version": "1.0.0",
-  "status": "candidate",
+  "status": "approved",
   "dims": {
     "palette": "ink-night",
     "surface": "inset",

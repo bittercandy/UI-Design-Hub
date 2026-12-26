@@ -1,15 +1,15 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Med20, {
   assess, blockersOf, chartOf, DAYS, initialState, PATIENTS, reducer, slotTaken, TIMES, visibleOf, Workbench, type Action, type State
-} from '../src/signatures/staged/MED-20'
+} from '../src/signatures/MED-20'
 
 const root = resolve(import.meta.dirname, '..', '..')
-const file = 'showroom/src/signatures/staged/MED-20.tsx'
+const file = 'showroom/src/signatures/MED-20.tsx'
 const source = readFileSync(resolve(root, file), 'utf8')
 
 const run = (actions: Action[], from: State = initialState) => actions.reduce(reducer, from)
@@ -31,9 +31,11 @@ const ready = (s: State, slot = 'd3 09:30') => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('MED-20 签名页 · 契约与 SSR', () => {
-  it('默认导出零参函数组件', () => {
+  it('默认导出零参函数组件，且已转正、暂存目录不再保留 MED-20', () => {
     expect(Med20).toBeTypeOf('function')
     expect(Med20.length).toBe(0)
+    expect(existsSync(resolve(root, file))).toBe(true)
+    expect(existsSync(resolve(root, 'showroom/src/signatures/staged/MED-20.tsx'))).toBe(false)
   })
 
   it('SSR 零异常、零 React 告警，最外层是契约容器', () => {

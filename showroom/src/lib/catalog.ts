@@ -61,7 +61,9 @@ export const SCENE_GROUPS: { id: string; label: string }[] = [
   { id: 'MOB', label: '移动端' },
   { id: 'EDIT', label: '编辑出版' },
   { id: 'FIN', label: '金融账务' },
-  { id: 'SHOP', label: '精品零售' }
+  { id: 'SHOP', label: '精品零售' },
+  { id: 'EDU', label: '在线课程' },
+  { id: 'MED', label: '医疗问诊' }
 ]
 export const sceneOf = (preset: Preset) => preset.id.split('-')[0]
 

@@ -4,10 +4,10 @@ import { resolve } from 'node:path'
 import { Children, createElement, isValidElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import Edu19, { CourseView, initialStudy, progress, studyReducer } from '../src/signatures/staged/EDU-19'
+import Edu19, { CourseView, initialStudy, progress, studyReducer } from '../src/signatures/EDU-19'
 
 const root = resolve(import.meta.dirname, '../..')
-const file = 'showroom/src/signatures/staged/EDU-19.tsx'
+const file = 'showroom/src/signatures/EDU-19.tsx'
 const html = renderToStaticMarkup(createElement(Edu19))
 const source = readFileSync(resolve(root, file), 'utf8')
 
@@ -57,11 +57,12 @@ function session() {
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('EDU-19 · 预演契约与 SSR', () => {
-  it('默认导出零参函数，尚未注册到正式签名目录', () => {
+describe('EDU-19 · 签名页契约与 SSR', () => {
+  it('默认导出零参函数，且已转正、暂存目录不再保留 EDU-19', () => {
     expect(Edu19).toBeTypeOf('function')
     expect(Edu19).toHaveLength(0)
-    expect(existsSync(resolve(root, 'showroom/src/signatures/EDU-19.tsx'))).toBe(false)
+    expect(existsSync(resolve(root, file))).toBe(true)
+    expect(existsSync(resolve(root, 'showroom/src/signatures/staged/EDU-19.tsx'))).toBe(false)
   })
 
   it('首屏有唯一的课程标题、书签、讲义与寻星图', () => {
@@ -217,8 +218,9 @@ describe('EDU-19 · 测验与学习笔记', () => {
 })
 
 describe('EDU-19 · 视觉约束', () => {
-  it('无裸色、内联视觉样式和 Tailwind 任意值，动效可降级', () => {
-    expect(source).not.toMatch(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(|style=|[\w-]+-\[[^\]]+\]/i)
+  it('无裸色和内联视觉样式，任意值仅限契约容器宽度，动效可降级', () => {
+    expect(source).not.toMatch(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(|style=/i)
+    expect(source.match(/[\w-]+-\[[^\]\s]+\]/g)).toEqual(['max-w-[1680px]'])
     expect(source).toContain('motion-safe:transition-colors')
     expect(source).toContain('motion-reduce:transition-none')
   })

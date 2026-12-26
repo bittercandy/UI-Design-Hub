@@ -21,8 +21,8 @@ function extractBlocks(source, tag) {
 
 const styles = extractBlocks(html, 'style').join('\n')
 const scripts = extractBlocks(html, 'script').join('\n')
-const eduPreset = JSON.parse(readFileSync(join(ROOT, 'candidates/EDU-19.preset.json'), 'utf8'))
-const medPreset = JSON.parse(readFileSync(join(ROOT, 'candidates/MED-20.preset.json'), 'utf8'))
+const eduPreset = JSON.parse(readFileSync(join(ROOT, 'presets/EDU-19.preset.json'), 'utf8'))
+const medPreset = JSON.parse(readFileSync(join(ROOT, 'presets/MED-20.preset.json'), 'utf8'))
 const { catalog, contrasts } = loadHub()
 
 test('1. 审查页单文件存在且为合法 HTML5 中文文档', () => {
@@ -74,9 +74,11 @@ test('5. 完整覆盖 MED-20 标识、中文名与四维信息（与候选 JSON 
 })
 
 test('6. 与 18 套正式预设中距离最近预设并排对比（EDU-19→DESK-08/DATA-12，MED-20→GOV-01/PRO-02）', () => {
-  assert.equal(catalog.presets.length, 18)
+  // 审查页制作时的正式库为 18 套；两套候选转正后，对照基线仍固定为这 18 套。
+  const frozen = catalog.presets.filter((p) => Number(p.id.split('-')[1]) <= 18)
+  assert.equal(frozen.length, 18)
   for (const neighbor of ['DESK-08', 'DATA-12', 'MOB-14', 'GOV-01', 'PRO-02', 'PRO-15', 'A11Y-13', 'DESK-07', 'READ-05']) {
-    const formal = catalog.presets.find((p) => p.id === neighbor)
+    const formal = frozen.find((p) => p.id === neighbor)
     assert.ok(formal, `正式库应存在 ${neighbor}`)
     assert.ok(scripts.includes(`'${neighbor}'`), `对照数据应覆盖正式近邻 ${neighbor}`)
   }

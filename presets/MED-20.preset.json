@@ -2,7 +2,7 @@
   "id": "MED-20",
   "name": "石墨诊次笺",
   "version": "1.0.0",
-  "status": "candidate",
+  "status": "approved",
   "dims": {
     "palette": "graphite",
     "surface": "flat",
