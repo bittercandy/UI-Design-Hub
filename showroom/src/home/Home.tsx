@@ -515,9 +515,11 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
       {!embedded && <button type="button" onClick={() => setCmdOpen(true)} aria-label="打开命令面板"
         className="lv-fab lv-btn lv-btn-solid fixed right-5 bottom-24 z-[64] size-14! rounded-full! p-0! shadow-lg"><Command className="size-5" /></button>}
 
-      {showDock && !exportOpen && !embedded && (
-        <RecipeDock look={state.look} mode={state.mode} recipe={recipe} active={locked.active} shadowed={shadowedMap} previewing={previewing}
-          onRemove={id => setRecipe(r => r.filter(x => x !== id))} onReset={resetAll} onExport={openExport} mobile={mobile} />
+      {showDock && !embedded && (
+        <div hidden={exportOpen}>
+          <RecipeDock look={state.look} mode={state.mode} recipe={recipe} active={locked.active} shadowed={shadowedMap} previewing={previewing}
+            onRemove={id => setRecipe(r => r.filter(x => x !== id))} onReset={resetAll} onExport={openExport} mobile={mobile} />
+        </div>
       )}
 
       <Layer>

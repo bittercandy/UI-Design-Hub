@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Copy, Download, FlaskConical, Link2, TriangleAlert, X } from 'lucide-react'
 import { lookTitle, type Look, type Mode } from '../lib/catalog'
-import { shareQuery, type ExportFiles } from '../lib/exporters'
+import { EXPORT_FILES, shareQuery, type ExportFiles } from '../lib/exporters'
+import { storeZip } from '../lib/zip'
 import { ExportSelection, selectionCommand, selectionFiles, useSelection } from '../components/ExportDrawer'
 import { cn } from '../lib/cn'
 import { buildRecipePrompt } from '../craft/recipe'
@@ -13,6 +14,60 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'tokens.json', label: 'tokens.json' }, { id: 'cli', label: 'CLI & 锁定信息' }
 ]
 const MIME: Record<string, string> = { md: 'text/markdown', css: 'text/css', json: 'application/json', txt: 'text/plain' }
+const EMPTY_RECIPE: readonly string[] = []
+
+export function exportArchive(files: ExportFiles, look: Look, mode: Mode, recipe: readonly string[]) {
+  const contents = Object.fromEntries(EXPORT_FILES.map(name => [name, files[name]]))
+  if (recipe.length) contents['vibe-prompt.md'] = buildRecipePrompt(recipe, look, mode)
+  return {
+    name: `ui-design-hub-${look.base}-${mode}.zip`,
+    blob: new Blob([storeZip(contents)], { type: 'application/zip' })
+  }
+}
+
+function downloadArchive({ name, blob }: ReturnType<typeof exportArchive>) {
+  const href = URL.createObjectURL(blob)
+  const link = Object.assign(document.createElement('a'), { href, download: name })
+  document.body.append(link)
+  try {
+    link.click()
+  } finally {
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
+}
+
+export function trapDrawerFocus(drawer: HTMLElement, close: () => void) {
+  const doc = drawer.ownerDocument
+  const trigger = doc.activeElement
+  // 清单、页签和异步生成状态都会改变可用控件，按键时重新取序。
+  const controls = () => Array.from(drawer.querySelectorAll<HTMLElement>(
+    'button, input, select, textarea, a[href], [tabindex]'
+  )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[hidden], [inert]') && el.getClientRects().length)
+  const focusFirst = () => (controls()[0] ?? drawer).focus()
+  const onFocus = () => {
+    if (!drawer.contains(doc.activeElement)) focusFirst()
+  }
+  const onKey = (event: KeyboardEvent) => {
+    if (event.isComposing || (event.key !== 'Escape' && event.key !== 'Tab')) return
+    event.preventDefault()
+    event.stopPropagation()
+    if (event.key === 'Escape') return close()
+    const items = controls()
+    if (!items.length) return drawer.focus()
+    const index = items.findIndex(item => item === doc.activeElement)
+    const next = event.shiftKey ? (index <= 0 ? items.length - 1 : index - 1) : (index + 1) % items.length
+    items[next].focus()
+  }
+  doc.addEventListener('keydown', onKey, { capture: true })
+  doc.addEventListener('focusin', onFocus)
+  focusFirst()
+  return () => {
+    doc.removeEventListener('keydown', onKey, { capture: true })
+    doc.removeEventListener('focusin', onFocus)
+    if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+  }
+}
 
 function CopyBtn({ text, label = '复制' }: { text: string; label?: string }) {
   const [done, setDone] = useState(false)
@@ -33,10 +88,10 @@ function DownloadBtn({ name, text }: { name: string; text: string }) {
 }
 
 function Code({ text }: { text: string }) {
-  return <pre className="min-h-0 flex-1 overflow-auto rounded-md bg-muted px-4 py-3 font-mono text-xs leading-5 whitespace-pre text-foreground">{text}</pre>
+  return <pre tabIndex={0} className="min-h-0 flex-1 overflow-auto rounded-md bg-muted px-4 py-3 font-mono text-xs leading-5 whitespace-pre text-foreground">{text}</pre>
 }
 
-export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
+export function ExportDrawer({ look, mode, invalid, onClose, recipe = EMPTY_RECIPE }: {
   look: Look; mode: Mode; invalid?: string; onClose: () => void
   /** 实验室配方：非空时 DESIGN.md 追加「## 11. 高级质感与交互配方」 */
   recipe?: readonly string[]
@@ -60,11 +115,12 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
     return () => { alive = false }
   }, [look, mode, invalid, recipe, selection.ids])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
-  }, [onClose])
+  const drawer = useRef<HTMLElement>(null)
+  const close = useRef(onClose)
+  useLayoutEffect(() => { close.current = onClose }, [onClose])
+  useLayoutEffect(() => {
+    if (drawer.current) return trapDrawerFocus(drawer.current, () => close.current())
+  }, [])
 
   const cmd = selectionCommand(look, mode, to.trim() || './design', selection.ids)
   const share = location.origin + location.pathname + '?' + shareQuery(look, mode)
@@ -72,14 +128,19 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
   return (
     <>
       <div className="fixed inset-0 z-40 bg-overlay/40" onClick={onClose} />
-      <aside role="dialog" aria-modal="true" aria-label="导出设计文件"
+      <aside ref={drawer} tabIndex={-1} role="dialog" aria-modal="true" aria-label="导出设计文件"
         className="shell-drawer fixed inset-y-0 right-0 z-50 flex w-[min(720px,100vw)] flex-col bg-background">
-        <div className="flex items-start gap-3 border-b border-border px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-strong">导出设计文件</h2>
             <p className="truncate text-sm text-muted-foreground">{lookTitle(look)} · {mode === 'dark' ? '深色默认' : '浅色默认'} · {recipe.length ? <>DESIGN.md 附加实验室配方 {recipe.length} 项</> : <>与 <code className="font-mono">hub.mjs export</code> 输出逐字节一致</>}</p>
           </div>
           <button type="button" aria-label="关闭导出（Esc）" onClick={onClose} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent max-md:size-11"><X className="size-4" /></button>
+          <button type="button" disabled={!files || !!invalid || !!error}
+            onClick={() => files && downloadArchive(exportArchive(files, look, mode, recipe))}
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground hover:bg-primary/88 disabled:opacity-50 max-md:h-11 max-md:w-full">
+            <Download className="size-4" aria-hidden="true" />打包下载全部（ZIP）
+          </button>
         </div>
         <ExportSelection selection={selection} />
         <div role="tablist" className="shell-scroll flex gap-1 overflow-x-auto border-b border-border px-5">

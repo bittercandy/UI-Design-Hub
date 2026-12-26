@@ -1,0 +1,184 @@
+import { crc32 as referenceCRC } from 'node:zlib'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { selectionFiles } from '../src/components/ExportDrawer'
+import { buildRecipePrompt } from '../src/craft/recipe'
+import { catalog, lookOf } from '../src/lib/catalog'
+import { crc32, storeZip } from '../src/lib/zip'
+import { ExportDrawer, exportArchive, trapDrawerFocus } from '../src/shell/ExportDrawer'
+
+const look = lookOf(catalog.presets[0])
+const mode = catalog.presets[0].defaultMode
+afterEach(() => { vi.unstubAllGlobals() })
+
+// 独立按 EOCD → 中央目录 → 本地头读取，不搜索文件内容中的 PK 字符串。
+function unpack(bytes: Uint8Array) {
+  const buf = Buffer.from(bytes)
+  const end = buf.length - 22
+  expect(buf.readUInt32LE(end)).toBe(0x06054b50)
+  expect(buf.readUInt16LE(end + 20)).toBe(0)
+  const count = buf.readUInt16LE(end + 10)
+  expect(buf.readUInt16LE(end + 8)).toBe(count)
+  const start = buf.readUInt32LE(end + 16)
+  expect(start + buf.readUInt32LE(end + 12)).toBe(end)
+  const files = new Map<string, Buffer>()
+  let cursor = start
+  let nextLocal = 0
+  for (let i = 0; i < count; i++) {
+    expect(buf.readUInt32LE(cursor)).toBe(0x02014b50)
+    const local = buf.readUInt32LE(cursor + 42)
+    expect(local).toBe(nextLocal)
+    expect(buf.readUInt32LE(local)).toBe(0x04034b50)
+    const length = buf.readUInt16LE(cursor + 28)
+    const name = buf.toString('utf8', cursor + 46, cursor + 46 + length)
+    expect(files.has(name)).toBe(false)
+    expect(buf.readUInt16LE(local + 26)).toBe(length)
+    expect(buf.toString('utf8', local + 30, local + 30 + length)).toBe(name)
+    const size = buf.readUInt32LE(cursor + 24)
+    const data = local + 30 + length + buf.readUInt16LE(local + 28)
+    nextLocal = data + size
+    const content = buf.subarray(data, nextLocal)
+    const checksum = referenceCRC(content)
+    for (const flags of [local + 6, cursor + 8]) {
+      expect(buf.readUInt16LE(flags)).toBe(0x0800)
+      expect(buf.readUInt16LE(flags + 2)).toBe(0)
+      expect(buf.readUInt32LE(flags + 8)).toBe(checksum)
+      expect(buf.readUInt32LE(flags + 12)).toBe(size)
+      expect(buf.readUInt32LE(flags + 16)).toBe(size)
+    }
+    files.set(name, content)
+    cursor += 46 + length + buf.readUInt16LE(cursor + 30) + buf.readUInt16LE(cursor + 32)
+  }
+  expect(nextLocal).toBe(start)
+  expect(cursor).toBe(end)
+  return files
+}
+
+describe('Store ZIP', () => {
+  it('IEEE CRC32 标准向量、空内容、中文名、换行与内嵌魔数', () => {
+    expect(crc32(Buffer.from('123456789'))).toBe(0xcbf43926)
+    expect(crc32(new Uint8Array())).toBe(0)
+    const text = '配方 🎨\r\nPK\x03\x04\0PK\x01\x02PK\x05\x06'
+    const entries = unpack(storeZip({ '设计.md': text, '空.txt': '' }))
+    expect(entries.get('设计.md')).toEqual(Buffer.from(text))
+    expect(entries.get('空.txt')).toEqual(Buffer.alloc(0))
+    expect(unpack(storeZip({})).size).toBe(0)
+    expect(() => storeZip({ ['字'.repeat(22000)]: '' })).toThrow(RangeError)
+  })
+
+  for (const recipe of [[], ['bento-grid', 'spring']]) {
+    it(`导出 ${recipe.length ? 6 : 5} 个文件，选用组件、中文配方与锁文件逐字节一致`, async () => {
+      const files = await selectionFiles(look, mode, recipe, ['spotlight-card'])
+      const { name, blob } = exportArchive(files, look, mode, recipe)
+      expect(name).toBe(`ui-design-hub-${look.base}-${mode}.zip`)
+      expect(blob.type).toBe('application/zip')
+      const entries = unpack(new Uint8Array(await blob.arrayBuffer()))
+      const names = ['DESIGN.md', 'tokens.css', 'tokens.json', 'theme.css', 'hub-lock.json']
+      if (recipe.length) names.push('vibe-prompt.md')
+      expect([...entries.keys()]).toEqual(names)
+      expect(files['DESIGN.md']).toContain('选用组件')
+      for (const [filename, text] of Object.entries(files)) {
+        expect(entries.get(filename)?.equals(Buffer.from(text)), filename).toBe(true)
+      }
+      if (recipe.length) {
+        const prompt = buildRecipePrompt(recipe, look, mode)
+        expect(entries.get('vibe-prompt.md')?.equals(Buffer.from(prompt))).toBe(true)
+      }
+    })
+  }
+})
+
+// Vitest 的 Node 环境只模拟焦点与控件可用性，事件派发和监听器移除使用原生 EventTarget。
+function fixture() {
+  const doc = Object.assign(new EventTarget(), { activeElement: null as Control | null })
+  class Control {
+    tabIndex = 0
+    isConnected = true
+    disabled = false
+    visible = true
+    matches() { return this.disabled }
+    closest() { return null }
+    getClientRects() { return this.visible ? [1] : [] }
+    focus() {
+      doc.activeElement = this
+      doc.dispatchEvent(new Event('focusin'))
+    }
+  }
+  vi.stubGlobal('HTMLElement', Control)
+  const trigger = new Control()
+  const first = new Control()
+  const zip = new Control()
+  zip.disabled = true
+  const last = new Control()
+  const controls = [first, zip, last]
+  const drawer = Object.assign(new Control(), {
+    ownerDocument: doc,
+    querySelectorAll: () => controls,
+    contains: (node: Control) => node === drawer || controls.includes(node)
+  })
+  trigger.focus()
+  const close = vi.fn(() => cleanup())
+  const cleanup = trapDrawerFocus(drawer as unknown as HTMLElement, close)
+  const press = (key: string, shiftKey = false) => {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), { key, shiftKey })
+    doc.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  return { doc, drawer, first, last, zip, trigger, close, cleanup, press }
+}
+
+describe('ExportDrawer 模态键盘', () => {
+  it('打开聚焦，双向闭环，异步启用、隐藏控件及外部抢焦时动态调整', () => {
+    const { doc, first, last, zip, press, trigger, drawer, cleanup } = fixture()
+    expect(doc.activeElement).toBe(first)
+    expect(press('Tab', true)).toBe(true)
+    expect(doc.activeElement).toBe(last)
+    expect(press('Tab')).toBe(true)
+    expect(doc.activeElement).toBe(first)
+    press('Tab')
+    expect(doc.activeElement).toBe(last)
+    zip.disabled = false
+    press('Tab', true)
+    expect(doc.activeElement).toBe(zip)
+    trigger.focus()
+    expect(doc.activeElement).toBe(first)
+    last.visible = false
+    press('Tab', true)
+    expect(doc.activeElement).toBe(zip)
+    first.disabled = zip.disabled = true
+    press('Tab')
+    expect(doc.activeElement).toBe(drawer)
+    cleanup()
+  })
+
+  it('Escape 关闭并还焦，卸载后不再拦截按键或抢焦', () => {
+    const { doc, trigger, close, press } = fixture()
+    expect(press('Enter')).toBe(false)
+    expect(press('Escape')).toBe(true)
+    expect(doc.activeElement).toBe(trigger)
+    expect(press('Tab')).toBe(false)
+    expect(press('Escape')).toBe(false)
+    expect(close).toHaveBeenCalledTimes(1)
+    trigger.focus()
+    expect(doc.activeElement).toBe(trigger)
+  })
+
+  it('遮罩或关闭按钮触发卸载同样还焦，触发器已移除时跳过', () => {
+    const a = fixture()
+    a.last.focus()
+    a.cleanup()
+    expect(a.doc.activeElement).toBe(a.trigger)
+    const b = fixture()
+    b.trigger.isConnected = false
+    b.cleanup()
+    expect(b.doc.activeElement).not.toBe(b.trigger)
+  })
+
+  it('保留模态语义，在文件未就绪时禁用 ZIP 按钮', () => {
+    vi.stubGlobal('location', new URL('https://example.test/'))
+    const html = renderToStaticMarkup(createElement(ExportDrawer, { look, mode, onClose: vi.fn() }))
+    expect(html).toContain('role="dialog" aria-modal="true"')
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[^]*?打包下载全部（ZIP）<\/button>/)
+  })
+})
