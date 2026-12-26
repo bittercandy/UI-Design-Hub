@@ -1,10 +1,12 @@
 // 活体主页的浮层：⌘K 命令面板、风格档案抽屉、底部面板、灯箱、AI 人机审批卡、Toast、底部配方条
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Bot, Check, CornerDownLeft, FileDown, Layers, Search, ShieldCheck, Star, TriangleAlert, Undo2, X } from 'lucide-react'
 import { AXES, AXIS_CN, AXIS_LABEL, catalog, isCustom, lookTitle, option, type Look, type Mode } from '../lib/catalog'
 import { cn } from '../lib/cn'
 import { lintRecipe } from '../craft/recipe'
 import { TERM_BY_ID } from '../craft/catalog'
+import { CATEGORY_NAMES, decodeState, encodeState } from '../lib/url'
+import { trapDrawerFocus } from '../shell/ExportDrawer'
 import { Triad } from '../shell/Knobs'
 import { Art } from './Hero'
 import { isPageFx, type PreviewTarget } from './living'
@@ -21,7 +23,7 @@ function useEsc(onClose: () => void) {
 
 export interface Cmd {
   id: string
-  group: '操作' | '基准预设' | '整页联动' | '交互体验'
+  group: '操作' | '基准预设' | '整页联动' | '交互体验' | '组件与区块'
   label: string
   sub?: string
   keywords?: string
@@ -30,17 +32,57 @@ export interface Cmd {
   run: () => void
 }
 
+/** 原有命令：整串包含匹配，最多列 60 条 */
+export function searchCmds(cmds: Cmd[], query: string) {
+  const k = query.trim().toLowerCase()
+  const hit = k ? cmds.filter(c => [c.label, c.sub ?? '', c.keywords ?? '', c.id].some(s => s.toLowerCase().includes(k))) : cmds
+  return hit.slice(0, 60)
+}
+
+type Kit = typeof import('../components-kit')
+let kit: Kit | null = null
+/** 组件注册表带着 28 份 Demo 与源码（独立分包），首次打开面板时才加载，不拖慢总览首屏 */
+export const loadKit = async () => (kit ??= await import('../components-kit'))
+
+/** 从任意视图直达某个组件的地址；主题四维与深浅色沿用当前地址，category=all 是默认值，规范地址里会省略 */
+export function componentSearch(id: string, search: string) {
+  return '?' + encodeState({ ...decodeState(search), view: 'components', category: 'all', component: id, split: false })
+}
+
+/** 走应用已有的浏览历史通道（App 的 popstate → decodeState）：新增一条历史，后退可回到原页 */
+function openComponent(id: string) {
+  const now = decodeState(location.search)
+  if (now.view === 'components' && now.category === 'all' && now.component === id) return
+  history.pushState(null, '', componentSearch(id, location.search))
+  dispatchEvent(new PopStateEvent('popstate'))
+}
+
+/** 「组件与区块」分组：中文名 / ID / 分类名 / Token 检索与展厅搜索框同一套规则 */
+export function componentCmds({ filterGallery }: Pick<Kit, 'filterGallery'>, query: string, open = openComponent): Cmd[] {
+  return filterGallery('all', query).map(item => ({
+    id: item.id, group: '组件与区块', label: item.name, sub: `${item.id} · ${CATEGORY_NAMES[item.category]}`, run: () => open(item.id)
+  }))
+}
+
 export function CommandPalette({ cmds, onClose, onPreview }: { cmds: Cmd[]; onClose: () => void; onPreview: (t: PreviewTarget | null) => void }) {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
   const list = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLElement>(null)
+  const [lib, setLib] = useState(kit)
+  const [libFailed, setLibFailed] = useState(false)
   const close = () => { onPreview(null); onClose() }
-  useEsc(close)
-  const items = useMemo(() => {
-    const k = q.trim().toLowerCase()
-    const hit = k ? cmds.filter(c => [c.label, c.sub ?? '', c.keywords ?? '', c.id].some(s => s.toLowerCase().includes(k))) : cmds
-    return hit.slice(0, 60)
-  }, [cmds, q])
+  const closeRef = useRef(close)
+  closeRef.current = close
+  // 焦点圈在面板内、Esc 关闭、关闭后还给触发元素（与导出抽屉同一套）
+  useLayoutEffect(() => trapDrawerFocus(panel.current!, () => closeRef.current()), [])
+  useEffect(() => {
+    let live = true
+    loadKit().then(k => { if (live) setLib(k) }, () => { if (live) setLibFailed(true) })
+    return () => { live = false }
+  }, [])
+  // 组件分组排在最后：异步到位时不会挤动已显示的结果，原有命令的回车首选也不变
+  const items = useMemo(() => [...searchCmds(cmds, q), ...(lib ? componentCmds(lib, q) : [])], [cmds, q, lib])
   useEffect(() => { setSel(0) }, [q])
   const cur = items[Math.min(sel, items.length - 1)]
   // 方向键选中即预览（与悬停同一套 120ms 防抖）
@@ -50,31 +92,32 @@ export function CommandPalette({ cmds, onClose, onPreview }: { cmds: Cmd[]; onCl
   let lastGroup = ''
 
   return (
-    <div className="fixed inset-0 z-[88] flex items-start justify-center px-4 pt-[12vh]">
+    <div className="fixed inset-0 z-[88] flex items-start justify-center px-4 pt-24">
       <div className="lv-scrim absolute inset-0" onClick={close} />
-      <section role="dialog" aria-modal="true" aria-label="命令面板" className="lv-island-pop sr-pop relative flex max-h-[70vh] w-[min(640px,100%)] flex-col overflow-hidden">
+      <section ref={panel} role="dialog" aria-modal="true" aria-label="命令面板" tabIndex={-1} className="lv-island-pop sr-pop relative flex max-h-7/10 w-[min(640px,100%)] flex-col overflow-hidden">
         <div className="flex items-center gap-2 border-b border-border px-4">
           <Search className="size-4 shrink-0 text-muted-foreground" />
-          <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="搜预设、术语或操作…（↑↓ 选中即预览，回车执行）"
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="搜预设、术语、组件或操作…（↑↓ 选中即预览，回车执行）"
             role="combobox" aria-expanded="true" aria-controls="lv-cmd-list" aria-activedescendant={cur ? `cmd-${cur.group}-${cur.id}` : undefined}
             onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return // 中文输入法选词的回车 / 方向键不当作命令
               if (e.key === 'ArrowDown') { e.preventDefault(); setSel(s => Math.min(items.length - 1, s + 1)) }
               else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(s => Math.max(0, s - 1)) }
               else if (e.key === 'Enter') { e.preventDefault(); run(cur) }
             }}
-            className="h-13 min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
-          <kbd className="rounded border border-border px-1.5 font-mono text-[11px] text-muted-foreground">Esc</kbd>
+            className="h-13 min-w-0 flex-1 bg-transparent text-base outline-none" />
+          <kbd className="rounded border border-border px-1.5 font-mono text-xs text-muted-foreground">Esc</kbd>
         </div>
         <div ref={list} id="lv-cmd-list" role="listbox" aria-label="结果" className="min-h-0 flex-1 overflow-y-auto p-2">
-          {items.length === 0 && <p className="px-3 py-8 text-center text-sm text-muted-foreground">没有匹配项，试试「玻璃」「DATA」「深色」。</p>}
+          {items.length === 0 && (lib || libFailed) && <p className="px-3 py-8 text-center text-sm text-muted-foreground">没有匹配项，试试「玻璃」「DATA」「按钮」。</p>}
           {items.map((c, i) => {
             const head = c.group !== lastGroup ? (lastGroup = c.group) : null
             return (
               <div key={`${c.group}-${c.id}`}>
                 {head && <p className="px-3 pt-2 pb-1 text-xs text-muted-foreground">{head}</p>}
-                <button type="button" id={`cmd-${c.group}-${c.id}`} role="option" aria-selected={i === sel}
+                <button type="button" id={`cmd-${c.group}-${c.id}`} role="option" aria-selected={i === sel} tabIndex={-1}
                   onMouseMove={() => setSel(i)} onClick={() => run(c)}
-                  className={cn('flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm', i === sel && 'bg-accent')}>
+                  className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm aria-selected:bg-accent">
                   <span className="min-w-0 flex-1 truncate">{c.label}{c.sub && <span className="ml-2 text-xs text-muted-foreground">{c.sub}</span>}</span>
                   {c.active && <Check className="size-4 shrink-0 text-success" />}
                   {i === sel && <CornerDownLeft className="size-3.5 shrink-0 text-muted-foreground" />}
@@ -82,6 +125,7 @@ export function CommandPalette({ cmds, onClose, onPreview }: { cmds: Cmd[]; onCl
               </div>
             )
           })}
+          {!lib && <p role="status" className="px-3 py-2 text-xs text-muted-foreground">{libFailed ? '组件与区块加载失败，请检查网络后刷新页面。' : '正在加载组件与区块…'}</p>}
         </div>
       </section>
     </div>
@@ -128,7 +172,8 @@ export function QuickSheet({ look, onPick, onClose, onHover }: { look: Look; onP
   return (
     <div className="fixed inset-0 z-[84]">
       <div className="lv-scrim absolute inset-0" onClick={onClose} />
-      <section role="dialog" aria-modal="true" aria-label="快速换预设" className="lv-sheet-in sr-pop absolute inset-x-0 bottom-0 mx-auto flex max-h-[70vh] w-[min(880px,100%)] flex-col rounded-b-none! p-5 pb-[max(20px,env(safe-area-inset-bottom))]">
+      <section role="dialog" aria-modal="true" aria-label="快速换预设" className="lv-sheet-in sr-pop absolute inset-x-0 bottom-0 mx-auto flex max-h-7/10 w-[min(880px,100%)] flex-col rounded-b-none! p-5"
+        style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
         <span className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" aria-hidden />
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="sr-h text-lg">快速换预设</h2>
@@ -155,7 +200,7 @@ export function Lightbox({ onClose }: { onClose: () => void }) {
   useEsc(onClose)
   return (
     <div className="fixed inset-0 z-[86] flex items-center justify-center p-6" onClick={onClose}>
-      <div className="lv-scrim absolute inset-0" style={{ background: 'color-mix(in oklch, var(--overlay) 82%, transparent)' }} />
+      <div className="lv-scrim absolute inset-0 bg-overlay/82" />
       <figure role="dialog" aria-modal="true" aria-label="灯箱：插画大图" className="lv-island-pop relative w-[min(880px,100%)]" onClick={e => e.stopPropagation()}>
         <Art className="aspect-[16/10] w-full" />
         <figcaption className="mt-3 flex items-center justify-between gap-3 text-sm text-background">
@@ -233,7 +278,8 @@ export function RecipeDock({ look, mode, recipe, active, shadowed, previewing, o
   const warnings = lintRecipe(recipe)
   const on = new Set(active)
   return (
-    <div role="region" aria-label="当前配方" className="fixed inset-x-0 bottom-3 z-[65] flex justify-center px-3 pb-[env(safe-area-inset-bottom)]">
+    <div role="region" aria-label="当前配方" className="fixed inset-x-0 bottom-3 z-[65] flex justify-center px-3"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="lv-dock lv-island-pop relative flex w-[min(1100px,100%)] items-center gap-2 rounded-full bg-foreground py-1.5 pr-1.5 pl-2 text-background max-md:gap-1.5">
         <Triad palette={look.dims.palette} mode={mode} className="h-7 w-10 shrink-0 rounded-full!" />
         {!mobile && (
@@ -257,7 +303,7 @@ export function RecipeDock({ look, mode, recipe, active, shadowed, previewing, o
             )
           })}
         </div>
-        {previewing && <span className="shrink-0 rounded-full bg-warning px-2 py-0.5 text-[11px] text-warning-foreground">预览中</span>}
+        {previewing && <span className="shrink-0 rounded-full bg-warning px-2 py-0.5 text-xs text-warning-foreground">预览中</span>}
         {warnings.length > 0 && (
           <button type="button" onClick={() => setOpenWarn(o => !o)} aria-expanded={openWarn} title="风格冲突与防光污染提醒"
             className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-warning px-2.5 text-xs font-strong text-warning-foreground">

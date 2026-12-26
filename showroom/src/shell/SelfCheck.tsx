@@ -1,16 +1,59 @@
-import { useState } from 'react'
-import { BookmarkPlus, CircleAlert, CircleCheck, Download, Timer, Trash2 } from 'lucide-react'
-import { AXIS_LABEL, lookTitle, type Look, type Mode } from '../lib/catalog'
-import { CORE_PAIRS, contrastReport } from '../lib/contrast'
+import { useEffect, useState } from 'react'
+import { BookmarkPlus, Check, CircleAlert, CircleCheck, Copy, Download, Timer, Trash2 } from 'lucide-react'
+import { AXES, AXIS_LABEL, lookTitle, type Look, type Mode } from '../lib/catalog'
+import { CORE_PAIRS, contrastReport, type ContrastRow } from '../lib/contrast'
 import { distinctness } from '../lib/distance'
 import { draftPreset } from '../lib/exporters'
 import { ruleText } from '../lib/rules'
 import { cn } from '../lib/cn'
-import { download, type Draft } from './state'
+import { copyText, download, type Draft } from './state'
 import type { Rule } from '../lib/catalog'
 
+interface Violation { rule: Rule; mode: Mode }
+
+const MODE_CN: Record<Mode, string> = { light: '浅色', dark: '深色' }
+const grade = (row: ContrastRow) => !row.pass ? '不达标' : row.ratio >= 7 ? 'AAA' : row.required >= 4.5 ? 'AA' : '≥3'
+const coreRow = (rows: ContrastRow[], pair: (typeof CORE_PAIRS)[number]) =>
+  rows.find(r => r.foreground === pair.foreground && r.background === pair.background)
+
+/** 自检摘要（Markdown）：对比度固定列出浅 / 深两种模式；合法性只对 modes 里正在检查的模式下结论 */
+export function formatSelfCheckMarkdown({ look, modes, violation }: { look: Look; modes: readonly Mode[]; violation?: Violation }) {
+  const { ok, closest } = distinctness(look.dims)
+  const { diff, preset } = closest
+  const light = contrastReport(look.dims.palette, 'light'), dark = contrastReport(look.dims.palette, 'dark')
+  const cell = (row?: ContrastRow) => row ? `${row.ratio.toFixed(2)}:1 ${grade(row)}` : '无数据'
+  return [
+    `## 组合自检 · ${lookTitle(look)}`,
+    '',
+    `- 四维：${AXES.map(a => `${AXIS_LABEL[a]} \`${look.dims[a]}\``).join('、')}`,
+    `- R1–R4 合法性：${violation ? `不合法，${ruleText(violation.rule)}（${MODE_CN[violation.mode]}模式）` : `合法（已检查${modes.map(m => MODE_CN[m]).join('、')}模式）`}`,
+    `- 最近预设：${preset.id} ${preset.name}，${diff.length ? `相差 ${diff.length} 维（${diff.map(a => AXIS_LABEL[a]).join('、')}），${ok ? '满足' : '未达'}区分度门槛` : '完全一致'}`,
+    '',
+    '| 核心对比度 | 浅色 | 深色 |',
+    '| --- | --- | --- |',
+    ...CORE_PAIRS.map(pair => `| ${pair.label} | ${cell(coreRow(light, pair))} | ${cell(coreRow(dark, pair))} |`),
+    ''
+  ].join('\n')
+}
+
+function CopySummary({ text }: { text: string }) {
+  const [status, setStatus] = useState<'ok' | 'fail' | null>(null)
+  useEffect(() => {
+    if (!status) return
+    const id = setTimeout(() => setStatus(null), 1600)
+    return () => clearTimeout(id)
+  }, [status])
+  return (
+    <button type="button" onClick={async () => setStatus(await copyText(text) ? 'ok' : 'fail')}
+      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-border text-sm hover:bg-accent max-md:h-11">
+      {status === 'ok' ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
+      <span aria-live="polite">{status === 'ok' ? '已复制' : status === 'fail' ? '复制失败' : '复制自检摘要'}</span>
+    </button>
+  )
+}
+
 export function SelfCheck({ look, modes, violation, appliedMs, drafts, onSaveDraft, onApplyDraft, onDeleteDraft }: {
-  look: Look; modes: Mode[]; violation?: { rule: Rule; mode: Mode }; appliedMs: number | null
+  look: Look; modes: Mode[]; violation?: Violation; appliedMs: number | null
   drafts: Draft[]; onSaveDraft: () => void; onApplyDraft: (d: Draft) => void; onDeleteDraft: (id: string) => void
 }) {
   const dist = distinctness(look.dims)
@@ -52,22 +95,21 @@ export function SelfCheck({ look, modes, violation, appliedMs, drafts, onSaveDra
         </div>
         <ul className="mt-1.5 flex flex-col gap-1">
           {reports.map(({ mode, rows }) => CORE_PAIRS.map(pair => {
-            const row = rows.find(r => r.foreground === pair.foreground && r.background === pair.background)
+            const row = coreRow(rows, pair)
             if (!row) return null
-            const aaa = row.ratio >= 7
             return (
               <li key={mode + pair.label} className="flex items-center gap-2 text-xs">
                 <span className="w-16 text-muted-foreground">{pair.label}{modes.length > 1 && (mode === 'light' ? '·浅' : '·深')}</span>
                 <span className="flex-1 font-mono tabular-nums">{row.ratio.toFixed(2)}:1</span>
                 <span className={cn('rounded-sm px-1.5 font-strong', row.pass ? 'bg-success/12 text-success' : 'bg-destructive/12 text-destructive')}>
-                  {row.pass ? (aaa ? 'AAA' : row.required >= 4.5 ? 'AA' : '≥3') : '不达标'}
+                  {grade(row)}
                 </span>
               </li>
             )
           }))}
         </ul>
         {showAll && (
-          <ul className="mt-2 max-h-48 overflow-y-auto border-t border-border pt-2 font-mono text-[11px] leading-5 text-muted-foreground">
+          <ul className="mt-2 max-h-48 overflow-y-auto border-t border-border pt-2 font-mono text-xs leading-5 text-muted-foreground">
             {reports.flatMap(({ mode, rows }) => rows.map((r, i) => (
               <li key={mode + i} className={cn(!r.pass && 'text-destructive')}>
                 {modes.length > 1 && (mode === 'light' ? '浅 ' : '深 ')}{r.foreground.slice(2)} / {r.background.slice(2)} {r.ratio.toFixed(2)} ≥ {r.required}
@@ -82,6 +124,8 @@ export function SelfCheck({ look, modes, violation, appliedMs, drafts, onSaveDra
           <Timer className="size-3.5" />最近一次换肤：样式重算 + 布局 {appliedMs.toFixed(1)} ms（只改 data-* 属性，零重建）
         </p>
       )}
+
+      <CopySummary text={formatSelfCheckMarkdown({ look, modes, violation })} />
 
       <div className="flex gap-2">
         <button type="button" onClick={onSaveDraft}
