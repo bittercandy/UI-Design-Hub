@@ -1,0 +1,3435 @@
+<!doctype html>
+<html lang="zh-CN" data-preset="PRO-02" data-surface="flat" data-state="default">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI Design Hub · P2 组件与区块选品工作台预览（Preview-First）</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1' fill='white'/%3E%3Crect x='17' y='7' width='8' height='8' rx='1' fill='white' opacity='0.7'/%3E%3Crect x='7' y='17' width='18' height='8' rx='1' fill='white' opacity='0.85'/%3E%3C/svg%3E" />
+  <style>
+    /* ==========================================================================
+       1. Authentic DTCG Token Presets (exported verbatim from UI-Design-Hub)
+          PRO-02 (default) | GOV-01 | CRE-09 | DATA-11 — Light & Dark modes
+       ========================================================================== */
+
+    :root,
+    :root[data-preset="PRO-02"] {
+      --background: oklch(0.985 0 0);
+      --foreground: oklch(0.21 0.006 265);
+      --card: oklch(0.994 0.002 265);
+      --card-foreground: oklch(0.21 0.006 265);
+      --popover: oklch(0.994 0.002 265);
+      --popover-foreground: oklch(0.21 0.006 265);
+      --primary: oklch(0.485 0.15 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 265);
+      --secondary-foreground: oklch(0.21 0.006 265);
+      --muted: oklch(0.925 0.012 265);
+      --muted-foreground: oklch(0.475 0.018 265);
+      --accent: oklch(0.905 0.024 265);
+      --accent-foreground: oklch(0.21 0.006 265);
+      --border: oklch(0.838 0.016 265);
+      --input: oklch(0.838 0.016 265);
+      --ring: oklch(0.485 0.15 255);
+      --sidebar: oklch(0.925 0.012 265);
+      --sidebar-foreground: oklch(0.21 0.006 265);
+      --sidebar-primary: oklch(0.485 0.15 255);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 265);
+      --sidebar-accent-foreground: oklch(0.21 0.006 265);
+      --sidebar-border: oklch(0.838 0.016 265);
+      --sidebar-ring: oklch(0.485 0.15 255);
+      --brand: oklch(0.485 0.15 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --shade-clear: oklch(0 0 0 / 0);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.485 0.15 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --base-z-dropdown: 10;
+      --base-z-sticky: 20;
+      --base-z-modal: 40;
+      --base-z-toast: 50;
+      --base-duration-hover: 120ms;
+      --base-duration-press: 90ms;
+      --base-duration-enter: 180ms;
+      --base-ease-out: cubic-bezier(0.2, 0, 0, 1);
+      --base-touch-min: 44px;
+      --base-icon-stroke: 1.75;
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --typo-numeric: "JetBrains Mono", ui-monospace, monospace;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 700;
+      --typo-weight-body: 400;
+      --typo-weight-strong: 700;
+      --typo-tracking-heading: -0.025em;
+    }
+
+    :root[data-preset="PRO-02"].dark {
+      --background: oklch(0.185 0.009 265);
+      --foreground: oklch(0.945 0.006 265);
+      --card: oklch(0.23 0.002 265);
+      --card-foreground: oklch(0.945 0.006 265);
+      --popover: oklch(0.23 0.002 265);
+      --popover-foreground: oklch(0.945 0.006 265);
+      --primary: oklch(0.775 0.11 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 265);
+      --secondary-foreground: oklch(0.945 0.006 265);
+      --muted: oklch(0.29 0.012 265);
+      --muted-foreground: oklch(0.748 0.018 265);
+      --accent: oklch(0.33 0.024 265);
+      --accent-foreground: oklch(0.945 0.006 265);
+      --border: oklch(0.385 0.016 265);
+      --input: oklch(0.385 0.016 265);
+      --ring: oklch(0.775 0.11 255);
+      --sidebar: oklch(0.29 0.012 265);
+      --sidebar-foreground: oklch(0.945 0.006 265);
+      --sidebar-primary: oklch(0.775 0.11 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.23 0.002 265);
+      --sidebar-accent-foreground: oklch(0.945 0.006 265);
+      --sidebar-border: oklch(0.385 0.016 265);
+      --sidebar-ring: oklch(0.775 0.11 255);
+      --brand: oklch(0.775 0.11 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.775 0.11 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="GOV-01"] {
+      --background: oklch(0.98 0.004 250);
+      --foreground: oklch(0.24 0.03 255);
+      --card: oklch(0.994 0.002 255);
+      --card-foreground: oklch(0.24 0.03 255);
+      --popover: oklch(0.994 0.002 255);
+      --popover-foreground: oklch(0.24 0.03 255);
+      --primary: oklch(0.42 0.12 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 255);
+      --secondary-foreground: oklch(0.24 0.03 255);
+      --muted: oklch(0.925 0.012 255);
+      --muted-foreground: oklch(0.475 0.018 255);
+      --accent: oklch(0.905 0.024 255);
+      --accent-foreground: oklch(0.24 0.03 255);
+      --border: oklch(0.838 0.016 255);
+      --input: oklch(0.838 0.016 255);
+      --ring: oklch(0.42 0.12 255);
+      --sidebar: oklch(0.28 0.065 255);
+      --sidebar-foreground: oklch(1 0 0);
+      --sidebar-primary: oklch(1 0 0);
+      --sidebar-primary-foreground: oklch(0.24 0.03 255);
+      --sidebar-accent: oklch(0.39 0.075 255);
+      --sidebar-accent-foreground: oklch(1 0 0);
+      --sidebar-border: oklch(0.46 0.08 255);
+      --sidebar-ring: oklch(1 0 0);
+      --brand: oklch(0.42 0.12 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 255);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.42 0.12 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-numeric: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 600;
+      --typo-tracking-heading: -0.015em;
+    }
+
+    :root[data-preset="GOV-01"].dark {
+      --background: oklch(0.17 0.025 255);
+      --foreground: oklch(0.95 0.008 250);
+      --card: oklch(0.215 0.002 250);
+      --card-foreground: oklch(0.95 0.008 250);
+      --popover: oklch(0.215 0.002 250);
+      --popover-foreground: oklch(0.95 0.008 250);
+      --primary: oklch(0.78 0.108 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 250);
+      --secondary-foreground: oklch(0.95 0.008 250);
+      --muted: oklch(0.29 0.012 250);
+      --muted-foreground: oklch(0.748 0.018 250);
+      --accent: oklch(0.33 0.024 250);
+      --accent-foreground: oklch(0.95 0.008 250);
+      --border: oklch(0.385 0.016 250);
+      --input: oklch(0.385 0.016 250);
+      --ring: oklch(0.78 0.108 255);
+      --sidebar: oklch(0.29 0.012 250);
+      --sidebar-foreground: oklch(0.95 0.008 250);
+      --sidebar-primary: oklch(0.78 0.108 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.215 0.002 250);
+      --sidebar-accent-foreground: oklch(0.95 0.008 250);
+      --sidebar-border: oklch(0.385 0.016 250);
+      --sidebar-ring: oklch(0.78 0.108 255);
+      --brand: oklch(0.78 0.108 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.108 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+    }
+
+    :root[data-preset="CRE-09"] {
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.15 0 0);
+      --card: oklch(0.994 0 0);
+      --card-foreground: oklch(0.15 0 0);
+      --popover: oklch(0.994 0 0);
+      --popover-foreground: oklch(0.15 0 0);
+      --primary: oklch(0.15 0 0);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0 0);
+      --secondary-foreground: oklch(0.15 0 0);
+      --muted: oklch(0.925 0 0);
+      --muted-foreground: oklch(0.475 0 0);
+      --accent: oklch(0.88 0.157 95);
+      --accent-foreground: oklch(0.15 0 0);
+      --border: oklch(0.15 0 0);
+      --input: oklch(0.15 0 0);
+      --ring: oklch(0.15 0 0);
+      --sidebar: oklch(0.925 0 0);
+      --sidebar-foreground: oklch(0.15 0 0);
+      --sidebar-primary: oklch(0.15 0 0);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.88 0.157 95);
+      --sidebar-accent-foreground: oklch(0.15 0 0);
+      --sidebar-border: oklch(0.15 0 0);
+      --sidebar-ring: oklch(0.15 0 0);
+      --brand: oklch(0.15 0 0);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0 0);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.15 0 0);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.15 0 0);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.15 0 0);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.15 0 0);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.15 0 0);
+      --chart-2: oklch(0.288 0 0);
+      --chart-3: oklch(0.366 0 0);
+      --chart-4: oklch(0.444 0 0);
+      --chart-5: oklch(0.522 0 0);
+      --radius: 0px;
+      --surface-border-width: 2px;
+      --surface-shadow-sm: 4px 4px 0px 0px var(--foreground);
+      --surface-shadow-md: 4px 4px 0px 0px var(--foreground);
+      --surface-shadow-lg: 6px 6px 0px 0px var(--foreground);
+      --surface-blur: 0px;
+      --surface-card-alpha: 1;
+      --density-unit: 0.25rem;
+      --density-control-sm: 32px;
+      --density-control-md: 36px;
+      --density-control-lg: 44px;
+      --density-text-base: 14px;
+      --density-leading: 1.55;
+      --density-row: 40px;
+      --density-icon: 18px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.333;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.035em;
+    }
+
+    :root[data-preset="CRE-09"].dark {
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --card: oklch(0.175 0 0);
+      --card-foreground: oklch(0.97 0 0);
+      --popover: oklch(0.175 0 0);
+      --popover-foreground: oklch(0.97 0 0);
+      --primary: oklch(0.97 0 0);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0 0);
+      --secondary-foreground: oklch(0.97 0 0);
+      --muted: oklch(0.29 0 0);
+      --muted-foreground: oklch(0.748 0 0);
+      --accent: oklch(0.31 0.06 95);
+      --accent-foreground: oklch(0.88 0.157 95);
+      --border: oklch(0.97 0 0);
+      --input: oklch(0.97 0 0);
+      --ring: oklch(0.97 0 0);
+      --sidebar: oklch(0.22 0 0);
+      --sidebar-foreground: oklch(0.97 0 0);
+      --sidebar-primary: oklch(0.97 0 0);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.31 0.06 95);
+      --sidebar-accent-foreground: oklch(0.88 0.157 95);
+      --sidebar-border: oklch(0.97 0 0);
+      --sidebar-ring: oklch(0.97 0 0);
+      --brand: oklch(0.97 0 0);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0 0);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --destructive: oklch(0.97 0 0);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.97 0 0);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.97 0 0);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.97 0 0);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.97 0 0);
+      --chart-2: oklch(0.78 0 0);
+      --chart-3: oklch(0.69 0 0);
+      --chart-4: oklch(0.6 0 0);
+      --chart-5: oklch(0.51 0 0);
+    }
+
+    :root[data-preset="DATA-11"] {
+      --background: oklch(0.968 0.015 230);
+      --foreground: oklch(0.22 0.035 250);
+      --card: oklch(0.994 0.002 250);
+      --card-foreground: oklch(0.22 0.035 250);
+      --popover: oklch(0.994 0.002 250);
+      --popover-foreground: oklch(0.22 0.035 250);
+      --primary: oklch(0.455 0.081 220);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 250);
+      --secondary-foreground: oklch(0.22 0.035 250);
+      --muted: oklch(0.925 0.012 250);
+      --muted-foreground: oklch(0.475 0.018 250);
+      --accent: oklch(0.905 0.024 250);
+      --accent-foreground: oklch(0.22 0.035 250);
+      --border: oklch(0.838 0.016 250);
+      --input: oklch(0.838 0.016 250);
+      --ring: oklch(0.455 0.081 220);
+      --sidebar: oklch(0.925 0.012 250);
+      --sidebar-foreground: oklch(0.22 0.035 250);
+      --sidebar-primary: oklch(0.455 0.081 220);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 250);
+      --sidebar-accent-foreground: oklch(0.22 0.035 250);
+      --sidebar-border: oklch(0.838 0.016 250);
+      --sidebar-ring: oklch(0.455 0.081 220);
+      --brand: oklch(0.455 0.081 220);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.455 0.081 220);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --radius: 14px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: 0px 3px 8px 0px var(--shade-ink);
+      --surface-shadow-md: 0px 6px 16px 0px var(--shade-ink);
+      --surface-shadow-lg: 0px 12px 32px 0px var(--shade-ink);
+      --surface-blur: 16px;
+      --surface-card-alpha: 0.72;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.333;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.035em;
+    }
+
+    :root[data-preset="DATA-11"].dark {
+      --background: oklch(0.2 0.04 250);
+      --foreground: oklch(0.93 0.02 230);
+      --card: oklch(0.245 0.002 230);
+      --card-foreground: oklch(0.93 0.02 230);
+      --popover: oklch(0.245 0.002 230);
+      --popover-foreground: oklch(0.93 0.02 230);
+      --primary: oklch(0.78 0.13 220);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 230);
+      --secondary-foreground: oklch(0.93 0.02 230);
+      --muted: oklch(0.29 0.012 230);
+      --muted-foreground: oklch(0.748 0.018 230);
+      --accent: oklch(0.33 0.024 230);
+      --accent-foreground: oklch(0.93 0.02 230);
+      --border: oklch(0.385 0.016 230);
+      --input: oklch(0.385 0.016 230);
+      --ring: oklch(0.78 0.13 220);
+      --sidebar: oklch(0.22 0.03 245);
+      --sidebar-foreground: oklch(0.93 0.02 230);
+      --sidebar-primary: oklch(0.78 0.13 220);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.28 0.035 240);
+      --sidebar-accent-foreground: oklch(0.93 0.02 230);
+      --sidebar-border: oklch(0.385 0.016 230);
+      --sidebar-ring: oklch(0.78 0.13 220);
+      --brand: oklch(0.78 0.13 220);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 230);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.13 220);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+    }
+
+    /* ==========================================================================
+       2. Base Reset & 100% Semantic Token Typography / Surfaces
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; margin: 0; padding: 0; }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: var(--typo-body);
+      font-size: var(--density-text-base);
+      line-height: var(--density-leading);
+      font-weight: var(--typo-weight-body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      transition: background-color var(--base-duration-enter) var(--base-ease-out),
+                  color var(--base-duration-enter) var(--base-ease-out);
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; background: none; border: none; padding: 0; }
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--typo-heading);
+      font-weight: var(--typo-weight-heading);
+      letter-spacing: var(--typo-tracking-heading);
+    }
+    p { margin: 0; }
+    code, pre, kbd { font-family: var(--typo-mono); }
+    .num { font-family: var(--typo-numeric); font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* Glass ambient backdrop — strictly active on glass surface (DATA-11) */
+    .ambient-layer {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      opacity: 0; transition: opacity var(--base-duration-enter) var(--base-ease-out);
+    }
+    :root[data-surface="glass"] .ambient-layer { opacity: 1; }
+    .ambient-orb {
+      position: absolute; border-radius: 9999px; filter: blur(64px);
+    }
+    .ambient-orb-1 {
+      width: 460px; height: 460px; top: -120px; left: 10%;
+      background: color-mix(in oklch, var(--chart-1) 26%, transparent);
+    }
+    .ambient-orb-2 {
+      width: 420px; height: 420px; right: 6%; top: 32%;
+      background: color-mix(in oklch, var(--chart-3) 20%, transparent);
+    }
+    .ambient-orb-3 {
+      width: 380px; height: 380px; left: 36%; bottom: -140px;
+      background: color-mix(in oklch, var(--chart-4) 16%, transparent);
+    }
+
+    /* Subtle dot-grid backdrop on flat consoles (PRO-02 / GOV-01) */
+    .grid-backdrop {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: radial-gradient(color-mix(in oklch, var(--foreground) 8%, transparent) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: 0.7;
+    }
+    :root[data-preset="CRE-09"] .grid-backdrop { opacity: 0.25; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    /* P1 Craft Primitives (press + active-switch) */
+    [data-craft-press] {
+      transition: transform var(--base-duration-press) var(--base-ease-out),
+                  box-shadow var(--base-duration-press) var(--base-ease-out),
+                  background-color var(--base-duration-hover) var(--base-ease-out),
+                  border-color var(--base-duration-hover) var(--base-ease-out);
+    }
+    [data-craft-press]:active,
+    [data-craft-press][data-pressed="true"] {
+      transform: translateY(1.5px);
+    }
+    :root[data-surface="brutal"] [data-craft-press]:active,
+    :root[data-surface="brutal"] [data-craft-press][data-pressed="true"] {
+      transform: translate(3px, 3px);
+      box-shadow: none !important;
+    }
+
+    [data-craft-switch-item] {
+      position: relative;
+    }
+    [data-craft-switch-item]::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      inset-inline: calc(var(--density-unit) * 2);
+      inset-block-end: 0;
+      height: 2px;
+      background-color: var(--primary);
+      border-radius: var(--radius);
+      transform: scaleX(0);
+      transition: transform var(--base-duration-hover) var(--base-ease-out);
+    }
+    [data-craft-switch-item][data-active="true"]::after {
+      transform: scaleX(1);
+    }
+
+    /* Icons */
+    .ico {
+      width: var(--density-icon);
+      height: var(--density-icon);
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: var(--base-icon-stroke);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ico-sm { width: 14px; height: 14px; }
+
+    /* ==========================================================================
+       3. Three-Zone Workbench Shell (Desktop 1440×900 & Mobile 390×844)
+       ========================================================================== */
+    .workbench {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 348px;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Top Live Preset & State Bar (with subtle glassmorphism support) */
+    .topbar {
+      grid-column: 1 / -1;
+      position: sticky;
+      top: 0;
+      z-index: var(--base-z-sticky);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      background-color: color-mix(in oklch, var(--card) 86%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+    }
+    :root[data-surface="brutal"] .topbar {
+      background-color: var(--card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .topbar-left, .topbar-center, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .topbar-center {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--typo-heading);
+      font-weight: var(--typo-weight-heading);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius);
+      background-color: var(--primary);
+      border: var(--surface-border-width) solid var(--foreground);
+      flex-shrink: 0;
+    }
+    .preview-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--muted);
+      color: var(--muted-foreground);
+      font-size: 11px;
+      font-family: var(--typo-mono);
+      white-space: nowrap;
+    }
+
+    .segmented-bar {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      gap: 2px;
+      border-radius: var(--radius);
+      background-color: var(--surface-sunken);
+      border: var(--surface-border-width) solid var(--border);
+    }
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: var(--density-control-sm);
+      padding: 0 9px;
+      border-radius: max(0px, calc(var(--radius) - 2px));
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                  color var(--base-duration-hover) var(--base-ease-out);
+    }
+    .seg-btn:hover { color: var(--foreground); }
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--card);
+      color: var(--foreground);
+      box-shadow: var(--surface-shadow-sm);
+      font-weight: var(--typo-weight-strong);
+    }
+    :root[data-surface="brutal"] .seg-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+      box-shadow: none;
+    }
+
+    .preset-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      border: 1px solid color-mix(in oklch, var(--foreground) 35%, transparent);
+    }
+    .swatch-pro { background-color: var(--chart-1); }
+    .swatch-gov { background-color: var(--info); }
+    .swatch-cre { background-color: var(--foreground); }
+    .swatch-data { background-color: var(--chart-3); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: var(--density-control-md);
+      padding: 0 12px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      white-space: nowrap;
+      box-shadow: var(--surface-shadow-sm);
+    }
+    .btn:hover { background-color: var(--accent); color: var(--accent-foreground); }
+    .btn-sm { height: var(--density-control-sm); padding: 0 9px; font-size: 12px; }
+    .btn-lg { height: var(--density-control-lg); padding: 0 16px; font-size: 13px; }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background-color: color-mix(in oklch, var(--primary) 88%, var(--foreground));
+      color: var(--primary-foreground);
+    }
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--border);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .btn-ghost:hover { background-color: var(--accent); color: var(--accent-foreground); }
+    .btn-destructive {
+      background-color: var(--destructive);
+      color: var(--destructive-foreground);
+      border-color: var(--destructive);
+    }
+    .btn-destructive:hover {
+      background-color: color-mix(in oklch, var(--destructive) 88%, var(--foreground));
+      color: var(--destructive-foreground);
+    }
+    .btn-icon {
+      width: var(--density-control-md);
+      padding: 0;
+    }
+    .mobile-only { display: none; }
+    .mobile-inspector-trigger { display: none; }
+
+    /* ==========================================================================
+       4. Left Navigation Sidebar (Authentic --sidebar-* semantic tokens)
+       ========================================================================== */
+    .sidebar {
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      display: flex;
+      flex-direction: column;
+      background-color: var(--sidebar);
+      color: var(--sidebar-foreground);
+      border-right: var(--surface-border-width) solid var(--sidebar-border);
+      overflow-y: auto;
+      padding: 14px 12px;
+      gap: 14px;
+    }
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .sidebar-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: color-mix(in oklch, var(--sidebar-foreground) 68%, transparent);
+      padding: 0 8px 6px;
+    }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box .ico {
+      position: absolute;
+      left: 10px;
+      color: color-mix(in oklch, var(--sidebar-foreground) 60%, transparent);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: var(--density-control-md);
+      padding: 0 10px 0 32px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--sidebar-border);
+      background-color: color-mix(in oklch, var(--background) 18%, var(--sidebar));
+      color: var(--sidebar-foreground);
+      font-size: 12px;
+    }
+    .search-input::placeholder {
+      color: color-mix(in oklch, var(--sidebar-foreground) 55%, transparent);
+    }
+
+    .cat-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cat-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: var(--density-control-md);
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      color: var(--sidebar-foreground);
+      text-align: left;
+      transition: background-color var(--base-duration-hover) var(--base-ease-out);
+    }
+    .cat-btn:hover {
+      background-color: var(--sidebar-accent);
+      color: var(--sidebar-accent-foreground);
+    }
+    .cat-btn[aria-current="true"] {
+      background-color: var(--sidebar-primary);
+      color: var(--sidebar-primary-foreground);
+      font-weight: var(--typo-weight-strong);
+    }
+    .cat-count {
+      margin-left: auto;
+      padding: 1px 6px;
+      border-radius: var(--radius);
+      font-size: 11px;
+      background-color: color-mix(in oklch, currentColor 14%, transparent);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background-color: var(--sidebar-border);
+      margin: 2px 0;
+    }
+
+    .sidebar-meta-card {
+      margin-top: auto;
+      padding: 10px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--sidebar-border);
+      background-color: color-mix(in oklch, var(--sidebar-accent) 55%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .sidebar-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .budget-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius);
+      font-size: 11px;
+      font-weight: 600;
+      background-color: color-mix(in oklch, var(--success) 18%, var(--card));
+      color: var(--foreground);
+      border: 1px solid color-mix(in oklch, var(--success) 45%, transparent);
+    }
+    .budget-badge[data-warn="true"] {
+      background-color: color-mix(in oklch, var(--destructive) 16%, var(--card));
+      border-color: var(--destructive);
+    }
+
+    /* ==========================================================================
+       5. Main Stage Canvas (Bento Grid + Global State Bar + Registry List)
+       ========================================================================== */
+    .stage {
+      min-width: 0;
+      padding: 18px 22px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: var(--surface-border-width) solid var(--border);
+    }
+    .stage-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-width: 68ch;
+    }
+    .stage-title {
+      font-size: clamp(20px, 2.2vw, 26px);
+      line-height: 1.2;
+    }
+    .stage-sub {
+      color: var(--muted-foreground);
+      font-size: 13px;
+    }
+
+    /* State Switcher Bar */
+    .state-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      background-color: color-mix(in oklch, var(--card) calc(var(--surface-card-alpha) * 100%), transparent);
+      -webkit-backdrop-filter: blur(var(--surface-blur));
+      backdrop-filter: blur(var(--surface-blur));
+      border: var(--surface-border-width) solid var(--border);
+      box-shadow: var(--surface-shadow-sm);
+    }
+    .state-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .state-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-right: 4px;
+    }
+
+    /* Mobile quick category bar */
+    .mobile-cat-bar {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Asymmetric Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+
+    /* Showcase Card Surface */
+    .showcase-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: color-mix(in oklch, var(--card) calc(var(--surface-card-alpha) * 100%), transparent);
+      color: var(--card-foreground);
+      box-shadow: var(--surface-shadow-sm);
+      -webkit-backdrop-filter: blur(var(--surface-blur));
+      backdrop-filter: blur(var(--surface-blur));
+      overflow: hidden;
+      transition: border-color var(--base-duration-hover) var(--base-ease-out),
+                  box-shadow var(--base-duration-hover) var(--base-ease-out);
+    }
+    .showcase-card[data-selected="true"] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), var(--surface-shadow-md);
+    }
+    .showcase-card[hidden] { display: none; }
+    .showcase-card.allow-overflow { overflow: visible; }
+    .skeleton-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: var(--surface-border-width) solid color-mix(in oklch, var(--border) 75%, transparent);
+      background-color: color-mix(in oklch, var(--surface-sunken) 45%, transparent);
+    }
+    .card-id-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: var(--typo-weight-heading);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-slug {
+      font-family: var(--typo-mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--muted);
+      color: var(--muted-foreground);
+      white-space: nowrap;
+    }
+    .tag-showpiece {
+      background-color: color-mix(in oklch, var(--warning) 18%, var(--card));
+      color: var(--foreground);
+      border-color: color-mix(in oklch, var(--warning) 55%, var(--border));
+    }
+    .tag-success {
+      background-color: color-mix(in oklch, var(--success) 16%, var(--card));
+      color: var(--foreground);
+      border-color: color-mix(in oklch, var(--success) 48%, var(--border));
+    }
+    .tag-info {
+      background-color: color-mix(in oklch, var(--info) 16%, var(--card));
+      color: var(--foreground);
+      border-color: color-mix(in oklch, var(--info) 48%, var(--border));
+    }
+    .tag-destructive {
+      background-color: color-mix(in oklch, var(--destructive) 16%, var(--card));
+      color: var(--foreground);
+      border-color: color-mix(in oklch, var(--destructive) 48%, var(--border));
+    }
+
+    .card-body {
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* ==========================================================================
+       6. Individual Component & Block Interactive Primitives
+       ========================================================================== */
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Split Button */
+    .split-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: stretch;
+    }
+    .split-btn > .btn:first-child {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: none;
+    }
+    .split-btn > .btn:last-of-type {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      padding: 0 8px;
+    }
+    .split-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 170px;
+      z-index: var(--base-z-dropdown);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--surface-shadow-md);
+      padding: 4px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .split-menu[data-open="true"] { display: flex; }
+    .split-menu button {
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: max(0px, calc(var(--radius) - 2px));
+      font-size: 12px;
+    }
+    .split-menu button:hover {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    /* Input Field */
+    .field-stack { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; }
+    .field-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: var(--density-control-lg);
+      padding: 0 10px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--input);
+      background-color: var(--background);
+      transition: border-color var(--base-duration-hover) var(--base-ease-out);
+    }
+    .field-control:focus-within {
+      border-color: var(--ring);
+      box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 22%, transparent);
+    }
+    .field-control[data-invalid="true"] {
+      border-color: var(--destructive);
+    }
+    .field-control input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+    }
+    .field-help { font-size: 12px; color: var(--muted-foreground); }
+    .field-help[data-invalid="true"] { color: var(--destructive); font-weight: 500; }
+
+    /* Tabs / Segmented (P1 active-switch) */
+    .tabs-bar {
+      display: flex;
+      gap: 4px;
+      border-bottom: var(--surface-border-width) solid var(--border);
+    }
+    .tab-btn {
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+    .tab-btn[data-active="true"] { color: var(--foreground); }
+    .tab-panel {
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background-color: var(--surface-sunken);
+      border: var(--surface-border-width) solid color-mix(in oklch, var(--border) 65%, transparent);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Data Table */
+    .table-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .data-table th, .data-table td {
+      text-align: left;
+      padding: 0 10px;
+      height: var(--density-row);
+      border-bottom: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+      white-space: nowrap;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table th {
+      background-color: var(--surface-sunken);
+      color: var(--muted-foreground);
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .data-table tbody tr:hover {
+      background-color: color-mix(in oklch, var(--accent) 45%, transparent);
+    }
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: inherit;
+    }
+
+    /* Inline Alert */
+    .alert-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      font-size: 12px;
+    }
+    .alert-box[data-tone="error"] {
+      border-color: var(--destructive);
+      background-color: color-mix(in oklch, var(--destructive) 10%, var(--card));
+    }
+    .alert-box[data-tone="info"] {
+      border-color: color-mix(in oklch, var(--info) 55%, var(--border));
+      background-color: color-mix(in oklch, var(--info) 10%, var(--card));
+    }
+
+    /* Showpiece #1: Spotlight Card (★) */
+    .spotlight-stage {
+      --spot-x: 50%;
+      --spot-y: 50%;
+      position: relative;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .spotlight-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity var(--base-duration-enter) var(--base-ease-out);
+      background: radial-gradient(
+        220px circle at var(--spot-x) var(--spot-y),
+        color-mix(in oklch, var(--primary) 26%, transparent),
+        transparent 72%
+      );
+    }
+    .spotlight-stage:hover::before,
+    .spotlight-stage[data-spot-active="true"]::before {
+      opacity: 1;
+    }
+
+    /* Showpiece #2: Shimmer Button (★) */
+    .shimmer-cta {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: var(--density-control-lg);
+      padding: 0 18px;
+      border-radius: var(--radius);
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border: var(--surface-border-width) solid var(--primary);
+      font-weight: var(--typo-weight-strong);
+      font-size: 13px;
+      box-shadow: var(--surface-shadow-sm);
+    }
+    .shimmer-cta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 25%,
+        color-mix(in oklch, var(--primary-foreground) 34%, transparent) 50%,
+        transparent 75%
+      );
+      transform: translateX(-120%);
+      animation: hub-shimmer 2.8s var(--base-ease-out) infinite;
+      pointer-events: none;
+    }
+    @keyframes hub-shimmer {
+      0% { transform: translateX(-120%); }
+      55%, 100% { transform: translateX(120%); }
+    }
+
+    /* Number Ticker KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-box {
+      padding: 12px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: var(--typo-weight-heading);
+    }
+
+    /* Page Block #1: Hero + CTA */
+    .block-hero {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+    }
+    .hero-heading {
+      font-size: clamp(18px, 1.8vw, 22px);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+    .hero-preview-box {
+      padding: 12px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: var(--radius);
+      background-color: var(--muted);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background-color: var(--chart-1);
+    }
+
+    /* Page Block #2: Pricing Tiers */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tier-card {
+      padding: 14px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tier-card[data-featured="true"] {
+      background-color: var(--card);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), var(--surface-shadow-sm);
+    }
+    .tier-price {
+      font-size: 22px;
+      font-weight: var(--typo-weight-heading);
+    }
+    .tier-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Page Block #3: AI Composer */
+    .composer-shell {
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+      background-color: var(--background);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .composer-textarea {
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 13px;
+    }
+    .composer-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+    }
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      padding: 4px 9px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      font-size: 11px;
+      color: var(--foreground);
+    }
+    .chip-btn:hover { background-color: var(--accent); color: var(--accent-foreground); }
+
+    /* Loading Skeletons & State Overlays */
+    .skeleton-line {
+      height: 12px;
+      border-radius: var(--radius);
+      background-color: var(--muted);
+      animation: hub-pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes hub-pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+    .state-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) dashed var(--border);
+      background-color: var(--surface-sunken);
+    }
+    .state-banner[data-kind="error"] {
+      border-style: solid;
+      border-color: var(--destructive);
+      background-color: color-mix(in oklch, var(--destructive) 10%, var(--card));
+    }
+
+    /* Compact Complete 28-Item Catalog Directory */
+    .catalog-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: var(--surface-border-width) solid var(--border);
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .catalog-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: color-mix(in oklch, var(--card) calc(var(--surface-card-alpha) * 100%), transparent);
+      text-align: left;
+      transition: border-color var(--base-duration-hover) var(--base-ease-out),
+                  background-color var(--base-duration-hover) var(--base-ease-out);
+    }
+    .catalog-item:hover {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+    .catalog-item[data-selected="true"] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .catalog-item[hidden] { display: none; }
+
+    /* ==========================================================================
+       7. Right Code & Export Queue Inspector
+       ========================================================================== */
+    .inspector {
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      display: flex;
+      flex-direction: column;
+      background-color: color-mix(in oklch, var(--card) calc(var(--surface-card-alpha) * 100%), transparent);
+      -webkit-backdrop-filter: blur(var(--surface-blur));
+      backdrop-filter: blur(var(--surface-blur));
+      border-left: var(--surface-border-width) solid var(--border);
+      overflow-y: auto;
+      padding: 16px 14px;
+      gap: 14px;
+    }
+    .inspector-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: var(--surface-border-width) solid var(--border);
+    }
+    .token-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .token-pill {
+      padding: 2px 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background-color: var(--surface-sunken);
+      font-family: var(--typo-mono);
+      font-size: 11px;
+      color: var(--foreground);
+    }
+    .code-box {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+    }
+    .queue-box {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .queue-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .queue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: var(--radius);
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      font-family: var(--typo-mono);
+      font-size: 11px;
+    }
+    .queue-chip button {
+      color: var(--muted-foreground);
+      font-weight: 700;
+      padding: 0 2px;
+    }
+    .queue-chip button:hover { color: var(--destructive); }
+
+    /* ==========================================================================
+       8. Modal Dialog & Toast Stack
+       ========================================================================== */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: var(--base-z-modal);
+      background-color: var(--overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .scrim[data-open="true"] { display: flex; }
+    .modal-card {
+      width: min(460px, 100%);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: var(--surface-shadow-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .toast-stack {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: var(--base-z-toast);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(340px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: var(--surface-shadow-md);
+      font-size: 12px;
+    }
+    .toast-item[data-tone="success"] { border-left: 3px solid var(--success); }
+    .toast-item[data-tone="warning"] { border-left: 3px solid var(--warning); }
+    .toast-item[data-tone="error"] { border-left: 3px solid var(--destructive); }
+
+    /* Drawer Backdrop for Mobile / Tablet */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 29;
+      background-color: var(--overlay);
+      display: none;
+    }
+    .drawer-backdrop[data-open="true"] { display: block; }
+
+    /* ==========================================================================
+       9. Responsive Breakpoints (Tablet & Mobile 390×844)
+       ========================================================================== */
+    @media (max-width: 1240px) {
+      .workbench {
+        grid-template-columns: 228px minmax(0, 1fr);
+      }
+      .inspector {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        height: 100vh;
+        width: min(360px, 92vw);
+        z-index: 35;
+        transform: translateX(100%);
+        transition: transform var(--base-duration-enter) var(--base-ease-out);
+        box-shadow: var(--surface-shadow-lg);
+      }
+      .inspector[data-drawer-open="true"] { transform: translateX(0); }
+      .mobile-inspector-trigger { display: inline-flex; }
+    }
+
+    @media (max-width: 900px) {
+      .workbench {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        width: min(272px, 84vw);
+        z-index: 35;
+        transform: translateX(-100%);
+        transition: transform var(--base-duration-enter) var(--base-ease-out);
+      }
+      .sidebar[data-drawer-open="true"] { transform: translateX(0); }
+      .mobile-only { display: inline-flex; }
+      .mobile-cat-bar { display: flex; }
+      .topbar {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .topbar-center {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+      }
+      .stage { padding: 14px 12px 56px; }
+      .span-8, .span-6, .span-4 { grid-column: span 12; }
+      .block-hero { grid-template-columns: minmax(0, 1fr); }
+      .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .preview-pill { display: none; }
+    }
+
+    /* ==========================================================================
+       10. Reduced Motion Compliance (prefers-reduced-motion)
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      [data-craft-press]:active,
+      [data-craft-press][data-pressed="true"] {
+        transform: none;
+        text-decoration: underline;
+      }
+      .shimmer-cta::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background layers -->
+  <div class="grid-backdrop" aria-hidden="true"></div>
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+  </div>
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+  <div class="workbench">
+    <!-- ==================== Top Preset & Theme Switcher Bar ==================== -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button type="button" class="btn btn-sm btn-icon mobile-only" id="openNavBtn" aria-label="打开分类目录" data-craft-press>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>UI Design Hub</span>
+        </div>
+        <span class="preview-pill" id="presetBadge">PRO-02 · 石墨控制台</span>
+      </div>
+
+      <div class="topbar-center" role="group" aria-label="预设换肤切换">
+        <div class="segmented-bar" id="presetSwitcher">
+          <button type="button" class="seg-btn" data-preset-btn="PRO-02" aria-pressed="true" data-craft-press>
+            <span class="preset-swatch swatch-pro" aria-hidden="true"></span>PRO-02
+          </button>
+          <button type="button" class="seg-btn" data-preset-btn="GOV-01" aria-pressed="false" data-craft-press>
+            <span class="preset-swatch swatch-gov" aria-hidden="true"></span>GOV-01
+          </button>
+          <button type="button" class="seg-btn" data-preset-btn="CRE-09" aria-pressed="false" data-craft-press>
+            <span class="preset-swatch swatch-cre" aria-hidden="true"></span>CRE-09
+          </button>
+          <button type="button" class="seg-btn" data-preset-btn="DATA-11" aria-pressed="false" data-craft-press>
+            <span class="preset-swatch swatch-data" aria-hidden="true"></span>DATA-11
+          </button>
+        </div>
+
+        <div class="segmented-bar" role="group" aria-label="深浅色模式切换">
+          <button type="button" class="seg-btn" data-mode-btn="light" aria-pressed="true" data-craft-press>浅色</button>
+          <button type="button" class="seg-btn" data-mode-btn="dark" aria-pressed="false" data-craft-press>深色</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-sm btn-primary mobile-inspector-trigger" id="openInspectorBtn" data-craft-press>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+          <span>检查器 (<span class="num" id="topbarQueueCount">3</span>)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== Left Category Navigation Rail ==================== -->
+    <aside class="sidebar" id="sidebar" aria-label="组件与区块分类目录">
+      <div class="sidebar-head">
+        <strong style="font-size: 13px;">组件与区块选品</strong>
+        <button type="button" class="btn btn-sm btn-icon mobile-only" id="closeNavBtn" aria-label="关闭目录" data-craft-press>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="search-box">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" class="search-input" id="catalogSearch" placeholder="搜索 28 项组件或区块…" aria-label="搜索组件或区块" />
+      </div>
+
+      <nav aria-label="资产分层筛选">
+        <div class="sidebar-section-title">资产分层</div>
+        <ul class="cat-list" id="sidebarCatList">
+          <li>
+            <button type="button" class="cat-btn" data-cat="all" aria-current="true" data-craft-press>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>全部资产</span>
+              <span class="cat-count num">28</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cat-btn" data-cat="classic" aria-current="false" data-craft-press>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 14h6"/></svg>
+              <span>经典核心组件</span>
+              <span class="cat-count num">12</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cat-btn" data-cat="popular" aria-current="false" data-craft-press>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>热门动效组件</span>
+              <span class="cat-count num">8</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cat-btn" data-cat="block" aria-current="false" data-craft-press>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="8" height="7" rx="1"/><rect x="15" y="14" width="6" height="7" rx="1"/></svg>
+              <span>高频页面区块</span>
+              <span class="cat-count num">8</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div>
+        <div class="sidebar-section-title">当前预设特征</div>
+        <div style="padding: 0 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+          <div id="presetMemory" style="line-height: 1.45;">等宽标题与数字，钴蓝主操作，信息高度结构化</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px;" id="presetDims">
+            <span class="tag">flat</span>
+            <span class="tag">compact</span>
+            <span class="tag">mono-tech</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-meta-card">
+        <div class="sidebar-meta-row">
+          <span>单页特效预算</span>
+          <span class="budget-badge num" id="pageShowpieceBadge">★ 2 / 2</span>
+        </div>
+        <div class="sidebar-meta-row">
+          <span>导出清单已选</span>
+          <strong class="num" id="sidebarQueueCount">3 项</strong>
+        </div>
+        <div class="sidebar-meta-row" style="font-size: 11px; opacity: 0.85;">
+          <span>Token 合规度</span>
+          <span class="num">100% 语义变量</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== Main Interactive Bento Workbench ==================== -->
+    <main class="stage" id="mainStage" role="main">
+      <!-- Mobile horizontal category pills -->
+      <div class="mobile-cat-bar" id="mobileCatBar" role="tablist" aria-label="移动端分类筛选">
+        <button type="button" class="btn btn-sm btn-primary" data-cat-mobile="all">全部 28</button>
+        <button type="button" class="btn btn-sm" data-cat-mobile="classic">经典组件 12</button>
+        <button type="button" class="btn btn-sm" data-cat-mobile="popular">热门动效 8</button>
+        <button type="button" class="btn btn-sm" data-cat-mobile="block">页面区块 8</button>
+      </div>
+
+      <div class="stage-header">
+        <div class="stage-title-wrap">
+          <h1 class="stage-title">组件与区块选品工作台</h1>
+          <p class="stage-sub">所有组件与页面区块 100% 消费语义 CSS Token，切换顶部预设或深浅主题即刻重绘；点击任意卡片可在右侧检查器复制源码或加入 CLI 导出清单。</p>
+        </div>
+        <div class="demo-row">
+          <span class="tag tag-info num" id="visibleSummary">实时演示 11 项 · 规划目录 28 项</span>
+        </div>
+      </div>
+
+      <!-- Global State Verification Bar -->
+      <section class="state-toolbar" aria-label="组件状态全局切换">
+        <div class="state-group" role="group" aria-label="状态预览切换">
+          <span class="state-label">状态预览</span>
+          <button type="button" class="btn btn-sm btn-primary" data-state-btn="default" aria-pressed="true" data-craft-press>默认态</button>
+          <button type="button" class="btn btn-sm" data-state-btn="loading" aria-pressed="false" data-craft-press>加载中</button>
+          <button type="button" class="btn btn-sm" data-state-btn="empty" aria-pressed="false" data-craft-press>空态</button>
+          <button type="button" class="btn btn-sm" data-state-btn="error" aria-pressed="false" data-craft-press>错误态</button>
+          <button type="button" class="btn btn-sm" data-state-btn="pressed" aria-pressed="false" data-craft-press>按压态</button>
+        </div>
+        <div class="demo-row">
+          <span style="font-size: 11px; color: var(--muted-foreground);">提示：点击「按压态」可统一检视 P1 按压位移与硬边阴影归零</span>
+        </div>
+      </section>
+
+      <!-- Empty Filter Notice -->
+      <div class="state-banner" id="searchEmptyNotice" hidden>
+        <strong>未找到匹配的组件或区块</strong>
+        <p style="font-size: 12px; color: var(--muted-foreground);">请尝试更换关键词（例如输入 <code>table</code>、<code>spotlight</code> 或 <code>pricing</code>），或清空筛选恢复全部 28 项资产。</p>
+        <button type="button" class="btn btn-sm btn-primary" id="resetFilterBtn" data-craft-press>清空筛选条件</button>
+      </div>
+
+      <!-- ==================== Live Interactive Bento Grid (11 Live Demos) ==================== -->
+      <section class="bento-grid" id="bentoGrid" aria-label="实时交互预览区">
+
+        <!-- 1. Classic: button-group -->
+        <article class="showcase-card span-6 allow-overflow" data-item-id="button-group" data-category="classic" data-selected="true">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">按钮组与拆分按钮</h2>
+              <span class="card-slug">button-group</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag">经典核心</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="button-group" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="button-group" data-craft-press>已加入</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="demo-row">
+              <button type="button" class="btn btn-primary" id="demoDeployBtn" data-craft-press data-press-target>
+                <span id="demoDeployLabel">发布生产版本</span>
+              </button>
+              <button type="button" class="btn btn-secondary" data-craft-press data-press-target data-toast-msg="已保存为草稿配置">保存草稿</button>
+              <button type="button" class="btn btn-ghost" data-craft-press data-press-target data-toast-msg="已重置筛选视图">次要操作</button>
+              <button type="button" class="btn btn-destructive" data-craft-press data-press-target data-toast-msg="已终止异常任务（模拟）" data-toast-tone="warning">终止任务</button>
+              <div class="split-btn">
+                <button type="button" class="btn" data-craft-press data-press-target data-toast-msg="已执行标准构建">构建并验证</button>
+                <button type="button" class="btn" id="splitToggleBtn" aria-expanded="false" aria-haspopup="menu" aria-label="更多构建选项" data-craft-press>
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="split-menu" id="splitMenu" role="menu">
+                  <button type="button" role="menuitem" data-split-action="仅运行类型检查">仅运行类型检查</button>
+                  <button type="button" role="menuitem" data-split-action="构建并导出 Token 锁">构建并导出 Token 锁</button>
+                  <button type="button" role="menuitem" data-split-action="清理缓存后全量重编">清理缓存后全量重编</button>
+                </div>
+              </div>
+            </div>
+            <p style="font-size: 12px; color: var(--muted-foreground);" id="buttonStateHint">主操作消耗 <code>--primary</code>，按压复用 P1 <code>data-craft-press</code> 原语，拆分菜单支持键盘焦点与点击收起。</p>
+          </div>
+        </article>
+
+        <!-- 2. Classic: input-field -->
+        <article class="showcase-card span-6" data-item-id="input-field" data-category="classic">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">输入与实时校验字段</h2>
+              <span class="card-slug">input-field</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag">经典核心</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="input-field" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="input-field" data-craft-press>+ 清单</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="field-stack">
+              <label class="field-label" for="apiKeyInput">
+                <span>服务访问令牌（API Key）</span>
+                <span class="num" style="color: var(--muted-foreground); font-weight: 400;">需以 hub_live_ 开头</span>
+              </label>
+              <div class="field-control" id="apiKeyControl" data-invalid="false">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                <input type="text" id="apiKeyInput" value="hub_live_94f2a8c1e0" autocomplete="off" aria-describedby="apiKeyHelp" />
+                <button type="button" class="btn btn-sm btn-ghost" id="clearApiKeyBtn" aria-label="清空输入">清空</button>
+              </div>
+              <div class="field-help" id="apiKeyHelp" data-invalid="false">格式有效：已绑定至当前预设导出通道。</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Classic: tabs-segmented (reuses P1 active-switch) -->
+        <article class="showcase-card span-6" data-item-id="tabs-segmented" data-category="classic">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">标签页与分段切换</h2>
+              <span class="card-slug">tabs-segmented</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag">经典核心</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="tabs-segmented" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="tabs-segmented" data-craft-press>+ 清单</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tabs-bar" role="tablist" aria-label="组件规范维度">
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-craft-switch-item data-active="true" data-demo-tab="tokens">语义变量</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-craft-switch-item data-active="false" data-demo-tab="a11y">键盘与无障碍</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-craft-switch-item data-active="false" data-demo-tab="motion">动效降级</button>
+            </div>
+            <div class="tab-panel" id="demoTabPanel" role="tabpanel">
+              <strong>100% 语义变量驱动</strong>
+              <p style="color: var(--muted-foreground);">复用 P1 <code>active-switch</code> 原语，下划线指示条绑定 <code>--primary</code> 与 <code>--base-duration-hover</code>，无需硬编码色值。</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Classic: dialog-drawer + toast-alert -->
+        <article class="showcase-card span-6" data-item-id="dialog-drawer" data-category="classic">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">弹窗、告警条与 Toast</h2>
+              <span class="card-slug">dialog-drawer</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag">经典核心</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="dialog-drawer" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="dialog-drawer" data-craft-press>+ 清单</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="alert-box" id="demoAlertBox" data-tone="info">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" style="margin-top: 2px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <div>
+                <strong id="demoAlertTitle">主稿锁文件已对齐（hub-lock.json）</strong>
+                <p id="demoAlertDesc" style="color: var(--muted-foreground); margin-top: 2px;">当前预设支持弹窗遮罩 <code>--overlay</code> 与 <code>Esc</code> 键快捷关闭。</p>
+              </div>
+            </div>
+            <div class="demo-row">
+              <button type="button" class="btn btn-primary" id="openModalDemoBtn" data-craft-press data-press-target>打开确认弹窗</button>
+              <button type="button" class="btn" id="triggerSuccessToastBtn" data-craft-press data-press-target>触发成功 Toast</button>
+              <button type="button" class="btn" id="triggerErrorToastBtn" data-craft-press data-press-target>触发告警 Toast</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Classic: data-table (wide Bento module) -->
+        <article class="showcase-card span-12" data-item-id="data-table" data-category="classic">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">可排序高密度数据表</h2>
+              <span class="card-slug">data-table</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag">经典核心</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="data-table" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="data-table" data-craft-press>+ 清单</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-tools">
+              <div class="demo-row">
+                <button type="button" class="btn btn-sm btn-secondary" data-table-filter="all" aria-pressed="true" data-craft-press>全部节点 (4)</button>
+                <button type="button" class="btn btn-sm" data-table-filter="running" aria-pressed="false" data-craft-press>运行中 (3)</button>
+                <button type="button" class="btn btn-sm" data-table-filter="degraded" aria-pressed="false" data-craft-press>需关注 (1)</button>
+              </div>
+              <span class="num" style="font-size: 11px; color: var(--muted-foreground);" id="tableSortMeta">按延迟升序 · 行高由 --density-row 控制</span>
+            </div>
+
+            <div id="tableNormalView" class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>服务集群</th>
+                    <th>区域</th>
+                    <th>状态</th>
+                    <th>
+                      <button type="button" class="sort-btn" id="sortLatencyBtn">
+                        <span>P95 延迟</span>
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
+                      </button>
+                    </th>
+                    <th>吞吐量</th>
+                  </tr>
+                </thead>
+                <tbody id="dataTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="tableLoadingView" class="skeleton-stack" hidden>
+              <div class="skeleton-line" style="width: 100%; height: 28px;"></div>
+              <div class="skeleton-line" style="width: 92%; height: 24px;"></div>
+              <div class="skeleton-line" style="width: 96%; height: 24px;"></div>
+            </div>
+
+            <div id="tableEmptyView" class="state-banner" hidden>
+              <strong>当前筛选条件下暂无部署节点</strong>
+              <p style="font-size: 12px; color: var(--muted-foreground);">所有节点已归档或未命中当前标签，可切换回默认态恢复实时列表。</p>
+              <button type="button" class="btn btn-sm btn-primary" data-reset-state data-craft-press>恢复默认态</button>
+            </div>
+
+            <div id="tableErrorView" class="state-banner" data-kind="error" hidden>
+              <strong>拉取集群指标超时（504 Gateway Timeout）</strong>
+              <p style="font-size: 12px; color: var(--muted-foreground);">监控网关未在 5 秒内响应，请检查上游探针或点击重试。</p>
+              <button type="button" class="btn btn-sm btn-destructive" data-reset-state data-craft-press>立即重试连接</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Popular Motion (Showpiece #1 ★): spotlight-card -->
+        <article class="showcase-card span-4" data-item-id="spotlight-card" data-category="popular" data-showpiece="true">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">聚光灯微光卡</h2>
+              <span class="card-slug">spotlight-card</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag tag-showpiece">★ Showpiece</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="spotlight-card" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="spotlight-card" data-craft-press>已加入</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="spotlight-stage" id="spotlightStage" tabindex="0">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <span class="tag tag-info">指针追踪</span>
+                <span class="num" style="font-size: 11px; color: var(--muted-foreground);" id="spotCoords">50%, 50%</span>
+              </div>
+              <h3 style="font-size: 15px; margin-bottom: 4px;">语义光束跟随指针</h3>
+              <p style="font-size: 12px; color: var(--muted-foreground);">在卡片内移动指针，由 <code>--primary</code> 派生的柔和聚光实时跟随；降级模式下自动静止。</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Popular Motion (Showpiece #2 ★): shimmer-button -->
+        <article class="showcase-card span-4" data-item-id="shimmer-button" data-category="popular" data-showpiece="true">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">流光扫描 CTA 按钮</h2>
+              <span class="card-slug">shimmer-button</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag tag-showpiece">★ Showpiece</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="shimmer-button" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="shimmer-button" data-craft-press>+ 清单</button>
+            </div>
+          </div>
+          <div class="card-body" style="justify-content: space-between;">
+            <p style="font-size: 12px; color: var(--muted-foreground);">仅用于页面唯一主行动点。扫光亮度取自 <code>--primary-foreground</code>，受单页 <code>★ ≤ 2</code> 预算门禁约束。</p>
+            <div class="demo-row" style="margin-top: 6px;">
+              <button type="button" class="shimmer-cta" id="shimmerDemoBtn" data-craft-press data-press-target>
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span id="shimmerBtnText">一键导出设计锁</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. Popular Motion (Standard): number-ticker -->
+        <article class="showcase-card span-4" data-item-id="number-ticker" data-category="popular">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">平滑数字滚动器</h2>
+              <span class="card-slug">number-ticker</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag">热门动效</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="number-ticker" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="number-ticker" data-craft-press>+ 清单</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kpi-grid" id="tickerGrid">
+              <div class="kpi-box">
+                <span style="font-size: 11px; color: var(--muted-foreground);">日均请求数</span>
+                <span class="kpi-val num" id="tickerReq">128,450</span>
+              </div>
+              <div class="kpi-box">
+                <span style="font-size: 11px; color: var(--muted-foreground);">SLA 可用率</span>
+                <span class="kpi-val num" id="tickerSla">99.98%</span>
+              </div>
+            </div>
+            <div class="demo-row">
+              <button type="button" class="btn btn-sm" id="rollTickerBtn" data-craft-press data-press-target>切换周期并滚动数值</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9. Page Block: block-hero-cta -->
+        <article class="showcase-card span-12" data-item-id="block-hero-cta" data-category="block">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">首屏 Hero 与信任条区块</h2>
+              <span class="card-slug">block-hero-cta</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag tag-success">页面区块</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="block-hero-cta" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="block-hero-cta" data-craft-press>已加入</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="block-hero">
+              <div>
+                <h3 class="hero-heading">一套语义 Token，驱动 15 套预设与 28 项生产级组件</h3>
+                <p style="color: var(--muted-foreground); font-size: 13px; margin-bottom: 14px;">从风格选品直接衔接到组件与页面区块导出，消除多模型协作时的色值漂移与样式碎片化。</p>
+                <div class="demo-row">
+                  <button type="button" class="btn btn-primary btn-lg" data-craft-press data-press-target data-toast-msg="已将 block-hero-cta 定位到检查器" data-inspect="block-hero-cta">立即生成设计锁</button>
+                  <button type="button" class="btn btn-lg" data-craft-press data-press-target data-toast-msg="已复制 CLI 快速接入命令">查看 CLI 接入</button>
+                </div>
+                <div class="trust-strip num">
+                  <span>15 套基准预设</span>
+                  <span>0 硬编码裸色</span>
+                  <span>WCAG AA/AAA 对比度门禁</span>
+                  <span>零外部运行时依赖</span>
+                </div>
+              </div>
+              <div class="hero-preview-box">
+                <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                  <strong>门禁实时通过率</strong>
+                  <span class="num" style="color: var(--primary); font-weight: 700;">100%</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width: 100%;"></div></div>
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-foreground);">
+                  <span>verify-invariants</span>
+                  <span class="num">0 errors · 0 warnings</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-foreground);">
+                  <span>带锁 30 组静态回归</span>
+                  <span class="num">30 / 30 PASS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 10. Page Block: block-pricing-tiers -->
+        <article class="showcase-card span-12" data-item-id="block-pricing-tiers" data-category="block">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">月/年切换定价表区块</h2>
+              <span class="card-slug">block-pricing-tiers</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag tag-success">页面区块</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="block-pricing-tiers" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="block-pricing-tiers" data-craft-press>+ 清单</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+              <p style="font-size: 12px; color: var(--muted-foreground);">按团队规模选用方案，年付自动享受 8 折账单减免。</p>
+              <div class="segmented-bar" role="group" aria-label="计费周期切换">
+                <button type="button" class="seg-btn" data-billing="monthly" aria-pressed="true" data-craft-press>按月计费</button>
+                <button type="button" class="seg-btn" data-billing="yearly" aria-pressed="false" data-craft-press>按年计费（省 20%）</button>
+              </div>
+            </div>
+            <div class="pricing-grid">
+              <div class="tier-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong>个人开发者</strong>
+                  <span class="tag">免费开源</span>
+                </div>
+                <div class="tier-price num" data-tier-price="free">¥0 <span style="font-size: 12px; font-weight: 400; color: var(--muted-foreground);">/ 月</span></div>
+                <ul class="tier-list">
+                  <li>15 套基准预设与四维导出</li>
+                  <li>全部 28 项标准组件与区块</li>
+                  <li>本地离线不变量校验脚本</li>
+                </ul>
+                <button type="button" class="btn btn-sm" style="margin-top: auto;" data-craft-press data-toast-msg="已选择：个人开发者方案">选用此方案</button>
+              </div>
+              <div class="tier-card" data-featured="true">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong>工程团队</strong>
+                  <span class="tag tag-info">推荐</span>
+                </div>
+                <div class="tier-price num" data-tier-price="team">¥199 <span style="font-size: 12px; font-weight: 400; color: var(--muted-foreground);">/ 月</span></div>
+                <ul class="tier-list">
+                  <li>团队共享 Token 仓库与锁审签</li>
+                  <li>CI/CD 防漂移门禁与采证归档</li>
+                  <li>多端 Coding Agent 同步配置</li>
+                </ul>
+                <button type="button" class="btn btn-sm btn-primary" style="margin-top: auto;" data-craft-press data-toast-msg="已选择：工程团队推荐方案" data-toast-tone="success">立即开通团队版</button>
+              </div>
+              <div class="tier-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong>企业私有化</strong>
+                  <span class="tag">定制部署</span>
+                </div>
+                <div class="tier-price num" data-tier-price="ent">¥899 <span style="font-size: 12px; font-weight: 400; color: var(--muted-foreground);">/ 月</span></div>
+                <ul class="tier-list">
+                  <li>内网私有 Registry 与 SSO 审计</li>
+                  <li>自定义品牌色板与合规报表</li>
+                  <li>专属架构师迁移支持</li>
+                </ul>
+                <button type="button" class="btn btn-sm" style="margin-top: auto;" data-craft-press data-toast-msg="已记录企业私有化咨询需求">联系顾问</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 11. Page Block: block-ai-composer -->
+        <article class="showcase-card span-12" data-item-id="block-ai-composer" data-category="block">
+          <div class="card-head">
+            <div class="card-id-group">
+              <h2 class="card-title">AI 对话输入栏与模型切换区块</h2>
+              <span class="card-slug">block-ai-composer</span>
+            </div>
+            <div class="card-actions">
+              <span class="tag tag-success">页面区块</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-inspect="block-ai-composer" data-craft-press>代码</button>
+              <button type="button" class="btn btn-sm" data-queue-toggle="block-ai-composer" data-craft-press>+ 清单</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="prompt-chips" aria-label="快捷提示词">
+              <button type="button" class="chip-btn" data-prompt="基于 PRO-02 预设生成一个含筛选与分页的审批台组件" data-craft-press>生成 PRO-02 审批台</button>
+              <button type="button" class="chip-btn" data-prompt="检查当前页面是否存在硬编码十六进制色值或超额 Showpiece 特效" data-craft-press>运行 Token 漂移自检</button>
+              <button type="button" class="chip-btn" data-prompt="将 button-group、data-table 与 block-pricing-tiers 写入导出清单" data-craft-press>批量拼装导出清单</button>
+            </div>
+            <div class="composer-shell">
+              <label for="aiPromptInput" class="sr-only">输入 AI 指令</label>
+              <textarea id="aiPromptInput" class="composer-textarea" placeholder="描述需要生成的页面模块或组件组合，按发送体验交互响应…"></textarea>
+              <div class="composer-foot">
+                <div class="demo-row">
+                  <label for="aiModelSelect" class="sr-only">选择模型</label>
+                  <select id="aiModelSelect" class="btn btn-sm" style="padding-right: 10px;">
+                    <option value="Gemini 4 Neon @ High">Gemini 4 Neon @ High</option>
+                    <option value="GPT-6.3 Astra @ High">GPT-6.3 Astra @ High</option>
+                    <option value="Opus 5.6 @ High">Opus 5.6 @ High</option>
+                  </select>
+                  <span class="tag num" id="composerStatus">就绪</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" id="composerSendBtn" data-craft-press data-press-target>发送指令</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== Full 28-Item Registry Directory ==================== -->
+      <section class="catalog-section" aria-label="完整 28 项 P2 资产注册目录">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+          <div>
+            <h2 style="font-size: 15px;">完整 P2 资产目录（12 经典 + 8 热门动效 + 8 页面区块）</h2>
+            <p style="font-size: 12px; color: var(--muted-foreground);">点击任意条目可在右侧检查器检视其 Token 契约、A11y 规范并加入导出清单。</p>
+          </div>
+          <span class="tag num" id="catalogCountBadge">显示 28 / 28 项</span>
+        </div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </section>
+    </main>
+
+    <!-- ==================== Right Code & Export Queue Inspector ==================== -->
+    <aside class="inspector" id="inspector" aria-label="代码检查器与导出清单">
+      <div class="inspector-head">
+        <div>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <h2 style="font-size: 16px;" id="insTitle">按钮组与拆分按钮</h2>
+            <span class="tag" id="insTier">标准组件</span>
+          </div>
+          <div style="font-family: var(--typo-mono); font-size: 11px; color: var(--muted-foreground); margin-top: 3px;" id="insSlug">button-group · classic-core</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-icon mobile-inspector-trigger" id="closeInspectorBtn" aria-label="关闭检查器" data-craft-press>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p style="font-size: 12px; color: var(--muted-foreground);" id="insDesc"></p>
+
+      <div>
+        <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px;">消费的语义 Token</div>
+        <div class="token-pills" id="insTokens"></div>
+      </div>
+
+      <div>
+        <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px;">无障碍与降级契约</div>
+        <div style="font-size: 12px; color: var(--muted-foreground); padding: 8px 10px; border-radius: var(--radius); background-color: var(--surface-sunken); border: 1px solid var(--border);" id="insA11y"></div>
+      </div>
+
+      <div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+          <div class="segmented-bar" role="group" aria-label="代码片段格式">
+            <button type="button" class="seg-btn" data-code-tab="snippet" aria-pressed="true">语义代码</button>
+            <button type="button" class="seg-btn" data-code-tab="cli" aria-pressed="false">CLI 导出</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" id="copyCodeBtn" data-craft-press>复制代码</button>
+        </div>
+        <pre class="code-box"><code id="insCode"></code></pre>
+      </div>
+
+      <div class="demo-row">
+        <button type="button" class="btn btn-secondary" style="width: 100%;" id="insQueueBtn" data-craft-press>从导出清单移除</button>
+      </div>
+
+      <!-- Export Queue Panel -->
+      <div class="queue-box">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <strong style="font-size: 13px;">导出清单 (<span class="num" id="queueCountText">3</span>)</strong>
+          <span class="budget-badge num" id="queueShowpieceBadge" data-warn="false">Showpiece ★ 1 / 2</span>
+        </div>
+        <div class="queue-list" id="queueList"></div>
+        <pre class="code-box" style="max-height: 92px;"><code id="exportCliCmd"></code></pre>
+        <div class="demo-row">
+          <button type="button" class="btn btn-sm btn-primary" style="flex: 1;" id="copyExportCliBtn" data-craft-press>复制合并导出命令</button>
+          <button type="button" class="btn btn-sm" id="clearQueueBtn" data-craft-press>清空</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== Interactive Modal Dialog Demo ==================== -->
+  <div class="scrim" id="modalScrim" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-open="false">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <h3 id="modalTitle" style="font-size: 16px;">确认导出当前视觉基准与组件清单</h3>
+        <button type="button" class="btn btn-sm btn-icon btn-ghost" id="closeModalBtn" aria-label="关闭弹窗" data-craft-press>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p style="font-size: 13px; color: var(--muted-foreground);">此弹窗由 <code>--popover</code>、<code>--overlay</code> 与 <code>--surface-shadow-lg</code> 驱动，按 <kbd>Esc</kbd> 或点击遮罩均可安全关闭。</p>
+      <div class="demo-row" style="justify-content: flex-end; margin-top: 6px;">
+        <button type="button" class="btn btn-sm" id="cancelModalBtn" data-craft-press>取消</button>
+        <button type="button" class="btn btn-sm btn-primary" id="confirmModalBtn" data-craft-press>确认并复制命令</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Live Toast Container ==================== -->
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // -------------------- 1. Authentic Preset Metadata --------------------
+      const PRESETS = {
+        'PRO-02': {
+          name: '石墨控制台',
+          surface: 'flat',
+          defaultMode: 'light',
+          dims: ['flat', 'compact', 'mono-tech'],
+          memory: '等宽标题与数字，钴蓝主操作，信息高度结构化'
+        },
+        'GOV-01': {
+          name: '政务端稳',
+          surface: 'flat',
+          defaultMode: 'light',
+          dims: ['flat', 'compact', 'neutral-sans'],
+          memory: '藏青侧栏，白底细描边，表格密集，红色只用于告警'
+        },
+        'CRE-09': {
+          name: '硬核野兽派',
+          surface: 'brutal',
+          defaultMode: 'light',
+          dims: ['brutal', 'comfortable', 'display-grotesk'],
+          memory: '0 圆角，2px 黑边，硬偏移阴影，粗怪诞体大标题'
+        },
+        'DATA-11': {
+          name: '深海指挥舱',
+          surface: 'glass',
+          defaultMode: 'dark',
+          dims: ['glass', 'compact', 'display-grotesk'],
+          memory: '深蓝底，磨砂面板，大号怪诞体数字，8 色图表'
+        }
+      };
+
+      // -------------------- 2. Complete 28-Item P2 Registry (12 + 8 + 8) --------------------
+      const REGISTRY = [
+        // 12 Classic Core Components
+        {
+          id: 'button-group', name: '按钮组与拆分按钮', category: 'classic', tier: 'standard', live: true,
+          desc: '覆盖主操作、次操作、幽灵、危险与拆分下拉菜单，完整继承 P1 data-craft-press 按压触感与焦点环。',
+          tokens: ['--primary', '--primary-foreground', '--secondary', '--destructive', '--border', '--radius', '--density-control-md'],
+          a11y: '拆分按钮声明 aria-expanded 与 role="menu"；reduced-motion 下按压位移退化为下划线提示。',
+          code: '<div class="btn-group">\n  <button class="btn btn-primary" data-craft-press>发布生产版本</button>\n  <button class="btn btn-secondary" data-craft-press>保存草稿</button>\n  <button class="btn btn-destructive" data-craft-press>终止任务</button>\n</div>'
+        },
+        {
+          id: 'input-field', name: '输入与校验字段', category: 'classic', tier: 'standard', live: true,
+          desc: '标准文本、搜索、即时校验与错误提示绑定 --input、--ring 与 --destructive，保持清晰焦点与错误引导。',
+          tokens: ['--background', '--input', '--ring', '--destructive', '--muted-foreground', '--density-control-lg'],
+          a11y: '关联 label[for] 与 aria-describedby，错误态同步输出具体修复说明而非笼统报错。',
+          code: '<label for="key">服务访问令牌</label>\n<div class="field-control" data-invalid="false">\n  <input id="key" aria-describedby="key-help" />\n</div>\n<p id="key-help" class="field-help">格式有效</p>'
+        },
+        {
+          id: 'select-combobox', name: '可搜索下拉选择', category: 'classic', tier: 'standard', live: false,
+          desc: '支持拼音/关键词过滤与键盘上下键选择的单选与多选下拉框，弹出层绑定 --popover 与 --base-z-dropdown。',
+          tokens: ['--popover', '--popover-foreground', '--accent', '--border', '--base-z-dropdown'],
+          a11y: '实现 ARIA combobox / listbox 角色，支持方向键、Home/End 与 Esc 关闭。',
+          code: '<button role="combobox" aria-expanded="false" class="btn">选择预设区域</button>'
+        },
+        {
+          id: 'dialog-drawer', name: '模态弹窗与抽屉', category: 'classic', tier: 'standard', live: true,
+          desc: '确认弹窗与响应式侧边抽屉，遮罩采用 --overlay，支持键盘 Esc 与焦点回退。',
+          tokens: ['--popover', '--popover-foreground', '--overlay', '--surface-shadow-lg', '--base-z-modal'],
+          a11y: '设置 role="dialog"、aria-modal="true" 与 aria-labelledby，按 Esc 立即关闭。',
+          code: '<div class="scrim" role="dialog" aria-modal="true" aria-labelledby="dlg-title">\n  <div class="modal-card">\n    <h3 id="dlg-title">确认导出视觉锁</h3>\n  </div>\n</div>'
+        },
+        {
+          id: 'command-palette', name: '⌘K 命令面板', category: 'classic', tier: 'standard', live: false,
+          desc: '全局快捷键唤起的分组命令检索面板，适配预设切换、组件直跳与导出动作。',
+          tokens: ['--popover', '--accent', '--border', '--typo-mono', '--base-z-modal'],
+          a11y: '支持 Cmd/Ctrl+K 唤起、方向键游走与回车执行，空检索结果给出明确恢复提示。',
+          code: '<div role="dialog" aria-label="命令面板" class="modal-card">\n  <input type="search" placeholder="输入命令或组件 ID…" />\n</div>'
+        },
+        {
+          id: 'tabs-segmented', name: '标签页与分段控制器', category: 'classic', tier: 'standard', live: true,
+          desc: '直接复用 P1 active-switch 交互原语，提供平滑下划线与分段卡片两种语义形态。',
+          tokens: ['--primary', '--surface-sunken', '--card', '--border', '--base-duration-hover'],
+          a11y: '标准 tablist / tab / tabpanel 角色与 aria-selected 同步，支持键盘焦点切换。',
+          code: '<div role="tablist" class="tabs-bar">\n  <button role="tab" data-craft-switch-item data-active="true">语义变量</button>\n  <button role="tab" data-craft-switch-item data-active="false">键盘无障碍</button>\n</div>'
+        },
+        {
+          id: 'data-table', name: '排序筛选高密度数据表', category: 'classic', tier: 'standard', live: true,
+          desc: '支持点击表头排序、状态胶囊筛选、密度变量 --density-row 控制以及完整的加载/空态/错误态切换。',
+          tokens: ['--card', '--surface-sunken', '--border', '--accent', '--density-row', '--typo-numeric'],
+          a11y: '表格数值统一 tabular-nums，排序按钮可键盘聚焦，窄屏容器允许局部水平滚动而不撑破整页。',
+          code: '<div class="table-wrap">\n  <table class="data-table">\n    <thead><tr><th>服务集群</th><th>P95 延迟</th></tr></thead>\n    <tbody><tr><td>edge-sh-01</td><td class="num">18 ms</td></tr></tbody>\n  </table>\n</div>'
+        },
+        {
+          id: 'toast-alert', name: 'Toast 与行内告警条', category: 'classic', tier: 'standard', live: false,
+          desc: '轻量非阻断 Toast 与行内状态告警条，语义映射 --info、--success、--warning 与 --destructive。',
+          tokens: ['--popover', '--info', '--success', '--warning', '--destructive', '--base-z-toast'],
+          a11y: '使用 role="status" 与 aria-live="polite" 向读屏器播报，不抢占输入焦点。',
+          code: '<div class="toast-item" role="status" data-tone="success">已复制语义代码</div>'
+        },
+        {
+          id: 'badge-status', name: '语义状态徽章', category: 'classic', tier: 'standard', live: false,
+          desc: '紧凑状态标签与数字计数胶囊，严格通过 color-mix 派生柔和底色以维持深浅双模式对比度。',
+          tokens: ['--muted', '--success', '--warning', '--destructive', '--info', '--radius'],
+          a11y: '不单靠颜色传递状态，配合明确文字标签或图标语义。',
+          code: '<span class="tag tag-success">运行中</span>'
+        },
+        {
+          id: 'tooltip-popover', name: '悬停提示与轻量浮层', category: 'classic', tier: 'standard', live: false,
+          desc: '用于参数解释与辅助说明的轻量浮层，复用 --popover 与 --surface-shadow-md。',
+          tokens: ['--popover', '--popover-foreground', '--border', '--base-z-dropdown'],
+          a11y: '键盘 focus-visible 与 hover 均可触发，Esc 键立即关闭。',
+          code: '<button aria-describedby="tip-1">查看预算规则</button>'
+        },
+        {
+          id: 'accordion-collapsible', name: '手风琴折叠面板', category: 'classic', tier: 'standard', live: false,
+          desc: '多段规范说明与 FAQ 折叠容器，边框对齐 --surface-border-width。',
+          tokens: ['--card', '--border', '--accent', '--base-duration-enter'],
+          a11y: '触发头为原生 button 并维护 aria-expanded 与 aria-controls。',
+          code: '<details class="showcase-card"><summary>展开 Token 说明</summary></details>'
+        },
+        {
+          id: 'pagination-stepper', name: '分页器与步骤条', category: 'classic', tier: 'standard', live: false,
+          desc: '长列表分页导航与多步审批进度条，数字等宽对齐防止翻页抖动。',
+          tokens: ['--primary', '--muted', '--border', '--typo-numeric'],
+          a11y: '当前页标注 aria-current="page"，禁用边界按钮不可误触。',
+          code: '<nav aria-label="分页导航"><button aria-current="page">1</button></nav>'
+        },
+
+        // 8 Popular Motion & Micro-interaction Components (Strictly 2 Showpiece ★)
+        {
+          id: 'bento-card', name: '非对称 Bento 卡片网格', category: 'popular', tier: 'standard', live: false,
+          desc: '12 列自适应非对称网格容器，当前工作台主展示区本身即采用此网格系统。',
+          tokens: ['--card', '--border', '--radius', '--surface-shadow-sm', '--surface-blur'],
+          a11y: '移动端自动退化为单列流式堆叠，保持阅读顺序与 DOM 顺序一致。',
+          code: '<section class="bento-grid">\n  <article class="showcase-card span-8">主模块</article>\n  <article class="showcase-card span-4">侧模块</article>\n</section>'
+        },
+        {
+          id: 'spotlight-card', name: '聚光灯微光卡', category: 'popular', tier: 'showpiece', live: true,
+          desc: '鼠标悬停时以 --primary 派生光斑平滑跟随指针，强调高价值特性入口（单页 Showpiece ★ 限额内）。',
+          tokens: ['--primary', '--surface-sunken', '--border', '--radius', '--base-duration-enter'],
+          a11y: '仅作为视觉增强不遮挡文字对比度；prefers-reduced-motion 下停止动态追踪。',
+          code: '<div class="spotlight-stage" data-showpiece="true">\n  <h3>语义光束跟随指针</h3>\n</div>'
+        },
+        {
+          id: 'shimmer-button', name: '流光扫描 CTA 按钮', category: 'popular', tier: 'showpiece', live: true,
+          desc: '主行动点高光扫过动效按钮，高光由 --primary-foreground 混色派生，杜绝霓虹硬编码（单页 Showpiece ★ 限额内）。',
+          tokens: ['--primary', '--primary-foreground', '--radius', '--base-ease-out'],
+          a11y: 'prefers-reduced-motion 自动隐藏扫光伪元素，保留清晰高对比按钮形态。',
+          code: '<button class="shimmer-cta" data-craft-press data-showpiece="true">\n  一键导出设计锁\n</button>'
+        },
+        {
+          id: 'number-ticker', name: '平滑数字滚动器', category: 'popular', tier: 'standard', live: true,
+          desc: '指标切换时平滑插值过渡的 KPI 数值组件，锁定 tabular-nums 消除横向宽度抖动。',
+          tokens: ['--typo-numeric', '--surface-sunken', '--border', '--foreground'],
+          a11y: 'prefers-reduced-motion 下立即显示目标数值，不执行补间动画。',
+          code: '<span class="kpi-val num" data-ticker="128450">128,450</span>'
+        },
+        {
+          id: 'infinite-marquee', name: '双轨无缝跑马灯', category: 'popular', tier: 'standard', live: false,
+          desc: '用于客户背书或技术栈图标墙的双轨连续滚动条，悬停与聚焦时自动暂停。',
+          tokens: ['--muted', '--border', '--foreground'],
+          a11y: 'hover/focus-within 暂停；prefers-reduced-motion 下退化为静态换行展示。',
+          code: '<div class="marquee" aria-label="生态兼容列表">…</div>'
+        },
+        {
+          id: 'floating-dock', name: '悬浮毛玻璃胶囊栏', category: 'popular', tier: 'standard', live: false,
+          desc: '底部或顶部悬浮快捷操作胶囊，在 glass 表面下启用 --surface-blur 毛玻璃层次。',
+          tokens: ['--card', '--surface-blur', '--surface-card-alpha', '--surface-shadow-md'],
+          a11y: '按钮保持 ≥ 36px 命中热区，支持键盘 Tab 顺序访问。',
+          code: '<nav class="floating-dock" aria-label="快捷工具栏">…</nav>'
+        },
+        {
+          id: 'animated-tabs', name: '滑块跟随动效标签栏', category: 'popular', tier: 'standard', live: false,
+          desc: '选中胶囊平滑平移过渡的分段切换栏，适配视图模式与时间窗选择。',
+          tokens: ['--surface-sunken', '--card', '--primary', '--base-duration-hover'],
+          a11y: '遵循 WAI-ARIA Tabs 键盘规范，reduced-motion 下取消过渡耗时。',
+          code: '<div class="segmented-bar" role="tablist">…</div>'
+        },
+        {
+          id: 'ai-thinking-skeleton', name: 'AI 推理流式骨架屏', category: 'popular', tier: 'standard', live: false,
+          desc: '大模型流式输出前的低频脉动骨架占位，替代突兀空白等待。',
+          tokens: ['--muted', '--radius', '--muted-foreground'],
+          a11y: '声明 aria-busy="true"，prefers-reduced-motion 下静态呈现占位条。',
+          code: '<div aria-busy="true"><div class="skeleton-line"></div></div>'
+        },
+
+        // 8 High-Frequency Page Blocks
+        {
+          id: 'block-hero-cta', name: '首屏 Hero 与信任条', category: 'block', tier: 'standard', live: true,
+          desc: '左文右实证指标卡的双栏首屏区块，自带主次行动按钮与高信息密度信任指标带。',
+          tokens: ['--surface-sunken', '--card', '--primary', '--chart-1', '--typo-heading'],
+          a11y: '明确标题层级与高对比 CTA，移动端自然折行为上下堆叠。',
+          code: '<section class="block-hero">\n  <div><h1>一套语义 Token 驱动全套组件</h1></div>\n  <div class="hero-preview-box">门禁通过率 100%</div>\n</section>'
+        },
+        {
+          id: 'block-feature-bento', name: '核心卖点 Bento 矩阵', category: 'block', tier: 'standard', live: false,
+          desc: '3 至 6 格非对称卖点展示区块，突出核心能力与实证数据。',
+          tokens: ['--card', '--border', '--chart-1', '--chart-3'],
+          a11y: '卡片结构统一语义标题，无装饰性无意义序号。',
+          code: '<section class="bento-grid" aria-label="核心特性矩阵">…</section>'
+        },
+        {
+          id: 'block-pricing-tiers', name: '月/年切换定价表', category: 'block', tier: 'standard', live: true,
+          desc: '三档清晰对比定价区块，支持按月/按年实时重算报价并以 --primary 边框突出推荐档。',
+          tokens: ['--card', '--surface-sunken', '--primary', '--border', '--typo-numeric'],
+          a11y: '计费周期切换按钮维护 aria-pressed 状态，数字区使用 tabular-nums 对齐。',
+          code: '<section class="pricing-grid">\n  <div class="tier-card" data-featured="true">工程团队 · ¥199/月</div>\n</section>'
+        },
+        {
+          id: 'block-auth-card', name: '登录/注册/OTP 认证卡', category: 'block', tier: 'standard', live: false,
+          desc: '支持账号密码与 6 位验证码登录的居中认证卡片，错误反馈直接指向对应输入项。',
+          tokens: ['--card', '--input', '--primary', '--destructive'],
+          a11y: '完整 autocomplete 属性与表单回车提交支持。',
+          code: '<form class="showcase-card" aria-label="登录工作台">…</form>'
+        },
+        {
+          id: 'block-app-shell', name: '侧栏 + 顶栏应用骨架', category: 'block', tier: 'standard', live: false,
+          desc: 'B 端控制台标准 Master-Detail 框架，桌面常驻侧栏、移动端自动抽屉化（即本预览页壳层）。',
+          tokens: ['--sidebar', '--sidebar-foreground', '--background', '--border'],
+          a11y: '具备 banner / navigation / main 地标区域与抽屉 Esc 收起能力。',
+          code: '<div class="workbench"><header class="topbar"></header><aside class="sidebar"></aside><main class="stage"></main></div>'
+        },
+        {
+          id: 'block-dashboard-kpi', name: '4 KPI + 快捷筛选仪表盘头', category: 'block', tier: 'standard', live: false,
+          desc: '运营与监控控制台顶部核心指标概览带，搭配时间窗口切换器。',
+          tokens: ['--card', '--chart-1', '--chart-2', '--success', '--typo-numeric'],
+          a11y: '涨跌幅同时给出正负号与文本描述，不单依赖红绿色区分。',
+          code: '<section class="kpi-grid" aria-label="核心运营指标">…</section>'
+        },
+        {
+          id: 'block-empty-error', name: '空态/404/权限引导块', category: 'block', tier: 'standard', live: false,
+          desc: '面向行动恢复的空态与异常页区块，给出明确原因和单步恢复按钮。',
+          tokens: ['--surface-sunken', '--border', '--destructive', '--primary'],
+          a11y: '明确描述故障原因与下一步动作，避免空洞致歉文案。',
+          code: '<div class="state-banner"><strong>暂无记录</strong><button class="btn btn-primary">重置筛选</button></div>'
+        },
+        {
+          id: 'block-ai-composer', name: 'AI 对话输入栏区块', category: 'block', tier: 'standard', live: true,
+          desc: '集成了快捷提示词胶囊、模型档位选择与流式发送状态反馈的 AI 工作区输入模块。',
+          tokens: ['--background', '--border', '--surface-sunken', '--primary', '--muted-foreground'],
+          a11y: '输入框与模型选择器均配备可访问标签，状态区实时更新反馈。',
+          code: '<div class="composer-shell">\n  <textarea placeholder="输入 AI 指令…"></textarea>\n  <button class="btn btn-primary">发送指令</button>\n</div>'
+        }
+      ];
+
+      const BY_ID = new Map(REGISTRY.map(item => [item.id, item]));
+
+      // -------------------- 3. Workbench State --------------------
+      const state = {
+        preset: 'PRO-02',
+        mode: 'light',
+        category: 'all',
+        search: '',
+        previewState: 'default',
+        selectedId: 'button-group',
+        codeTab: 'snippet',
+        queue: new Set(['button-group', 'spotlight-card', 'block-hero-cta']),
+        tableFilter: 'all',
+        tableAsc: true,
+        billing: 'monthly',
+        tickerCycle: 0
+      };
+
+      const TABLE_DATA = [
+        { name: 'gateway-cn-east-1', region: '上海一区', status: 'running', statusText: '运行中', latency: 18, qps: '4,820 req/s' },
+        { name: 'registry-ap-sg-2', region: '新加坡', status: 'running', statusText: '运行中', latency: 34, qps: '2,410 req/s' },
+        { name: 'builder-eu-fra-1', region: '法兰克福', status: 'degraded', statusText: '延迟偏高', latency: 142, qps: '890 req/s' },
+        { name: 'edge-us-west-1', region: '硅谷边缘', status: 'running', statusText: '运行中', latency: 26, qps: '3,950 req/s' }
+      ];
+
+      const DEMO_TABS = {
+        tokens: {
+          title: '100% 语义变量驱动',
+          body: '复用 P1 active-switch 原语，下划线指示条绑定 --primary 与 --base-duration-hover，切换预设即时生效。'
+        },
+        a11y: {
+          title: '完整 ARIA 角色与键盘焦点',
+          body: '标签栏标注 role="tablist" 与 aria-selected，配合可见 2px --ring 焦点外框，支持键盘无障碍操作。'
+        },
+        motion: {
+          title: '严格遵循 prefers-reduced-motion',
+          body: '系统开启减弱动态效果时，所有位移与下划线缩放耗时自动归零，确保功能状态立即可读。'
+        }
+      };
+
+      // -------------------- 4. Toast & Clipboard Helpers --------------------
+      function showToast(message, tone = 'info') {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        el.dataset.tone = tone;
+        const text = document.createElement('span');
+        text.textContent = message;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '×';
+        close.setAttribute('aria-label', '关闭通知');
+        close.addEventListener('click', () => el.remove());
+        el.append(text, close);
+        stack.appendChild(el);
+        setTimeout(() => { if (el.isConnected) el.remove(); }, 2800);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // -------------------- 5. Theme & Preset Rendering --------------------
+      function applyTheme() {
+        const root = document.documentElement;
+        const meta = PRESETS[state.preset];
+        root.dataset.preset = state.preset;
+        root.dataset.surface = meta.surface;
+        root.classList.toggle('dark', state.mode === 'dark');
+
+        document.getElementById('presetBadge').textContent = `${state.preset} · ${meta.name}`;
+        document.getElementById('presetMemory').textContent = meta.memory;
+        const dimsEl = document.getElementById('presetDims');
+        dimsEl.innerHTML = meta.dims.map(d => `<span class="tag">${d}</span>`).join('');
+
+        document.querySelectorAll('[data-preset-btn]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.presetBtn === state.preset));
+        });
+        document.querySelectorAll('[data-mode-btn]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.modeBtn === state.mode));
+        });
+
+        renderInspector();
+      }
+
+      // -------------------- 6. Preview State Rendering (default/loading/empty/error/pressed) --------------------
+      function applyPreviewState() {
+        const st = state.previewState;
+        document.documentElement.dataset.state = st;
+
+        document.querySelectorAll('[data-state-btn]').forEach(btn => {
+          const active = btn.dataset.stateBtn === st;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('btn-primary', active);
+        });
+
+        // Pressed state across interactive press targets
+        document.querySelectorAll('[data-press-target]').forEach(el => {
+          el.dataset.pressed = String(st === 'pressed');
+        });
+
+        // Button group loading/pressed reflection
+        const deployBtn = document.getElementById('demoDeployBtn');
+        const deployLabel = document.getElementById('demoDeployLabel');
+        deployBtn.disabled = st === 'loading';
+        deployLabel.textContent = st === 'loading' ? '发布中…' : '发布生产版本';
+
+        const shimmerText = document.getElementById('shimmerBtnText');
+        shimmerText.textContent = st === 'loading' ? '正在校验锁摘要…' : '一键导出设计锁';
+
+        // Input field error/empty reflection
+        const apiInput = document.getElementById('apiKeyInput');
+        if (st === 'error') {
+          apiInput.value = 'invalid_token_403';
+          validateApiKey();
+        } else if (st === 'empty') {
+          apiInput.value = '';
+          validateApiKey();
+        } else if (apiInput.value === 'invalid_token_403' || apiInput.value === '') {
+          apiInput.value = 'hub_live_94f2a8c1e0';
+          validateApiKey();
+        }
+
+        // Alert box tone reflection
+        const alertBox = document.getElementById('demoAlertBox');
+        const alertTitle = document.getElementById('demoAlertTitle');
+        const alertDesc = document.getElementById('demoAlertDesc');
+        if (st === 'error') {
+          alertBox.dataset.tone = 'error';
+          alertTitle.textContent = '门禁检测到 1 处未登记色值变量';
+          alertDesc.textContent = '请移除字面量色值并改为引用 var(--primary) 或 var(--destructive)。';
+        } else {
+          alertBox.dataset.tone = 'info';
+          alertTitle.textContent = '主稿锁文件已对齐（hub-lock.json）';
+          alertDesc.textContent = '当前预设支持弹窗遮罩 --overlay 与 Esc 键快捷关闭。';
+        }
+
+        // Data Table state views
+        document.getElementById('tableNormalView').hidden = st === 'loading' || st === 'empty' || st === 'error';
+        document.getElementById('tableLoadingView').hidden = st !== 'loading';
+        document.getElementById('tableEmptyView').hidden = st !== 'empty';
+        document.getElementById('tableErrorView').hidden = st !== 'error';
+
+        // AI Composer status reflection
+        const compStatus = document.getElementById('composerStatus');
+        if (st === 'loading') compStatus.textContent = '推理生成中…';
+        else if (st === 'error') compStatus.textContent = '连接超时 · 请重试';
+        else if (st === 'empty') compStatus.textContent = '等待输入提示词';
+        else compStatus.textContent = '就绪';
+      }
+
+      // -------------------- 7. Filtering (Category + Search) --------------------
+      function renderCatalogAndFilter() {
+        const q = state.search.trim().toLowerCase();
+        const cat = state.category;
+
+        // Sidebar & mobile active category state
+        document.querySelectorAll('#sidebarCatList [data-cat]').forEach(btn => {
+          btn.setAttribute('aria-current', String(btn.dataset.cat === cat));
+        });
+        document.querySelectorAll('#mobileCatBar [data-cat-mobile]').forEach(btn => {
+          btn.classList.toggle('btn-primary', btn.dataset.catMobile === cat);
+        });
+
+        // Filter live Bento cards
+        let visibleLive = 0;
+        document.querySelectorAll('#bentoGrid .showcase-card').forEach(card => {
+          const item = BY_ID.get(card.dataset.itemId);
+          const matchCat = cat === 'all' || item.category === cat;
+          const matchQ = !q || item.id.includes(q) || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+          const show = matchCat && matchQ;
+          card.hidden = !show;
+          card.dataset.selected = String(item.id === state.selectedId);
+          if (show) visibleLive++;
+        });
+
+        // Filter complete 28-item catalog directory
+        let visibleAll = 0;
+        const catalogGrid = document.getElementById('catalogGrid');
+        if (!catalogGrid.children.length) {
+          for (const item of REGISTRY) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'catalog-item';
+            btn.dataset.catalogId = item.id;
+            btn.innerHTML = `
+              <span style="min-width:0; display:flex; flex-direction:column; gap:2px;">
+                <strong style="font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}${item.tier === 'showpiece' ? ' ★' : ''}</strong>
+                <span style="font-family:var(--typo-mono); font-size:11px; color:var(--muted-foreground);">${item.id}</span>
+              </span>
+              <span class="tag">${item.live ? '可交互' : '规范'}</span>
+            `;
+            btn.addEventListener('click', () => {
+              selectItem(item.id, true);
+            });
+            catalogGrid.appendChild(btn);
+          }
+        }
+
+        catalogGrid.querySelectorAll('.catalog-item').forEach(el => {
+          const item = BY_ID.get(el.dataset.catalogId);
+          const matchCat = cat === 'all' || item.category === cat;
+          const matchQ = !q || item.id.includes(q) || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+          el.hidden = !(matchCat && matchQ);
+          el.dataset.selected = String(item.id === state.selectedId);
+          if (matchCat && matchQ) visibleAll++;
+        });
+
+        document.getElementById('visibleSummary').textContent = `实时演示 ${visibleLive} 项 · 规划目录 ${visibleAll} 项`;
+        document.getElementById('catalogCountBadge').textContent = `显示 ${visibleAll} / 28 项`;
+        document.getElementById('searchEmptyNotice').hidden = visibleAll > 0;
+      }
+
+      // -------------------- 8. Inspector & Export Queue --------------------
+      function buildExportCli() {
+        const comps = [];
+        const blocks = [];
+        for (const id of state.queue) {
+          const item = BY_ID.get(id);
+          if (!item) continue;
+          if (item.category === 'block') blocks.push(id);
+          else comps.push(id);
+        }
+        const parts = [`node scripts/hub.mjs export --preset ${state.preset}`];
+        if (comps.length) parts.push(`--components ${comps.join(',')}`);
+        if (blocks.length) parts.push(`--blocks ${blocks.join(',')}`);
+        parts.push('--to ./design');
+        return parts.join(' ');
+      }
+
+      function renderInspector() {
+        const item = BY_ID.get(state.selectedId) || REGISTRY[0];
+        const catLabel = item.category === 'classic' ? 'classic-core' : item.category === 'popular' ? 'popular-motion' : 'page-block';
+
+        document.getElementById('insTitle').textContent = item.name;
+        document.getElementById('insSlug').textContent = `${item.id} · ${catLabel}`;
+        const tierEl = document.getElementById('insTier');
+        tierEl.textContent = item.tier === 'showpiece' ? '★ Showpiece' : '标准组件';
+        tierEl.className = item.tier === 'showpiece' ? 'tag tag-showpiece' : 'tag';
+        document.getElementById('insDesc').textContent = item.desc;
+        document.getElementById('insA11y').textContent = item.a11y;
+
+        document.getElementById('insTokens').innerHTML = item.tokens
+          .map(t => `<span class="token-pill">${t}</span>`)
+          .join('');
+
+        const cliSingle = item.category === 'block'
+          ? `node scripts/hub.mjs export --preset ${state.preset} --blocks ${item.id} --to ./design`
+          : `node scripts/hub.mjs export --preset ${state.preset} --components ${item.id} --to ./design`;
+
+        document.getElementById('insCode').textContent = state.codeTab === 'snippet' ? item.code : cliSingle;
+        document.querySelectorAll('[data-code-tab]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.codeTab === state.codeTab));
+        });
+
+        const inQueue = state.queue.has(item.id);
+        const insQueueBtn = document.getElementById('insQueueBtn');
+        insQueueBtn.textContent = inQueue ? '✓ 已在导出清单中（点击移除）' : '+ 加入导出清单';
+        insQueueBtn.classList.toggle('btn-primary', !inQueue);
+        insQueueBtn.classList.toggle('btn-secondary', inQueue);
+
+        // Sync card buttons
+        document.querySelectorAll('[data-queue-toggle]').forEach(btn => {
+          const id = btn.dataset.queueToggle;
+          const queued = state.queue.has(id);
+          btn.textContent = queued ? '已加入' : '+ 清单';
+          btn.classList.toggle('btn-primary', queued);
+        });
+
+        // Queue list & Showpiece budget
+        const count = state.queue.size;
+        const showpieceInQueue = [...state.queue].filter(id => BY_ID.get(id)?.tier === 'showpiece').length;
+
+        document.getElementById('queueCountText').textContent = String(count);
+        document.getElementById('topbarQueueCount').textContent = String(count);
+        document.getElementById('sidebarQueueCount').textContent = `${count} 项`;
+
+        const qBadge = document.getElementById('queueShowpieceBadge');
+        qBadge.textContent = `Showpiece ★ ${showpieceInQueue} / 2`;
+        qBadge.dataset.warn = String(showpieceInQueue > 2);
+
+        const qList = document.getElementById('queueList');
+        if (!count) {
+          qList.innerHTML = '<span style="font-size:11px; color:var(--muted-foreground);">导出清单为空，可点击卡片「+ 清单」添加。</span>';
+        } else {
+          qList.innerHTML = [...state.queue].map(id => {
+            const it = BY_ID.get(id);
+            const star = it?.tier === 'showpiece' ? ' ★' : '';
+            return `<span class="queue-chip"><span>${id}${star}</span><button type="button" data-remove-queue="${id}" aria-label="移除 ${id}">×</button></span>`;
+          }).join('');
+        }
+        document.getElementById('exportCliCmd').textContent = buildExportCli();
+      }
+
+      function selectItem(id, openDrawerOnMobile = false) {
+        if (!BY_ID.has(id)) return;
+        state.selectedId = id;
+        renderCatalogAndFilter();
+        renderInspector();
+        if (openDrawerOnMobile && window.innerWidth <= 1240) {
+          setDrawer('inspector', true);
+        }
+      }
+
+      function toggleQueue(id) {
+        if (state.queue.has(id)) {
+          state.queue.delete(id);
+          showToast(`已从导出清单移除 ${id}`);
+        } else {
+          state.queue.add(id);
+          showToast(`已加入导出清单：${id}`, 'success');
+        }
+        renderInspector();
+      }
+
+      // -------------------- 9. Interactive Component Behaviors --------------------
+      function validateApiKey() {
+        const input = document.getElementById('apiKeyInput');
+        const ctrl = document.getElementById('apiKeyControl');
+        const help = document.getElementById('apiKeyHelp');
+        const val = input.value.trim();
+        if (!val) {
+          ctrl.dataset.invalid = 'false';
+          help.dataset.invalid = 'false';
+          help.textContent = '空态提示：请输入以 hub_live_ 开头的访问令牌。';
+        } else if (!val.startsWith('hub_live_') || val.length < 12) {
+          ctrl.dataset.invalid = 'true';
+          help.dataset.invalid = 'true';
+          help.textContent = '校验失败：令牌必须以 hub_live_ 开头且长度不少于 12 位。';
+        } else {
+          ctrl.dataset.invalid = 'false';
+          help.dataset.invalid = 'false';
+          help.textContent = '格式有效：已绑定至当前预设导出通道。';
+        }
+      }
+
+      function renderDataTable() {
+        const rows = TABLE_DATA
+          .filter(r => state.tableFilter === 'all' || r.status === state.tableFilter)
+          .sort((a, b) => state.tableAsc ? a.latency - b.latency : b.latency - a.latency);
+
+        document.getElementById('dataTableBody').innerHTML = rows.map(r => `
+          <tr>
+            <td><code>${r.name}</code></td>
+            <td>${r.region}</td>
+            <td><span class="tag ${r.status === 'running' ? 'tag-success' : 'tag-destructive'}">${r.statusText}</span></td>
+            <td class="num">${r.latency} ms</td>
+            <td class="num">${r.qps}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('tableSortMeta').textContent =
+          `按延迟${state.tableAsc ? '升序' : '降序'} · 行高由 --density-row 控制`;
+      }
+
+      function animateNumber(el, from, to, suffix, decimals = 0) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const fmt = (n) => decimals
+          ? n.toFixed(decimals) + suffix
+          : Math.round(n).toLocaleString('en-US') + suffix;
+        if (reduced) {
+          el.textContent = fmt(to);
+          return;
+        }
+        const start = performance.now();
+        const duration = 360;
+        function step(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = fmt(from + (to - from) * eased);
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function setDrawer(which, open) {
+        const sidebar = document.getElementById('sidebar');
+        const inspector = document.getElementById('inspector');
+        const backdrop = document.getElementById('drawerBackdrop');
+        if (which === 'sidebar') {
+          sidebar.dataset.drawerOpen = String(open);
+          if (open) inspector.dataset.drawerOpen = 'false';
+        } else if (which === 'inspector') {
+          inspector.dataset.drawerOpen = String(open);
+          if (open) sidebar.dataset.drawerOpen = 'false';
+        } else {
+          sidebar.dataset.drawerOpen = 'false';
+          inspector.dataset.drawerOpen = 'false';
+        }
+        const anyOpen = sidebar.dataset.drawerOpen === 'true' || inspector.dataset.drawerOpen === 'true';
+        backdrop.dataset.open = String(anyOpen);
+      }
+
+      function setModal(open) {
+        const scrim = document.getElementById('modalScrim');
+        scrim.dataset.open = String(open);
+        if (open) document.getElementById('confirmModalBtn').focus();
+      }
+
+      // -------------------- 10. Event Wiring --------------------
+      // Preset switcher
+      document.querySelectorAll('[data-preset-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.presetBtn;
+          state.preset = p;
+          state.mode = PRESETS[p].defaultMode;
+          applyTheme();
+          showToast(`已切换至 ${p} · ${PRESETS[p].name}（${state.mode === 'dark' ? '深色' : '浅色'}）`);
+        });
+      });
+
+      // Light / Dark switcher
+      document.querySelectorAll('[data-mode-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.modeBtn;
+          applyTheme();
+        });
+      });
+
+      // Global Preview State switcher
+      document.querySelectorAll('[data-state-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.previewState = btn.dataset.stateBtn;
+          applyPreviewState();
+        });
+      });
+      document.querySelectorAll('[data-reset-state]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.previewState = 'default';
+          applyPreviewState();
+          showToast('已恢复默认态', 'success');
+        });
+      });
+
+      // Category filtering (desktop sidebar & mobile strip)
+      document.querySelectorAll('#sidebarCatList [data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderCatalogAndFilter();
+          setDrawer('none', false);
+        });
+      });
+      document.querySelectorAll('#mobileCatBar [data-cat-mobile]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.catMobile;
+          renderCatalogAndFilter();
+        });
+      });
+
+      // Search
+      document.getElementById('catalogSearch').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderCatalogAndFilter();
+      });
+      document.getElementById('resetFilterBtn').addEventListener('click', () => {
+        state.search = '';
+        state.category = 'all';
+        document.getElementById('catalogSearch').value = '';
+        renderCatalogAndFilter();
+      });
+
+      // Card inspect & queue buttons
+      document.querySelectorAll('[data-inspect]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectItem(btn.dataset.inspect, true);
+        });
+      });
+      document.querySelectorAll('[data-queue-toggle]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleQueue(btn.dataset.queueToggle);
+        });
+      });
+      document.querySelectorAll('#bentoGrid .showcase-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button, input, textarea, select, a')) return;
+          selectItem(card.dataset.itemId, false);
+        });
+      });
+
+      // Generic toast buttons
+      document.querySelectorAll('[data-toast-msg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          showToast(btn.dataset.toastMsg, btn.dataset.toastTone || 'info');
+        });
+      });
+
+      // Split button menu
+      const splitToggle = document.getElementById('splitToggleBtn');
+      const splitMenu = document.getElementById('splitMenu');
+      splitToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = splitMenu.dataset.open !== 'true';
+        splitMenu.dataset.open = String(open);
+        splitToggle.setAttribute('aria-expanded', String(open));
+      });
+      splitMenu.querySelectorAll('[data-split-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          splitMenu.dataset.open = 'false';
+          splitToggle.setAttribute('aria-expanded', 'false');
+          showToast(`已触发：${btn.dataset.splitAction}`, 'success');
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.split-btn')) {
+          splitMenu.dataset.open = 'false';
+          splitToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Deploy button demo
+      document.getElementById('demoDeployBtn').addEventListener('click', () => {
+        showToast(`已以 ${state.preset} 预设发起发布检查`, 'success');
+      });
+
+      // Input validation demo
+      document.getElementById('apiKeyInput').addEventListener('input', validateApiKey);
+      document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+        document.getElementById('apiKeyInput').value = '';
+        validateApiKey();
+        document.getElementById('apiKeyInput').focus();
+      });
+
+      // Tabs demo (P1 active-switch)
+      document.querySelectorAll('[data-demo-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.demoTab;
+          document.querySelectorAll('[data-demo-tab]').forEach(other => {
+            const on = other === btn;
+            other.dataset.active = String(on);
+            other.setAttribute('aria-selected', String(on));
+          });
+          const data = DEMO_TABS[key];
+          document.getElementById('demoTabPanel').innerHTML =
+            `<strong>${data.title}</strong><p style="color: var(--muted-foreground);">${data.body}</p>`;
+        });
+      });
+
+      // Modal & Toast demo
+      document.getElementById('openModalDemoBtn').addEventListener('click', () => setModal(true));
+      document.getElementById('closeModalBtn').addEventListener('click', () => setModal(false));
+      document.getElementById('cancelModalBtn').addEventListener('click', () => setModal(false));
+      document.getElementById('confirmModalBtn').addEventListener('click', async () => {
+        await copyText(buildExportCli());
+        setModal(false);
+        showToast('已确认并复制合并导出 CLI 命令', 'success');
+      });
+      document.getElementById('modalScrim').addEventListener('click', (e) => {
+        if (e.target.id === 'modalScrim') setModal(false);
+      });
+      document.getElementById('triggerSuccessToastBtn').addEventListener('click', () => {
+        showToast('Token 不变量校验通过（0 errors）', 'success');
+      });
+      document.getElementById('triggerErrorToastBtn').addEventListener('click', () => {
+        showToast('检测到 1 项未登记色值，已阻断合并', 'error');
+      });
+
+      // Data Table filter & sort
+      document.querySelectorAll('[data-table-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tableFilter = btn.dataset.tableFilter;
+          document.querySelectorAll('[data-table-filter]').forEach(other => {
+            const on = other === btn;
+            other.setAttribute('aria-pressed', String(on));
+            other.classList.toggle('btn-secondary', on);
+          });
+          renderDataTable();
+        });
+      });
+      document.getElementById('sortLatencyBtn').addEventListener('click', () => {
+        state.tableAsc = !state.tableAsc;
+        renderDataTable();
+      });
+
+      // Showpiece #1: Spotlight card pointer tracking
+      const spotStage = document.getElementById('spotlightStage');
+      const spotCoords = document.getElementById('spotCoords');
+      spotStage.addEventListener('pointermove', (e) => {
+        const rect = spotStage.getBoundingClientRect();
+        const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+        const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+        spotStage.style.setProperty('--spot-x', `${x}%`);
+        spotStage.style.setProperty('--spot-y', `${y}%`);
+        spotStage.dataset.spotActive = 'true';
+        spotCoords.textContent = `${x}%, ${y}%`;
+      });
+      spotStage.addEventListener('pointerleave', () => {
+        spotStage.dataset.spotActive = 'false';
+      });
+
+      // Showpiece #2: Shimmer CTA
+      document.getElementById('shimmerDemoBtn').addEventListener('click', async () => {
+        await copyText(buildExportCli());
+        showToast('已触发流光 CTA 并复制导出命令', 'success');
+      });
+
+      // Number Ticker demo
+      const TICKER_STEPS = [
+        { req: 128450, sla: 99.98 },
+        { req: 194280, sla: 99.99 },
+        { req: 86320, sla: 99.94 }
+      ];
+      document.getElementById('rollTickerBtn').addEventListener('click', () => {
+        const prev = TICKER_STEPS[state.tickerCycle];
+        state.tickerCycle = (state.tickerCycle + 1) % TICKER_STEPS.length;
+        const next = TICKER_STEPS[state.tickerCycle];
+        animateNumber(document.getElementById('tickerReq'), prev.req, next.req, '');
+        animateNumber(document.getElementById('tickerSla'), prev.sla, next.sla, '%', 2);
+      });
+
+      // Pricing billing toggle
+      const PRICES = {
+        monthly: { free: '¥0', team: '¥199', ent: '¥899', unit: '/ 月' },
+        yearly: { free: '¥0', team: '¥159', ent: '¥719', unit: '/ 月（年付）' }
+      };
+      document.querySelectorAll('[data-billing]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.billing = btn.dataset.billing;
+          document.querySelectorAll('[data-billing]').forEach(other => {
+            other.setAttribute('aria-pressed', String(other === btn));
+          });
+          const p = PRICES[state.billing];
+          document.querySelectorAll('[data-tier-price]').forEach(el => {
+            const k = el.dataset.tierPrice;
+            el.innerHTML = `${p[k]} <span style="font-size: 12px; font-weight: 400; color: var(--muted-foreground);">${p.unit}</span>`;
+          });
+        });
+      });
+
+      // AI Composer interactions
+      document.querySelectorAll('[data-prompt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ta = document.getElementById('aiPromptInput');
+          ta.value = btn.dataset.prompt;
+          ta.focus();
+        });
+      });
+      document.getElementById('composerSendBtn').addEventListener('click', () => {
+        const ta = document.getElementById('aiPromptInput');
+        const model = document.getElementById('aiModelSelect').value;
+        const status = document.getElementById('composerStatus');
+        const text = ta.value.trim();
+        if (!text) {
+          showToast('请先输入指令或点击上方快捷提示词胶囊', 'warning');
+          ta.focus();
+          return;
+        }
+        status.textContent = `${model} 响应中…`;
+        setTimeout(() => {
+          status.textContent = '已完成（已对齐语义 Token）';
+          showToast(`已通过 ${model} 完成指令预演`, 'success');
+        }, 420);
+      });
+
+      // Inspector controls
+      document.querySelectorAll('[data-code-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.codeTab = btn.dataset.codeTab;
+          renderInspector();
+        });
+      });
+      document.getElementById('copyCodeBtn').addEventListener('click', async () => {
+        const ok = await copyText(document.getElementById('insCode').textContent);
+        showToast(ok ? '已复制当前组件代码片段' : '剪贴板不可用，请手动选中复制', ok ? 'success' : 'warning');
+      });
+      document.getElementById('insQueueBtn').addEventListener('click', () => toggleQueue(state.selectedId));
+      document.getElementById('queueList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-queue]');
+        if (btn) toggleQueue(btn.dataset.removeQueue);
+      });
+      document.getElementById('copyExportCliBtn').addEventListener('click', async () => {
+        const ok = await copyText(document.getElementById('exportCliCmd').textContent);
+        showToast(ok ? '已复制合并 CLI 导出命令' : '复制失败，请手动选中', ok ? 'success' : 'warning');
+      });
+      document.getElementById('clearQueueBtn').addEventListener('click', () => {
+        state.queue.clear();
+        renderInspector();
+        showToast('已清空导出清单');
+      });
+
+      // Drawers & Escape key
+      document.getElementById('openNavBtn').addEventListener('click', () => setDrawer('sidebar', true));
+      document.getElementById('closeNavBtn').addEventListener('click', () => setDrawer('none', false));
+      document.getElementById('openInspectorBtn').addEventListener('click', () => setDrawer('inspector', true));
+      document.getElementById('closeInspectorBtn').addEventListener('click', () => setDrawer('none', false));
+      document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer('none', false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setModal(false);
+          setDrawer('none', false);
+        }
+      });
+
+      // -------------------- 11. Initial Boot --------------------
+      renderDataTable();
+      validateApiKey();
+      applyTheme();
+      applyPreviewState();
+      renderCatalogAndFilter();
+      renderInspector();
+    })();
+  </script>
+</body>
+</html>

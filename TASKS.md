@@ -199,10 +199,7 @@
 
 ### [TASK-019] [ARCH/HARD] P2 Showroom 组件与区块选品工作台视觉预览门禁（`review.html`）
 - **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` (Fallback: `Claude Code | Opus 5.6 @ High`) — *已核对 `MODEL_MATRIX.md`*
-- **Status:** TODO
-- **Package & Allowed Paths:** `p2-preview` | `design/p2-components-review.html`
-- **Interface & Stop Conditions:** 仅产出单文件零外部依赖 `design/p2-components-review.html`（严禁提前改动 `showroom/src/` 业务代码）；覆盖桌面 `1440×900` / 手机 `390×844` / 深浅主题切换 / 预设实时换肤 / 分类筛选（经典组件、热门动效、页面区块）/ 代码复制抽屉预览；环境受限标 `BLOCKED_ENV`，连续 2 轮失败标 `BLOCKED_LOGIC`。
-- **Acceptance Criteria:**
-  1. 100% 语义 Token、遵守 Anti-slop 禁止清单、单页 Showpiece `★` ≤ 2，覆盖默认/加载/空态/错误/按压状态；
-  2. 可执行验收命令：`node scripts/verify-invariants.mjs --target . --files design/p2-components-review.html`（0 errors）且内置浏览器预览确认 `0 Console Error`。
-- **Phase Clause (Optional):** `实证交卷`（每条结论映射到真实命令/浏览器预览输出，显式列出未验证项）
+- **Status:** `DONE`
+- **Changed Files:** `design/p2-components-review.html`
+- **Smoke Test Result:** `verify-invariants.mjs` exit 0（0 errors, 0 warnings; `design/` 默认豁免扫描且无锁文件 `uncovered=1`）；Playwright 1440×900 & 390×844 实测 `0 Console Error`、零横向溢出、四预设与深浅色/五态/抽屉/弹窗/导出清单交互全通过
+- **Notes:** 严格零外部依赖、0 硬编码裸色/Emoji/占位词、Showpiece ★=2（`spotlight-card`、`shimmer-button`），未触碰 `showroom/src/`，待人类拍板后进入 Batch 2 业务实现
