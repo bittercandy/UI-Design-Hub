@@ -58,9 +58,11 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Batch 1** | `TASK-018` | `[ARCH/HARD]` | **Codex** · `GPT-6.3 Astra @ High` | `wt/TASK-018` | `schemas/components-registry.v1.schema.json`、`registry/components-registry.json`（20+8 清单）、`scripts/hub.mjs` CLI 导出与 `tests/components-registry.test.mjs` | 复述对齐（先锁定 Schema 边界再动工） |
 | **Batch 1** | `TASK-019` | `[ARCH/HARD]` | **Antigravity** · `Direct: Gemini 4 Neon @ High`（备选 Claude `Opus 5.6 @ High`） | `wt/TASK-019` | Preview-First 门禁：零依赖 `design/p2-components-review.html` 预览稿（覆盖桌面/手机/深浅主题/组件与区块选品交互），**待人类拍板后再动 Showroom 业务代码** | 实证交卷 |
-| **Batch 2** | `TASK-020` | `[IMPL/STD]` | **Codex** · `GPT-6.3 Astra @ Medium` | `wt/TASK-020` | 12 个经典核心组件源码（`showroom/src/components-kit/classic/`）+ Vitest/A11y/不变量单测 | 实证交卷 |
-| **Batch 2** | `TASK-021` | `[ARCH/HARD]` | **Claude Code** · `Opus 5.6 @ High` | `wt/TASK-021` | 8 个热门动效组件 + 8 个页面区块（`showroom/src/components-kit/{popular,blocks}/`）+ `reduced-motion` 与 Showpiece `★` 合规 | 实证交卷 |
-| **Batch 3** | `TASK-022` | `[IMPL/STD]` | **Antigravity** · `Direct: Gemini 4 Carbon @ Medium` | `wt/TASK-022` | 接入 Showroom 左栏「组件与区块」工作台、实时换肤、代码复制/导出抽屉 + 内置浏览器 `0 Console Error` 联检 | 实证交卷 |
-| **Batch 3** | `TASK-023` | `[ARCH/HARD]` | **Claude Code** · `Opus 5.6 @ High` | `wt/TASK-023` | `review-gate` 终审 + Playwright 离线采证 + 边界与 Token 泄露对抗审查 | 真对抗搞崩 |
+| **Batch 2（Codex×2 `QUOTA_BURN` + Claude×2 四路并行）** | `TASK-020A` | `[BATCH/BURN]` | **Codex** · `GPT-6.3 Astra @ High` *(临期清仓升档)* | `wt/TASK-020A` | 6 个基础表单/反馈经典组件（`showroom/src/components-kit/classic-base/`：`button-group`、`input-field`、`select-combobox`、`toast-alert`、`badge-status`、`tooltip-popover`）+ 完整键盘/A11y/边界 Vitest 单测 | 实证交卷 |
+| **Batch 2（Codex×2 `QUOTA_BURN` + Claude×2 四路并行）** | `TASK-020B` | `[BATCH/BURN]` | **Codex** · `GPT-6.3 Astra @ High` *(临期清仓升档)* | `wt/TASK-020B` | 6 个复杂容器/数据经典组件（`showroom/src/components-kit/classic-complex/`：`dialog-drawer`、`command-palette`、`tabs-segmented`、`data-table`、`accordion-collapsible`、`pagination-stepper`）+ 排序筛选/键盘焦点/边界 Vitest 单测 | 实证交卷 |
+| **Batch 2（Codex×2 `QUOTA_BURN` + Claude×2 四路并行）** | `TASK-021A` | `[ARCH/HARD]` | **Claude Code** · `Opus 5.6 @ High` | `wt/TASK-021A` | 8 个热门动效与微交互组件（`showroom/src/components-kit/popular/`）+ `prefers-reduced-motion` 与 Showpiece `★` 合规单测 | 实证交卷 |
+| **Batch 2（Codex×2 `QUOTA_BURN` + Claude×2 四路并行）** | `TASK-021B` | `[ARCH/HARD]` | **Claude Code** · `Opus 5.6 @ High` | `wt/TASK-021B` | 8 个高频页面区块（`showroom/src/components-kit/blocks/`）+ 响应式与 100% Token 校验单测 | 实证交卷 |
+| **Batch 3（收口）** | `TASK-022` | `[BATCH/BURN]` | **Codex** · `GPT-6.3 Astra @ High` *(临期清仓升档)* | `wt/TASK-022` | 接入 Showroom 左栏「组件与区块」工作台、实时换肤与导出抽屉（`showroom/src/{home,shell,lib}/`）+ 完整路由与导出回归单测 | 实证交卷 |
+| **Batch 3（收口）** | `TASK-023` | `[ARCH/HARD]` | **Claude Code** · `Opus 5.6 @ High` | `wt/TASK-023` | `review-gate` 终审 + Playwright 离线采证 + 边界与 Token 泄露对抗审查 | 真对抗搞崩 |
 
 > **协作边界**：Batch 1 两个任务文件完全互斥（`TASK-018` 仅改 `schemas/`、`registry/`、`scripts/hub.mjs`、`tests/`；`TASK-019` 仅产出 `design/p2-components-review.html`），可安全双端并行；均须通过各自可执行验收命令，严禁执行 `git push`。

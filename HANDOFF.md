@@ -27,4 +27,4 @@
 
 ## 4. 当前额度策略
 - **记录时间**：`2026-12-26`
-- **默认策略**：未声明当日水位时按黄灯巡航（主力档位见根目录 `MODEL_MATRIX.md` v2.1：Codex `GPT-6.3 Astra @ Medium/High`、Claude `Opus 5.6 / Sonnet 5.6 @ Medium/High`、Antigravity `Direct: Carbon/Neon @ Medium/High`）。
+- **策略状态**：**Codex 触发 `QUOTA_BURN`（临期清仓模式）**，后续 `TASK-018` / `TASK-020A` / `TASK-020B` / `TASK-022` 统一拉满至 `GPT-6.3 Astra @ High`（并补齐深度边界与 A11y 回归单测）；Claude Code 维持 `Opus 5.6 @ High` 并行推进。
