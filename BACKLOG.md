@@ -14,10 +14,12 @@
 - [x] [P1] 跨框架双交互原语（`TASK-017` `primitives/craft/{press,active-switch}` + 4 路径锁名与 `W-SHOWPIECE` 门禁）
 
 ## P2 待办（热门与经典组件/区块选品库）
-- [ ] [P2 / TASK-018] 制定 `schemas/components-registry.v1.schema.json` 与 `registry/components-registry.json`（20 组件 + 8 区块元数据契约），扩展 `hub.mjs export` 支持 `--components` / `--blocks` 导出及 `DESIGN.md` 组件选型段
-- [ ] [P2 / TASK-019] 视觉预览门禁：产出零依赖 `design/p2-components-review.html`（Showroom 组件/区块选品页、分类筛选、实时换肤与代码复制抽屉预览），待人工确认后进入 Showroom 业务实现
-- [ ] [P2 / TASK-020] 实现 12 个经典核心组件（Button/Input/Select/Dialog/Command ⌘K/Tabs/DataTable/Toast/Badge/Tooltip/Accordion/Pagination），100% 语义 Token + A11y 键盘支持
-- [ ] [P2 / TASK-021] 实现 8 个热门动效组件（Bento/Spotlight ★/Shimmer CTA ★/Number Ticker/Marquee/Floating Dock/Animated Tabs/AI Thinking Skeleton）与 8 个高频页面区块（Hero/Feature Bento/Pricing/Auth/App Shell/Dashboard KPI/Empty-Error/AI Prompt Composer）
+- [x] [P2 / TASK-018] 制定 `schemas/components-registry.v1.schema.json` 与 `registry/components-registry.json`（20 组件 + 8 区块元数据契约），扩展 `hub.mjs export` 支持 `--components` / `--blocks` 导出及 `DESIGN.md` 组件选型段
+- [x] [P2 / TASK-019] 视觉预览门禁：产出零依赖 `design/p2-components-review.html`（Showroom 组件/区块选品页、分类筛选、实时换肤与代码复制抽屉预览）
+- [ ] [P2 / TASK-020A] 实现 6 个基础表单/反馈经典组件（Button/Input/Select/Toast/Badge/Tooltip），100% 语义 Token + A11y 键盘支持
+- [ ] [P2 / TASK-020B] 实现 6 个复杂容器/数据经典组件（Dialog/Command ⌘K/Tabs/DataTable/Accordion/Pagination），100% 语义 Token + A11y 键盘支持
+- [ ] [P2 / TASK-021A] 实现 8 个热门动效组件（Bento/Spotlight ★/Shimmer CTA ★/Number Ticker/Marquee/Floating Dock/Animated Tabs/AI Thinking Skeleton）
+- [ ] [P2 / TASK-021B] 实现 8 个高频页面区块（Hero/Feature Bento/Pricing/Auth/App Shell/Dashboard KPI/Empty-Error/AI Prompt Composer）
 - [ ] [P2 / TASK-022] 接入 Showroom Master-Detail 左栏「组件与区块」工作台、实时换肤预览、属性/代码 Inspector 与一键导出抽屉
 - [ ] [P2 / TASK-023] `review-gate` + Playwright 离线采证与「真对抗搞崩」终审验收
 

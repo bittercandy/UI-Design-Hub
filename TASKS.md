@@ -185,21 +185,54 @@
 
 ### [TASK-018] [ARCH/HARD] P2 组件/区块注册表契约（20 组件 + 8 区块）与 `hub.mjs` 导出扩展
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` (Fallback: `Claude Code | Opus 5.6 @ High`) — *已核对 `MODEL_MATRIX.md`*
-- **Status:** DONE
+- **Status:** VERIFIED（已合并 `wt/TASK-018` 至 `main`，宿主全量 `npm test` 111/111 + `showroom` 298/298 全绿）
 - **Changed Files:** schemas/components-registry.v1.schema.json, registry/components-registry.json, scripts/hub.mjs, tests/components-registry.test.mjs, TASKS.md
 - **Smoke Test Result:** `npm test` 111/111 PASS（原有 103 + 新增 8，退出码 0），15 套预设默认导出逐字节一致，全选 28 项时摘要均匹配。
-- **Notes:** 12 经典 + 8 动效（2 ★）+ 8 区块。锁文件仅记录已选组的有序去重 ID，支持 --to 或 --out。无邻近修补，未提交。
-- **Package & Allowed Paths:** `hub-registry` | `schemas/components-registry.v1.schema.json`, `registry/components-registry.json`, `scripts/hub.mjs`, `tests/components-registry.test.mjs`
-- **Interface & Stop Conditions:** 契约按 `docs/P2_COMPONENTS_PLAN.md` 落地 `components-registry.v1.schema.json`（含 `id`/`kind`/`category`/`tier`/`a11y`/`tokensUsed`/`snippet` 等字段）并保持既有 `hub.mjs export` 向后兼容；沙箱/权限受限标 `BLOCKED_ENV`，同逻辑报错连续 2 轮失败标 `BLOCKED_LOGIC`。
-- **Acceptance Criteria:**
-  1. `registry/components-registry.json` 覆盖 12 经典核心组件 + 8 热门动效组件（`spotlight-card`、`shimmer-button` 标 `tier: "showpiece"`）+ 8 高频页面区块，100% 通过 JSON Schema 校验且所有引用 Token 均存在于 `registry/token-registry.json`；
-  2. `node scripts/hub.mjs export --preset PRO-02 --components button-group,command-palette --blocks block-hero-cta --out <tmp>` 可在 `DESIGN.md` 与 `hub-lock.json` 中落盘选定组件/区块清单，且不破坏原有导出契约；
-  3. 可执行验收命令：`npm test`（含新增 `tests/components-registry.test.mjs`）全部通过退出码 `0`。
-- **Phase Clause (Optional):** `复述对齐`（动手前复述 Schema 字段、CLI 兼容边界与下游 Showroom 消费方式，并指出 1 个关键歧义）
+- **Notes:** 12 经典 + 8 动效（2 ★）+ 8 区块。锁文件仅记录已选组的有序去重 ID，支持 --to 或 --out。无邻近修补。
 
 ### [TASK-019] [ARCH/HARD] P2 Showroom 组件与区块选品工作台视觉预览门禁（`review.html`）
 - **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` (Fallback: `Claude Code | Opus 5.6 @ High`) — *已核对 `MODEL_MATRIX.md`*
-- **Status:** `DONE`
+- **Status:** VERIFIED（已合并 `wt/TASK-019@32fb1fb` 至 `main`，`verify-invariants.mjs` 0 errors，`0 Console Error`）
 - **Changed Files:** `design/p2-components-review.html`
-- **Smoke Test Result:** `verify-invariants.mjs` exit 0（0 errors, 0 warnings; `design/` 默认豁免扫描且无锁文件 `uncovered=1`）；Playwright 1440×900 & 390×844 实测 `0 Console Error`、零横向溢出、四预设与深浅色/五态/抽屉/弹窗/导出清单交互全通过
-- **Notes:** 严格零外部依赖、0 硬编码裸色/Emoji/占位词、Showpiece ★=2（`spotlight-card`、`shimmer-button`），未触碰 `showroom/src/`，待人类拍板后进入 Batch 2 业务实现
+- **Smoke Test Result:** `verify-invariants.mjs` exit 0（0 errors, 0 warnings）；Playwright 1440×900 & 390×844 实测 `0 Console Error`、零横向溢出、四预设与深浅色/五态/抽屉/弹窗/导出清单交互全通过
+- **Notes:** 零外部依赖、0 硬编码裸色、Showpiece ★=2（`spotlight-card`、`shimmer-button`），未触碰 `showroom/src/`
+
+### [TASK-020A] [BATCH/BURN] P2 6 个基础表单/反馈经典组件实现与 A11y 单测
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
+- **Status:** TODO
+- **Package & Allowed Paths:** `showroom-components-classic-base` | `showroom/src/components-kit/classic-base/**`, `showroom/tests/components-classic-base.test.ts`
+- **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 6 个 `classic-core` ID（`button-group`, `input-field`, `select-combobox`, `toast-alert`, `badge-status`, `tooltip-popover`），导出统一的组件展示元数据与 React 组件映射表 `classicBaseComponents`（100% 语义 Token，零硬编码裸色，支持键盘与 `prefers-reduced-motion`）；沙箱受限标 `BLOCKED_ENV`，同逻辑报错 2 轮失败标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:**
+  1. 6 个组件全部交互可用（按钮组/拆分态、输入校验与 OTP、可搜索下拉键盘上下与 Esc、Toast 状态与关闭、语义徽章、Tooltip/Popover 键盘焦点与 Esc）；
+  2. 可执行验收命令：`npm --prefix showroom run typecheck`（0 errors）、`npm --prefix showroom test`（含 `tests/components-classic-base.test.ts` 全绿）、`node scripts/verify-invariants.mjs --target . --files showroom/src/components-kit/classic-base/index.ts`（0 errors）。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-020B] [BATCH/BURN] P2 6 个复杂容器/数据经典组件实现与 A11y 单测
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
+- **Status:** TODO
+- **Package & Allowed Paths:** `showroom-components-classic-complex` | `showroom/src/components-kit/classic-complex/**`, `showroom/tests/components-classic-complex.test.ts`
+- **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 6 个 `classic-core` ID（`dialog-drawer`, `command-palette`, `tabs-segmented`, `data-table`, `accordion-collapsible`, `pagination-stepper`），导出统一映射表 `classicComplexComponents`（100% 语义 Token，零硬编码裸色，支持键盘与 `prefers-reduced-motion`）；沙箱受限标 `BLOCKED_ENV`，同逻辑报错 2 轮失败标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:**
+  1. 6 个组件全部交互可用（Dialog/Drawer Esc 关闭、Command Palette 搜索筛选与方向键、Tabs/Segmented 键盘切换、DataTable 排序/筛选/密度切换、Accordion 展开折叠、Pagination/Stepper 切页与 `aria-current`）；
+  2. 可执行验收命令：`npm --prefix showroom run typecheck`（0 errors）、`npm --prefix showroom test`（含 `tests/components-classic-complex.test.ts` 全绿）、`node scripts/verify-invariants.mjs --target . --files showroom/src/components-kit/classic-complex/index.ts`（0 errors）。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-021A] [ARCH/HARD] P2 8 个热门动效与微交互组件实现与降级单测
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** TODO
+- **Package & Allowed Paths:** `showroom-components-popular` | `showroom/src/components-kit/popular/**`, `showroom/tests/components-popular.test.ts`
+- **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 8 个 `popular-motion` ID（`bento-card`, `spotlight-card`, `shimmer-button`, `number-ticker`, `infinite-marquee`, `floating-dock`, `animated-tabs`, `ai-thinking-skeleton`），导出统一映射表 `popularMotionComponents`（100% 语义 Token，零硬编码裸色，仅 `spotlight-card` 与 `shimmer-button` 标 `tier: "showpiece"`，全部支持 `prefers-reduced-motion` 完整降级）；环境受限标 `BLOCKED_ENV`，连续 2 轮失败标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:**
+  1. 8 个动效组件交互质感细腻且零布局跳动（`infinite-marquee` 含键盘暂停按钮与悬停暂停，`spotlight-card` 无悬停也可读，`number-ticker` 在 `reduced-motion` 下直显终值）；
+  2. 可执行验收命令：`npm --prefix showroom run typecheck`（0 errors）、`npm --prefix showroom test`（含 `tests/components-popular.test.ts` 全绿）、`node scripts/verify-invariants.mjs --target . --files showroom/src/components-kit/popular/index.ts`（0 errors）。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-021B] [ARCH/HARD] P2 8 个高频页面区块实现与响应式单测
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** TODO
+- **Package & Allowed Paths:** `showroom-components-blocks` | `showroom/src/components-kit/blocks/**`, `showroom/tests/components-blocks.test.ts`
+- **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 8 个 `page-block` ID（`block-hero-cta`, `block-feature-bento`, `block-pricing-tiers`, `block-auth-card`, `block-app-shell`, `block-dashboard-kpi`, `block-empty-error`, `block-ai-composer`），导出统一映射表 `pageBlockComponents`（100% 语义 Token，零硬编码裸色，支持桌面/移动自适应与 `prefers-reduced-motion`）；环境受限标 `BLOCKED_ENV`，连续 2 轮失败标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:**
+  1. 8 个页面区块均具备真实交互（如定价表月/年切换、认证卡表单校验、Dashboard 周期筛选、AI Composer 快捷胶囊填充与模型选择）；
+  2. 可执行验收命令：`npm --prefix showroom run typecheck`（0 errors）、`npm --prefix showroom test`（含 `tests/components-blocks.test.ts` 全绿）、`node scripts/verify-invariants.mjs --target . --files showroom/src/components-kit/blocks/index.ts`（0 errors）。
+- **Phase Clause (Optional):** `实证交卷`
