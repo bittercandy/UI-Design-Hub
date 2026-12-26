@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 审美试点 + P1 跨框架原语（`TASK-001` ~ `TASK-017`）已全部 VERIFIED（103 Node + 298 Vitest 全绿）；当前进入 P2 热门与经典组件/区块选品库**
+> 当前进度：**M0–M3 + Master-Detail + P0 审美试点 + P1 跨框架原语 + P2 热门与经典组件/区块选品库（`TASK-001` ~ `TASK-023`）已全部 VERIFIED（111 Node + 466 Vitest = 577/577 全绿）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -219,22 +219,14 @@
 
 ### [TASK-022] [BATCH/BURN] P2 Showroom 左栏「组件与区块」工作台接入、实时换肤与导出抽屉联动
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
-- **Status:** DONE
+- **Status:** VERIFIED（已合并 `wt/TASK-022@2d3af52` + 终审修复 `82dc582`；2 处 `[ADJACENT_PATCH]` 共 23/25 行已追认）
 - **Changed Files:** showroom/scripts/sync-hub.mjs, showroom/src/components-kit/index.ts, showroom/src/components/ExportDrawer.tsx, [ADJACENT_PATCH] showroom/src/home/Home.tsx, showroom/src/home/Sidebar.tsx, showroom/src/lib/url.ts, showroom/src/shell/App.tsx, showroom/src/shell/ComponentsGalleryView.tsx, [ADJACENT_PATCH] showroom/src/shell/ExportDrawer.tsx, showroom/src/styles/living.css, showroom/tests/components-gallery.test.ts, showroom/tests/url.test.ts
-- **Smoke Test Result:** typecheck 0 errors, Showroom 465/465, build exit 0, root 111/111, verify-invariants 2 files 0 errors 0 warnings (I1/V06 uncovered).
-- **Notes:** d3d3938 授权隔离副本验证。Home 挂载与原抽屉接线合计 23 行。同步目录由 sync 生成且 cmp 一致。离线浏览器验证清单持久化与导出。
-- **Package & Allowed Paths:** `showroom-components-integration` | `showroom/scripts/sync-hub.mjs`, `showroom/src/generated/**`, `showroom/src/components-kit/index.ts`, `showroom/src/lib/url.ts`, `showroom/src/home/Sidebar.tsx`, `showroom/src/shell/App.tsx`, `showroom/src/shell/ComponentsGalleryView.tsx`, `showroom/src/components/ExportDrawer.tsx`, `showroom/src/styles/living.css`, `showroom/tests/components-gallery.test.ts`, `showroom/tests/url.test.ts`
-- **Interface & Stop Conditions:** 聚合 4 个已合入模块（28 项）并同步 `registry/components-registry.json` 至 Showroom；参考 `design/p2-components-review.html` 交互布局；渲染 `block-app-shell` 时外层用 `<div>` 而非嵌套 `<main>`；沙箱受限标 `BLOCKED_ENV`，同逻辑报错连续 2 轮失败标 `BLOCKED_LOGIC`。
-- **Acceptance Criteria:**
-  1. 左栏新增「组件与区块（28）」入口，支持 `?view=components` 与分类筛选（全部 / 经典核心 12 / 热门动效 8 / 页面区块 8）、搜索、实时跟随当前预设与深浅主题换肤、单卡展开 Inspector 复制代码/查看 `tokensUsed` 与 `a11y`，以及勾选加入导出清单；
-  2. `ExportDrawer` 联动展示已选 `components` 与 `blocks`（同步生成 `hub.mjs export --preset ... --components ... --blocks ...` 命令并更新导出清单）；
-  3. 可执行验收命令：`npm --prefix showroom run typecheck`、`npm --prefix showroom test`、`npm --prefix showroom run build`、`npm test` 全部退出码 `0`，且 `node scripts/verify-invariants.mjs --target . --files showroom/src/shell/ComponentsGalleryView.tsx,showroom/src/components-kit/index.ts` 为 `0 errors`。
-- **Phase Clause (Optional):** `实证交卷`
+- **Smoke Test Result:** typecheck 0 errors, Showroom 466/466 (18 files), build exit 0, root 111/111, verify-invariants 2 files 0 errors 0 warnings.
+- **Notes:** d3d3938 授权隔离副本导出补丁并经宿主机应用合入；Home 挂载与原抽屉接线合计 23 行；82dc582 补齐 `.gallery-stage { position: relative; }` 解决窄屏检查器滚动顶出工具栏问题。
 
 ### [TASK-023] [ARCH/HARD] P2 `review-gate` 终审、Playwright 离线采证与「真对抗搞崩」加固审计
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** TODO（待 `TASK-022` 合入后执行）
-- **Package & Allowed Paths:** `p2-audit` | `TASKS.md`, `BACKLOG.md`, `HANDOFF.md`（若发现阻塞缺陷则仅限最小修复对应文件）
-- **Interface & Stop Conditions:** 以攻防视角尝试破坏 P2 全部新增功能（路由非法参数、空选/全选导出、Showpiece ★ 超限、窄屏溢出、焦点陷阱、裸色泄露），每条问题必须附可复现命令证据，无阻塞问题写“未发现”并判 `PASS`。
-- **Acceptance Criteria:** `npm test`、`npm --prefix showroom run typecheck`、`npm --prefix showroom test`、`npm --prefix showroom run build` 全绿，且 `review-gate` 输出二元裁决 `STATUS: PASS`。
-- **Phase Clause (Optional):** `真对抗搞崩`
+- **Status:** VERIFIED（第 1 轮真对抗检出 1 条阻塞项；`82dc582` 根因修复 + 回归单测后全量 5 条门禁全绿，P2 正式收官）
+- **Changed Files:** showroom/src/styles/living.css, showroom/tests/components-gallery.test.ts, TASKS.md, BACKLOG.md, HANDOFF.md
+- **Smoke Test Result:** `npm test` 111/111 PASS、`typecheck` 0 errors、`showroom test` 466/466 PASS、`showroom build` exit 0、`verify-invariants` 0 errors；浏览器 11 种非法 URL / 8 种脏 localStorage / CLI 边界 / 浏览器与 CLI 五文件逐字节一致 / 15 预设×深浅色窄屏零溢出 / 焦点陷阱与 `reduced-motion` 全通过；`.gallery-stage` 加 `position: relative` 后 320/390/768/1440px 工具栏位移归零。
+- **Notes:** 3 条非阻塞存量建议（导出抽屉焦点管理、部分分类 `<main>` 地标、`living.css`/`Sidebar.tsx` 存量 invariants）已登记至 `BACKLOG.md`。

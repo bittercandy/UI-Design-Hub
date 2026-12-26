@@ -3,28 +3,28 @@
 > 硬性约束：全篇严格 ≤ 50 行；过期信息随手清理；每次切换新 Task 对话前由旧指挥官更新。
 
 ## 1. 当前坐标
-- **当前里程碑**：`P2 - 热门与经典组件/区块选品库（Components & Blocks Registry）`
-- **建议对话标题**：`UI-Design-Hub · P2 组件与区块选品库规划与首轮派单`
-- **已完成基线**：`main @ d0b2a04`（上线域名 `ui.zzxgrid.com`）
-  - M0–M3 + 左栏常驻 Master-Detail 工作台（15 预设专属页 + 100 质感术语展厅，`TASK-001..014` VERIFIED）
-  - P0 自主审美闭环试点（`TASK-015..016` VERIFIED：`capture-ui.mjs` + 30 组带锁测试 + `GOV-01`/`CRE-09` R1 胜出）
-  - P1 跨框架交互原语（`TASK-017` VERIFIED：`primitives/craft/{press,active-switch}` + 4 路径锁名 + `W-SHOWPIECE`）
-- **下一批次目标**：`TASK-018`（组件/区块注册表契约 + `hub.mjs` CLI 导出）与 `TASK-019`（P2 Showroom 视觉预览门禁 `review.html`），详见 `docs/P2_COMPONENTS_PLAN.md`。
+- **当前里程碑**：`P2 - 热门与经典组件/区块选品库` **已全部 VERIFIED 收官**（本地 `main` 待人工 `git push` 部署 `ui.zzxgrid.com`）
+- **建议下轮对话标题**：`UI-Design-Hub · P2 上线验证与 M3+ 存量优化规划`
+- **已完成基线**：
+  - M0–M3 + Master-Detail 工作台（15 预设专属页 + 100 质感术语展厅，`TASK-001..014` VERIFIED）
+  - P0 自主审美闭环试点（`TASK-015..016` VERIFIED）+ P1 跨框架原语（`TASK-017` VERIFIED）
+  - P2 组件与区块选品库（`TASK-018..023` VERIFIED，修复提交 `82dc582`）：28 项（12 经典核心 + 8 热门动效 [2 ★] + 8 页面区块）、`hub.mjs export --components/--blocks`、Showroom 左栏「组件与区块（28）」实时换肤工作台与导出抽屉五文件逐字节一致。
+- **下一阶段候选**：详见 `BACKLOG.md`（优先处理导出抽屉焦点管理、分类 `<main>` 地标、存量 invariants 债或 `M3+` 预设扩编）。
 
 ## 2. 环境与配置约定
 - **运行环境**：Node 24（`.nvmrc`）、Cloudflare Pages（`npm run build:pages` → `showroom/dist`，`NODE_VERSION=24`）
-- **核心验证命令**：
-  - 根仓逻辑与带锁回归：`npm test`（基线 103/103 PASS）
-  - Showroom 类型与单测：`npm --prefix showroom run typecheck && npm --prefix showroom test`（基线 298/298 PASS）
-  - 视觉防漂移校验：`node scripts/verify-invariants.mjs --target . --files <file1,file2>`
+- **核心验证命令**（P2 收官基线合计 **577/577 PASS**）：
+  - 根仓逻辑与带锁回归：`npm test`（111/111 PASS）
+  - Showroom 类型与单测：`npm --prefix showroom run typecheck && npm --prefix showroom test`（0 errors / 466/466 PASS）
+  - 构建与视觉防漂移：`npm --prefix showroom run build` + `node scripts/verify-invariants.mjs --target . --files <files>`
 - **目录与分工红线**：
-  - 所有组件与区块必须 **100% 使用语义 Token**（零硬编码裸色、`prefers-reduced-motion` 完整降级、单页 Showpiece `★` ≤ 2）。
-  - 并行 Worktree 统一使用 `scripts/wt.sh new <TASK-ID>`，分支固定为 `wt/<TASK-ID>`；严禁 `git push`。
+  - 100% 语义 Token（零硬编码裸色、`prefers-reduced-motion` 降级、单页 Showpiece `★` ≤ 2）。
+  - 并行 Worktree 统一 `scripts/wt.sh new <TASK-ID>`（`wt/<TASK-ID>`）；所有 Agent 严禁 `git push`。
 
-## 3. 已踩过的坑与临时豁免
-- Showroom 新增入口/改版须走 Preview-First 门禁（先出 `review.html` 经人类确认后再动 `showroom/src/` 业务代码）。
-- Codex 沙箱禁止 `git commit` 与绑定真实 TCP 端口；完成后状态置 `READY_TO_COMMIT`，由宿主机 `scripts/finish_batch.py` 统一验证入库。
+## 3. 已踩过的坑与注意事项
+- `.gallery-stage` 必须保留 `position: relative`，防止区块内 `.sr-only` 逃逸撑高外层 `.lv` 导致窄屏打开 Inspector 时顶出工具栏（已加回归单测锁定）。
+- `.gitignore` 中 `node_modules/` 含尾部斜杠，不会忽略 worktree 内临时符号链接，合并前需清理。
+- Codex 沙箱禁止 `git commit` 与绑定真实 TCP 端口；遇写受限时导出 `.patch` 由宿主机验收入库。
 
-## 4. 当前额度策略
-- **记录时间**：`2026-12-26`
-- **策略状态**：**Codex 触发 `QUOTA_BURN`（临期清仓模式）**，后续 `TASK-018` / `TASK-020A` / `TASK-020B` / `TASK-022` 统一拉满至 `GPT-6.3 Astra @ High`（并补齐深度边界与 A11y 回归单测）；Claude Code 维持 `Opus 5.6 @ High` 并行推进。
+## 4. 额度策略记录
+- **2026-12-26**：Codex `QUOTA_BURN` 已顺利完成 `TASK-018/020A/020B/022`；下轮开新任务前按最新额度状态重评 `MODEL_MATRIX.md`。

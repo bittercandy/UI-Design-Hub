@@ -20,10 +20,13 @@
 - [x] [P2 / TASK-020B] 实现 6 个复杂容器/数据经典组件（Dialog/Command ⌘K/Tabs/DataTable/Accordion/Pagination），100% 语义 Token + A11y 键盘支持
 - [x] [P2 / TASK-021A] 实现 8 个热门动效组件（Bento/Spotlight ★/Shimmer CTA ★/Number Ticker/Marquee/Floating Dock/Animated Tabs/AI Thinking Skeleton）
 - [x] [P2 / TASK-021B] 实现 8 个高频页面区块（Hero/Feature Bento/Pricing/Auth/App Shell/Dashboard KPI/Empty-Error/AI Prompt Composer）
-- [ ] [P2 / TASK-022] 接入 Showroom Master-Detail 左栏「组件与区块」工作台、实时换肤预览、属性/代码 Inspector 与一键导出抽屉
-- [ ] [P2 / TASK-023] `review-gate` + Playwright 离线采证与「真对抗搞崩」终审验收
+- [x] [P2 / TASK-022] 接入 Showroom Master-Detail 左栏「组件与区块」工作台、实时换肤预览、属性/代码 Inspector 与一键导出抽屉
+- [x] [P2 / TASK-023] `review-gate` + Playwright 离线采证与「真对抗搞崩」终审验收
 
 ## 后续延期项（M3+）
+- [ ] [P2 存量] 导出抽屉打开后焦点仍留在背景页（连按 25 次 Tab 未进入抽屉），补齐抽屉焦点捕获与关闭还焦
+- [ ] [P2 存量] 「经典核心」「热门动效」分类下页面缺少 `<main>` 地标（其他分类下唯一 `<main>` 来自 `block-app-shell` 演示）
+- [ ] [M3+] 清理 P2 接入前存量 invariants 债（`living.css` 121 条、`Sidebar.tsx` 5 条）
 - [ ] [M2+] 手机端盲选改为卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分）
 - [ ] [M2+] 导出抽屉增加“全部”打包下载（zip），以及 `1–4` 键聚焦对应旋钮
 - [ ] [M3+] 按合规边界批量收编 `awesome-design-md` / `ui-ux-pro-max-skill` / `tweakcn` 扩充预设池
