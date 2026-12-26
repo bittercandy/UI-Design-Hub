@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 四批 17 任务（`TASK-001` ~ `TASK-040`）已全部 VERIFIED（189 Node + 643 Vitest = 832/832 全绿）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 五批 23 任务（`TASK-001` ~ `TASK-046`）已全部 VERIFIED（255 Node + 745 Vitest = 1,000/1,000 全绿，18 套正式预设）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -331,3 +331,37 @@
 - **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-040@de1cb61` 至 `main`，2,551 行零外部依赖单文件三大原语交互实验室，`verify-invariants` 0 errors）
 - **Changed Files:** design/primitives-playground.html
+
+---
+
+## M3+ 15→18 预设原子转正、第四原语、CLI Starter 与双高强度工作台升级（三 Agent · 6 路零冲突并行批次）
+
+### [TASK-041] [ARCH/HARD] 15 → 18 预设原子转正（`EDIT-16` / `FIN-17` / `SHOP-18`）与全仓动态计数收口
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-041@0a36f50` 至 `main`，18 套正式预设 + 840 项对比度全绿，全仓 `catalog.presets.length` 动态化）
+- **Changed Files:** presets/{EDIT-16,FIN-17,SHOP-18}.preset.json, showroom/src/signatures/{EDIT-16,FIN-17,SHOP-18}.tsx, registry/components-registry.json, showroom/src/home/{Hero,Home,Sidebar}.tsx, showroom/src/shell/Blind.tsx, showroom/src/samples/Bento.tsx, showroom/src/lib/catalog.ts, 15 项根仓与 Showroom 回归单测
+
+### [TASK-042] [IMPL/STD] 第 4 个跨框架交互原语 `primitives/craft/roving-tabindex`（水平/垂直/网格漫游焦点）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-042@e8c726a` 至 `main`，27 项对抗性 DOM 单测全绿，`verify-invariants` 0 errors）
+- **Changed Files:** primitives/craft/roving-tabindex.{mjs,css}, primitives/craft/index.mjs, tests/roving-tabindex.test.mjs, tests/craft-primitives.test.mjs
+
+### [TASK-043] [IMPL/STD] `hub.mjs export --starter` CLI 原生导出零依赖单页 `starter.html`
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-043@0f6e014` 至 `main`，13 项 CLI 契约与不变量单测全绿，默认 5 件套字节完全不变）
+- **Changed Files:** scripts/starter-html.mjs, scripts/hub.mjs, tests/hub-starter.test.mjs
+
+### [TASK-044] [ARCH/HARD] `ComponentsGalleryView` 交互升级（当前预设推荐筛选 + CLI 一键复制 + `/` / `Esc` 快捷键）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-044@e61b3b6` 至 `main`，`components-gallery.test.ts` 扩充至 76 项全绿，`verify-invariants` 0 errors）
+- **Changed Files:** showroom/src/shell/ComponentsGalleryView.tsx, showroom/tests/components-gallery.test.ts
+
+### [TASK-045] [ARCH/HARD] Craft Lab 配方工作台深度升级（健康分仪表 + 5 套精选模板 + 分享码/JSON 导入导出）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-045@7a0f0a6` 至 `main`，`craft-lab-workbench.test.ts` 32/32 PASS，`verify-invariants` 0 errors）
+- **Changed Files:** showroom/src/craft/recipe.ts, showroom/src/craft/CraftLab.tsx, showroom/tests/craft-lab-workbench.test.ts
+
+### [TASK-046] [ARCH/HARD] 全库 Token 对比度/4D 距离 CLI 数据导出器 + 零依赖交互式审计工作室 `token-audit-studio.html`
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-046@00b216e` 至 `main` 并刷新 18 套预设内嵌快照，`export-audit-data.test.mjs` 20/20 PASS，`--check` exit 0，`verify-invariants` 0 errors）
+- **Changed Files:** scripts/export-audit-data.mjs, design/token-audit-studio.html, tests/export-audit-data.test.mjs

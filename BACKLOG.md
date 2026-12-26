@@ -38,4 +38,11 @@
 - [x] [M3+ / TASK-033 & TASK-036] 零依赖单页 `Starter HTML` 生成器（`showroom/src/lib/starter.ts`）并已接入 `ExportDrawer` 页签预览/下载与 ZIP 打包
 - [x] [P1+ / TASK-035 & TASK-040] 跨框架焦点捕获与还焦原语（`primitives/craft/focus-trap.{mjs,css}`）+ 三大原语交互实验室 `design/primitives-playground.html`
 - [x] [M3+ / TASK-037..039] 新增 3 套暂存签名页（`showroom/src/signatures/staged/{EDIT-16,FIN-17,SHOP-18}.tsx`）及独立 SSR/交互单测
-- [ ] [M3+] 原子转正：将 `candidates/{EDIT-16,FIN-17,SHOP-18}.preset.json` 移入 `presets/`、`staged/*.tsx` 移入 `signatures/` 并同步更新 15→18 套件断言与组件注册表
+- [x] [M3+ / TASK-041] 原子转正：将 `candidates/{EDIT-16,FIN-17,SHOP-18}.preset.json` 移入 `presets/`、`staged/*.tsx` 移入 `signatures/` 并同步更新 15→18 套件断言与组件注册表
+- [x] [P1+ / TASK-042] 新增第 4 个跨框架交互原语 `primitives/craft/roving-tabindex.{mjs,css}`（水平/垂直/网格漫游焦点）+ 27 项对抗 DOM 单测
+- [x] [M3+ / TASK-043] `hub.mjs export --starter` CLI 原生导出单页 `starter.html` + 13 项契约与不变量单测
+- [x] [M3+ / TASK-044] `ComponentsGalleryView` 升级（当前预设推荐筛选 + CLI 一键复制 + `/` / `Esc` 快捷键与 76 项回归单测）
+- [x] [M3+ / TASK-045] Craft Lab 配方工作台深度升级（健康分仪表 + 5 套精选配方模板 + 分享码/JSON 导入导出 + 32 项单测）
+- [x] [M3+ / TASK-046] 全库 Token 对比度/4D 距离 CLI 导出器（`scripts/export-audit-data.mjs`）+ 零依赖交互式审计台（`design/token-audit-studio.html`）+ 20 项单测
+- [ ] [M3+] 清理 `Hero.tsx` / `Home.tsx` / `Bento.tsx` 存量 M2 `verify-invariants` 违规项（实现全仓零存量债）
+- [ ] [M3+] 扩编第二批合规预设（如 `EDU-19` 在线课程、`MED-20` 医疗健康）或补齐 `primitives-playground.html` 第 4 原语演示
