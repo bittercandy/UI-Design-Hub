@@ -5,8 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { selectionFiles } from '../src/components/ExportDrawer'
 import { buildRecipePrompt } from '../src/craft/recipe'
 import { catalog, lookOf } from '../src/lib/catalog'
+import { generateStarterHtml } from '../src/lib/starter'
 import { crc32, storeZip } from '../src/lib/zip'
-import { ExportDrawer, exportArchive, trapDrawerFocus } from '../src/shell/ExportDrawer'
+import { ExportDrawer, FilePreview, exportArchive, trapDrawerFocus } from '../src/shell/ExportDrawer'
 
 const look = lookOf(catalog.presets[0])
 const mode = catalog.presets[0].defaultMode
@@ -67,26 +68,43 @@ describe('Store ZIP', () => {
     expect(() => storeZip({ ['字'.repeat(22000)]: '' })).toThrow(RangeError)
   })
 
-  for (const recipe of [[], ['bento-grid', 'spring']]) {
-    it(`导出 ${recipe.length ? 6 : 5} 个文件，选用组件、中文配方与锁文件逐字节一致`, async () => {
-      const files = await selectionFiles(look, mode, recipe, ['spotlight-card'])
-      const { name, blob } = exportArchive(files, look, mode, recipe)
-      expect(name).toBe(`ui-design-hub-${look.base}-${mode}.zip`)
+  for (const { recipe, ids, variant } of [
+    { recipe: [], ids: [], variant: 'light' },
+    { recipe: [], ids: ['spotlight-card'], variant: 'dark' },
+    { recipe: ['bento-grid', 'spring'], ids: ['block-app-shell', 'spotlight-card'], variant: mode }
+  ] as const) {
+    it(`导出 ${recipe.length ? 7 : 6} 个文件，五件套、Starter HTML 与可选配方逐字节一致（${variant}，已选 ${ids.length} 项）`, async () => {
+      const files = await selectionFiles(look, variant, recipe, ids)
+      const original = { ...files }
+      const { name, blob } = exportArchive(files, look, variant, recipe, ids)
+      expect(files).toEqual(original)
+      expect(name).toBe(`ui-design-hub-${look.base}-${variant}.zip`)
       expect(blob.type).toBe('application/zip')
       const entries = unpack(new Uint8Array(await blob.arrayBuffer()))
-      const names = ['DESIGN.md', 'tokens.css', 'tokens.json', 'theme.css', 'hub-lock.json']
+      const names = ['DESIGN.md', 'tokens.css', 'tokens.json', 'theme.css', 'hub-lock.json', 'starter.html']
       if (recipe.length) names.push('vibe-prompt.md')
       expect([...entries.keys()]).toEqual(names)
-      expect(files['DESIGN.md']).toContain('选用组件')
-      for (const [filename, text] of Object.entries(files)) {
+      if (ids.length) expect(files['DESIGN.md']).toContain('选用组件')
+      for (const [filename, text] of Object.entries(original)) {
         expect(entries.get(filename)?.equals(Buffer.from(text)), filename).toBe(true)
       }
+      const starter = generateStarterHtml(look, variant, ids)
+      expect(entries.get('starter.html')?.equals(Buffer.from(starter))).toBe(true)
       if (recipe.length) {
-        const prompt = buildRecipePrompt(recipe, look, mode)
+        const prompt = buildRecipePrompt(recipe, look, variant)
         expect(entries.get('vibe-prompt.md')?.equals(Buffer.from(prompt))).toBe(true)
       }
     })
   }
+})
+
+it('Starter HTML 提供复制与下载按钮，以可聚焦的纯文本预览完整源码', () => {
+  const text = generateStarterHtml(look, mode, ['spotlight-card'])
+  const html = renderToStaticMarkup(createElement(FilePreview, { name: 'starter.html', text }))
+  expect(html).toContain('复制 starter.html</button>')
+  expect(html).toContain('下载 starter.html</button>')
+  const preview = html.match(/<pre[^>]*tabindex="0"[^>]*>([^]*?)<\/pre>/i)
+  expect(preview?.[1]).toBe(renderToStaticMarkup(text))
 })
 
 // Vitest 的 Node 环境只模拟焦点与控件可用性，事件派发和监听器移除使用原生 EventTarget。
@@ -179,6 +197,7 @@ describe('ExportDrawer 模态键盘', () => {
     vi.stubGlobal('location', new URL('https://example.test/'))
     const html = renderToStaticMarkup(createElement(ExportDrawer, { look, mode, onClose: vi.fn() }))
     expect(html).toContain('role="dialog" aria-modal="true"')
+    expect(html).toMatch(/<button[^>]*role="tab"[^>]*>Starter HTML<\/button>/)
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[^]*?打包下载全部（ZIP）<\/button>/)
   })
 })

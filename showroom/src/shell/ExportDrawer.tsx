@@ -2,22 +2,25 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Copy, Download, FlaskConical, Link2, TriangleAlert, X } from 'lucide-react'
 import { lookTitle, type Look, type Mode } from '../lib/catalog'
 import { EXPORT_FILES, shareQuery, type ExportFiles } from '../lib/exporters'
+import { generateStarterHtml } from '../lib/starter'
 import { storeZip } from '../lib/zip'
 import { ExportSelection, selectionCommand, selectionFiles, useSelection } from '../components/ExportDrawer'
 import { cn } from '../lib/cn'
 import { buildRecipePrompt } from '../craft/recipe'
 import { copyText, download } from './state'
 
-type Tab = 'DESIGN.md' | 'tokens.css' | 'tokens.json' | 'cli' | 'prompt'
+type Tab = 'DESIGN.md' | 'tokens.css' | 'tokens.json' | 'starter.html' | 'cli' | 'prompt'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'DESIGN.md', label: 'DESIGN.md' }, { id: 'tokens.css', label: 'tokens.css' },
-  { id: 'tokens.json', label: 'tokens.json' }, { id: 'cli', label: 'CLI & 锁定信息' }
+  { id: 'tokens.json', label: 'tokens.json' }, { id: 'starter.html', label: 'Starter HTML' },
+  { id: 'cli', label: 'CLI & 锁定信息' }
 ]
-const MIME: Record<string, string> = { md: 'text/markdown', css: 'text/css', json: 'application/json', txt: 'text/plain' }
+const MIME: Record<string, string> = { md: 'text/markdown', css: 'text/css', json: 'application/json', html: 'text/html', txt: 'text/plain' }
 const EMPTY_RECIPE: readonly string[] = []
 
-export function exportArchive(files: ExportFiles, look: Look, mode: Mode, recipe: readonly string[]) {
+export function exportArchive(files: ExportFiles, look: Look, mode: Mode, recipe: readonly string[], selectedIds: readonly string[] = []) {
   const contents = Object.fromEntries(EXPORT_FILES.map(name => [name, files[name]]))
+  contents['starter.html'] = generateStarterHtml(look, mode, selectedIds)
   if (recipe.length) contents['vibe-prompt.md'] = buildRecipePrompt(recipe, look, mode)
   return {
     name: `ui-design-hub-${look.base}-${mode}.zip`,
@@ -91,6 +94,19 @@ function Code({ text }: { text: string }) {
   return <pre tabIndex={0} className="min-h-0 flex-1 overflow-auto rounded-md bg-muted px-4 py-3 font-mono text-xs leading-5 whitespace-pre text-foreground">{text}</pre>
 }
 
+export function FilePreview({ name, text }: { name: string; text: string }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <CopyBtn text={text} label={`复制 ${name}`} />
+        <DownloadBtn name={name} text={text} />
+        <span className="ml-auto text-xs text-muted-foreground">{text.split('\n').length} 行 · {new Blob([text]).size.toLocaleString()} 字节</span>
+      </div>
+      <Code text={text} />
+    </>
+  )
+}
+
 export function ExportDrawer({ look, mode, invalid, onClose, recipe = EMPTY_RECIPE }: {
   look: Look; mode: Mode; invalid?: string; onClose: () => void
   /** 实验室配方：非空时 DESIGN.md 追加「## 11. 高级质感与交互配方」 */
@@ -133,11 +149,11 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = EMPTY_RECI
         <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-strong">导出设计文件</h2>
-            <p className="truncate text-sm text-muted-foreground">{lookTitle(look)} · {mode === 'dark' ? '深色默认' : '浅色默认'} · {recipe.length ? <>DESIGN.md 附加实验室配方 {recipe.length} 项</> : <>与 <code className="font-mono">hub.mjs export</code> 输出逐字节一致</>}</p>
+            <p className="truncate text-sm text-muted-foreground">{lookTitle(look)} · {mode === 'dark' ? '深色默认' : '浅色默认'} · {recipe.length ? <>DESIGN.md 附加实验室配方 {recipe.length} 项</> : <>基础五件套与 <code className="font-mono">hub.mjs export</code> 输出逐字节一致</>}</p>
           </div>
           <button type="button" aria-label="关闭导出（Esc）" onClick={onClose} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent max-md:size-11"><X className="size-4" /></button>
           <button type="button" disabled={!files || !!invalid || !!error}
-            onClick={() => files && downloadArchive(exportArchive(files, look, mode, recipe))}
+            onClick={() => files && downloadArchive(exportArchive(files, look, mode, recipe, selection.ids))}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground hover:bg-primary/88 disabled:opacity-50 max-md:h-11 max-md:w-full">
             <Download className="size-4" aria-hidden="true" />打包下载全部（ZIP）
           </button>
@@ -176,14 +192,8 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = EMPTY_RECI
           ) : !files ? (
             <p className="text-sm text-muted-foreground">正在生成…</p>
           ) : view !== 'cli' ? (
-            <>
-              <div className="flex flex-wrap items-center gap-2">
-                <CopyBtn text={files[view]} label={`复制 ${view}`} />
-                <DownloadBtn name={view} text={files[view]} />
-                <span className="ml-auto text-xs text-muted-foreground">{files[view].split('\n').length} 行 · {new Blob([files[view]]).size.toLocaleString()} 字节</span>
-              </div>
-              <Code text={files[view]} />
-            </>
+            <FilePreview key={view} name={view}
+              text={view === 'starter.html' ? generateStarterHtml(look, mode, selection.ids) : files[view]} />
           ) : (
             <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
               <section className="flex flex-col gap-2">
