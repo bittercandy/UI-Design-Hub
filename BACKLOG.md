@@ -30,5 +30,8 @@
 - [x] [M2+ / TASK-025] 键盘 `1–4` 键聚焦对应四维旋钮（含输入框与修饰键防误触）
 - [x] [M2+ / TASK-026] 手机端盲选改为卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分 + 撤销）
 - [x] [M3+ / TASK-027] 清零 `Sidebar.tsx` 5 条 `I2` 存量违规，并在 `verify-invariants.mjs` 建立有界 `EFFECT_LAYERS` 豁免（`living.css` 121→17 条非特效 chrome 项）
-- [ ] [M3+] 清理 `living.css` 剩余 17 条非特效导航/侧栏字号与阴影字面量债（V02/V03）
-- [ ] [M3+] 按合规边界批量收编 `awesome-design-md` / `ui-ux-pro-max-skill` / `tweakcn` 扩充预设池
+- [x] [M3+ / TASK-028] 清零 `living.css` 剩余 17 条非特效导航/侧栏字号与阴影字面量债（达成 `living.css` `0 errors`）
+- [x] [M3+ / TASK-029] 对比模式 `Compare.tsx` 增强（逐维差异徽标 + 一键全部随机 / 对齐基准）
+- [x] [M3+ / TASK-030] `⌘K` 命令面板直搜直跳 28 项组件/区块 + `SelfCheck` 摘要复制与 `I2` 清零
+- [x] [M3+ / TASK-031] 落地 M3+ 外部预设扩编合规规范（`docs/M3_PRESET_EXPANSION_PLAN.md`）与零依赖候选预设准入校验器（`scripts/validate-preset-candidate.mjs`）
+- [ ] [M3+] 使用 `validate-preset-candidate.mjs` 按合规边界批量收编首批外部候选预设扩充预设池

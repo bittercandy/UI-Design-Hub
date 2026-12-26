@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 体验打磨与存量加固（`TASK-001` ~ `TASK-027`）已全部 VERIFIED（155 Node + 523 Vitest = 678/678 全绿）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 零存量债收口与扩展地基（`TASK-001` ~ `TASK-031`）已全部 VERIFIED（175 Node + 551 Vitest = 726/726 全绿）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -261,32 +261,20 @@
 
 ### [TASK-028] [IMPL/STD] 清零 `living.css` 剩余 17 条非特效 chrome 字号/阴影债
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `showroom-living-hygiene` | `showroom/src/styles/living.css`, `showroom/tests/living.test.ts`
-- **Interface & Stop Conditions:** 将 `living.css` 剩余 17 条非特效导航/侧栏字号（V02）与阴影（V03）字面量替换为 `var(--density-text-base)` 派生值与 `var(--surface-shadow-*)` 语义变量，保持视觉层次不跳变；严禁修改 `verify-invariants.mjs`；沙箱受限标 `BLOCKED_ENV`，连续 2 轮同错标 `BLOCKED_LOGIC`。
-- **Acceptance Criteria:** `node scripts/verify-invariants.mjs --target . --files showroom/src/styles/living.css` 输出 `0 errors`，`typecheck`、`showroom test`、`showroom build` 全绿。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-028@9eed2bb` 至 `main`，`living.css` 达成 `0 errors`，`living.test.ts` 51/51 PASS）
+- **Changed Files:** showroom/src/styles/living.css, showroom/tests/living.test.ts
 
 ### [TASK-029] [IMPL/STD] 对比模式（`Compare.tsx`）增强：逐维差异徽标 + 一键随机/重置
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `showroom-compare-enhance` | `showroom/src/shell/Compare.tsx`, `showroom/tests/compare.test.ts`
-- **Interface & Stop Conditions:** 保持现有 2/4 宫格与 URL 状态兼容；各对比格头部展示相对第 1 格基准的差异维度徽标，顶部增加「全部随机」与「重置为基准」按钮；100% 语义 Token、0 硬编码裸色；沙箱受限标 `BLOCKED_ENV`，连续 2 轮同错标 `BLOCKED_LOGIC`。
-- **Acceptance Criteria:** `showroom/tests/compare.test.ts`、`typecheck`、`showroom test`、`showroom build`、`verify-invariants`（`Compare.tsx` 0 errors）全绿。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-029@df4c49d` 至 `main`，`compare.test.ts` 全绿，`verify-invariants` `Compare.tsx` 0 errors）
+- **Changed Files:** showroom/src/shell/Compare.tsx, showroom/tests/compare.test.ts
 
 ### [TASK-030] [ARCH/HARD] `⌘K` 命令面板接入 28 项组件/区块直搜直跳 + `SelfCheck` 摘要复制与债清理
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `showroom-cmdk-selfcheck` | `showroom/src/home/Overlays.tsx`, `showroom/src/shell/SelfCheck.tsx`, `showroom/tests/overlays-selfcheck.test.ts`
-- **Interface & Stop Conditions:** `⌘K` 面板支持搜索全部 28 项 P2 组件/区块并一键跳转展开 Inspector；`SelfCheck.tsx` 清零 `text-[11px]` 违规并新增「复制自检摘要（Markdown）」；100% 语义 Token、0 硬编码裸色。
-- **Acceptance Criteria:** `showroom/tests/overlays-selfcheck.test.ts`、`typecheck`、`showroom test`、`showroom build`、`verify-invariants`（`Overlays.tsx` + `SelfCheck.tsx` 0 errors）全绿。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-030@c9e1e68` 至 `main`，`overlays-selfcheck.test.ts` 全绿，`Overlays.tsx` + `SelfCheck.tsx` 均 `0 errors`）
+- **Changed Files:** showroom/src/home/Overlays.tsx, showroom/src/shell/SelfCheck.tsx, showroom/tests/overlays-selfcheck.test.ts
 
 ### [TASK-031] [ARCH/HARD] M3+ 外部预设池扩编合规规范与候选预设准入校验器
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `hub-preset-expansion` | `docs/M3_PRESET_EXPANSION_PLAN.md`, `scripts/validate-preset-candidate.mjs`, `tests/validate-preset-candidate.test.mjs`
-- **Interface & Stop Conditions:** 不触碰冻结的既有 15 套预设；制定开源合规与区分度准入规范，实现零依赖 Node 24 候选预设准入校验 CLI（Schema / R1–R4 / WCAG 对比度 / 区分度距离 / 开源溯源），并通过正反对抗测试验证。
-- **Acceptance Criteria:** `npm test` 全部通过（含新增 `validate-preset-candidate.test.mjs`），CLI 退出码 0/1/2 契约清晰。
-- **Phase Clause (Optional):** `真对抗搞崩`
+- **Status:** VERIFIED（已合并 `wt/TASK-031@7b04d6e` 至 `main`，根仓 `npm test` 175/175 +20 项准入与对抗校验测试全绿）
+- **Changed Files:** docs/M3_PRESET_EXPANSION_PLAN.md, scripts/validate-preset-candidate.mjs, tests/validate-preset-candidate.test.mjs
