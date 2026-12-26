@@ -1,0 +1,2551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI Design Hub · 跨框架交互原语实验室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
+  <style>
+    /* ==========================================================================
+       1. UI-Design-Hub DTCG Semantic Tokens (PRO-02 Light & Dark Scope)
+       ========================================================================== */
+    :root {
+      --background: oklch(0.985 0 0);
+      --foreground: oklch(0.21 0.006 265);
+      --card: oklch(0.994 0.002 265);
+      --card-foreground: oklch(0.21 0.006 265);
+      --popover: oklch(0.994 0.002 265);
+      --popover-foreground: oklch(0.21 0.006 265);
+      --primary: oklch(0.485 0.15 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 265);
+      --secondary-foreground: oklch(0.21 0.006 265);
+      --muted: oklch(0.925 0.012 265);
+      --muted-foreground: oklch(0.475 0.018 265);
+      --accent: oklch(0.905 0.024 265);
+      --accent-foreground: oklch(0.21 0.006 265);
+      --border: oklch(0.838 0.016 265);
+      --input: oklch(0.838 0.016 265);
+      --ring: oklch(0.485 0.15 255);
+      --sidebar: oklch(0.925 0.012 265);
+      --sidebar-foreground: oklch(0.21 0.006 265);
+      --sidebar-primary: oklch(0.485 0.15 255);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 265);
+      --sidebar-accent-foreground: oklch(0.21 0.006 265);
+      --sidebar-border: oklch(0.838 0.016 265);
+      --sidebar-ring: oklch(0.485 0.15 255);
+      --brand: oklch(0.485 0.15 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --shade-clear: oklch(0 0 0 / 0);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.485 0.15 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --base-z-dropdown: 10;
+      --base-z-sticky: 20;
+      --base-z-modal: 40;
+      --base-z-toast: 50;
+      --base-duration-hover: 120ms;
+      --base-duration-press: 90ms;
+      --base-duration-enter: 180ms;
+      --base-ease-out: cubic-bezier(0.2, 0, 0, 1);
+      --base-touch-min: 44px;
+      --base-icon-stroke: 1.75;
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
+      --typo-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --typo-numeric: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 700;
+      --typo-weight-body: 400;
+      --typo-weight-strong: 700;
+      --typo-tracking-heading: -0.025em;
+    }
+
+    :root.dark {
+      --background: oklch(0.185 0.009 265);
+      --foreground: oklch(0.945 0.006 265);
+      --card: oklch(0.23 0.002 265);
+      --card-foreground: oklch(0.945 0.006 265);
+      --popover: oklch(0.23 0.002 265);
+      --popover-foreground: oklch(0.945 0.006 265);
+      --primary: oklch(0.775 0.11 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 265);
+      --secondary-foreground: oklch(0.945 0.006 265);
+      --muted: oklch(0.29 0.012 265);
+      --muted-foreground: oklch(0.748 0.018 265);
+      --accent: oklch(0.33 0.024 265);
+      --accent-foreground: oklch(0.945 0.006 265);
+      --border: oklch(0.385 0.016 265);
+      --input: oklch(0.385 0.016 265);
+      --ring: oklch(0.775 0.11 255);
+      --sidebar: oklch(0.29 0.012 265);
+      --sidebar-foreground: oklch(0.945 0.006 265);
+      --sidebar-primary: oklch(0.775 0.11 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.23 0.002 265);
+      --sidebar-accent-foreground: oklch(0.945 0.006 265);
+      --sidebar-border: oklch(0.385 0.016 265);
+      --sidebar-ring: oklch(0.775 0.11 255);
+      --brand: oklch(0.775 0.11 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.775 0.11 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    /* ==========================================================================
+       2. Authentic Craft Primitives Stylesheets (primitives/craft/*.css)
+          + Interactive Reduced-Motion Simulator Scope
+       ========================================================================== */
+
+    /* --- primitives/craft/press.css --- */
+    [data-craft-press] {
+      transition: translate var(--base-duration-press) var(--base-ease-out);
+    }
+
+    [data-craft-press][data-pressed="true"] {
+      translate: 0 calc(var(--density-unit) / 3);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-craft-press] {
+        transition: none;
+      }
+
+      [data-craft-press][data-pressed="true"] {
+        translate: none;
+        text-decoration: underline;
+      }
+    }
+
+    /* 模拟减弱动态效果（与 prefers-reduced-motion: reduce 规则严格等价） */
+    :root[data-reduced-motion="true"] [data-craft-press],
+    [data-sim-reduced="true"] [data-craft-press] {
+      transition: none;
+    }
+
+    :root[data-reduced-motion="true"] [data-craft-press][data-pressed="true"],
+    [data-sim-reduced="true"] [data-craft-press][data-pressed="true"] {
+      translate: none;
+      text-decoration: underline;
+    }
+
+    /* 对比槽中的标准参照组：仅当全局未开启减弱动态时展示位移对照 */
+    [data-sim-standard="true"] [data-craft-press] {
+      transition: translate var(--base-duration-press) var(--base-ease-out);
+    }
+
+    [data-sim-standard="true"] [data-craft-press][data-pressed="true"] {
+      translate: 0 calc(var(--density-unit) / 3);
+      text-decoration: none;
+    }
+
+    :root[data-reduced-motion="true"] [data-sim-standard="true"] [data-craft-press] {
+      transition: none;
+    }
+
+    :root[data-reduced-motion="true"] [data-sim-standard="true"] [data-craft-press][data-pressed="true"] {
+      translate: none;
+      text-decoration: underline;
+    }
+
+    /* --- primitives/craft/active-switch.css --- */
+    [data-craft-switch-item] {
+      position: relative;
+    }
+
+    [data-craft-switch-item]::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      inset-inline: var(--density-unit);
+      inset-block-end: 0;
+      block-size: calc(var(--density-unit) / 2);
+      background-color: var(--primary);
+      border-radius: var(--radius);
+      transform: scaleX(0);
+      transition: transform var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    [data-craft-switch-item][data-active="true"]::after {
+      transform: scaleX(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-craft-switch-item]::after {
+        transition: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] [data-craft-switch-item]::after {
+      transition: none;
+    }
+
+    /* --- primitives/craft/focus-trap.css --- */
+    [data-craft-focus-trap]:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / -2);
+    }
+
+    :where([data-craft-focus-trap]:focus-visible) {
+      border-radius: var(--radius);
+      transition: outline-offset var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :where([data-craft-focus-trap]:focus-visible) {
+        transition: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] :where([data-craft-focus-trap]:focus-visible) {
+      transition: none;
+    }
+
+    /* ==========================================================================
+       3. Reset & Semantic Base Styles (Zero Hardcoded Colors / Fonts)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    :root[data-reduced-motion="true"] {
+      scroll-behavior: auto;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: var(--typo-body);
+      font-size: var(--density-text-base);
+      line-height: var(--density-leading);
+      font-weight: var(--typo-weight-body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      transition: background-color var(--base-duration-enter) var(--base-ease-out),
+                  color var(--base-duration-enter) var(--base-ease-out);
+    }
+
+    :root[data-reduced-motion="true"] body,
+    :root[data-reduced-motion="true"] * {
+      transition-duration: 0ms;
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--typo-heading);
+      font-weight: var(--typo-weight-heading);
+      letter-spacing: var(--typo-tracking-heading);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    button:disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    code, pre, kbd {
+      font-family: var(--typo-mono);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: calc(var(--density-unit) * 6);
+      padding: 0 calc(var(--density-unit) * 1.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      color: var(--foreground);
+      font-size: calc(var(--density-text-base) * 0.85);
+      line-height: 1.5;
+    }
+
+    :focus-visible {
+      outline: calc(var(--density-unit) * 0.625) solid var(--ring);
+      outline-offset: calc(var(--density-unit) * 0.625);
+    }
+
+    .ico {
+      width: var(--density-icon);
+      height: var(--density-icon);
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: var(--base-icon-stroke);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .num {
+      font-family: var(--typo-numeric);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       4. Sticky Top Toolbar
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--base-z-sticky);
+      background-color: color-mix(in oklch, var(--card) 92%, transparent);
+      border-bottom: var(--surface-border-width) solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 3);
+      min-width: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--density-control-md);
+      height: var(--density-control-md);
+      border-radius: var(--radius);
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: calc(var(--density-text-base) * 1.15);
+      line-height: 1.25;
+      color: var(--foreground);
+    }
+
+    .brand-sub {
+      font-size: calc(var(--density-text-base) * 0.88);
+      color: var(--muted-foreground);
+    }
+
+    .toolbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .nav-anchor {
+      display: inline-flex;
+      align-items: center;
+      height: var(--density-control-sm);
+      padding: 0 calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid transparent;
+      color: var(--muted-foreground);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.9);
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                  color var(--base-duration-hover) var(--base-ease-out),
+                  border-color var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    .nav-anchor:hover {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+      border-color: var(--border);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      height: var(--density-control-md);
+      padding: 0 calc(var(--density-unit) * 3.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      font-size: calc(var(--density-text-base) * 0.92);
+      font-weight: var(--typo-weight-strong);
+      white-space: nowrap;
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                  border-color var(--base-duration-hover) var(--base-ease-out),
+                  color var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    .toggle-btn:hover {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .toggle-dot {
+      width: calc(var(--density-unit) * 2.5);
+      height: calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid currentColor;
+      background-color: transparent;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn[aria-pressed="true"] .toggle-dot {
+      background-color: currentColor;
+    }
+
+    /* ==========================================================================
+       5. Main Two-Column Laboratory Layout
+       ========================================================================== */
+    .lab-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: calc(var(--density-unit) * 6) calc(var(--density-unit) * 5) calc(var(--density-unit) * 10);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 368px;
+      gap: calc(var(--density-unit) * 6);
+      align-items: start;
+    }
+
+    .lab-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 6);
+    }
+
+    /* Overview Strip */
+    .intro-strip {
+      padding: calc(var(--density-unit) * 5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: calc(var(--density-unit) * 4);
+      align-items: center;
+    }
+
+    .intro-copy h1 {
+      font-size: calc(var(--density-text-base) * 1.45);
+      line-height: 1.3;
+      margin-bottom: calc(var(--density-unit) * 2);
+    }
+
+    .intro-copy p {
+      max-width: 72ch;
+      color: var(--muted-foreground);
+    }
+
+    .spec-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--density-unit) * 2);
+      justify-content: flex-end;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 1.5);
+      height: var(--density-control-sm);
+      padding: 0 calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      color: var(--foreground);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+      white-space: nowrap;
+    }
+
+    .spec-pill[data-tone="ok"] {
+      border-color: color-mix(in oklch, var(--success) 45%, var(--border));
+      color: var(--success);
+    }
+
+    /* Primitive Module Card */
+    .module-card {
+      scroll-margin-top: calc(var(--density-control-lg) * 2.2);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      overflow: hidden;
+    }
+
+    .module-header {
+      padding: calc(var(--density-unit) * 4.5) calc(var(--density-unit) * 5);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .module-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2.5);
+      margin-bottom: calc(var(--density-unit) * 1.5);
+    }
+
+    .module-title-row h2 {
+      font-size: calc(var(--density-text-base) * 1.25);
+    }
+
+    .module-file {
+      padding: calc(var(--density-unit) * 0.5) calc(var(--density-unit) * 2);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      color: var(--primary);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+    }
+
+    .module-desc {
+      max-width: 74ch;
+      color: var(--muted-foreground);
+    }
+
+    .module-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      padding: calc(var(--density-unit) * 1.5) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+      white-space: nowrap;
+    }
+
+    .meter-dot {
+      width: calc(var(--density-unit) * 2.5);
+      height: calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      background-color: var(--muted-foreground);
+      flex-shrink: 0;
+    }
+
+    .module-meter[data-live="true"] {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .module-meter[data-live="true"] .meter-dot {
+      background-color: var(--primary);
+    }
+
+    .module-meter[data-live="success"] {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .module-meter[data-live="success"] .meter-dot {
+      background-color: var(--success);
+    }
+
+    .module-body {
+      padding: calc(var(--density-unit) * 5);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 5);
+    }
+
+    .stage-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      margin-bottom: calc(var(--density-unit) * 3);
+    }
+
+    .stage-label h3 {
+      font-size: var(--density-text-base);
+      color: var(--foreground);
+    }
+
+    .stage-hint {
+      font-size: calc(var(--density-text-base) * 0.88);
+      color: var(--muted-foreground);
+    }
+
+    /* ==========================================================================
+       6. Primitive 1: Press Lab Components
+       ========================================================================== */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--density-unit) * 2);
+      min-height: var(--density-control-lg);
+      padding: 0 calc(var(--density-unit) * 4.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      font-weight: var(--typo-weight-strong);
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: color-mix(in oklch, var(--primary) 88%, var(--foreground));
+      color: var(--primary-foreground);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      border-color: var(--border);
+      color: var(--secondary-foreground);
+    }
+
+    .btn-destructive {
+      background-color: var(--destructive);
+      border-color: var(--destructive);
+      color: var(--destructive-foreground);
+    }
+
+    .btn-destructive:hover:not(:disabled) {
+      background-color: color-mix(in oklch, var(--destructive) 88%, var(--foreground));
+      color: var(--destructive-foreground);
+    }
+
+    .btn-sm {
+      min-height: var(--density-control-sm);
+      padding: 0 calc(var(--density-unit) * 3);
+      font-size: calc(var(--density-text-base) * 0.9);
+    }
+
+    .press-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 3.5);
+    }
+
+    .press-card {
+      text-align: left;
+      width: 100%;
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+      user-select: none;
+    }
+
+    .press-card:hover {
+      border-color: var(--primary);
+      background-color: var(--accent);
+    }
+
+    .press-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .press-card-title {
+      font-family: var(--typo-heading);
+      font-weight: var(--typo-weight-heading);
+    }
+
+    .press-card-tag {
+      padding: 0 calc(var(--density-unit) * 2);
+      border-radius: var(--radius);
+      background-color: var(--muted);
+      color: var(--muted-foreground);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+    }
+
+    .press-card-desc {
+      color: var(--muted-foreground);
+      font-size: calc(var(--density-text-base) * 0.92);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 3.5);
+    }
+
+    .compare-slot {
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) dashed var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .compare-slot-title {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.9);
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+    }
+
+    .compare-slot-note {
+      font-size: calc(var(--density-text-base) * 0.88);
+      color: var(--muted-foreground);
+    }
+
+    /* ==========================================================================
+       7. Primitive 2: Active-Switch Lab Components
+       ========================================================================== */
+    .switch-stage {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 4);
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--density-unit) * 1.5);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      padding-bottom: calc(var(--density-unit) * 0.5);
+    }
+
+    .tab-item {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      min-height: var(--density-control-lg);
+      padding: 0 calc(var(--density-unit) * 4);
+      color: var(--muted-foreground);
+      font-weight: var(--typo-weight-strong);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .tab-item:hover:not(:disabled) {
+      color: var(--foreground);
+      background-color: var(--accent);
+    }
+
+    .tab-item[data-active="true"] {
+      color: var(--primary);
+    }
+
+    .tab-panel {
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: calc(var(--density-unit) * 3);
+      align-items: center;
+    }
+
+    .tab-panel-title {
+      font-family: var(--typo-heading);
+      font-weight: var(--typo-weight-heading);
+      margin-bottom: calc(var(--density-unit) * 1.5);
+    }
+
+    .tab-panel-body {
+      color: var(--muted-foreground);
+      max-width: 66ch;
+    }
+
+    .tab-panel-meta {
+      padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      background-color: var(--surface-sunken);
+      border: var(--surface-border-width) solid var(--border);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+      color: var(--foreground);
+      white-space: nowrap;
+    }
+
+    /* Segmented Capsule Controller */
+    .capsule-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 3);
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+    }
+
+    .capsule-track {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 1.5);
+      padding: calc(var(--density-unit) * 1.5);
+      border-radius: calc(var(--radius) * 5);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      max-width: 100%;
+    }
+
+    .capsule-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--density-control-md);
+      padding: 0 calc(var(--density-unit) * 4.5);
+      border-radius: calc(var(--radius) * 4);
+      color: var(--muted-foreground);
+      font-weight: var(--typo-weight-strong);
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                  color var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    .capsule-item:hover:not(:disabled) {
+      color: var(--foreground);
+    }
+
+    .capsule-item[data-active="true"] {
+      background-color: var(--accent);
+      color: var(--primary);
+    }
+
+    .capsule-readout {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.9);
+      color: var(--muted-foreground);
+    }
+
+    .capsule-readout strong {
+      color: var(--foreground);
+    }
+
+    /* ==========================================================================
+       8. Primitive 3: Focus-Trap Lab Components & Modal
+       ========================================================================== */
+    .trap-stage {
+      padding: calc(var(--density-unit) * 4.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 4);
+    }
+
+    .trap-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .return-highlight {
+      outline: calc(var(--density-unit) * 0.9) solid var(--success);
+      outline-offset: calc(var(--density-unit) * 0.9);
+      border-color: var(--success);
+    }
+
+    .return-banner {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2.5);
+      font-size: calc(var(--density-text-base) * 0.92);
+    }
+
+    .return-banner[data-returned="true"] {
+      border-color: var(--success);
+      background-color: color-mix(in oklch, var(--success) 10%, var(--card));
+    }
+
+    .return-banner-status {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+    }
+
+    .return-banner[data-returned="true"] .return-banner-status {
+      color: var(--success);
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .check-chip {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1);
+    }
+
+    .check-chip[data-verified="true"] {
+      border-color: var(--success);
+    }
+
+    .check-chip-title {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.88);
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+    }
+
+    .check-chip[data-verified="true"] .check-chip-title {
+      color: var(--success);
+    }
+
+    .check-chip-meta {
+      font-size: calc(var(--density-text-base) * 0.85);
+      color: var(--muted-foreground);
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: var(--base-z-modal);
+      background-color: var(--overlay);
+      display: grid;
+      place-items: center;
+      padding: calc(var(--density-unit) * 5);
+    }
+
+    .modal-scrim[hidden] {
+      display: none;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: calc(var(--density-unit) * 4) calc(var(--density-unit) * 5);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .modal-head h3 {
+      font-size: calc(var(--density-text-base) * 1.15);
+    }
+
+    .modal-body {
+      padding: calc(var(--density-unit) * 5);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 4);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1.5);
+    }
+
+    .field label {
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+    }
+
+    .text-input {
+      height: var(--density-control-lg);
+      width: 100%;
+      padding: 0 calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--input);
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+
+    .radio-group {
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+      padding: calc(var(--density-unit) * 3);
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--density-unit) * 4);
+    }
+
+    .radio-group legend {
+      padding: 0 calc(var(--density-unit) * 1.5);
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+    }
+
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      cursor: pointer;
+    }
+
+    .modal-tip {
+      padding: calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      color: var(--muted-foreground);
+      font-size: calc(var(--density-text-base) * 0.9);
+    }
+
+    .modal-foot {
+      padding: calc(var(--density-unit) * 4) calc(var(--density-unit) * 5);
+      border-top: var(--surface-border-width) solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .modal-foot-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    /* ==========================================================================
+       9. Snippet Box (Copyable Integration Code per Primitive)
+       ========================================================================== */
+    .snippet-box {
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      overflow: hidden;
+    }
+
+    .snippet-bar {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3.5);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .snippet-title {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.88);
+      color: var(--muted-foreground);
+    }
+
+    .snippet-pre {
+      margin: 0;
+      padding: calc(var(--density-unit) * 3.5) calc(var(--density-unit) * 4);
+      overflow-x: auto;
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.88);
+      line-height: 1.55;
+      color: var(--foreground);
+    }
+
+    /* ==========================================================================
+       10. Live Event Log Sidebar (Sticky on Desktop, Stacked on Mobile)
+       ========================================================================== */
+    .log-aside {
+      position: sticky;
+      top: calc(var(--density-control-lg) * 2.1);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 96px);
+      overflow: hidden;
+    }
+
+    .log-head {
+      padding: calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .log-head h2 {
+      font-size: calc(var(--density-text-base) * 1.08);
+    }
+
+    .telemetry-grid {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .tele-cell {
+      padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      background-color: var(--surface-sunken);
+      border: var(--surface-border-width) solid var(--border);
+      min-width: 0;
+    }
+
+    .tele-cell-wide {
+      grid-column: 1 / -1;
+    }
+
+    .tele-key {
+      font-size: calc(var(--density-text-base) * 0.8);
+      color: var(--muted-foreground);
+    }
+
+    .tele-val {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.88);
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-filters {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--density-unit) * 1.5);
+    }
+
+    .filter-chip {
+      height: var(--density-control-sm);
+      padding: 0 calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      color: var(--muted-foreground);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+      min-height: 240px;
+    }
+
+    .log-item {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1);
+    }
+
+    .log-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .log-source {
+      padding: 0 calc(var(--density-unit) * 1.5);
+      border-radius: var(--radius);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.8);
+      font-weight: var(--typo-weight-strong);
+      background-color: var(--muted);
+      color: var(--foreground);
+    }
+
+    .log-source[data-source="press"] {
+      background-color: color-mix(in oklch, var(--chart-1) 16%, var(--card));
+      color: var(--chart-1);
+    }
+
+    .log-source[data-source="active-switch"] {
+      background-color: color-mix(in oklch, var(--chart-3) 16%, var(--card));
+      color: var(--chart-3);
+    }
+
+    .log-source[data-source="focus-trap"] {
+      background-color: color-mix(in oklch, var(--chart-4) 16%, var(--card));
+      color: var(--chart-4);
+    }
+
+    .log-source[data-source="system"] {
+      background-color: var(--muted);
+      color: var(--muted-foreground);
+    }
+
+    .log-time {
+      font-family: var(--typo-numeric);
+      font-variant-numeric: tabular-nums;
+      font-size: calc(var(--density-text-base) * 0.8);
+      color: var(--muted-foreground);
+    }
+
+    .log-msg {
+      font-size: calc(var(--density-text-base) * 0.9);
+      color: var(--foreground);
+      word-break: break-word;
+    }
+
+    .log-empty {
+      color: var(--muted-foreground);
+      font-size: calc(var(--density-text-base) * 0.9);
+      padding: calc(var(--density-unit) * 6) 0;
+      text-align: center;
+    }
+
+    /* Toast */
+    .toast-region {
+      position: fixed;
+      inset-inline-end: calc(var(--density-unit) * 5);
+      inset-block-end: calc(var(--density-unit) * 5);
+      z-index: var(--base-z-toast);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--primary);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      font-size: calc(var(--density-text-base) * 0.92);
+      font-weight: var(--typo-weight-strong);
+      max-width: min(340px, calc(100vw - 32px));
+    }
+
+    /* ==========================================================================
+       11. Responsive Layout (1440×900 Desktop & 390×844 Mobile Zero Overflow)
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .lab-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .log-aside {
+        position: static;
+        max-height: 460px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 3.5);
+      }
+
+      .lab-shell {
+        padding: calc(var(--density-unit) * 4) calc(var(--density-unit) * 3.5) calc(var(--density-unit) * 8);
+        gap: calc(var(--density-unit) * 4);
+      }
+
+      .intro-strip,
+      .tab-panel {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .spec-badges {
+        justify-content: flex-start;
+      }
+
+      .press-card-grid,
+      .compare-grid,
+      .checklist-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .module-header,
+      .module-body {
+        padding: calc(var(--density-unit) * 4);
+      }
+
+      .toolbar-nav {
+        width: 100%;
+      }
+
+      .toolbar-controls {
+        width: 100%;
+      }
+
+      .toggle-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="appShell">
+    <!-- Top Sticky Toolbar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-badge" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="7" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="6" rx="1"></rect>
+            </svg>
+          </div>
+          <div class="brand-titles">
+            <div class="brand-title">UI Design Hub · 交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap</div>
+          </div>
+        </div>
+
+        <nav class="toolbar-nav" aria-label="原语分区导航">
+          <a class="nav-anchor" href="#sec-press">01 press</a>
+          <a class="nav-anchor" href="#sec-switch">02 active-switch</a>
+          <a class="nav-anchor" href="#sec-trap">03 focus-trap</a>
+        </nav>
+
+        <div class="toolbar-controls">
+          <button type="button" class="toggle-btn" id="themeToggleBtn" aria-pressed="false">
+            <svg class="ico" id="themeIcon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <span id="themeToggleLabel">深色模式</span>
+          </button>
+
+          <button type="button" class="toggle-btn" id="motionToggleBtn" aria-pressed="false">
+            <span class="toggle-dot" aria-hidden="true"></span>
+            <span id="motionToggleLabel">模拟减弱动态</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workbench -->
+    <div class="lab-shell">
+      <main class="lab-main">
+        <!-- Intro Strip -->
+        <section class="intro-strip" aria-label="实验室概览">
+          <div class="intro-copy">
+            <h1>跨框架交互原语手感与无障碍标定台</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、roving 焦点切换、模态焦点闭环及安全还焦。</p>
+          </div>
+          <div class="spec-badges">
+            <span class="spec-pill" data-tone="ok">0 外部依赖</span>
+            <span class="spec-pill">100% 语义变量</span>
+            <span class="spec-pill">A11y 键盘闭环</span>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             Primitive 1: press
+             ================================================================ -->
+        <section class="module-card" id="sec-press" aria-labelledby="heading-press">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-press">原语 1：press 按压反馈</h2>
+                <span class="module-file">primitives/craft/press.{mjs,css}</span>
+              </div>
+              <p class="module-desc">通过 <code>attachPress(el)</code> 在指针按下与 <kbd>Enter</kbd> / <kbd>Space</kbd> 键按住时写入 <code>data-pressed="true"</code>，保留原生按钮点击行为并自动忽略禁用项与副键点击。</p>
+            </div>
+            <div class="module-meter" id="pressLiveMeter" data-live="false">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="pressLiveText">data-pressed: 空闲</span>
+            </div>
+          </div>
+
+          <div class="module-body">
+            <!-- Multi-variant buttons -->
+            <div>
+              <div class="stage-label">
+                <h3>多形态按钮触感演练</h3>
+                <span class="stage-hint">长按鼠标左键，或用 <kbd>Tab</kbd> 聚焦后按住 <kbd>Space</kbd> / <kbd>Enter</kbd> 观察下沉反馈</span>
+              </div>
+              <div class="btn-row" id="pressButtonStage">
+                <button type="button" class="btn btn-primary" data-press-demo="主操作按钮">发布不变量校验</button>
+                <button type="button" class="btn btn-secondary" data-press-demo="次级按钮">导出 Token 快照</button>
+                <button type="button" class="btn" data-press-demo="描边按钮">运行冒烟脚本</button>
+                <button type="button" class="btn btn-destructive" data-press-demo="危险操作按钮">重置本地缓存</button>
+                <button type="button" class="btn" data-press-demo="禁用对照按钮" disabled>禁用态（不触发）</button>
+              </div>
+            </div>
+
+            <!-- Interactive tactile cards -->
+            <div>
+              <div class="stage-label">
+                <h3>卡片级触感演练</h3>
+                <span class="stage-hint">适用于可点击卡片或工具面板条目，同样响应指针与键盘按压</span>
+              </div>
+              <div class="press-card-grid" id="pressCardStage">
+                <button type="button" class="press-card" data-press-demo="快照对比卡片">
+                  <div class="press-card-head">
+                    <span class="press-card-title">语义变量防漂移审计</span>
+                    <span class="press-card-tag">press · card</span>
+                  </div>
+                  <p class="press-card-desc">按住体验整卡沿 Y 轴下沉 <code>calc(var(--density-unit) / 3)</code> 的克制触感，松开即时复位。</p>
+                </button>
+                <button type="button" class="press-card" data-press-demo="组件导出卡片">
+                  <div class="press-card-head">
+                    <span class="press-card-title">跨框架原语一键导出</span>
+                    <span class="press-card-tag">keyboard=true</span>
+                  </div>
+                  <p class="press-card-desc">不依赖 React / Vue，原生 DOM 节点均可挂载，离开元素或失焦自动清理 <code>data-pressed</code>。</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Side-by-side Reduced Motion comparison -->
+            <div>
+              <div class="stage-label">
+                <h3>默认按压 vs prefers-reduced-motion 降级对照</h3>
+                <span class="stage-hint">无需修改系统设置即可并排对比位移动效与无位移下划线降级</span>
+              </div>
+              <div class="compare-grid">
+                <div class="compare-slot" data-sim-standard="true">
+                  <div class="compare-slot-title">标准按压（默认动态）</div>
+                  <p class="compare-slot-note">按住时启用 <code>--base-duration-press</code> 过渡并向下微移（若开启顶部全局减弱动态则同步降级）。</p>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary" data-press-demo="对照·标准按压">按住体验位移动效</button>
+                  </div>
+                </div>
+                <div class="compare-slot" data-sim-reduced="true">
+                  <div class="compare-slot-title">降级按压（模拟 prefers-reduced-motion）</div>
+                  <p class="compare-slot-note">始终关闭 <code>transition</code> 与 <code>translate</code>，改以 <code>text-decoration: underline</code> 提示按下状态。</p>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary" data-press-demo="对照·减弱动态降级">按住体验下划线降级</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Copyable Code Snippet -->
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/press.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-press">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>复制接入代码</span>
+                </button>
+              </div>
+              <pre class="snippet-pre" id="snippet-press"><code>import '@ui-hub/primitives/craft/press.css'
+import { attachPress } from '@ui-hub/primitives/craft/press.mjs'
+
+const button = document.querySelector('#deploy-btn')
+const destroy = attachPress(button, { keyboard: true })
+
+// 组件卸载时清理事件与 data-craft-press / data-pressed 属性
+// destroy()</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             Primitive 2: active-switch
+             ================================================================ -->
+        <section class="module-card" id="sec-switch" aria-labelledby="heading-switch">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-switch">原语 2：active-switch 选中项切换</h2>
+                <span class="module-file">primitives/craft/active-switch.{mjs,css}</span>
+              </div>
+              <p class="module-desc">通过 <code>attachActiveSwitch(container, { onChange })</code> 管理 roving <code>tabindex</code>、<code>aria-pressed</code> 与 <code>data-active</code>，支持鼠标点击与方向键循环导航并自动跳过禁用项。</p>
+            </div>
+            <div class="module-meter" id="switchLiveMeter" data-live="true">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="switchLiveText">Tabs: #0 · 分段: #0</span>
+            </div>
+          </div>
+
+          <div class="module-body">
+            <!-- Variant A: Horizontal Tabs -->
+            <div class="switch-stage">
+              <div class="stage-label">
+                <h3>形态 A：水平 Tabs（含禁用项自动跳过）</h3>
+                <span class="stage-hint">聚焦任一标签后按 <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> 切换并观察底部指示条过渡</span>
+              </div>
+              <div class="tabs-bar" id="demoTabsContainer" role="group" aria-label="原语契约切换标签">
+                <button type="button" class="tab-item" data-tab-key="contract" data-active="true">接口契约</button>
+                <button type="button" class="tab-item" data-tab-key="keyboard">键盘导航</button>
+                <button type="button" class="tab-item" data-tab-key="disabled-item" disabled>保留槽位（禁用）</button>
+                <button type="button" class="tab-item" data-tab-key="motion">指示条过渡</button>
+              </div>
+              <div class="tab-panel" id="demoTabsPanel" aria-live="polite">
+                <div>
+                  <div class="tab-panel-title" id="tabPanelTitle">无定时器零耦合状态同步</div>
+                  <p class="tab-panel-body" id="tabPanelBody">attachActiveSwitch 在每次切换时同步更新 aria-pressed、data-active 与 roving tabindex（当前项为 0，其余为 -1），仅在选中项实际变化时触发 onChange(item, index)。</p>
+                </div>
+                <div class="tab-panel-meta num" id="tabPanelMeta">index=0 · tabindex=0</div>
+              </div>
+            </div>
+
+            <!-- Variant B: Segmented Capsule Controller -->
+            <div class="switch-stage">
+              <div class="stage-label">
+                <h3>形态 B：胶囊分段控制器（Segmented Control）</h3>
+                <span class="stage-hint">同一套原语脚本与 CSS 指示条直接驱动胶囊分段控件，零框架依赖</span>
+              </div>
+              <div class="capsule-wrap">
+                <div class="capsule-track" id="demoCapsuleContainer" role="group" aria-label="视口基准分段选择器">
+                  <button type="button" class="capsule-item" data-capsule-val="compact · 1440×900" data-active="true">桌面控制台</button>
+                  <button type="button" class="capsule-item" data-capsule-val="balanced · 1024×768">平板工作台</button>
+                  <button type="button" class="capsule-item" data-capsule-val="mobile · 390×844">移动单栏</button>
+                  <button type="button" class="capsule-item" data-capsule-val="reduced · a11y">无障碍核验</button>
+                </div>
+                <div class="capsule-readout">当前档位：<strong id="capsuleReadoutVal">桌面控制台（compact · 1440×900）</strong></div>
+              </div>
+            </div>
+
+            <!-- Copyable Code Snippet -->
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/active-switch.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-switch">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>复制接入代码</span>
+                </button>
+              </div>
+              <pre class="snippet-pre" id="snippet-switch"><code>import '@ui-hub/primitives/craft/active-switch.css'
+import { attachActiveSwitch } from '@ui-hub/primitives/craft/active-switch.mjs'
+
+const tabs = document.querySelector('#tabs-container')
+const destroy = attachActiveSwitch(tabs, {
+  selector: 'button',
+  onChange(item, index) {
+    console.log('switched:', index, item.textContent)
+  },
+})</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             Primitive 3: focus-trap
+             ================================================================ -->
+        <section class="module-card" id="sec-trap" aria-labelledby="heading-trap">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-trap">原语 3：focus-trap 焦点捕获与安全还焦</h2>
+                <span class="module-file">primitives/craft/focus-trap.{mjs,css}</span>
+              </div>
+              <p class="module-desc">通过 <code>attachFocusTrap(container, { initialFocus, returnFocus, onEscape })</code> 在模态打开时自动聚焦、形成 <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> 闭环、支持 <kbd>Escape</kbd> 关闭并在 <code>detach()</code> 时安全归还焦点至触发按钮。</p>
+            </div>
+            <div class="module-meter" id="trapLiveMeter" data-live="false">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="trapLiveText">Trap: 未激活</span>
+            </div>
+          </div>
+
+          <div class="module-body">
+            <div class="trap-stage">
+              <div class="stage-label">
+                <h3>模态焦点闭环实测区</h3>
+                <span class="stage-hint">点击下方任意按钮打开模态，用 <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> 循环测试后按 <kbd>Esc</kbd> 关闭</span>
+              </div>
+
+              <div class="trap-actions">
+                <button type="button" class="btn btn-primary" id="openModalDemoBtn">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <path d="M9 4v16"></path>
+                  </svg>
+                  <span>打开模态演示（默认首焦）</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="openModalInputFocusBtn">
+                  <span>打开模态（指定聚焦输入框）</span>
+                </button>
+              </div>
+
+              <div class="return-banner" id="returnFocusBanner" data-returned="false" role="status" aria-live="polite">
+                <div class="return-banner-status">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 14L4 9l5-5"></path>
+                    <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+                  </svg>
+                  <span id="returnBannerText">尚未执行关闭还焦：点击「打开模态演示」开始实测</span>
+                </div>
+                <span class="spec-pill num" id="returnTargetPill">returnTarget: -</span>
+              </div>
+
+              <div class="checklist-grid" aria-label="focus-trap 实测检查项">
+                <div class="check-chip" id="chkAutoFocus" data-verified="false">
+                  <span class="check-chip-title">1. 自动移入焦点</span>
+                  <span class="check-chip-meta" id="chkAutoFocusMeta">待打开模态验证</span>
+                </div>
+                <div class="check-chip" id="chkTabLoop" data-verified="false">
+                  <span class="check-chip-title">2. Tab / Shift+Tab 闭环</span>
+                  <span class="check-chip-meta" id="chkTabLoopMeta">待在模态内按键验证</span>
+                </div>
+                <div class="check-chip" id="chkReturnFocus" data-verified="false">
+                  <span class="check-chip-title">3. Escape 关闭与安全还焦</span>
+                  <span class="check-chip-meta" id="chkReturnFocusMeta">待关闭模态验证</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Copyable Code Snippet -->
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/focus-trap.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-trap">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>复制接入代码</span>
+                </button>
+              </div>
+              <pre class="snippet-pre" id="snippet-trap"><code>import '@ui-hub/primitives/craft/focus-trap.css'
+import { attachFocusTrap } from '@ui-hub/primitives/craft/focus-trap.mjs'
+
+const dialog = document.querySelector('#modal-dialog')
+const trap = attachFocusTrap(dialog, {
+  initialFocus: '#modal-note-input',
+  returnFocus: true,
+  onEscape: () => closeModal(),
+})
+
+// 关闭时释放焦点捕获并安全归还至触发按钮
+// trap.detach()</code></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================================================================
+           Live Event Log & Telemetry Panel (Right on Desktop / Bottom on Mobile)
+           ================================================================ -->
+      <aside class="log-aside" aria-label="实时事件日志与焦点监视面板">
+        <div class="log-head">
+          <h2>实时事件日志</h2>
+          <button type="button" class="btn btn-sm" id="clearLogBtn">清空</button>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="tele-cell tele-cell-wide">
+            <div class="tele-key">当前焦点（activeElement）</div>
+            <div class="tele-val" id="teleActiveEl">body</div>
+          </div>
+          <div class="tele-cell">
+            <div class="tele-key">色彩主题</div>
+            <div class="tele-val" id="teleTheme">light</div>
+          </div>
+          <div class="tele-cell">
+            <div class="tele-key">动态模式</div>
+            <div class="tele-val" id="teleMotion">standard</div>
+          </div>
+        </div>
+
+        <div class="log-filters" id="logFilterBar" role="group" aria-label="按原语筛选日志">
+          <button type="button" class="filter-chip" data-log-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="filter-chip" data-log-filter="press" aria-pressed="false">press</button>
+          <button type="button" class="filter-chip" data-log-filter="active-switch" aria-pressed="false">switch</button>
+          <button type="button" class="filter-chip" data-log-filter="focus-trap" aria-pressed="false">trap</button>
+        </div>
+
+        <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Focus-Trap Modal Dialog (Outside #appShell so background can be marked inert) -->
+  <div class="modal-scrim" id="trapModalScrim" hidden>
+    <div
+      class="modal-dialog"
+      id="trapModalDialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="trapModalTitle"
+      aria-describedby="trapModalDesc"
+    >
+      <div class="modal-head">
+        <h3 id="trapModalTitle">焦点闭环实测对话框</h3>
+        <button type="button" class="btn btn-sm" id="modalCloseXBtn" aria-label="关闭模态对话框">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p id="trapModalDesc" class="module-desc">连续按 <kbd>Tab</kbd> 或 <kbd>Shift+Tab</kbd>，焦点只会在下方可聚焦控件内闭环循环，绝不会逃逸到背景页。按 <kbd>Escape</kbd> 关闭并观察触发按钮的还焦高亮。</p>
+
+        <div class="field">
+          <label for="modalNoteInput">校验备注（文本输入框）</label>
+          <input id="modalNoteInput" class="text-input" type="text" value="TASK-040 focus-trap 闭环实测" />
+        </div>
+
+        <fieldset class="radio-group">
+          <legend>还焦验证级别（同组 Radio 只占一个 Tab 停靠点）</legend>
+          <label class="radio-option">
+            <input type="radio" name="trap-level" value="strict" checked />
+            <span>严格还焦（默认）</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="trap-level" value="audit" />
+            <span>审计日志模式</span>
+          </label>
+        </fieldset>
+
+        <div class="modal-tip">
+          边界测试提示：即使点击此灰色说明区域使焦点暂落到 <code>body</code>，再按一次 <kbd>Tab</kbd> 仍会由 <code>lostKeydown</code> 自动拉回对话框首项。
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sm" disabled>禁用控件（Tab 自动跳过）</button>
+        <div class="modal-foot-right">
+          <button type="button" class="btn btn-secondary" id="modalCancelBtn">取消</button>
+          <button type="button" class="btn btn-primary" id="modalConfirmBtn">确认并还焦</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Live Region -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         1. Inlined Authentic Primitives (primitives/craft/*.mjs)
+            Zero external ESM requests so double-clicking file:// works offline.
+         ======================================================================== */
+
+      /** primitives/craft/press.mjs */
+      function attachPress(el, { keyboard = true } = {}) {
+        const original = el.getAttribute('data-pressed');
+        const marker = el.getAttribute('data-craft-press');
+        let pointer = null;
+        let key = null;
+        let destroyed = false;
+
+        function render() {
+          if (pointer !== null || key !== null) el.setAttribute('data-pressed', 'true');
+          else el.removeAttribute('data-pressed');
+        }
+
+        function disabled() {
+          return el.disabled || el.getAttribute('aria-disabled') === 'true';
+        }
+
+        function down(event) {
+          if (disabled() || event.isPrimary === false || (event.button ?? 0) !== 0) return;
+          if (pointer !== null) return;
+          pointer = event.pointerId ?? 0;
+          render();
+        }
+
+        function release(event) {
+          if (pointer !== (event.pointerId ?? 0)) return;
+          pointer = null;
+          render();
+        }
+
+        function keydown(event) {
+          if (disabled() || event.repeat || key !== null) return;
+          if (!['Enter', ' ', 'Space'].includes(event.key)) return;
+          key = event.key;
+          render();
+        }
+
+        function keyup(event) {
+          if (key !== event.key) return;
+          key = null;
+          render();
+        }
+
+        function reset() {
+          pointer = key = null;
+          render();
+        }
+
+        const handlers = { pointerdown: down, pointerup: release, pointercancel: release, pointerleave: release, blur: reset };
+        if (keyboard) Object.assign(handlers, { keydown, keyup });
+        el.setAttribute('data-craft-press', '');
+        render();
+        for (const [type, handler] of Object.entries(handlers)) el.addEventListener(type, handler);
+
+        return function destroy() {
+          if (destroyed) return;
+          destroyed = true;
+          for (const [type, handler] of Object.entries(handlers)) el.removeEventListener(type, handler);
+          if (original === null) el.removeAttribute('data-pressed');
+          else el.setAttribute('data-pressed', original);
+          if (marker === null) el.removeAttribute('data-craft-press');
+          else el.setAttribute('data-craft-press', marker);
+        };
+      }
+
+      /** primitives/craft/active-switch.mjs */
+      function attachActiveSwitch(container, {
+        selector = 'button, [role="button"], [aria-pressed], [data-active]',
+        onChange,
+      } = {}) {
+        const items = [...container.querySelectorAll(selector)];
+        const attrs = ['data-craft-switch-item', 'aria-pressed', 'data-active', 'tabindex'];
+        const original = items.map((item) => attrs.map((name) => item.getAttribute(name)));
+        const enabled = (item) => !item.disabled && item.getAttribute('aria-disabled') !== 'true';
+        const marked = (item) => item.getAttribute('aria-pressed') === 'true' || item.getAttribute('data-active') === 'true';
+        let current = items.find((item) => enabled(item) && marked(item)) ?? items.find(enabled);
+        let destroyed = false;
+
+        function render() {
+          for (const item of items) {
+            const active = item === current;
+            item.setAttribute('aria-pressed', String(active));
+            item.setAttribute('data-active', String(active));
+            item.setAttribute('tabindex', active ? '0' : '-1');
+          }
+        }
+
+        function select(item) {
+          if (!enabled(item) || current === item) return;
+          current = item;
+          render();
+          onChange?.(item, items.indexOf(item));
+        }
+
+        function click(event) {
+          select(event.currentTarget);
+        }
+
+        function keydown(event) {
+          const item = event.currentTarget;
+          if (!enabled(item) || event.altKey || event.ctrlKey || event.metaKey) return;
+          if (['Enter', ' ', 'Space'].includes(event.key)) {
+            event.preventDefault();
+            select(item);
+            return;
+          }
+          const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1
+            : ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : 0;
+          if (!step) return;
+          event.preventDefault();
+          const available = items.filter(enabled);
+          const next = available[(available.indexOf(item) + step + available.length) % available.length];
+          next.focus();
+          select(next);
+        }
+
+        for (const item of items) {
+          item.setAttribute('data-craft-switch-item', '');
+          item.addEventListener('click', click);
+          item.addEventListener('keydown', keydown);
+        }
+        render();
+
+        return function destroy() {
+          if (destroyed) return;
+          destroyed = true;
+          items.forEach((item, i) => {
+            item.removeEventListener('click', click);
+            item.removeEventListener('keydown', keydown);
+            attrs.forEach((name, j) => {
+              const value = original[i][j];
+              if (value === null) item.removeAttribute(name);
+              else item.setAttribute(name, value);
+            });
+          });
+        };
+      }
+
+      /** primitives/craft/focus-trap.mjs */
+      const FOCUSABLE = 'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable], [tabindex]';
+      const HIDDEN = '[hidden], [inert], [aria-hidden="true"]';
+      const LAYOUT = { visibilityProperty: true, checkVisibilityCSS: true };
+      const traps = [];
+
+      const isElement = (value) => value?.nodeType === 1;
+      const shown = (el) => !el.closest(HIDDEN) && el.checkVisibility?.(LAYOUT) !== false;
+      const sameRadioGroup = (a, b) => a.type === 'radio' && b.type === 'radio'
+        && Boolean(a.name) && a.name === b.name && a.form === b.form;
+
+      function tabbable(container) {
+        const order = (el) => (el.tabIndex > 0 ? el.tabIndex : Infinity);
+        const items = [...container.querySelectorAll(FOCUSABLE)]
+          .filter((el) => el.tabIndex >= 0 && el.type !== 'hidden' && !el.matches(':disabled') && shown(el));
+        return items
+          .filter((el) => el.checked || !items.some((peer) => peer.checked && sameRadioGroup(peer, el)))
+          .sort((a, b) => (order(a) === order(b) ? 0 : order(a) - order(b)));
+      }
+
+      function attachFocusTrap(container, options = {}) {
+        if (!isElement(container)) return { detach() {}, focusFirst() {} };
+
+        const { initialFocus, returnFocus = true, onEscape } = options ?? {};
+        const doc = container.ownerDocument;
+        const active = () => container.getRootNode().activeElement ?? doc.activeElement;
+        const requested = typeof initialFocus === 'string' ? container.querySelector(initialFocus) : initialFocus;
+        const initial = isElement(requested) && container.contains(requested) ? requested : null;
+        const returnTarget = returnFocus === true ? active() : returnFocus;
+        const marker = container.getAttribute('data-craft-focus-trap');
+        let patched = false;
+        let detached = false;
+
+        function focusEdge(items, last = false) {
+          if (items.length) {
+            items.at(last ? -1 : 0).focus();
+            return;
+          }
+          if (container.getAttribute('tabindex') === null) {
+            container.setAttribute('tabindex', '-1');
+            patched = true;
+          }
+          container.focus();
+        }
+
+        function focusFirst() {
+          if (!detached) focusEdge(tabbable(container));
+        }
+
+        function escape(event) {
+          if (!onEscape) return;
+          event.preventDefault();
+          onEscape(event);
+        }
+
+        function tab(event) {
+          const items = tabbable(container);
+          const from = active();
+          const index = items.indexOf(from);
+          const back = event.shiftKey;
+          const ahead = index < 0
+            ? items.filter((item) => from?.compareDocumentPosition(item) & (back ? 2 : 4))
+            : back ? items.slice(0, index) : items.slice(index + 1);
+          if (ahead.some((item) => !sameRadioGroup(item, from))) return;
+          event.preventDefault();
+          focusEdge(items, back);
+        }
+
+        function route(event, onTab) {
+          if (event.defaultPrevented || event.isComposing) return;
+          if (event.key === 'Escape') escape(event);
+          else if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) onTab(event);
+        }
+
+        function keydown(event) {
+          route(event, tab);
+        }
+
+        function lostKeydown(event) {
+          const from = active();
+          if (from && from !== doc.body && from !== doc.documentElement) return;
+          const top = traps.findLast((el) => el.ownerDocument === doc && el.isConnected && shown(el));
+          if (top !== container) return;
+          route(event, () => {
+            event.preventDefault();
+            focusEdge(tabbable(container), event.shiftKey);
+          });
+        }
+
+        traps.push(container);
+        container.setAttribute('data-craft-focus-trap', '');
+        container.addEventListener('keydown', keydown);
+        doc.addEventListener('keydown', lostKeydown);
+        initial?.focus();
+        if (!initial || active() !== initial) focusFirst();
+
+        function detach() {
+          if (detached) return;
+          detached = true;
+          traps.splice(traps.lastIndexOf(container), 1);
+          container.removeEventListener('keydown', keydown);
+          doc.removeEventListener('keydown', lostKeydown);
+          if (patched) container.removeAttribute('tabindex');
+          if (marker === null) container.removeAttribute('data-craft-focus-trap');
+          else container.setAttribute('data-craft-focus-trap', marker);
+          if (returnTarget?.isConnected) returnTarget.focus?.();
+        }
+
+        return { detach, focusFirst };
+      }
+
+      /* ========================================================================
+         2. Laboratory Event Logger, Telemetry & Clipboard Utilities
+         ======================================================================== */
+      const MAX_LOGS = 60;
+      const logs = [];
+      let activeLogFilter = 'all';
+
+      const eventLogList = document.getElementById('eventLogList');
+      const teleActiveEl = document.getElementById('teleActiveEl');
+      const teleTheme = document.getElementById('teleTheme');
+      const teleMotion = document.getElementById('teleMotion');
+      const toastRegion = document.getElementById('toastRegion');
+
+      function formatTime(date) {
+        const pad = (n, len = 2) => String(n).padStart(len, '0');
+        return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
+      }
+
+      function describeElement(el) {
+        if (!el || el === document.body) return 'body';
+        const tag = el.tagName.toLowerCase();
+        if (el.id) return `${tag}#${el.id}`;
+        const label = el.dataset?.pressDemo || el.dataset?.tabKey || el.textContent?.trim().slice(0, 18);
+        return label ? `${tag}("${label}")` : tag;
+      }
+
+      function renderLogs() {
+        const visible = activeLogFilter === 'all'
+          ? logs
+          : logs.filter((entry) => entry.source === activeLogFilter);
+
+        eventLogList.innerHTML = '';
+        if (!visible.length) {
+          const empty = document.createElement('li');
+          empty.className = 'log-empty';
+          empty.textContent = '暂无匹配事件，操作左侧任一原语开始记录。';
+          eventLogList.appendChild(empty);
+          return;
+        }
+
+        for (const entry of visible) {
+          const li = document.createElement('li');
+          li.className = 'log-item';
+
+          const top = document.createElement('div');
+          top.className = 'log-item-top';
+
+          const badge = document.createElement('span');
+          badge.className = 'log-source';
+          badge.dataset.source = entry.source;
+          badge.textContent = entry.source;
+
+          const time = document.createElement('span');
+          time.className = 'log-time';
+          time.textContent = entry.time;
+
+          const msg = document.createElement('div');
+          msg.className = 'log-msg';
+          msg.textContent = entry.message;
+
+          top.append(badge, time);
+          li.append(top, msg);
+          eventLogList.appendChild(li);
+        }
+      }
+
+      function pushLog(source, message) {
+        logs.unshift({ source, message, time: formatTime(new Date()) });
+        if (logs.length > MAX_LOGS) logs.length = MAX_LOGS;
+        renderLogs();
+      }
+
+      function showToast(message) {
+        const item = document.createElement('div');
+        item.className = 'toast';
+        item.textContent = message;
+        toastRegion.appendChild(item);
+        window.setTimeout(() => item.remove(), 2200);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {
+          // Fallback below for restricted file:// contexts
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function updateActiveElementTelemetry() {
+        teleActiveEl.textContent = describeElement(document.activeElement);
+      }
+
+      document.addEventListener('focusin', updateActiveElementTelemetry);
+      document.addEventListener('focusout', () => window.setTimeout(updateActiveElementTelemetry, 0));
+
+      /* ========================================================================
+         3. Top Toolbar: Light/Dark Mode & Reduced Motion Simulator
+         ======================================================================== */
+      const root = document.documentElement;
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeToggleLabel = document.getElementById('themeToggleLabel');
+      const motionToggleBtn = document.getElementById('motionToggleBtn');
+      const motionToggleLabel = document.getElementById('motionToggleLabel');
+
+      function syncThemeUi() {
+        const isDark = root.classList.contains('dark');
+        themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+        themeToggleLabel.textContent = isDark ? '浅色模式' : '深色模式';
+        teleTheme.textContent = isDark ? 'dark' : 'light';
+      }
+
+      themeToggleBtn.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        syncThemeUi();
+        pushLog('system', `切换主题 → ${root.classList.contains('dark') ? 'dark（深色语义 Token）' : 'light（浅色语义 Token）'}`);
+      });
+
+      const systemReducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function syncMotionUi(simulated) {
+        if (simulated) root.setAttribute('data-reduced-motion', 'true');
+        else root.removeAttribute('data-reduced-motion');
+        motionToggleBtn.setAttribute('aria-pressed', String(simulated));
+        motionToggleLabel.textContent = simulated ? '减弱动态：已开启' : '模拟减弱动态';
+        teleMotion.textContent = simulated
+          ? 'reduced (sim)'
+          : systemReducedQuery.matches ? 'reduced (os)' : 'standard';
+      }
+
+      motionToggleBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-reduced-motion') !== 'true';
+        syncMotionUi(next);
+        pushLog('system', next
+          ? '开启模拟 prefers-reduced-motion: reduce（press 改用下划线，switch 取消过渡）'
+          : '恢复标准动态效果');
+      });
+
+      systemReducedQuery.addEventListener?.('change', () => {
+        syncMotionUi(root.getAttribute('data-reduced-motion') === 'true');
+      });
+
+      /* ========================================================================
+         4. Wire Primitive 1: press
+         ======================================================================== */
+      const pressLiveMeter = document.getElementById('pressLiveMeter');
+      const pressLiveText = document.getElementById('pressLiveText');
+      const pressTargets = [...document.querySelectorAll('[data-press-demo]')];
+
+      for (const el of pressTargets) {
+        attachPress(el, { keyboard: true });
+
+        const observer = new MutationObserver(() => {
+          const pressed = el.getAttribute('data-pressed') === 'true';
+          const name = el.dataset.pressDemo;
+          if (pressed) {
+            pressLiveMeter.dataset.live = 'true';
+            pressLiveText.textContent = `data-pressed="true" · ${name}`;
+            const isReduced = root.getAttribute('data-reduced-motion') === 'true'
+              || el.closest('[data-sim-reduced="true"]') !== null
+              || systemReducedQuery.matches;
+            pushLog('press', `按下「${name}」→ data-pressed="true"（${isReduced ? '降级下划线' : '位移反馈'}）`);
+          } else {
+            pressLiveMeter.dataset.live = 'false';
+            pressLiveText.textContent = 'data-pressed: 空闲';
+          }
+        });
+        observer.observe(el, { attributes: true, attributeFilter: ['data-pressed'] });
+      }
+
+      /* ========================================================================
+         5. Wire Primitive 2: active-switch (Tabs + Capsule Segmented)
+         ======================================================================== */
+      const TAB_DOCS = {
+        contract: {
+          title: '无定时器零耦合状态同步',
+          body: 'attachActiveSwitch 在每次切换时同步更新 aria-pressed、data-active 与 roving tabindex（当前项为 0，其余为 -1），仅在选中项实际变化时触发 onChange(item, index)。',
+        },
+        keyboard: {
+          title: '完整方向键闭环与禁用跳过',
+          body: '按下 ArrowLeft / ArrowRight / ArrowUp / ArrowDown 自动循环切换并移动焦点，自动跳过 disabled 或 aria-disabled="true" 的选项，不会卡死。',
+        },
+        motion: {
+          title: 'CSS ::after 指示条纯样式过渡',
+          body: '通过 [data-craft-switch-item]::after 的 scaleX(0 → 1) 驱动平滑过渡；在 prefers-reduced-motion: reduce 或顶部模拟开关激活时自动取消 transition。',
+        },
+      };
+
+      const switchLiveText = document.getElementById('switchLiveText');
+      const tabPanelTitle = document.getElementById('tabPanelTitle');
+      const tabPanelBody = document.getElementById('tabPanelBody');
+      const tabPanelMeta = document.getElementById('tabPanelMeta');
+      const capsuleReadoutVal = document.getElementById('capsuleReadoutVal');
+
+      let activeTabIndex = 0;
+      let activeCapsuleIndex = 0;
+
+      function updateSwitchMeter() {
+        switchLiveText.textContent = `Tabs: #${activeTabIndex} · 分段: #${activeCapsuleIndex}`;
+      }
+
+      attachActiveSwitch(document.getElementById('demoTabsContainer'), {
+        selector: 'button',
+        onChange(item, index) {
+          activeTabIndex = index;
+          const doc = TAB_DOCS[item.dataset.tabKey] || TAB_DOCS.contract;
+          tabPanelTitle.textContent = doc.title;
+          tabPanelBody.textContent = doc.body;
+          tabPanelMeta.textContent = `index=${index} · tabindex=${item.getAttribute('tabindex')}`;
+          updateSwitchMeter();
+          pushLog('active-switch', `Tabs 切换至「${item.textContent.trim()}」(index=${index}, aria-pressed="true")`);
+        },
+      });
+
+      attachActiveSwitch(document.getElementById('demoCapsuleContainer'), {
+        selector: 'button',
+        onChange(item, index) {
+          activeCapsuleIndex = index;
+          capsuleReadoutVal.textContent = `${item.textContent.trim()}（${item.dataset.capsuleVal}）`;
+          updateSwitchMeter();
+          pushLog('active-switch', `胶囊分段切换至「${item.textContent.trim()}」(index=${index})`);
+        },
+      });
+
+      /* ========================================================================
+         6. Wire Primitive 3: focus-trap (Modal + Return Focus Highlight)
+         ======================================================================== */
+      const appShell = document.getElementById('appShell');
+      const trapModalScrim = document.getElementById('trapModalScrim');
+      const trapModalDialog = document.getElementById('trapModalDialog');
+      const openModalDemoBtn = document.getElementById('openModalDemoBtn');
+      const openModalInputFocusBtn = document.getElementById('openModalInputFocusBtn');
+      const modalCloseXBtn = document.getElementById('modalCloseXBtn');
+      const modalCancelBtn = document.getElementById('modalCancelBtn');
+      const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+      const trapLiveMeter = document.getElementById('trapLiveMeter');
+      const trapLiveText = document.getElementById('trapLiveText');
+      const returnFocusBanner = document.getElementById('returnFocusBanner');
+      const returnBannerText = document.getElementById('returnBannerText');
+      const returnTargetPill = document.getElementById('returnTargetPill');
+
+      const chkAutoFocus = document.getElementById('chkAutoFocus');
+      const chkAutoFocusMeta = document.getElementById('chkAutoFocusMeta');
+      const chkTabLoop = document.getElementById('chkTabLoop');
+      const chkTabLoopMeta = document.getElementById('chkTabLoopMeta');
+      const chkReturnFocus = document.getElementById('chkReturnFocus');
+      const chkReturnFocusMeta = document.getElementById('chkReturnFocusMeta');
+
+      let activeTrap = null;
+      let lastTriggerBtn = null;
+      let highlightTimer = null;
+      let tabCyclesInModal = 0;
+
+      function clearReturnHighlight() {
+        openModalDemoBtn.classList.remove('return-highlight');
+        openModalInputFocusBtn.classList.remove('return-highlight');
+        if (highlightTimer) {
+          window.clearTimeout(highlightTimer);
+          highlightTimer = null;
+        }
+      }
+
+      function openTrapModal(triggerEl, initialFocusSelector) {
+        if (activeTrap) return;
+        clearReturnHighlight();
+        lastTriggerBtn = triggerEl;
+        tabCyclesInModal = 0;
+
+        trapModalScrim.hidden = false;
+        appShell.setAttribute('inert', '');
+
+        activeTrap = attachFocusTrap(trapModalDialog, {
+          initialFocus: initialFocusSelector,
+          returnFocus: triggerEl,
+          onEscape() {
+            closeTrapModal('Escape 键');
+          },
+        });
+
+        const focusedNow = document.activeElement;
+        trapLiveMeter.dataset.live = 'true';
+        trapLiveText.textContent = 'Trap: 已激活（闭环中）';
+
+        chkAutoFocus.dataset.verified = 'true';
+        chkAutoFocusMeta.textContent = `已聚焦 ${describeElement(focusedNow)}`;
+
+        updateActiveElementTelemetry();
+        pushLog('focus-trap', `打开模态并挂载 attachFocusTrap → 首焦 ${describeElement(focusedNow)}`);
+      }
+
+      function closeTrapModal(reason) {
+        if (!activeTrap) return;
+        const trapToRelease = activeTrap;
+        const expectedTarget = lastTriggerBtn;
+        activeTrap = null;
+
+        appShell.removeAttribute('inert');
+        trapModalScrim.hidden = true;
+        trapToRelease.detach();
+
+        const restored = document.activeElement === expectedTarget;
+        updateActiveElementTelemetry();
+
+        trapLiveMeter.dataset.live = restored ? 'success' : 'false';
+        trapLiveText.textContent = restored ? 'Trap: 已安全还焦' : 'Trap: 已关闭';
+
+        returnFocusBanner.dataset.returned = String(restored);
+        const targetName = describeElement(expectedTarget);
+        returnTargetPill.textContent = `returnTarget: ${targetName}`;
+        returnBannerText.textContent = restored
+          ? `通过「${reason}」关闭，焦点已安全归还至触发按钮 ${targetName}`
+          : `通过「${reason}」关闭，当前焦点为 ${describeElement(document.activeElement)}`;
+
+        if (restored && expectedTarget) {
+          expectedTarget.classList.add('return-highlight');
+          highlightTimer = window.setTimeout(() => {
+            expectedTarget.classList.remove('return-highlight');
+          }, 2600);
+          chkReturnFocus.dataset.verified = 'true';
+          chkReturnFocusMeta.textContent = `经 ${reason} 还焦至 ${targetName}`;
+        }
+
+        pushLog('focus-trap', `通过 ${reason} 关闭模态并 detach() → ${restored ? `焦点安全归还至 ${targetName}` : '焦点未命中原按钮'}`);
+      }
+
+      trapModalDialog.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || !activeTrap) return;
+        tabCyclesInModal += 1;
+        window.setTimeout(() => {
+          const inside = trapModalDialog.contains(document.activeElement);
+          if (inside) {
+            chkTabLoop.dataset.verified = 'true';
+            chkTabLoopMeta.textContent = `闭环步进 ${tabCyclesInModal} 次 · 当前 ${describeElement(document.activeElement)}`;
+            pushLog('focus-trap', `${event.shiftKey ? 'Shift+Tab' : 'Tab'} 闭环移动 → ${describeElement(document.activeElement)}`);
+          }
+        }, 0);
+      });
+
+      openModalDemoBtn.addEventListener('click', () => openTrapModal(openModalDemoBtn, undefined));
+      openModalInputFocusBtn.addEventListener('click', () => openTrapModal(openModalInputFocusBtn, '#modalNoteInput'));
+      modalCloseXBtn.addEventListener('click', () => closeTrapModal('关闭按钮'));
+      modalCancelBtn.addEventListener('click', () => closeTrapModal('取消按钮'));
+      modalConfirmBtn.addEventListener('click', () => closeTrapModal('确认按钮'));
+      trapModalScrim.addEventListener('click', (event) => {
+        if (event.target === trapModalScrim) closeTrapModal('背景遮罩');
+      });
+
+      /* ========================================================================
+         7. Copy Snippets & Log Panel Controls
+         ======================================================================== */
+      for (const btn of document.querySelectorAll('[data-copy-target]')) {
+        attachPress(btn, { keyboard: true });
+        btn.addEventListener('click', async () => {
+          const targetId = btn.dataset.copyTarget;
+          const codeEl = document.getElementById(targetId);
+          if (!codeEl) return;
+          const ok = await copyText(codeEl.textContent);
+          const labelSpan = btn.querySelector('span');
+          const orig = labelSpan.textContent;
+          labelSpan.textContent = ok ? '已复制' : '复制失败';
+          window.setTimeout(() => { labelSpan.textContent = orig; }, 1600);
+          showToast(ok ? `已复制 ${targetId.replace('snippet-', '')} 接入代码` : '当前环境无法访问剪贴板，请手动选中复制');
+          pushLog('system', ok ? `复制 ${targetId.replace('snippet-', '')} 接入代码片段` : '剪贴板写入受限');
+        });
+      }
+
+      attachPress(openModalDemoBtn, { keyboard: true });
+      attachPress(openModalInputFocusBtn, { keyboard: true });
+
+      document.getElementById('clearLogBtn').addEventListener('click', () => {
+        logs.length = 0;
+        renderLogs();
+      });
+
+      for (const chip of document.querySelectorAll('[data-log-filter]')) {
+        chip.addEventListener('click', () => {
+          activeLogFilter = chip.dataset.logFilter;
+          for (const peer of document.querySelectorAll('[data-log-filter]')) {
+            peer.setAttribute('aria-pressed', String(peer === chip));
+          }
+          renderLogs();
+        });
+      }
+
+      /* ========================================================================
+         8. Initial Boot
+         ======================================================================== */
+      syncThemeUi();
+      syncMotionUi(false);
+      updateSwitchMeter();
+      updateActiveElementTelemetry();
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap 三个跨框架原语');
+    })();
+  </script>
+</body>
+</html>
