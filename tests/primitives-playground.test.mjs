@@ -20,11 +20,11 @@ function extractBlocks(source, tag) {
 const styles = extractBlocks(html, 'style').join('\n')
 const scripts = extractBlocks(html, 'script').join('\n')
 
-test('1. 实验室单文件存在且为有效 HTML5 六大原语文档', () => {
+test('1. 实验室单文件存在且为有效 HTML5 七大原语文档', () => {
   assert.ok(existsSync(PLAYGROUND_PATH), 'design/primitives-playground.html 必须存在')
   assert.match(html, /^<!doctype html>/i)
   assert.match(html, /<html\s+lang="zh-CN">/i)
-  assert.match(html, /<title>[^<]*六大跨框架交互原语实验室[^<]*<\/title>/)
+  assert.match(html, /<title>[^<]*七大跨框架交互原语实验室[^<]*<\/title>/)
 })
 
 test('2. 零外部 http/https 链接依赖', () => {
@@ -43,8 +43,8 @@ test('3. 零外部 CDN 样式表、脚本或字体引入', () => {
   assert.doesNotMatch(styles, /@font-face\b/i)
 })
 
-test('4. 涵盖全部 6 个跨框架交互原语标识与内联函数实现', () => {
-  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue']) {
+test('4. 涵盖全部 7 个跨框架交互原语标识与内联函数实现', () => {
+  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip']) {
     assert.ok(html.includes(name), `页面应包含原语标识: ${name}`)
     assert.ok(html.includes(`primitives/craft/${name}.{mjs,css}`), `页面应标明原语源码路径: ${name}`)
   }
@@ -56,12 +56,13 @@ test('4. 涵盖全部 6 个跨框架交互原语标识与内联函数实现', ()
     'function attachDisclosure',
     'function attachAccordion',
     'function createToastQueue',
+    'function attachTooltip',
   ]) {
     assert.ok(scripts.includes(fn), `内联脚本应包含原语实现: ${fn}`)
   }
 })
 
-test('5. 涵盖全部 6 个原语样式契约并与 roving-tabindex.css / disclosure.css / toast-queue.css 对齐', () => {
+test('5. 涵盖全部 7 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip 对齐', () => {
   const selectors = [
     '[data-craft-press]',
     '[data-craft-press][data-pressed="true"]',
@@ -76,6 +77,12 @@ test('5. 涵盖全部 6 个原语样式契约并与 roving-tabindex.css / disclo
     '[data-craft-toast][data-tone="warning"]',
     '[data-craft-toast][data-tone="error"]',
     '[data-craft-toast] > [data-toast-action]',
+    '[role="tooltip"][data-tooltip-state]',
+    '[data-tooltip-state="closed"]',
+    '[data-tooltip-placement="top"]',
+    '[data-tooltip-placement="bottom"]',
+    '[data-tooltip-placement="left"]',
+    '[data-tooltip-placement="right"]',
   ]
   for (const sel of selectors) {
     assert.ok(styles.includes(sel), `样式表应包含原语契约选择器: ${sel}`)
@@ -85,18 +92,19 @@ test('5. 涵盖全部 6 个原语样式契约并与 roving-tabindex.css / disclo
   assert.match(styles, /\[data-roving-active="true"\]:focus-visible\s*\{[\s\S]*?outline:\s*calc\(var\(--density-unit\)\s*\/\s*2\)\s+solid\s+var\(--ring\)/)
 })
 
-test('6. 涵盖 6 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
-  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast']) {
+test('6. 涵盖 7 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
+  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip']) {
     assert.ok(html.includes(`href="#${id}"`), `顶部导航应包含锚点 #${id}`)
     assert.ok(html.includes(`id="${id}"`), `主体应包含分区 id="${id}"`)
   }
-  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast']) {
+  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip']) {
     assert.ok(html.includes(`id="${snippet}"`), `应包含可复制代码片段 #${snippet}`)
     assert.ok(html.includes(`data-copy-target="${snippet}"`), `应包含对应复制按钮 ${snippet}`)
   }
   assert.ok(html.includes('data-log-filter="roving-tabindex"'), '右侧日志面板应支持 roving-tabindex 筛选')
   assert.ok(html.includes('data-log-filter="disclosure"'), '右侧日志面板应支持 disclosure 筛选')
   assert.ok(html.includes('data-log-filter="toast-queue"'), '右侧日志面板应支持 toast-queue 筛选')
+  assert.ok(html.includes('data-log-filter="tooltip"'), '右侧日志面板应支持 tooltip 筛选')
 })
 
 test('7. 涵盖 roving-tabindex 全部 3 种模式舞台（horizontal / vertical / grid）', () => {
@@ -152,7 +160,7 @@ test('10. 涵盖实时 DOM 焦点与键盘事件追踪条（最近 12 条 Key / 
 
 test('11. 包含 prefers-reduced-motion 降级声明与深浅色主题切换支持', () => {
   const reducedMatches = styles.match(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/g) ?? []
-  assert.ok(reducedMatches.length >= 7, `应为 6 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
+  assert.ok(reducedMatches.length >= 8, `应为 7 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
   assert.ok(styles.includes(':root.dark'), '应支持 :root.dark 深色语义 Token 切换')
   assert.ok(html.includes('id="themeToggleBtn"'), '应保留深浅色切换按钮')
   assert.ok(html.includes('id="motionToggleBtn"'), '应保留模拟减弱动态切换按钮')
@@ -1134,4 +1142,323 @@ test('38. 内联 createToastQueue 运行时：closeOnEscape 关闭最晚可见�
 
   queue.destroy()
   assert.equal(queue.push({ title: '销毁后推入' }), null, 'destroy() 后 push() 应返回 null')
+})
+
+// ==========================================================================
+// 第 7 原语 tooltip 专项测试（新增 12 个用例）
+// ==========================================================================
+
+function loadInlinedTooltip() {
+  const start = scripts.indexOf('/** primitives/craft/tooltip.mjs */')
+  const end = scripts.indexOf('/* ========================================================================\n         2. Laboratory Event Logger')
+  assert.ok(start > 0 && end > start, '应能定位内联 tooltip.mjs 源码段')
+  const tooltipSnippet = scripts.slice(start, end)
+  return new Function(`${tooltipSnippet}\nreturn attachTooltip;`)()
+}
+
+function createMockTooltipEnv(options = {}, triggerAttrs = {}, tipAttrs = {}) {
+  const attachTooltip = loadInlinedTooltip()
+  const { clock, advance, pendingCount } = createFakeClock()
+
+  class MockTipEl {
+    nodeType = 1
+    listeners = []
+    constructor(doc, attrs = {}) {
+      this.ownerDocument = doc
+      this.attrs = new Map(Object.entries(attrs))
+    }
+    getAttribute(key) { return this.attrs.has(key) ? this.attrs.get(key) : null }
+    setAttribute(key, value) { this.attrs.set(key, String(value)) }
+    removeAttribute(key) { this.attrs.delete(key) }
+    hasAttribute(key) { return this.attrs.has(key) }
+    contains(node) { return node === this || node?.parent === this }
+    addEventListener(type, fn) { this.listeners.push({ type, fn }) }
+    removeEventListener(type, fn) {
+      this.listeners = this.listeners.filter((entry) => entry.type !== type || entry.fn !== fn)
+    }
+    fire(type, props = {}) {
+      const event = {
+        type,
+        target: this,
+        defaultPrevented: false,
+        preventDefault() { this.defaultPrevented = true },
+        ...props,
+      }
+      for (const entry of [...this.listeners]) {
+        if (entry.type === type) entry.fn(event)
+      }
+      return event
+    }
+    focus() {
+      this.ownerDocument.activeElement = this
+      this.fire('focus')
+    }
+    blur() {
+      this.ownerDocument.activeElement = null
+      this.fire('blur')
+    }
+  }
+
+  const doc = new MockTipEl(null)
+  doc.nodeType = 9
+  doc.activeElement = null
+  const trigger = new MockTipEl(doc, triggerAttrs)
+  const tip = new MockTipEl(doc, tipAttrs)
+  const api = attachTooltip(trigger, tip, { clock, ...options })
+
+  function assertState(open) {
+    assert.equal(api.isOpen(), open)
+    assert.equal(tip.getAttribute('data-tooltip-state'), open ? 'open' : 'closed')
+    assert.equal(tip.hasAttribute('hidden'), !open)
+  }
+
+  return { doc, trigger, tip, api, clock, advance, pendingCount, assertState, MockTipEl, attachTooltip }
+}
+
+test('39. 涵盖第 7 原语 tooltip 完整样式契约（与 primitives/craft/tooltip.css 严格对齐）', () => {
+  const tooltipCss = readFileSync(join(ROOT, 'primitives/craft/tooltip.css'), 'utf8')
+  for (const token of [
+    '[role="tooltip"][data-tooltip-state]',
+    '[data-tooltip-state="closed"]',
+    '[data-tooltip-state="open"]::before',
+    '[data-tooltip-placement="top"]',
+    '[data-tooltip-placement="bottom"]',
+    '[data-tooltip-placement="left"]',
+    '[data-tooltip-placement="right"]',
+  ]) {
+    assert.ok(tooltipCss.includes(token), `源样式 tooltip.css 应包含 ${token}`)
+    assert.ok(styles.includes(token), `实验室样式表应完整内联 ${token}`)
+  }
+  assert.match(styles, /@starting-style\s*\{\s*\[data-tooltip-state="open"\]\s*\{\s*opacity:\s*0;\s*\}\s*\}/)
+  assert.match(styles, /:root\[data-reduced-motion="true"\]\s*\[role="tooltip"\]\[data-tooltip-state\]\s*\{[\s\S]*?transition:\s*none/)
+})
+
+test('40. 涵盖 tooltip 四方向定位舞台（top / bottom / left / right）与 role="tooltip" 静态结构', () => {
+  assert.ok(html.includes('id="tooltipPlacementStage"'), '应包含四方向定位演示舞台')
+  for (const dir of ['top', 'bottom', 'left', 'right']) {
+    const cap = dir[0].toUpperCase() + dir.slice(1)
+    assert.ok(html.includes(`data-tooltip-demo="${dir}"`), `应包含 ${dir} 方向演示槽`)
+    assert.ok(html.includes(`id="tooltipTrigger${cap}"`), `应包含 ${dir} 触发按钮`)
+    assert.ok(html.includes(`id="tooltipTip${cap}"`), `应包含 ${dir} 提示本体节点`)
+    assert.ok(html.includes(`data-tooltip-placement="${dir}"`), `应标注 data-tooltip-placement="${dir}"`)
+  }
+  const roleMatches = html.match(/role="tooltip"/g) ?? []
+  assert.ok(roleMatches.length >= 4, `四方向舞台应至少包含 4 个 role="tooltip" 节点，实际 ${roleMatches.length}`)
+})
+
+test('41. 涵盖 tooltip 实时参数控制（openDelay 0–600 / closeDelay 0–400 / interactive）与 Escape 焦保留提示', () => {
+  for (const id of [
+    'tooltipControlPanel',
+    'tooltipOpenDelayInput',
+    'tooltipOpenDelayVal',
+    'tooltipCloseDelayInput',
+    'tooltipCloseDelayVal',
+    'tooltipInteractiveToggle',
+    'tooltipInteractiveLabel',
+    'tooltipOpenAllBtn',
+    'tooltipCloseAllBtn',
+    'tooltipResetParamsBtn',
+    'tooltipEscapeBanner',
+    'tooltipEscapeStatus',
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `Tooltip 参数与 Escape 区应包含 #${id}`)
+  }
+  assert.match(html, /id="tooltipOpenDelayInput"[\s\S]*?min="0"[\s\S]*?max="600"/, 'openDelay 滑块范围应为 0–600ms')
+  assert.match(html, /id="tooltipCloseDelayInput"[\s\S]*?min="0"[\s\S]*?max="400"/, 'closeDelay 滑块范围应为 0–400ms')
+  assert.ok(html.includes('aria-describedby'), '页面应显式展示并追踪 aria-describedby 关联')
+  assert.match(scripts, /openDelay:\s*tooltipConfig\.openDelay/)
+  assert.match(scripts, /closeDelay:\s*tooltipConfig\.closeDelay/)
+  assert.match(scripts, /interactive:\s*tooltipConfig\.interactive/)
+})
+
+test('42. 涵盖 tooltip 实时 ARIA 与状态监视器（aria-describedby / role / data-tooltip-state / placement / 事件流）', () => {
+  for (const id of [
+    'tooltipInspector',
+    'tooltipAriaTable',
+    'tooltipAriaRows',
+    'tooltipEventCountPill',
+    'tooltipClearLogBtn',
+    'tooltipEventLogList',
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `ARIA 监视器应包含元素 #${id}`)
+  }
+  assert.ok(html.includes('<th>aria-describedby</th>'), '监视器表头应包含 aria-describedby 列')
+  assert.ok(html.includes('<th>data-tooltip-state</th>'), '监视器表头应包含 data-tooltip-state 列')
+  assert.ok(html.includes('<th>data-tooltip-placement</th>'), '监视器表头应包含 data-tooltip-placement 列')
+  assert.match(scripts, /const\s+MAX_TOOLTIP_EVENTS\s*=\s*12\b/, 'tooltip 事件流上限应为 12 条')
+})
+
+test('43. 内联 attachTooltip 运行时：挂载建立 role="tooltip" 与 aria-describedby，支持四方向与未知方向回退 top', () => {
+  const { trigger, tip, assertState } = createMockTooltipEnv()
+  assertState(false)
+  assert.equal(tip.getAttribute('role'), 'tooltip')
+  assert.equal(tip.getAttribute('data-tooltip-placement'), 'top')
+  assert.equal(tip.getAttribute('tabindex'), null, 'tooltip 不应建立焦点停靠点')
+  assert.ok(tip.getAttribute('id'), '未提供 id 时应自动生成唯一 id')
+  assert.equal(trigger.getAttribute('aria-describedby'), tip.getAttribute('id'))
+
+  for (const placement of ['top', 'bottom', 'left', 'right', 'invalid']) {
+    const env = createMockTooltipEnv({ placement })
+    assert.equal(env.tip.getAttribute('data-tooltip-placement'), placement === 'invalid' ? 'top' : placement)
+    env.api.destroy()
+  }
+})
+
+test('44. 内联 attachTooltip 运行时：openDelay / closeDelay 延时调度、快速掠过取消与零延时同步切换', () => {
+  const { trigger, advance, pendingCount, assertState } = createMockTooltipEnv({ openDelay: 300, closeDelay: 150 })
+  trigger.fire('pointerenter')
+  advance(299)
+  assertState(false)
+  advance(1)
+  assertState(true)
+
+  trigger.fire('pointerleave')
+  advance(149)
+  assertState(true)
+  advance(1)
+  assertState(false)
+
+  // 快速掠过应取消待展开计时且不产生关闭计时器
+  trigger.fire('pointerenter')
+  advance(200)
+  trigger.fire('pointerleave')
+  assert.equal(pendingCount(), 0)
+  advance(500)
+  assertState(false)
+
+  // 零延时同步切换不入队
+  const instant = createMockTooltipEnv({ openDelay: 0, closeDelay: 0 })
+  instant.trigger.fire('mouseenter')
+  instant.assertState(true)
+  instant.trigger.fire('mouseleave')
+  instant.assertState(false)
+  assert.equal(instant.pendingCount(), 0)
+  instant.api.destroy()
+})
+
+test('45. 内联 attachTooltip 运行时：键盘 Tab 聚焦触发、失焦关闭且不抢夺焦点', () => {
+  const { doc, trigger, advance, assertState } = createMockTooltipEnv({ openDelay: 50, closeDelay: 40 })
+  trigger.focus()
+  advance(49)
+  assertState(false)
+  advance(1)
+  assertState(true)
+  assert.equal(doc.activeElement, trigger, 'tooltip 展开时焦点必须保留在触发器上')
+
+  trigger.blur()
+  advance(39)
+  assertState(true)
+  advance(1)
+  assertState(false)
+})
+
+test('46. 内联 attachTooltip 运行时：interactive=true 移入提示本体保活与 interactive=false 不阻断关闭', () => {
+  const keep = createMockTooltipEnv({ openDelay: 0, closeDelay: 100, interactive: true })
+  keep.trigger.fire('pointerenter')
+  keep.assertState(true)
+  keep.trigger.fire('pointerleave')
+  keep.advance(90)
+  keep.tip.fire('pointerenter')
+  keep.advance(500)
+  keep.assertState(true, 'interactive=true 时指针移入 tooltip 本体应保持开启')
+  keep.tip.fire('pointerleave')
+  keep.advance(100)
+  keep.assertState(false)
+  keep.api.destroy()
+
+  const nonInteractive = createMockTooltipEnv({ openDelay: 0, closeDelay: 100, interactive: false })
+  nonInteractive.trigger.fire('pointerenter')
+  nonInteractive.assertState(true)
+  nonInteractive.trigger.fire('pointerleave', { relatedTarget: nonInteractive.tip })
+  nonInteractive.tip.fire('pointerenter')
+  nonInteractive.advance(100)
+  nonInteractive.assertState(false, 'interactive=false 时移入 tooltip 本体不得阻断关闭')
+  nonInteractive.api.destroy()
+})
+
+test('47. 内联 attachTooltip 运行时：Escape 立即关闭且焦点严格留在触发器上，后续移出不重开', () => {
+  const { doc, trigger, advance, assertState } = createMockTooltipEnv({ openDelay: 0, closeDelay: 100 })
+  trigger.focus()
+  trigger.fire('pointerenter')
+  assertState(true)
+  assert.equal(doc.activeElement, trigger)
+
+  const esc = trigger.fire('keydown', { key: 'Escape' })
+  assert.equal(esc.defaultPrevented, true)
+  assertState(false)
+  assert.equal(doc.activeElement, trigger, 'Escape 关闭后焦点必须仍留在触发器上')
+
+  trigger.fire('pointerleave')
+  advance(500)
+  assertState(false)
+
+  // 忽略 isComposing 与已拦截事件
+  trigger.fire('pointerenter')
+  assertState(true)
+  trigger.fire('keydown', { key: 'Escape', isComposing: true })
+  trigger.fire('keydown', { key: 'Escape', defaultPrevented: true })
+  assertState(true)
+})
+
+test('48. 内联 attachTooltip 运行时：忽略 touch 指针与隐藏本体悬停，pointercancel 取消等待打开', () => {
+  const { trigger, tip, advance, assertState } = createMockTooltipEnv({ openDelay: 100 })
+  tip.fire('pointerenter')
+  trigger.fire('pointerenter', { pointerType: 'touch' })
+  advance(500)
+  assertState(false)
+
+  trigger.fire('pointerenter')
+  advance(50)
+  trigger.fire('pointercancel')
+  advance(500)
+  assertState(false)
+})
+
+test('49. 内联 attachTooltip 运行时：保留宿主 aria-describedby 原始空白，多实例乱序 destroy() 精确撤销', () => {
+  const origDesc = '  host-a\thost-b  '
+  const { doc, trigger, tip, api, MockTipEl, attachTooltip } = createMockTooltipEnv(
+    {},
+    { 'aria-describedby': origDesc },
+    { id: 'tip-primary' }
+  )
+  assert.equal(trigger.getAttribute('aria-describedby'), 'host-a host-b tip-primary')
+
+  const secondTip = new MockTipEl(doc, { id: 'tip-secondary' })
+  const secondApi = attachTooltip(trigger, secondTip)
+  assert.equal(trigger.getAttribute('aria-describedby'), 'host-a host-b tip-primary tip-secondary')
+
+  api.destroy()
+  assert.equal(trigger.getAttribute('aria-describedby'), 'host-a host-b tip-secondary', '销毁首个实例应仅移除自身 ID')
+  secondApi.destroy()
+  assert.equal(trigger.getAttribute('aria-describedby'), 'host-a host-b')
+  assert.equal(tip.getAttribute('id'), 'tip-primary')
+})
+
+test('50. 内联 attachTooltip 运行时：手动 open()/close() 覆盖计时器、非法入参安全返回与 destroy() 全量清理', () => {
+  const { doc, trigger, tip, api, advance, pendingCount, assertState, attachTooltip } = createMockTooltipEnv({ openDelay: 250, closeDelay: 100 })
+  trigger.focus()
+  assert.equal(pendingCount(), 1)
+  api.close()
+  assert.equal(pendingCount(), 0)
+  assertState(false)
+
+  api.open()
+  assertState(true)
+  api.destroy()
+  assert.equal(pendingCount(), 0)
+  assert.equal(trigger.listeners.length, 0)
+  assert.equal(tip.listeners.length, 0)
+  assert.equal(doc.listeners.length, 0)
+  assert.equal(trigger.getAttribute('aria-describedby'), null)
+  advance(500)
+  assert.equal(api.isOpen(), false)
+
+  // 非法参数与同节点误用安全返回空句柄
+  for (const args of [[null, tip], [trigger, null], [trigger, trigger]]) {
+    const noop = attachTooltip(...args)
+    noop.open()
+    assert.equal(noop.isOpen(), false)
+    noop.close()
+    noop.destroy()
+  }
 })

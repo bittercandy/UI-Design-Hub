@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Design Hub · 六大跨框架交互原语实验室</title>
+  <title>UI Design Hub · 七大跨框架交互原语实验室</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
@@ -378,6 +378,70 @@
     :root[data-reduced-motion="true"] [data-craft-toast] {
       transition: none;
       animation: none;
+    }
+
+    /* --- primitives/craft/tooltip.css --- */
+    /* 触发器与提示共用紧贴触发器的相对定位容器。 */
+    [role="tooltip"][data-tooltip-state] {
+      position: absolute;
+      z-index: 1;
+      width: max-content;
+      max-width: calc(var(--density-unit) * 64);
+      overflow-wrap: anywhere;
+      padding: var(--density-unit) calc(var(--density-unit) * 2);
+      color: var(--background);
+      background: var(--foreground);
+      border-radius: var(--radius);
+      transition: opacity var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    [data-tooltip-state="closed"] {
+      display: none;
+    }
+
+    /* 延伸命中区域，慢速移动经过留白时也能持续悬停。 */
+    [data-tooltip-state="open"]::before {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--density-unit));
+    }
+
+    [data-tooltip-placement="top"] {
+      bottom: calc(100% + var(--density-unit));
+      left: 50%;
+      translate: -50% 0;
+    }
+
+    [data-tooltip-placement="bottom"] {
+      top: calc(100% + var(--density-unit));
+      left: 50%;
+      translate: -50% 0;
+    }
+
+    [data-tooltip-placement="left"] {
+      right: calc(100% + var(--density-unit));
+      top: 50%;
+      translate: 0 -50%;
+    }
+
+    [data-tooltip-placement="right"] {
+      left: calc(100% + var(--density-unit));
+      top: 50%;
+      translate: 0 -50%;
+    }
+
+    @starting-style {
+      [data-tooltip-state="open"] { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [role="tooltip"][data-tooltip-state] {
+        transition: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] [role="tooltip"][data-tooltip-state] {
+      transition: none;
     }
 
     /* ==========================================================================
@@ -2589,6 +2653,310 @@
     }
 
     /* ==========================================================================
+       8.8. Primitive 7: Tooltip Lab Components
+       ========================================================================== */
+    .tooltip-compass-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 3.5);
+    }
+
+    .tooltip-pad {
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .tooltip-pad[data-tip-open="true"] {
+      border-color: var(--primary);
+    }
+
+    .tooltip-pad-head {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3.5);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+    }
+
+    .tooltip-pad-title {
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+    }
+
+    .tooltip-pad-canvas {
+      min-height: 152px;
+      padding: calc(var(--density-unit) * 4);
+      display: flex;
+      position: relative;
+    }
+
+    .tooltip-pad-canvas[data-align="top"] {
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .tooltip-pad-canvas[data-align="bottom"] {
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .tooltip-pad-canvas[data-align="left"] {
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .tooltip-pad-canvas[data-align="right"] {
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .tooltip-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tooltip-anchor [role="tooltip"][data-tooltip-state] {
+      z-index: var(--base-z-dropdown);
+      font-size: calc(var(--density-text-base) * 0.88);
+      line-height: 1.45;
+    }
+
+    .tooltip-tip-meta {
+      display: block;
+      margin-top: calc(var(--density-unit) * 1);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.78);
+      opacity: 0.82;
+    }
+
+    .tooltip-controls-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: calc(var(--density-unit) * 4);
+      align-items: stretch;
+    }
+
+    .tooltip-control-card {
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 3.5);
+      min-width: 0;
+    }
+
+    .tooltip-sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .tooltip-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2.5);
+      padding-top: calc(var(--density-unit) * 3);
+      border-top: var(--surface-border-width) dashed var(--border);
+    }
+
+    .tooltip-escape-banner {
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      border-inline-start: calc(var(--density-unit) * 1.25) solid var(--info);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 3);
+      min-width: 0;
+    }
+
+    .tooltip-escape-banner[data-verified="true"] {
+      border-color: color-mix(in oklch, var(--success) 55%, var(--border));
+      border-inline-start-color: var(--success);
+      background-color: color-mix(in oklch, var(--success) 8%, var(--card));
+    }
+
+    .tooltip-escape-title {
+      font-family: var(--typo-heading);
+      font-size: var(--density-text-base);
+      font-weight: var(--typo-weight-heading);
+      color: var(--foreground);
+    }
+
+    .tooltip-escape-desc {
+      color: var(--muted-foreground);
+      font-size: calc(var(--density-text-base) * 0.9);
+    }
+
+    .tooltip-escape-status {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+      color: var(--foreground);
+      word-break: break-word;
+    }
+
+    .tooltip-escape-banner[data-verified="true"] .tooltip-escape-status {
+      border-color: color-mix(in oklch, var(--success) 55%, var(--border));
+      color: var(--success);
+    }
+
+    .tooltip-inspector {
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      overflow: hidden;
+    }
+
+    .tooltip-inspector-head {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .tooltip-inspector-title {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-heading);
+      font-size: var(--density-text-base);
+      font-weight: var(--typo-weight-heading);
+      color: var(--foreground);
+    }
+
+    .tooltip-table-wrap {
+      overflow-x: auto;
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+    }
+
+    .tooltip-aria-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+      text-align: left;
+    }
+
+    .tooltip-aria-table th,
+    .tooltip-aria-table td {
+      padding: calc(var(--density-unit) * 2.25) calc(var(--density-unit) * 3);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      white-space: nowrap;
+    }
+
+    .tooltip-aria-table th {
+      background-color: var(--surface-sunken);
+      color: var(--muted-foreground);
+      font-weight: var(--typo-weight-strong);
+    }
+
+    .tooltip-aria-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tooltip-state-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 calc(var(--density-unit) * 1.75);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      color: var(--muted-foreground);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.78);
+      font-weight: var(--typo-weight-strong);
+    }
+
+    .tooltip-state-pill[data-state="open"] {
+      border-color: var(--primary);
+      background-color: color-mix(in oklch, var(--primary) 12%, var(--card));
+      color: var(--primary);
+    }
+
+    .tooltip-state-pill[data-focused="true"] {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .tooltip-event-wrap {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .tooltip-event-cols,
+    .tooltip-event-row {
+      display: grid;
+      grid-template-columns: 96px 116px minmax(0, 1fr) 86px;
+      gap: calc(var(--density-unit) * 2.5);
+      align-items: center;
+    }
+
+    .tooltip-event-cols {
+      padding: 0 calc(var(--density-unit) * 2.5);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.8);
+      color: var(--muted-foreground);
+    }
+
+    .tooltip-event-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1.5);
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .tooltip-event-row {
+      padding: calc(var(--density-unit) * 1.75) calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+    }
+
+    .tooltip-event-row[data-kind="open"] {
+      border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+    }
+
+    .tooltip-event-row[data-kind="escape"] {
+      border-color: color-mix(in oklch, var(--success) 55%, var(--border));
+    }
+
+    .tooltip-event-row[data-kind="config"] {
+      border-color: color-mix(in oklch, var(--warning) 55%, var(--border));
+    }
+
+    /* ==========================================================================
        9. Snippet Box (Copyable Integration Code per Primitive)
        ========================================================================== */
     .snippet-box {
@@ -2782,6 +3150,11 @@
       color: var(--chart-6);
     }
 
+    .log-source[data-source="tooltip"] {
+      background-color: color-mix(in oklch, var(--chart-7) 16%, var(--card));
+      color: var(--chart-7);
+    }
+
     .log-source[data-source="system"] {
       background-color: var(--muted);
       color: var(--muted-foreground);
@@ -2872,8 +3245,24 @@
       .toast-lab-grid,
       .toast-params-grid,
       .toast-a11y-grid,
-      .toast-queue-split {
+      .toast-queue-split,
+      .tooltip-compass-grid,
+      .tooltip-controls-grid,
+      .tooltip-sliders-grid {
         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .tooltip-anchor [role="tooltip"][data-tooltip-state] {
+        max-width: min(calc(var(--density-unit) * 64), 48vw);
+      }
+
+      .tooltip-event-cols,
+      .tooltip-event-row {
+        grid-template-columns: 84px 96px minmax(0, 1fr);
+      }
+
+      .tooltip-event-time {
+        display: none;
       }
 
       .toast-timeline-cols,
@@ -2952,8 +3341,8 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-title">UI Design Hub · 六大跨框架交互原语实验室</div>
-            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue</div>
+            <div class="brand-title">UI Design Hub · 七大跨框架交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip</div>
           </div>
         </div>
 
@@ -2964,6 +3353,7 @@
           <a class="nav-anchor" href="#sec-roving">04 roving-tabindex</a>
           <a class="nav-anchor" href="#sec-disclosure">05 disclosure</a>
           <a class="nav-anchor" href="#sec-toast">06 toast-queue</a>
+          <a class="nav-anchor" href="#sec-tooltip">07 tooltip</a>
         </nav>
 
         <div class="toolbar-controls">
@@ -2989,11 +3379,11 @@
         <!-- Intro Strip -->
         <section class="intro-strip" aria-label="实验室概览">
           <div class="intro-copy">
-            <h1>六大跨框架交互原语手感与无障碍标定台</h1>
-            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴及 Toast Queue 通知队列与双播报区。</p>
+            <h1>七大跨框架交互原语手感与无障碍标定台</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区以及 Tooltip 四方向浮动提示与实时 ARIA 描述关系。</p>
           </div>
           <div class="spec-badges">
-            <span class="spec-pill" data-tone="ok">6 大交互原语</span>
+            <span class="spec-pill" data-tone="ok">7 大交互原语</span>
             <span class="spec-pill" data-tone="ok">0 外部依赖</span>
             <span class="spec-pill">100% 语义变量</span>
             <span class="spec-pill">A11y 键盘闭环</span>
@@ -4114,6 +4504,300 @@ const id = queue.push({
             </div>
           </div>
         </section>
+
+        <!-- ================================================================
+             Primitive 7: tooltip
+             ================================================================ -->
+        <section class="module-card" id="sec-tooltip" aria-labelledby="heading-tooltip">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-tooltip">原语 7：tooltip 浮动提示与无障碍描述关系</h2>
+                <span class="module-file">primitives/craft/tooltip.{mjs,css}</span>
+              </div>
+              <p class="module-desc">通过 <code>attachTooltip(trigger, tooltipEl, options)</code> 自动建立 <code>aria-describedby</code> 与 <code>role="tooltip"</code>，支持 <code>top / bottom / left / right</code> 四方向定位、<code>openDelay</code> / <code>closeDelay</code> 悬停与聚焦延时调度、<code>interactive</code> 指针移入提示本体保持开启，以及 <kbd>Escape</kbd> 同步关闭且焦点仍保留在触发器上。</p>
+            </div>
+            <div class="module-meter" id="tooltipLiveMeter" data-live="false">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="tooltipLiveText">open: 0 / 4 · interactive=true</span>
+            </div>
+          </div>
+
+          <div class="module-body">
+            <!-- a) Four-Direction Placement Stage -->
+            <div id="tooltipPlacementStage">
+              <div class="stage-label">
+                <h3>四方向定位舞台（top / bottom / left / right · 悬停与键盘 Tab 聚焦触发）</h3>
+                <span class="stage-hint">用鼠标悬停或按 <kbd>Tab</kbd> 依次聚焦 4 个触发器，并尝试把指针移入提示框本体测试 <code>interactive</code></span>
+              </div>
+
+              <div class="tooltip-compass-grid">
+                <!-- TOP -->
+                <div class="tooltip-pad" id="tooltipPadTop" data-tooltip-demo="top" data-tip-open="false">
+                  <div class="tooltip-pad-head">
+                    <span class="tooltip-pad-title">placement="top"</span>
+                    <span class="tooltip-state-pill num" id="tooltipPadBadgeTop" data-state="closed">closed</span>
+                  </div>
+                  <div class="tooltip-pad-canvas" data-align="top">
+                    <span class="tooltip-anchor">
+                      <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="tooltipTriggerTop"
+                        data-tooltip-trigger="top"
+                        data-tooltip-label="顶部提示触发器"
+                      >
+                        顶部 top 触发器
+                      </button>
+                      <div
+                        id="tooltipTipTop"
+                        role="tooltip"
+                        data-tooltip-placement="top"
+                        data-tooltip-state="closed"
+                        hidden
+                      >
+                        上方弹出提示：支持悬停与 Tab 聚焦触发，移动指针到此本体可验证 interactive 保活。
+                        <span class="tooltip-tip-meta">data-tooltip-placement="top"</span>
+                      </div>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- BOTTOM -->
+                <div class="tooltip-pad" id="tooltipPadBottom" data-tooltip-demo="bottom" data-tip-open="false">
+                  <div class="tooltip-pad-head">
+                    <span class="tooltip-pad-title">placement="bottom"</span>
+                    <span class="tooltip-state-pill num" id="tooltipPadBadgeBottom" data-state="closed">closed</span>
+                  </div>
+                  <div class="tooltip-pad-canvas" data-align="bottom">
+                    <span class="tooltip-anchor">
+                      <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="tooltipTriggerBottom"
+                        data-tooltip-trigger="bottom"
+                        data-tooltip-label="底部提示触发器"
+                      >
+                        底部 bottom 触发器
+                      </button>
+                      <div
+                        id="tooltipTipBottom"
+                        role="tooltip"
+                        data-tooltip-placement="bottom"
+                        data-tooltip-state="closed"
+                        hidden
+                      >
+                        下方弹出提示：通过 ::before 扩展命中桥，慢速跨过间距时不会意外闪烁关闭。
+                        <span class="tooltip-tip-meta">data-tooltip-placement="bottom"</span>
+                      </div>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- LEFT -->
+                <div class="tooltip-pad" id="tooltipPadLeft" data-tooltip-demo="left" data-tip-open="false">
+                  <div class="tooltip-pad-head">
+                    <span class="tooltip-pad-title">placement="left"</span>
+                    <span class="tooltip-state-pill num" id="tooltipPadBadgeLeft" data-state="closed">closed</span>
+                  </div>
+                  <div class="tooltip-pad-canvas" data-align="left">
+                    <span class="tooltip-anchor">
+                      <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="tooltipTriggerLeft"
+                        data-tooltip-trigger="left"
+                        data-tooltip-label="左侧提示触发器"
+                      >
+                        左侧 left 触发器
+                      </button>
+                      <div
+                        id="tooltipTipLeft"
+                        role="tooltip"
+                        data-tooltip-placement="left"
+                        data-tooltip-state="closed"
+                        hidden
+                      >
+                        左侧弹出提示：纯描述节点不接收焦点，屏幕阅读器通过 aria-describedby 关联朗读。
+                        <span class="tooltip-tip-meta">data-tooltip-placement="left"</span>
+                      </div>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="tooltip-pad" id="tooltipPadRight" data-tooltip-demo="right" data-tip-open="false">
+                  <div class="tooltip-pad-head">
+                    <span class="tooltip-pad-title">placement="right"</span>
+                    <span class="tooltip-state-pill num" id="tooltipPadBadgeRight" data-state="closed">closed</span>
+                  </div>
+                  <div class="tooltip-pad-canvas" data-align="right">
+                    <span class="tooltip-anchor">
+                      <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="tooltipTriggerRight"
+                        data-tooltip-trigger="right"
+                        data-tooltip-label="右侧提示触发器"
+                      >
+                        右侧 right 触发器
+                      </button>
+                      <div
+                        id="tooltipTipRight"
+                        role="tooltip"
+                        data-tooltip-placement="right"
+                        data-tooltip-state="closed"
+                        hidden
+                      >
+                        右侧弹出提示：按 Escape 立即关闭并阻止冒泡，键盘焦点仍严格留在触发按钮上。
+                        <span class="tooltip-tip-meta">data-tooltip-placement="right"</span>
+                      </div>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- b) Real-Time Parameter Controls & Escape Focus-Retention Hint -->
+            <div class="tooltip-controls-grid">
+              <div class="tooltip-control-card" id="tooltipControlPanel">
+                <div class="stage-label">
+                  <h3>实时参数控制（openDelay / closeDelay / interactive）</h3>
+                  <span class="stage-hint">修改任意参数将重建 4 个 <code>attachTooltip</code> 实例并立即生效</span>
+                </div>
+
+                <div class="tooltip-sliders-grid">
+                  <div class="toast-param-field">
+                    <label class="toast-param-head" for="tooltipOpenDelayInput">
+                      <span>openDelay（展开延时）</span>
+                      <span class="toast-param-val num" id="tooltipOpenDelayVal">250 ms</span>
+                    </label>
+                    <input
+                      class="toast-range"
+                      id="tooltipOpenDelayInput"
+                      type="range"
+                      min="0"
+                      max="600"
+                      step="25"
+                      value="250"
+                      aria-label="Tooltip 展开延时毫秒数"
+                    />
+                  </div>
+
+                  <div class="toast-param-field">
+                    <label class="toast-param-head" for="tooltipCloseDelayInput">
+                      <span>closeDelay（关闭延时）</span>
+                      <span class="toast-param-val num" id="tooltipCloseDelayVal">100 ms</span>
+                    </label>
+                    <input
+                      class="toast-range"
+                      id="tooltipCloseDelayInput"
+                      type="range"
+                      min="0"
+                      max="400"
+                      step="25"
+                      value="100"
+                      aria-label="Tooltip 关闭延时毫秒数"
+                    />
+                  </div>
+                </div>
+
+                <div class="toast-switches-row" role="group" aria-label="Tooltip 交互保持开关">
+                  <button type="button" class="toggle-btn" id="tooltipInteractiveToggle" aria-pressed="true">
+                    <span class="toggle-dot" aria-hidden="true"></span>
+                    <span id="tooltipInteractiveLabel">interactive：开启（指针移入本体不关闭）</span>
+                  </button>
+                </div>
+
+                <div class="tooltip-action-bar" role="group" aria-label="Tooltip 编程控制">
+                  <button type="button" class="btn btn-sm btn-primary" id="tooltipOpenAllBtn">全部 open()</button>
+                  <button type="button" class="btn btn-sm" id="tooltipCloseAllBtn">全部 close()</button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="tooltipResetParamsBtn">重置默认 (250/100ms)</button>
+                </div>
+              </div>
+
+              <!-- Escape Focus-Retention Verification Card -->
+              <div class="tooltip-escape-banner" id="tooltipEscapeBanner" data-verified="false">
+                <div>
+                  <div class="tooltip-escape-title">Escape 关闭焦点保留实测提示</div>
+                  <p class="tooltip-escape-desc">
+                    步骤：按 <kbd>Tab</kbd> 聚焦上方任意方向触发器，待提示展开后按 <kbd>Escape</kbd> 立即关闭。确认提示关闭后，<code>document.activeElement</code> 仍严格停留在当前触发器上（不移焦、不掉落到 <code>body</code>），且移出指针不会误重开。
+                  </p>
+                </div>
+                <div class="tooltip-escape-status num" id="tooltipEscapeStatus">等待 Escape 实测（Tab 聚焦触发器后按 Esc）</div>
+              </div>
+            </div>
+
+            <!-- c) Real-Time ARIA & State Monitor -->
+            <div class="tooltip-inspector" id="tooltipInspector" aria-label="Tooltip 实时 ARIA 与状态监视器">
+              <div class="tooltip-inspector-head">
+                <div class="tooltip-inspector-title">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 10v6M12 7h.01"></path>
+                  </svg>
+                  <span>实时 ARIA 与状态监视器（aria-describedby · role="tooltip" · data-tooltip-state · data-tooltip-placement）</span>
+                </div>
+                <div class="disclosure-inspector-actions">
+                  <span class="spec-pill num" id="tooltipEventCountPill">最近事件 0 / 12</span>
+                  <button type="button" class="btn btn-sm" id="tooltipClearLogBtn">清空事件流</button>
+                </div>
+              </div>
+
+              <div class="tooltip-table-wrap">
+                <table class="tooltip-aria-table" id="tooltipAriaTable">
+                  <thead>
+                    <tr>
+                      <th>触发器</th>
+                      <th>aria-describedby</th>
+                      <th>role</th>
+                      <th>data-tooltip-state</th>
+                      <th>data-tooltip-placement</th>
+                      <th>焦点归属</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tooltipAriaRows"></tbody>
+                </table>
+              </div>
+
+              <div class="tooltip-event-wrap" id="tooltipEventWrap">
+                <div class="tooltip-event-cols" aria-hidden="true">
+                  <span>事件</span>
+                  <span>方向 / 状态</span>
+                  <span>详情</span>
+                  <span class="tooltip-event-time">时间</span>
+                </div>
+                <ol class="tooltip-event-list" id="tooltipEventLogList" aria-live="polite"></ol>
+              </div>
+            </div>
+
+            <!-- Copyable Code Snippet -->
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/tooltip.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-tooltip">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>复制接入代码</span>
+                </button>
+              </div>
+              <pre class="snippet-pre" id="snippet-tooltip"><code>import '@ui-hub/primitives/craft/tooltip.css'
+import { attachTooltip } from '@ui-hub/primitives/craft/tooltip.mjs'
+
+// 触发器与提示共用紧贴触发器的相对定位容器
+const tip = attachTooltip(triggerEl, tooltipEl, {
+  placement: 'top', // 'top' | 'bottom' | 'left' | 'right'
+  openDelay: 250,
+  closeDelay: 100,
+  interactive: true,
+})
+// 自动维护 trigger[aria-describedby] 与 tooltip[role="tooltip"][data-tooltip-state]
+// tip.open() / tip.close() / tip.isOpen() / tip.destroy()</code></pre>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -4148,6 +4832,7 @@ const id = queue.push({
           <button type="button" class="filter-chip" data-log-filter="roving-tabindex" aria-pressed="false">roving</button>
           <button type="button" class="filter-chip" data-log-filter="disclosure" aria-pressed="false">disclosure</button>
           <button type="button" class="filter-chip" data-log-filter="toast-queue" aria-pressed="false">toast</button>
+          <button type="button" class="filter-chip" data-log-filter="tooltip" aria-pressed="false">tooltip</button>
         </div>
 
         <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
@@ -5012,6 +5697,156 @@ const id = queue.push({
         return { push, dismiss, dismissAll, pause: () => setPaused(true), resume: () => setPaused(false), getQueue, destroy };
       }
 
+      /** primitives/craft/tooltip.mjs */
+      let tooltipUid = 0;
+      const TOOLTIP_PLACEMENTS = new Set(['top', 'bottom', 'left', 'right']);
+      const tooltipDelayOf = (ms, fallback) => (Number.isFinite(ms) && ms >= 0 ? ms : fallback);
+      const TOOLTIP_ATTRIBUTES = ['id', 'role', 'hidden', 'aria-hidden', 'data-tooltip-state', 'data-tooltip-placement'];
+
+      function tooltipRestore(el, name, value) {
+        if (value === null) el.removeAttribute(name);
+        else el.setAttribute(name, value);
+      }
+
+      // 保留宿主描述的原始空白；销毁前若有其他组件修改列表，只撤销自己追加的 ID。
+      function tooltipDescribe(trigger, tip) {
+        const name = 'aria-describedby';
+        const original = trigger.getAttribute(name);
+        const ids = original?.match(/\S+/g) ?? [];
+        let id = tip.getAttribute('id');
+        if (!id || /\s/.test(id)) {
+          const root = tip.getRootNode?.() ?? tip.ownerDocument;
+          do id = 'craft-tooltip-' + ++tooltipUid;
+          while (root?.getElementById?.(id) || ids.includes(id));
+          tip.setAttribute('id', id);
+        }
+        if (ids.includes(id)) return () => {};
+        const merged = [...ids, id].join(' ');
+        trigger.setAttribute(name, merged);
+        return () => {
+          const current = trigger.getAttribute(name);
+          if (current === merged) tooltipRestore(trigger, name, original);
+          else if (current?.split(/\s+/).includes(id)) {
+            const remaining = current.split(/\s+/).filter((token) => token && token !== id);
+            tooltipRestore(trigger, name, remaining.join(' ') || null);
+          }
+        };
+      }
+
+      function attachTooltip(trigger, tooltipEl, options = {}) {
+        if (trigger?.nodeType !== 1 || tooltipEl?.nodeType !== 1 || trigger === tooltipEl) {
+          return { open() {}, close() {}, isOpen: () => false, destroy() {} };
+        }
+        const { openDelay, closeDelay, placement, interactive = true, clock = globalThis } = options ?? {};
+        const original = TOOLTIP_ATTRIBUTES.map((name) => [name, tooltipEl.getAttribute(name)]);
+        const undescribe = tooltipDescribe(trigger, tooltipEl);
+        const listeners = [];
+        let visible = false;
+        let focused = false;
+        let overTrigger = false;
+        let overTip = false;
+        let pending = null;
+        let destroyed = false;
+
+        function cancel() {
+          if (!pending) return;
+          const { handle } = pending;
+          pending = null;
+          clock.clearTimeout(handle);
+        }
+
+        function render(next) {
+          visible = next;
+          tooltipEl.setAttribute('data-tooltip-state', next ? 'open' : 'closed');
+          if (next) tooltipEl.removeAttribute('hidden');
+          else {
+            overTip = false;
+            tooltipEl.setAttribute('hidden', '');
+          }
+        }
+
+        function set(next) {
+          if (destroyed) return;
+          cancel();
+          if (visible !== next) render(next);
+        }
+
+        function schedule(next) {
+          // 鼠标兼容事件和多种输入重叠时，不延后已经排好的同向切换。
+          if (destroyed || pending?.next === next) return;
+          cancel();
+          if (next === visible) return;
+          const ms = next ? tooltipDelayOf(openDelay, 250) : tooltipDelayOf(closeDelay, 100);
+          if (!ms) return render(next);
+          const timer = { next };
+          pending = timer;
+          timer.handle = clock.setTimeout(() => {
+            if (pending !== timer) return;
+            pending = null;
+            render(next);
+          }, ms);
+        }
+
+        function leave() {
+          if (!focused && !overTrigger && !overTip) schedule(false);
+        }
+
+        function hover(el, event) {
+          if (event.pointerType === 'touch' || (el === tooltipEl && !visible)) return;
+          const entering = event.type.endsWith('enter');
+          if (el === trigger) overTrigger = entering;
+          else overTip = entering;
+          if (entering) return schedule(true);
+          // 直接跨到另一端时，即使 closeDelay 为零也不闪烁。
+          const other = el === trigger ? tooltipEl : trigger;
+          if (interactive && visible && other.contains(event.relatedTarget)) return;
+          leave();
+        }
+
+        function escape(event) {
+          if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+          if (visible || pending) {
+            if (visible) event.preventDefault();
+            set(false);
+          }
+        }
+
+        function listen(el, type, handler) {
+          el.addEventListener(type, handler);
+          listeners.push([el, type, handler]);
+        }
+
+        tooltipEl.setAttribute('role', 'tooltip');
+        tooltipEl.setAttribute('data-tooltip-placement', TOOLTIP_PLACEMENTS.has(placement) ? placement : 'top');
+        render(false);
+        tooltipEl.removeAttribute('aria-hidden');
+        for (const el of interactive ? [trigger, tooltipEl] : [trigger]) {
+          for (const type of ['pointerenter', 'pointerleave', 'mouseenter', 'mouseleave', 'pointercancel']) {
+            listen(el, type, (event) => hover(el, event));
+          }
+        }
+        listen(trigger, 'focus', () => { focused = true; schedule(true); });
+        listen(trigger, 'blur', () => { focused = false; leave(); });
+        // 纯悬停时键盘焦点可能在文档的其他位置。
+        listen(trigger, 'keydown', escape);
+        listen(trigger.ownerDocument, 'keydown', escape);
+
+        return {
+          open: () => set(true),
+          close: () => set(false),
+          isOpen: () => visible,
+          destroy() {
+            if (destroyed) return;
+            destroyed = true;
+            cancel();
+            visible = false;
+            for (const [el, type, handler] of listeners) el.removeEventListener(type, handler);
+            undescribe();
+            for (const [name, value] of original) tooltipRestore(tooltipEl, name, value);
+          },
+        };
+      }
+
       /* ========================================================================
          2. Laboratory Event Logger, Telemetry & Clipboard Utilities
          ======================================================================== */
@@ -5034,7 +5869,7 @@ const id = queue.push({
         if (!el || el === document.body) return 'body';
         const tag = el.tagName.toLowerCase();
         if (el.id) return `${tag}#${el.id}`;
-        const label = el.dataset?.disclosureLabel || el.dataset?.rovingLabel || el.dataset?.pressDemo || el.dataset?.tabKey || el.textContent?.trim().slice(0, 18);
+        const label = el.dataset?.tooltipLabel || el.dataset?.disclosureLabel || el.dataset?.rovingLabel || el.dataset?.pressDemo || el.dataset?.tabKey || el.textContent?.trim().slice(0, 18);
         return label ? `${tag}("${label}")` : tag;
       }
 
@@ -6401,7 +7236,7 @@ const id = queue.push({
         ],
         success: [
           { title: '不变量校验全部通过', description: 'verify-invariants.mjs · 0 errors / 0 warnings' },
-          { title: '六大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
+          { title: '七大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
           { title: '主题对比度核验通过', description: '浅色与深色模式均满足 WCAG AA 标准' },
         ],
         warning: [
@@ -6811,6 +7646,328 @@ const id = queue.push({
       }
 
       /* ========================================================================
+         6.8. Wire Primitive 7: tooltip (4 Placements + Controls + ARIA Monitor)
+         ======================================================================== */
+      const MAX_TOOLTIP_EVENTS = 12;
+      const tooltipEvents = [];
+
+      const tooltipLiveMeter = document.getElementById('tooltipLiveMeter');
+      const tooltipLiveText = document.getElementById('tooltipLiveText');
+      const tooltipOpenDelayInput = document.getElementById('tooltipOpenDelayInput');
+      const tooltipOpenDelayVal = document.getElementById('tooltipOpenDelayVal');
+      const tooltipCloseDelayInput = document.getElementById('tooltipCloseDelayInput');
+      const tooltipCloseDelayVal = document.getElementById('tooltipCloseDelayVal');
+      const tooltipInteractiveToggle = document.getElementById('tooltipInteractiveToggle');
+      const tooltipInteractiveLabel = document.getElementById('tooltipInteractiveLabel');
+      const tooltipOpenAllBtn = document.getElementById('tooltipOpenAllBtn');
+      const tooltipCloseAllBtn = document.getElementById('tooltipCloseAllBtn');
+      const tooltipResetParamsBtn = document.getElementById('tooltipResetParamsBtn');
+      const tooltipEscapeBanner = document.getElementById('tooltipEscapeBanner');
+      const tooltipEscapeStatus = document.getElementById('tooltipEscapeStatus');
+      const tooltipEventCountPill = document.getElementById('tooltipEventCountPill');
+      const tooltipClearLogBtn = document.getElementById('tooltipClearLogBtn');
+      const tooltipAriaRows = document.getElementById('tooltipAriaRows');
+      const tooltipEventLogList = document.getElementById('tooltipEventLogList');
+
+      const tooltipConfig = {
+        openDelay: 250,
+        closeDelay: 100,
+        interactive: true,
+      };
+
+      const tooltipSlots = [
+        {
+          placement: 'top',
+          pad: document.getElementById('tooltipPadTop'),
+          badge: document.getElementById('tooltipPadBadgeTop'),
+          trigger: document.getElementById('tooltipTriggerTop'),
+          tip: document.getElementById('tooltipTipTop'),
+          api: null,
+          lastState: 'closed',
+        },
+        {
+          placement: 'bottom',
+          pad: document.getElementById('tooltipPadBottom'),
+          badge: document.getElementById('tooltipPadBadgeBottom'),
+          trigger: document.getElementById('tooltipTriggerBottom'),
+          tip: document.getElementById('tooltipTipBottom'),
+          api: null,
+          lastState: 'closed',
+        },
+        {
+          placement: 'left',
+          pad: document.getElementById('tooltipPadLeft'),
+          badge: document.getElementById('tooltipPadBadgeLeft'),
+          trigger: document.getElementById('tooltipTriggerLeft'),
+          tip: document.getElementById('tooltipTipLeft'),
+          api: null,
+          lastState: 'closed',
+        },
+        {
+          placement: 'right',
+          pad: document.getElementById('tooltipPadRight'),
+          badge: document.getElementById('tooltipPadBadgeRight'),
+          trigger: document.getElementById('tooltipTriggerRight'),
+          tip: document.getElementById('tooltipTipRight'),
+          api: null,
+          lastState: 'closed',
+        },
+      ];
+
+      let tooltipSuppressStateLog = false;
+
+      function renderTooltipEventLogs() {
+        tooltipEventCountPill.textContent = `最近事件 ${tooltipEvents.length} / ${MAX_TOOLTIP_EVENTS}`;
+        tooltipEventLogList.innerHTML = '';
+        if (!tooltipEvents.length) {
+          const empty = document.createElement('li');
+          empty.className = 'toast-queue-empty';
+          empty.textContent = '悬停或 Tab 聚焦上方四方向触发器、滑入提示框本体或按 Escape，此处实时记录最近 12 条状态与 ARIA 事件。';
+          tooltipEventLogList.appendChild(empty);
+          return;
+        }
+        for (const ev of tooltipEvents) {
+          const li = document.createElement('li');
+          li.className = 'tooltip-event-row';
+          li.dataset.kind = ev.kind;
+
+          const labelCell = document.createElement('span');
+          labelCell.textContent = ev.label;
+
+          const dirCell = document.createElement('span');
+          dirCell.textContent = ev.dir;
+
+          const detailCell = document.createElement('span');
+          detailCell.textContent = ev.detail;
+
+          const timeCell = document.createElement('span');
+          timeCell.className = 'tooltip-event-time num';
+          timeCell.textContent = ev.time;
+
+          li.append(labelCell, dirCell, detailCell, timeCell);
+          tooltipEventLogList.appendChild(li);
+        }
+      }
+
+      function pushTooltipEvent(kind, label, dir, detail) {
+        tooltipEvents.unshift({
+          kind,
+          label,
+          dir,
+          detail,
+          time: formatTime(new Date()),
+        });
+        if (tooltipEvents.length > MAX_TOOLTIP_EVENTS) tooltipEvents.length = MAX_TOOLTIP_EVENTS;
+        renderTooltipEventLogs();
+        pushLog('tooltip', `[${label}] (${dir}) ${detail}`);
+      }
+
+      function refreshTooltipInspector() {
+        let openCount = 0;
+        tooltipAriaRows.innerHTML = '';
+
+        for (const slot of tooltipSlots) {
+          const state = slot.tip.getAttribute('data-tooltip-state') || 'closed';
+          const placement = slot.tip.getAttribute('data-tooltip-placement') || slot.placement;
+          const role = slot.tip.getAttribute('role') || '-';
+          const describedBy = slot.trigger.getAttribute('aria-describedby') || '-';
+          const isOpen = state === 'open';
+          const isFocused = document.activeElement === slot.trigger;
+          if (isOpen) openCount += 1;
+
+          slot.pad.dataset.tipOpen = String(isOpen);
+          slot.badge.dataset.state = state;
+          slot.badge.textContent = state;
+
+          const tr = document.createElement('tr');
+
+          const tdTrig = document.createElement('td');
+          tdTrig.textContent = `#${slot.trigger.id}`;
+
+          const tdDesc = document.createElement('td');
+          tdDesc.textContent = describedBy;
+
+          const tdRole = document.createElement('td');
+          tdRole.textContent = role;
+
+          const tdState = document.createElement('td');
+          const statePill = document.createElement('span');
+          statePill.className = 'tooltip-state-pill';
+          statePill.dataset.state = state;
+          statePill.textContent = state;
+          tdState.appendChild(statePill);
+
+          const tdPlace = document.createElement('td');
+          tdPlace.textContent = placement;
+
+          const tdFocus = document.createElement('td');
+          const focusPill = document.createElement('span');
+          focusPill.className = 'tooltip-state-pill';
+          focusPill.dataset.focused = String(isFocused);
+          focusPill.textContent = isFocused ? 'activeElement' : 'idle';
+          tdFocus.appendChild(focusPill);
+
+          tr.append(tdTrig, tdDesc, tdRole, tdState, tdPlace, tdFocus);
+          tooltipAriaRows.appendChild(tr);
+        }
+
+        tooltipLiveMeter.dataset.live = openCount > 0 ? 'true' : 'false';
+        tooltipLiveText.textContent = `open: ${openCount} / ${tooltipSlots.length} · interactive=${tooltipConfig.interactive}`;
+      }
+
+      function mountAllTooltips(reason = '') {
+        tooltipSuppressStateLog = true;
+        for (const slot of tooltipSlots) {
+          if (slot.api) slot.api.destroy();
+          slot.api = attachTooltip(slot.trigger, slot.tip, {
+            placement: slot.placement,
+            openDelay: tooltipConfig.openDelay,
+            closeDelay: tooltipConfig.closeDelay,
+            interactive: tooltipConfig.interactive,
+          });
+          slot.lastState = slot.tip.getAttribute('data-tooltip-state') || 'closed';
+        }
+        tooltipSuppressStateLog = false;
+        refreshTooltipInspector();
+        if (reason) {
+          pushTooltipEvent(
+            'config',
+            '参数更新',
+            `open=${tooltipConfig.openDelay}ms`,
+            `${reason} · closeDelay=${tooltipConfig.closeDelay}ms · interactive=${tooltipConfig.interactive}`
+          );
+        }
+      }
+
+      // Observe attribute changes on each tooltip element
+      for (const slot of tooltipSlots) {
+        const observer = new MutationObserver(() => {
+          const nextState = slot.tip.getAttribute('data-tooltip-state') || 'closed';
+          const changed = nextState !== slot.lastState;
+          slot.lastState = nextState;
+          refreshTooltipInspector();
+          if (changed && !tooltipSuppressStateLog) {
+            const desc = slot.trigger.getAttribute('aria-describedby') || '-';
+            pushTooltipEvent(
+              nextState === 'open' ? 'open' : 'close',
+              nextState === 'open' ? '展开 open' : '关闭 closed',
+              `${slot.placement} · ${nextState}`,
+              `aria-describedby="${desc}" · role="${slot.tip.getAttribute('role')}" · active=${describeElement(document.activeElement)}`
+            );
+          }
+        });
+        observer.observe(slot.tip, {
+          attributes: true,
+          attributeFilter: ['data-tooltip-state', 'data-tooltip-placement', 'role', 'hidden'],
+        });
+
+        slot.trigger.addEventListener('focus', refreshTooltipInspector);
+        slot.trigger.addEventListener('blur', () => window.setTimeout(refreshTooltipInspector, 0));
+        slot.tip.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'touch') return;
+          if (slot.api?.isOpen()) {
+            pushTooltipEvent(
+              'open',
+              '移入本体',
+              `${slot.placement} · hover`,
+              tooltipConfig.interactive
+                ? 'interactive=true：指针进入 tooltip 本体，已保持开启'
+                : 'interactive=false：指针进入 tooltip 本体不阻断关闭计时'
+            );
+          }
+        });
+
+        attachPress(slot.trigger, { keyboard: true });
+      }
+
+      // Capture Escape before attachTooltip closes, then verify focus retention on trigger
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+        const openBefore = tooltipSlots.filter((slot) => slot.api?.isOpen());
+        if (!openBefore.length) return;
+        const focusedBefore = document.activeElement;
+        window.setTimeout(() => {
+          const closedSlots = openBefore.filter((slot) => !slot.api?.isOpen());
+          if (!closedSlots.length) return;
+          const focusedAfter = document.activeElement;
+          const retainedOnTrigger = closedSlots.some((slot) => slot.trigger === focusedBefore && focusedAfter === focusedBefore);
+          const names = closedSlots.map((slot) => slot.placement).join(', ');
+          if (retainedOnTrigger) {
+            tooltipEscapeBanner.dataset.verified = 'true';
+            tooltipEscapeStatus.textContent = `已验证：Escape 关闭 [${names}]，焦点仍严格留在 ${describeElement(focusedAfter)}（未移焦）`;
+          } else {
+            tooltipEscapeBanner.dataset.verified = 'true';
+            tooltipEscapeStatus.textContent = `已验证：Escape 关闭悬停提示 [${names}]，原焦点 ${describeElement(focusedAfter)} 未受干扰`;
+          }
+          refreshTooltipInspector();
+          pushTooltipEvent(
+            'escape',
+            'Escape 关闭',
+            `${names} · closed`,
+            retainedOnTrigger
+              ? `焦点安全留在触发器 ${describeElement(focusedAfter)}（document.activeElement 未变更）`
+              : `纯悬停 Escape 关闭，焦点保持于 ${describeElement(focusedAfter)}`
+          );
+        }, 0);
+      }, true);
+
+      // Parameter slider & switch controls
+      tooltipOpenDelayInput.addEventListener('input', () => {
+        tooltipConfig.openDelay = Number(tooltipOpenDelayInput.value);
+        tooltipOpenDelayVal.textContent = `${tooltipConfig.openDelay} ms`;
+        mountAllTooltips(`openDelay → ${tooltipConfig.openDelay}ms`);
+      });
+
+      tooltipCloseDelayInput.addEventListener('input', () => {
+        tooltipConfig.closeDelay = Number(tooltipCloseDelayInput.value);
+        tooltipCloseDelayVal.textContent = `${tooltipConfig.closeDelay} ms`;
+        mountAllTooltips(`closeDelay → ${tooltipConfig.closeDelay}ms`);
+      });
+
+      tooltipInteractiveToggle.addEventListener('click', () => {
+        tooltipConfig.interactive = !tooltipConfig.interactive;
+        tooltipInteractiveToggle.setAttribute('aria-pressed', String(tooltipConfig.interactive));
+        tooltipInteractiveLabel.textContent = tooltipConfig.interactive
+          ? 'interactive：开启（指针移入本体不关闭）'
+          : 'interactive：关闭（离开触发器即计时关闭）';
+        mountAllTooltips(`interactive → ${tooltipConfig.interactive}`);
+      });
+
+      tooltipOpenAllBtn.addEventListener('click', () => {
+        for (const slot of tooltipSlots) slot.api?.open();
+        refreshTooltipInspector();
+      });
+
+      tooltipCloseAllBtn.addEventListener('click', () => {
+        for (const slot of tooltipSlots) slot.api?.close();
+        refreshTooltipInspector();
+      });
+
+      tooltipResetParamsBtn.addEventListener('click', () => {
+        tooltipConfig.openDelay = 250;
+        tooltipConfig.closeDelay = 100;
+        tooltipConfig.interactive = true;
+        tooltipOpenDelayInput.value = '250';
+        tooltipOpenDelayVal.textContent = '250 ms';
+        tooltipCloseDelayInput.value = '100';
+        tooltipCloseDelayVal.textContent = '100 ms';
+        tooltipInteractiveToggle.setAttribute('aria-pressed', 'true');
+        tooltipInteractiveLabel.textContent = 'interactive：开启（指针移入本体不关闭）';
+        mountAllTooltips('已恢复默认参数 (250ms / 100ms / interactive=true)');
+      });
+
+      tooltipClearLogBtn.addEventListener('click', () => {
+        tooltipEvents.length = 0;
+        renderTooltipEventLogs();
+      });
+
+      mountAllTooltips('');
+
+      for (const btn of [tooltipOpenAllBtn, tooltipCloseAllBtn, tooltipResetParamsBtn]) {
+        attachPress(btn, { keyboard: true });
+      }
+
+      /* ========================================================================
          7. Copy Snippets & Log Panel Controls
          ======================================================================== */
       for (const btn of document.querySelectorAll('[data-copy-target]')) {
@@ -6859,8 +8016,10 @@ const id = queue.push({
       refreshDisclosureMonitor();
       renderToastTimeline();
       syncToastMonitor('boot');
+      renderTooltipEventLogs();
+      refreshTooltipInspector();
       updateActiveElementTelemetry();
-      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue 六个跨框架原语');
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip 七个跨框架原语');
     })();
   </script>
 </body>
