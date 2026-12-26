@@ -1,0 +1,16 @@
+/* 仅标记键盘焦点，选中状态由宿主维护。 */
+[data-roving-active="true"]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / 2);
+}
+
+:where([data-roving-active="true"]:focus-visible) {
+  border-radius: var(--radius);
+  transition: outline-offset var(--base-duration-hover) var(--base-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where([data-roving-active="true"]:focus-visible) {
+    transition: none;
+  }
+}
