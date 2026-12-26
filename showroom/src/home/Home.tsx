@@ -2,7 +2,7 @@
 // TASK-014：统一双栏工作台——左侧目录常驻，右侧 .lv-main 按 view 原地渲染 总览 / 术语示例页 / 预设专属页。
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
-  Columns2, Command, Dices, FileDown, Menu, PanelLeft, PanelsTopLeft, Monitor, Moon, RotateCcw, Shuffle, SlidersHorizontal, Sun, X
+  ArrowUpRight, Columns2, Command, Dices, FileDown, Menu, PanelLeft, PanelsTopLeft, Monitor, Moon, RotateCcw, Shuffle, SlidersHorizontal, Sun, X
 } from 'lucide-react'
 import { catalog, isCustom, lookOf, lookTitle, type Axis } from '../lib/catalog'
 import { check, ruleText } from '../lib/rules'
@@ -329,6 +329,9 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
   }
   // 嵌入展厅读取含悬停预览的主题，与外层目录同步换肤（深浅色一致，避免嵌套 .dark 错位）
   const viewState: AppState = embedded ? { ...state, look: shown.look, mode: shown.mode } : state
+  // Token 字阶随密度与字体比例缩放：基准大或比例陡的主题降一档，紧凑密度升一档，让分区标题始终介于正文与首屏大标题之间
+  const sectionTitle = dims.density === 'spacious' || dims.typography === 'display-grotesk' ? 'text-xl md:text-2xl xl:text-3xl'
+    : dims.density === 'compact' ? 'text-2xl md:text-3xl xl:text-4xl' : 'text-2xl xl:text-3xl'
   const embedProps = { embedded: true, fullscreen: full, onToggleFullscreen: toggleFull, onOpenMenu: openSide }
 
   return (
@@ -363,12 +366,12 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         <button type="button" className={cn('lv-nav-btn lv-side-toggle -ml-2', mobile && 'size-10!')} aria-expanded={sideOpen} onClick={() => { setMenuOpen(false); setSideOpen(o => !o) }} aria-label="打开目录" title="目录：预设与 9 大类">
           <PanelLeft className="size-4" />
         </button>
-        <button type="button" onClick={scrollTop} className="lv-nav-brand shrink-0 text-[15px] font-strong tracking-tight whitespace-nowrap max-md:text-[13px]">UI Design Hub</button>
+        <button type="button" onClick={scrollTop} className={cn('lv-nav-brand shrink-0 text-base font-strong tracking-tight whitespace-nowrap', dims.density === 'spacious' && 'max-md:text-sm')}>UI Design Hub</button>
         <span className="lv-nav-badge ml-1 min-w-0" title={`当前：${presetName}`}>
-          <Triad palette={state.look.dims.palette} mode={state.mode} className="h-[18px] w-7 shrink-0 rounded-full! ring-0!" />
+          <Triad palette={state.look.dims.palette} mode={state.mode} className="h-4.5 w-7 shrink-0 rounded-full! ring-0!" />
           <span className="truncate font-strong">{state.look.base}{isCustom(state.look) && '*'}</span>
           <span className="shrink-0 opacity-75">· {locked.active.length}{mobile ? '' : ' 效果'}</span>
-          {previewing && <span className="shrink-0 truncate rounded-full bg-warning px-1.5 text-[11px] leading-4 text-warning-foreground">预览中{previewId && !mobile ? ` · ${termName(previewId)}` : ''}</span>}
+          {previewing && <span className="shrink-0 truncate rounded-full bg-warning px-1.5 text-sm leading-4 text-warning-foreground">预览中{previewId && !mobile ? ` · ${termName(previewId)}` : ''}</span>}
         </span>
         <span className="flex-1" />
         {!mobile ? (
@@ -385,7 +388,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
             </button>
             <span className="lv-nav-sep mx-1" />
             {tools.map(t => <button key={t.id} type="button" className="lv-nav-btn" onClick={t.run}><t.icon className="size-4" /><span className="max-xl:sr-only">{t.label}</span></button>)}
-            <button type="button" onClick={openExport} className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-background px-4 text-[13px] font-strong text-foreground"><FileDown className="size-4" />导出</button>
+            <button type="button" onClick={openExport} className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-background px-4 text-base font-strong text-foreground"><FileDown className="size-4" />导出</button>
           </div>
         ) : (
           <div className="flex items-center gap-0.5">
@@ -400,7 +403,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         )}
       </header>}
       {!embedded && mobile && menuOpen && (
-        <div className="lv-island-pop fixed inset-x-2 top-[64px] z-[71] flex flex-col gap-1 rounded-[22px] bg-foreground p-2 text-background shadow-lg">
+        <div className="lv-island-pop fixed inset-x-2 top-[64px] z-[71] flex flex-col gap-1 rounded-3xl bg-foreground p-2 text-background shadow-lg">
           <button type="button" className="lv-nav-btn h-11! justify-between!" aria-pressed={hoverOn} onClick={() => setHoverOn(h => !h)}>悬停预览（手机默认关，点按即锁定）<span className="lv-switch" aria-hidden /></button>
           <button type="button" className="lv-nav-btn h-11! justify-start!" onClick={() => { setMenuOpen(false); resetAll() }}><RotateCcw className="size-4" />一键重置</button>
           {tools.map(t => <button key={t.id} type="button" className="lv-nav-btn h-11! justify-start!" onClick={() => { setMenuOpen(false); t.run() }}><t.icon className="size-4" />{t.label}</button>)}
@@ -442,7 +445,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         <section id="themes" aria-labelledby="themes-h" className="lv-reveal lv-zone lv-zone-alt w-full border-t border-border/60 px-6 xl:px-8 pt-8 pb-12 max-md:px-4">
           <div className="mb-6 flex flex-wrap items-end gap-4">
             <div className="min-w-0 flex-1">
-              <h2 id="themes-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text={`${catalog.presets.length} 套基准预设`} fx={titleFx} /></h2>
+              <h2 id="themes-h" className={cn('lv-h sr-h leading-tight', sectionTitle)}><FxText key={titleFx ?? 'plain'} text={`${catalog.presets.length} 套基准预设`} fx={titleFx} /></h2>
               <p className="mt-2 max-w-[44em] text-muted-foreground">{mobile && !hoverOn ? '点按任意预设即锁定整页主题。' : '指针停留 0.12 秒预览配色与材质，移开复原；点击锁定后再完整应用密度与字体。'}也可以展开四维旋钮自己拼。</p>
             </div>
             <button type="button" onClick={actions.random} className="lv-btn lv-btn-ghost"><Dices className="size-4" />随机合法组合</button>
@@ -461,8 +464,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
                   className={cn('lv-card lv-lite lv-preset relative flex min-w-0 flex-col gap-2.5 p-2.5 text-left xl:gap-3 xl:p-4',
                     exact && 'outline-2 outline-offset-2 outline-primary', preview?.kind === 'preset' && preview.id === p.id && 'outline-2 outline-offset-2 outline-dashed outline-primary/70')}>
                   <button type="button" aria-pressed={exact} onClick={() => { intent.commit(); actions.selectPreset(p.id) }}
-                    className="flex flex-1 flex-col gap-[inherit] text-left after:absolute after:inset-0">
-                    <span className="lv-triad flex h-14 w-full overflow-hidden rounded-[calc(var(--lv-radius,var(--radius))*0.6)] ring-1 ring-foreground/10 transition-[height]">
+                    className="flex flex-1 flex-col gap-2.5 xl:gap-3 text-left after:absolute after:inset-0">
+                    <span className="lv-triad flex h-14 w-full overflow-hidden rounded-sm ring-1 ring-foreground/10 transition-[height]">
                       <Triad palette={p.dims.palette} mode={p.defaultMode} className="h-full w-full rounded-none! ring-0!" />
                     </span>
                     <span className="flex min-w-0 flex-col gap-0.5 px-0.5">
@@ -470,8 +473,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
                       <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{p.memoryPoint}</span>
                     </span>
                   </button>
-                  <button type="button" aria-label={p.name + ' 专属样板'} className="relative z-10 self-start rounded-sm px-1 py-1 text-xs font-strong text-primary hover:bg-accent"
-                    onClick={e => { e.stopPropagation(); openSignature(p.id) }}>专属样板 ↗</button>
+                  <button type="button" aria-label={p.name + ' 专属样板'} className="relative z-10 inline-flex items-center gap-1 self-start rounded-sm px-1 py-1 text-xs font-strong text-primary hover:bg-accent"
+                    onClick={e => { e.stopPropagation(); openSignature(p.id) }}>专属样板<ArrowUpRight className="size-3" aria-hidden="true" /></button>
                 </div>
               )
             })}
@@ -495,7 +498,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         {/* ---------- Section 2 · 9 大类 100 术语交互实验室 ---------- */}
         <section id="terms" aria-labelledby="terms-h" className="lv-zone w-full border-t border-border/60 px-6 xl:px-8 pt-8 pb-40 max-md:px-4">
           <div className="mb-5">
-            <h2 id="terms-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text="100 个质感术语，9 大类" fx={titleFx} /></h2>
+            <h2 id="terms-h" className={cn('lv-h sr-h leading-tight', sectionTitle)}><FxText key={titleFx ?? 'plain'} text="100 个质感术语，9 大类" fx={titleFx} /></h2>
             <p className="mt-2 max-w-[48em] text-muted-foreground">
               标着「整页联动」的 {Object.keys(PAGE_FX).length} 项会直接改变这一页：悬停预览，点击锁定叠加（再点取消）；其中 {LAYOUT_COUNT} 项布局类会改变页面结构，悬停不预览，点击生效。标着「交互体验」的 {100 - Object.keys(PAGE_FX).length} 项点击后在主页上真实弹出。每张卡都能单独试玩、复制 Prompt。
             </p>
