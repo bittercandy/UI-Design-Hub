@@ -1,0 +1,30 @@
+/* 宿主为面板设置 display 时，收起状态仍须隐藏。 */
+[data-disclosure-state="closed"][hidden] {
+  display: none;
+}
+
+[data-craft-disclosure]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / 2);
+}
+
+/* 零优先级，不覆盖宿主自己的圆角与过渡。收起立即生效，避免互斥切换时两块面板同时占位。 */
+:where([data-craft-disclosure]:focus-visible) {
+  border-radius: var(--radius);
+}
+
+:where([data-disclosure-state="open"]) {
+  transition: opacity var(--base-duration-hover) var(--base-ease-out);
+}
+
+@starting-style {
+  :where([data-disclosure-state="open"]) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where([data-disclosure-state="open"]) {
+    transition: none;
+  }
+}
