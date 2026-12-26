@@ -1,5 +1,5 @@
 // 主页常驻目录侧栏（TASK-013A 方案 A）：≥1280px 固定在左侧 240px；更窄时由顶栏「目录」按钮以抽屉形式展开。
-// TASK-014：升级为可展开直选工作台——总览 / 15 套预设（点击换肤，↗ 打开专属页）/ 9 大类可展开直选 100 术语，右侧画布原地切换。
+// TASK-014：升级为可展开直选工作台——总览 / 基准预设（点击换肤，↗ 打开专属页）/ 9 大类可展开直选 100 术语，右侧画布原地切换。
 // 只读语义 Token（--background / --foreground / --primary / --border / --accent …），随整页主题与悬停预览实时换肤。
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import {
@@ -126,8 +126,8 @@ export function Sidebar(p: SidebarProps) {
             </li>)}
           </ul>}
         </nav>}
-        {/* ---------- 15 套基准预设 ---------- */}
-        <nav aria-label="15 套基准预设" className="px-2 pb-3">
+        {/* ---------- 基准预设 ---------- */}
+        <nav aria-label={`${catalog.presets.length} 套基准预设`} className="px-2 pb-3">
           <button type="button" onClick={after(() => p.onJump('themes'))} className="lv-side-label">
             <span className="flex-1 text-left">{catalog.presets.length} 套基准预设</span>
           </button>

@@ -13,7 +13,7 @@ const hub = loadHub()
 const { catalog, sets } = hub
 const axes = Object.keys(catalog.dimensions)
 const ids = axis => catalog.dimensions[axis].map(d => d.id)
-const presetIds = 'GOV-01 PRO-02 PRO-03 READ-04 READ-05 READ-06 DESK-07 DESK-08 CRE-09 CRE-10 DATA-11 DATA-12 A11Y-13 MOB-14 PRO-15'.split(' ')
+const presetIds = 'GOV-01 PRO-02 PRO-03 READ-04 READ-05 READ-06 DESK-07 DESK-08 CRE-09 CRE-10 DATA-11 DATA-12 A11Y-13 MOB-14 PRO-15 EDIT-16 FIN-17 SHOP-18'.split(' ')
 
 function cli(...args) {
   const { status, stdout, stderr } = spawnSync(process.execPath, ['scripts/hub.mjs', ...args], {
@@ -126,7 +126,7 @@ test('all emitted palette scopes have identical keys and pass every contrast pai
   t.diagnostic('840 checks, minimum ratios ' + JSON.stringify(minima))
 })
 
-test('15 approved baselines cover all options and all 105 distances are at least two', () => {
+test('18 approved baselines cover all options and all 153 distances are at least two', () => {
   assert.deepEqual(catalog.presets.map(p => p.id), presetIds)
   for (const k of axes) assert.deepEqual(new Set(catalog.presets.map(p => p.dims[k])), new Set(ids(k)))
   for (const [i, p] of catalog.presets.entries()) {
@@ -169,7 +169,7 @@ test('build emits deterministic catalog and independent dimension scopes', () =>
   }
 })
 
-test('15 exports preserve one theme, both modes, legacy fields, documentation and all digests', () => {
+test('18 exports preserve one theme, both modes, legacy fields, documentation and all digests', () => {
   for (const p of catalog.presets) {
     const files = exportTheme(hub, { preset: p.id })
     assert.deepEqual(files, exportTheme(hub, { preset: p.id }))

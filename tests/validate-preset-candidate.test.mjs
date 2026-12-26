@@ -12,11 +12,11 @@ const hub = loadHub()
 const { presets } = hub.catalog
 
 const valid = () => ({
-  id: 'EDIT-16',
+  id: 'EDIT-19',
   name: '编辑部长文',
   version: '1.0.0',
   status: 'candidate',
-  dims: { palette: 'plum', surface: 'paper', density: 'comfortable', typography: 'serif-reading' },
+  dims: { palette: 'plum', surface: 'paper', density: 'compact', typography: 'serif-reading' },
   defaultMode: 'light',
   scenes: ['专栏', '长文'],
   keywords: { positive: ['克制'], negative: ['霓虹'] },
@@ -63,7 +63,7 @@ test('合法候选 exit 0，--json 结构完整', t => {
   assert.deepEqual(Object.keys(result).sort(),
     ['checks', 'contrast', 'id', 'nearest', 'ok', 'violations', 'warnings'])
   assert.equal(result.ok, true)
-  assert.equal(result.id, 'EDIT-16')
+  assert.equal(result.id, 'EDIT-19')
   assert.deepEqual(result.checks, Object.fromEntries(CHECKS.map(check => [check, 'pass'])))
   assert.deepEqual([result.violations, result.warnings], [[], []])
   const rows = hub.contrasts.filter(row => row.id === 'plum')
@@ -77,7 +77,7 @@ test('文本输出以 PASS / FAIL 收尾', t => {
   writeFileSync(file, JSON.stringify(valid()))
   const pass = run(file)
   assert.equal(pass.status, 0)
-  assert.match(pass.stdout, /PASS "EDIT-16"\n$/)
+  assert.match(pass.stdout, /PASS "EDIT-19"\n$/)
   writeFileSync(file, JSON.stringify(mutate(c => { c.id = 'GOV-01' })))
   const fail = run(file)
   assert.equal(fail.status, 1)
@@ -113,8 +113,8 @@ test('ID 冲突 exit 1：原样、大小写、全角、空白与序号撞库', t
 })
 
 test('ID 格式无效', () => {
-  for (const id of ['', 'EDIT', 'EDIT-1', 'EDIT-016', 'EDIT-00', 'E-16', '1EDIT-16', 'EDIT_16', 'EDIT-16\n',
-    'EDIT-16/../x', 'ЕDIT-16', 'A'.repeat(5000) + '-16', 16, null, ['EDIT-16']]) {
+  for (const id of ['', 'EDIT', 'EDIT-1', 'EDIT-019', 'EDIT-00', 'E-19', '1EDIT-19', 'EDIT_19', 'EDIT-19\n',
+    'EDIT-19/../x', 'ЕDIT-19', 'A'.repeat(5000) + '-19', 19, null, ['EDIT-19']]) {
     rejects(JSON.stringify(id)?.slice(0, 40), c => { c.id = id }, 'BAD_ID')
   }
 })
@@ -180,7 +180,7 @@ test('违反 R1–R4 exit 1，且标出规则与模式', t => {
   assert.match(dark.violations[0].message, /^light/)
 })
 
-test('区分度不足 2 维 exit 1：15 套预设的全部同构与 1 维近亲', t => {
+test('区分度不足 2 维 exit 1：全部预设的同构与 1 维近亲', t => {
   const clone = runCandidate(t, { ...valid(), dims: presets[0].dims })
   assert.equal(clone.status, 1)
   assert.deepEqual(clone.result.nearest, { id: 'GOV-01', distance: 0 })
@@ -197,7 +197,7 @@ test('区分度不足 2 维 exit 1：15 套预设的全部同构与 1 维近亲'
       }
     }
   }
-  assert.equal(checked, 15 * 25)
+  assert.equal(checked, presets.length * 25)
 })
 
 test('全部 1080 组四维的放行结果与 hub 规则、距离一致', () => {
@@ -305,7 +305,7 @@ test('参数错误、缺文件、坏 JSON exit 2', t => {
   assert.deepEqual(Object.keys(JSON.parse(stdout)), ['ok', 'error'])
 })
 
-test('既有 15 套预设两种模式都满足 R1–R4，准入口径未误伤存量', () => {
+test('既有全部预设两种模式都满足 R1–R4，准入口径未误伤存量', () => {
   for (const preset of presets) for (const mode of hub.catalog.modes) hub.validate(preset.dims, mode)
   const schema = JSON.parse(readFileSync(join(root, 'schemas/components-registry.v1.schema.json'), 'utf8'))
   const { pattern } = schema.properties.items.items.properties.compatiblePresets.items

@@ -1,12 +1,12 @@
 import { Fragment, useId, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { Check, ChevronRight, CircleAlert, Clock, FileCheck2, Lock, Undo2 } from 'lucide-react'
-import { Badge, type Tone } from '../../components/ui/badge'
-import { Button } from '../../components/ui/button'
-import { Progress } from '../../components/ui/feedback'
-import { Checkbox, Select } from '../../components/ui/form'
-import { Kbd } from '../../components/ui/misc'
-import { cn } from '../../lib/cn'
+import { Badge, type Tone } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
+import { Progress } from '../components/ui/feedback'
+import { Checkbox, Select } from '../components/ui/form'
+import { Kbd } from '../components/ui/misc'
+import { cn } from '../lib/cn'
 
 // 金额一律用整数“分”运算，避免浮点误差。
 type Currency = 'CNY' | 'USD' | 'EUR' | 'HKD'

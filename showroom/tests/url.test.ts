@@ -20,7 +20,7 @@ describe('URL 状态编解码', () => {
     }
   })
 
-  it('15 套专属风格页保留预设、默认模式与深浅切换', () => {
+  it('全部专属风格页保留预设、默认模式与深浅切换', () => {
     for (const p of catalog.presets) {
       const query = 'preset=' + p.id + '&view=signature'
       const state = decodeState('?' + query)
@@ -136,7 +136,7 @@ describe('维度距离', () => {
     }
   })
 
-  it('15 套预设两两至少 2 维不同', () => {
+  it('全部预设两两至少 2 维不同', () => {
     for (const a of catalog.presets) for (const b of catalog.presets) {
       if (a !== b) expect(dimDiff(a.dims, b.dims).length).toBeGreaterThanOrEqual(2)
     }

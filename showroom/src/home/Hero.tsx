@@ -137,7 +137,7 @@ function ChartTile() {
   )
 }
 
-const PLAN = ['读取 15 套预设', '比对四维与剪枝规则', '生成 tokens.css']
+const PLAN = [`读取 ${catalog.presets.length} 套预设`, '比对四维与剪枝规则', '生成 tokens.css']
 const ANSWER = '推荐 DATA-11：深色优先、等宽数字、紧凑密度，适合实时大屏。已校验对比度 ≥ 4.5:1，可一键导出。'
 
 function AiTile() {
@@ -309,7 +309,7 @@ export function Hero({ titleFx, enterKey, flip, countKey, aiKey, skeleton, dims,
       body: (
         <div key={countKey} className="grid h-full grid-cols-3 gap-3 [container-type:inline-size]">
           {[
-            { v: 15, s: '', l: '套基准预设' }, { v: 794, s: '+', l: '合法四维组合' }, { v: 6.5, s: ' ms', l: '平均换肤耗时', d: 1 }
+            { v: catalog.presets.length, s: '', l: '套基准预设' }, { v: 794, s: '+', l: '合法四维组合' }, { v: 6.5, s: ' ms', l: '平均换肤耗时', d: 1 }
           ].map(k => (
             <div key={k.l} className="flex min-w-0 flex-col justify-end">
               <span className="sr-h text-[clamp(1.25rem,7cqi,2.6rem)] leading-none whitespace-nowrap"><CountUp value={k.v} digits={k.d} suffix={k.s} /></span>
@@ -343,7 +343,7 @@ export function Hero({ titleFx, enterKey, flip, countKey, aiKey, skeleton, dims,
           </p>
           <FxTitle key={titleFx ?? 'plain'} fx={titleFx} lines={['指向一种风格，', '整页立刻换上它。']} />
           <p className="max-w-[34em] text-[1.0625rem] leading-relaxed text-muted-foreground">
-            15 套基准预设、四维调色、9 大类 100 个质感术语都摊在这一页。悬停预览，点击锁定；导出的 DESIGN.md 与命令行逐字节一致。
+            {catalog.presets.length} 套基准预设、四维调色、9 大类 100 个质感术语都摊在这一页。悬停预览，点击锁定；导出的 DESIGN.md 与命令行逐字节一致。
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={onWall} className="lv-btn lv-btn-solid lv-magnet"><ArrowDown className="size-4" />逛 100 个术语</button>

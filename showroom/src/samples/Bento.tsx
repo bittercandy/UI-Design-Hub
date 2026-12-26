@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
+import { catalog } from '../lib/catalog'
 import { cn } from '../lib/cn'
 
 // 固定种子数据：虚构产品“栖云 Studio”的发布展示台。数据为合成，非真实业务。
@@ -181,7 +182,7 @@ export default function Bento() {
             <div>
               <p className="text-sm text-muted-foreground">主卡 · 边框流光</p>
               <h2 className="sr-h mt-3 text-2xl">把设计决策变成可执行的代码契约</h2>
-              <p className="mt-3 max-w-md text-muted-foreground">从 15 套基准预设出发，旋转 Palette / Surface / Density / Typography 四个旋钮，导出 DESIGN.md、tokens 与校验器，交给任意 Coding Agent 也不会跑偏。</p>
+              <p className="mt-3 max-w-md text-muted-foreground">从 {catalog.presets.length} 套基准预设出发，旋转 Palette / Surface / Density / Typography 四个旋钮，导出 DESIGN.md、tokens 与校验器，交给任意 Coding Agent 也不会跑偏。</p>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button onClick={() => setToast('已创建设计系统草稿')}>开始搭建<ArrowRight className="size-4" /></Button>
