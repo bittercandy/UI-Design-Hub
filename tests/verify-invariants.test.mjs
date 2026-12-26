@@ -1,12 +1,12 @@
 // verify-invariants.mjs 正反样例测试：node --test tests/verify-invariants.test.mjs
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, renameSync, rmSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { verify, contrastRatio, parseColor, collectPathsFromJson, MAX_ITEMS } from '../scripts/verify-invariants.mjs';
+import { verify, contrastRatio, parseColor, collectPathsFromJson, selectorLookup, isTokenDerived, EFFECT_LAYERS, MAX_ITEMS } from '../scripts/verify-invariants.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIX = join(HERE, 'fixtures/verify');
@@ -200,6 +200,183 @@ describe('警告级（不阻断退出码）', () => {
     const r = runCase('warn-misc.tsx');
     assert.equal(r.exitCode, 0);
     assert.deepEqual(warnRulesOf(r).sort(), ['W-ANIMATE', 'W-EMOJI', 'W-GRADIENT', 'W-GRADIENT', 'W-LOREM']);
+  });
+});
+
+describe('特效展示层有界豁免（EFFECT_LAYERS）', () => {
+  const HUB = join(HERE, '..');
+  const LIVING = 'showroom/src/styles/living.css';
+  const REAL = readFileSync(join(HUB, LIVING), 'utf8');
+  const LEGAL = `
+    @layer components {
+      .lv-bg::before { background-image: radial-gradient(120% 56% at 50% -8%, color-mix(in oklch, var(--primary) 9%, transparent), transparent 64%); mask-image: linear-gradient(to bottom, black, transparent); }
+      .lv-card { --lv-sh-glow: 0 0 0 0 transparent; --lv-sh-mat: var(--surface-shadow-sm); border: 1px solid var(--sr-edge); box-shadow: var(--lv-sh-glow), var(--lv-sh-mat); }
+      [data-fx-chroma] .lv-title, [data-fx-chroma] .lv-h { text-shadow: -2px 0 color-mix(in oklch, var(--chart-1) 85%, transparent); }
+      [data-fx-spotlight] .lv-card::after { background: radial-gradient(320px circle at var(--lv-mx, 50%) var(--lv-my, 50%), color-mix(in oklch, var(--primary) 20%, transparent), transparent 70%); }
+      .lv-title { font-size: clamp(2.4rem, 1rem + 3.5vw, 4.5rem); }
+    }`;
+
+  /** 迷你 Hub：复制门禁脚本与 registry，使「Hub 自身」指向临时目录，再写入待测文件 */
+  function miniHub(files) {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'verify-hub-'))); // CLI 入口按真实路径判定
+    temps.push(dir);
+    cpSync(SCRIPT, join(dir, 'scripts/verify-invariants.mjs'));
+    cpSync(join(HUB, 'registry/token-registry.json'), join(dir, 'registry/token-registry.json'));
+    for (const [path, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), body);
+    }
+    return dir;
+  }
+  function scan(dir, path, target = dir) {
+    const r = spawnSync(process.execPath, [join(dir, 'scripts/verify-invariants.mjs'), '--target', target, '--files', path, '--json'], { encoding: 'utf8' });
+    return { status: r.status, ...JSON.parse(r.stdout) };
+  }
+  const scanLiving = (css) => scan(miniHub({ [LIVING]: css }), LIVING);
+
+  test('正例：登记的选择器 + 登记的变量 + Token 派生取值全部放行，豁免数写入报告', () => {
+    const r = scanLiving(LEGAL);
+    assert.equal(r.status, 0, JSON.stringify(r.violations));
+    assert.deepEqual(r.exemptions.map((e) => [e.rule, e.count]).sort(), [['I4', 2], ['V02', 1], ['V03', 5], ['V04', 3]]);
+    const text = cli(['--target', HUB, '--files', LIVING]).stdout;
+    assert.match(text, /EXEMPT V03 {2}showroom\/src\/styles\/living\.css ×\d+/);
+  });
+
+  test('同一份合法特效样式放到任何其他路径都照常拦截', () => {
+    const paths = ['showroom/src/styles/other.css', 'showroom/src/home/living.css', 'src/living.css', 'showroom/src/styles/living.css.css', 'x/showroom/src/styles/living.css'];
+    const dir = miniHub(Object.fromEntries(paths.map((p) => [p, LEGAL])));
+    for (const p of paths) {
+      const r = scan(dir, p);
+      assert.equal(r.status, 1, p);
+      assert.deepEqual(r.exemptions, [], p);
+      for (const rule of ['I4', 'V02', 'V03', 'V04']) assert.ok(rulesOf(r).includes(rule), `${p} 缺 ${rule}`);
+    }
+  });
+
+  test('下游工程自建同名路径 showroom/src/styles/living.css 不获得豁免', () => {
+    const dir = project();
+    mkdirSync(join(dir, 'showroom/src/styles'), { recursive: true });
+    writeFileSync(join(dir, LIVING), LEGAL);
+    const r = verify({ target: dir, files: [LIVING] });
+    assert.equal(r.exitCode, 1);
+    assert.deepEqual(r.exemptions, []);
+  });
+
+  test('以 showroom/ 为 target 扫描时，同一文件仍命中同一策略', () => {
+    const dir = miniHub({ [LIVING]: '.lv-card { --lv-sh-mat: var(--surface-shadow-sm); }' });
+    assert.equal(scan(dir, 'src/styles/living.css', join(dir, 'showroom')).status, 0);
+  });
+
+  const inCard = (decl) => `[data-fx-glow] .lv-btn-solid { ${decl} }`;
+  const G = 'background: linear-gradient(90deg, var(--primary), transparent);';
+  const S = 'box-shadow: 0 0 4px var(--primary);';
+  const attacks = {
+    // 裸色与命名色
+    '特效阴影夹带 #fff': [inCard('box-shadow: 0 0 4px #fff;'), 'V01'],
+    '特效阴影夹带 rgb()': [inCard('box-shadow: 0 0 4px rgb(255 0 0);'), 'V01'],
+    '特效阴影夹带命名色 red': [inCard('box-shadow: 0 0 4px red;'), 'V03'],
+    '命名色大小写变体 ReD': [inCard('box-shadow: 0 0 4px ReD;'), 'V03'],
+    'color-mix 内夹带命名色': [inCard('box-shadow: 0 0 4px color-mix(in oklch, tomato 40%, transparent);'), 'V03'],
+    'CSS 转义命名色 r\\65 d': [inCard('box-shadow: 0 0 4px r\\65 d;'), 'V03'],
+    '非 color-mix 的裸 white 阴影': [inCard('box-shadow: 0 0 4px white;'), 'V03'],
+    '用 color-mix 掩护后面的裸 black': [inCard('box-shadow: 0 0 4px color-mix(in oklch, var(--primary) 9%, transparent), 0 0 1px black;'), 'V03'],
+    '登记变量的值夹带 #fff': ['.lv-card { --lv-sh-mat: 0 0 4px #fff; }', 'V01'],
+    '登记变量的值夹带命名色': ['.lv-card { --lv-clay: hotpink; }', 'I4'],
+    '登记渐变夹带 url()': ['.lv-skel { background: linear-gradient(var(--card), transparent), url(//evil.test/x.png); }', 'V03'],
+    // 变量
+    '按前缀伪造 --lv-*': ['.lv-card { --lv-evil: var(--primary); }', 'I4'],
+    '登记名大小写变体': ['.lv-card { --LV-CLAY: var(--primary); }', 'I4'],
+    '引用未登记 --lv-*': ['.lv-card { color: var(--lv-evil); }', 'V04'],
+    '仅可引用的变量被重新定义': ['.lv-card { --sr-edge: var(--border); }', 'I4'],
+    '重定义受管变量': ['.lv-card { --primary: var(--brand); }', 'V04'],
+    // 选择器
+    '未登记的外壳选择器用渐变': [`.lv-side-item { ${G} }`, 'V03'],
+    '未登记的外壳选择器用阴影': [`.lv-side-item { ${S} }`, 'V03'],
+    '选择器列表搭车': [`[data-fx-glow] .lv-btn-solid, .lv-side-item { ${S} }`, 'V03'],
+    '特效属性前缀接外壳选择器': [`[data-fx-glow] .lv-side-item { ${S} }`, 'V03'],
+    ':not() 反向选择': [`:not([data-fx-glow]) .lv-btn-solid { ${S} }`, 'V03'],
+    '渐变清单不授予阴影权限': [`.lv-skel { ${S} }`, 'V03'],
+    '嵌套规则搭车（& 在内层）': [`.lv-card { .lv-side-item & { ${S} } }`, 'V03'],
+    '嵌套规则搭车（登记名在内层）': [`.lv-side-item { .lv-card { ${S} } }`, 'V03'],
+    '字符串里伪造规则边界': [`.lv-side-item { content: "} .lv-card {"; ${S} }`, 'V03'],
+    'url() 里伪造规则边界': [`.lv-side-item { mask: url(}.lv-card{); ${S} }`, 'V03'],
+    '注释里伪造登记选择器': [`.lv-side-item /* .lv-card */ { /* .lv-card { */ ${S} }`, 'V03'],
+    '圆括号里伪造规则边界': [`.lv-side-item { --lv-clay: (}.lv-card{); ${S} }`, 'V03'],
+    '换页符提前结束字符串': [`.lv-card { x: '\f}.lv-side-item { ${S} y: '}`, 'V03'],
+    '字符串里的 /* 藏住规则边界': [`.lv-card { content: "/*"; } .lv-side-item { content: "*/"; ${S} }`, 'V03'],
+    '花括号不配平': [`.lv-card { ${S} } }`, 'V03'],
+    // 字号与其他规则
+    '标题写死 px 字号': ['.lv-title { font-size: 72px; }', 'V02'],
+    '外壳借用 clamp()': ['.lv-side { font-size: clamp(1rem, 2vw, 3rem); }', 'V02'],
+    '特效层写死字体': ['.lv-title { font-family: Inter; }', 'I8'],
+    '特效层 @font-face': ['@font-face { font-family: X; }', 'I8'],
+  };
+  for (const [name, [css, rule]] of Object.entries(attacks)) {
+    test(`反例（登记文件内）：${name} → ${rule}`, () => {
+      const r = scanLiving(css);
+      assert.equal(r.status, 1, css);
+      assert.ok(rulesOf(r).includes(rule), JSON.stringify(rulesOf(r)));
+    });
+  }
+
+  test('反例（普通业务文件）：伪造豁免注释 / 文件头 / 指令，裸色、任意值、未登记变量、渐变仍 exit 1', () => {
+    const fakes = ['/* @effect-layer */', '/* EFFECT_LAYERS: showroom/src/styles/living.css */', '/* verify-invariants-disable */', '// eslint-disable-next-line verify-invariants'];
+    for (const fake of fakes) {
+      const block = fake.startsWith('/*') ? fake : `/* ${fake} */`;
+      const dir = miniHub({
+        'showroom/src/home/Evil.tsx': `${fake}\nexport const E = () => <i data-fx-glow className="lv-card bg-[#123456] text-[13px] bg-(--lv-sh-mat)" title={'#fff'} />;\n`,
+        'showroom/src/styles/evil.css': `${block}\n.lv-card { --lv-sh-mat: 0 0 4px #fff; color: var(--lv-mx); background: linear-gradient(var(--primary), transparent); }\n`,
+      });
+      const tsx = scan(dir, 'showroom/src/home/Evil.tsx');
+      assert.equal(tsx.status, 1);
+      assert.deepEqual(rulesOf(tsx).sort(), ['I2', 'I2', 'I2', 'V04'], fake);
+      const css = scan(dir, 'showroom/src/styles/evil.css');
+      assert.equal(css.status, 1);
+      assert.deepEqual(rulesOf(css).sort(), ['I4', 'V01', 'V03', 'V04'], fake);
+      assert.deepEqual([...tsx.exemptions, ...css.exemptions], []);
+    }
+  });
+
+  test('反例（普通业务 CSS）：用字符串或 url() 里的 /* 藏住裸色 → V01', () => {
+    for (const css of ['.a { content: "/*"; color: #fff; quotes: "*/"; }', '.a { mask: url(/*); color: #fff; } .b { mask: url(*/); }']) {
+      const r = scan(miniHub({ 'src/a.css': css }), 'src/a.css');
+      assert.deepEqual([r.status, rulesOf(r)], [1, ['V01']], css);
+    }
+    assert.equal(scan(miniHub({ 'src/a.css': '/* don\'t: #fff "x */ .a { color: var(--primary); }' }), 'src/a.css').status, 0, '真注释仍放行');
+  });
+
+  // 界面外壳（导航 / 侧栏 / 按钮 / 徽章）写死的字号与阴影是真违规，不豁免；此处只减不增，修复后删除对应行即可
+  test('真实 living.css：特效全部按契约放行，剩余违规只来自已知外壳欠账', () => {
+    const debt = new Set([
+      'V03 .lv-nav', 'V03 .lv-side-drawer', 'V03 .lv-side-item[data-active]', 'V03 .lv-dock',
+      'V02 .lv-nav-btn', 'V02 .lv-nav-badge', 'V02 [data-fx-hover-reveal] .lv-peek', 'V02 .lv-btn', 'V02 .lv-hero-badges', 'V02 .lv-term-kind',
+      'V02 .lv-side', 'V02 .lv-side-label', 'V02 .lv-side-count', 'V02 .lv-side-search', 'V02 .lv-side-kbd', 'V02 .lv-side-export', 'V02 .lv-side-term',
+    ]);
+    const code = REAL.replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, ' '));
+    const lines = code.split('\n');
+    const lookup = selectorLookup(code);
+    const r = verify({ target: HUB, files: [LIVING] });
+    const left = r.violations.map((v) => {
+      const pos = lines.slice(0, v.line - 1).reduce((n, l) => n + l.length + 1, 0) + v.column - 1;
+      return `${v.rule} ${lookup(pos).join(', ')}`;
+    });
+    assert.deepEqual(left.filter((x) => !debt.has(x)), []);
+    assert.equal(new Set(left).size, left.length, '同一选择器不得新增第二条');
+  });
+
+  test('豁免清单无死条目：每个选择器与变量都在 living.css 中真实使用', () => {
+    const p = EFFECT_LAYERS[LIVING];
+    const flat = REAL.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\s+/g, ' ');
+    for (const s of [...p.gradients, ...p.shadows, ...p.displayType]) assert.ok(flat.includes(`${s} {`) || flat.includes(`${s},`), s);
+    for (const v of p.defines) assert.match(flat, new RegExp(`${v}\\s*:`), v);
+    for (const v of p.refs) assert.ok(flat.includes(`var(${v}`), v);
+    assert.deepEqual(Object.keys(EFFECT_LAYERS), [LIVING]);
+  });
+
+  test('isTokenDerived：mask 可用裸 black，其他属性只能在 color-mix 内使用', () => {
+    assert.equal(isTokenDerived('mask-image', 'linear-gradient(black, transparent)'), true);
+    assert.equal(isTokenDerived('background', 'linear-gradient(black, transparent)'), false);
+    assert.equal(isTokenDerived('background', 'linear-gradient(color-mix(in oklch, var(--background), black 16%), transparent)'), true);
   });
 });
 

@@ -89,7 +89,7 @@ export function Sidebar(p: SidebarProps) {
       className={cn('lv-side', drawer && 'lv-side-drawer lv-drawer-side-in')}>
       {/* ---------- 品牌 + ⌘K ---------- */}
       <div className="flex items-center gap-2 px-4 pt-4 pb-3">
-        <button type="button" onClick={after(p.onHome)} title="返回总览首页" className="min-w-0 flex-1 truncate text-left text-[15px] font-strong tracking-tight">UI Design Hub</button>
+        <button type="button" onClick={after(p.onHome)} title="返回总览首页" className="min-w-0 flex-1 truncate text-left text-lg/snug font-strong tracking-tight">UI Design Hub</button>
         {drawer && (
           <button type="button" onClick={p.onClose} aria-label="关闭目录" className="lv-side-icon"><X className="size-4" /></button>
         )}
@@ -144,8 +144,8 @@ export function Sidebar(p: SidebarProps) {
                     onPointerEnter={e => e.pointerType === 'mouse' && p.onHover({ kind: 'preset', id: pr.id })}
                     onClick={after(() => p.onPick(pr.id))}
                     className="lv-side-item pr-9">
-                    <Triad palette={pr.dims.palette} mode={pr.defaultMode} className="h-3.5 w-7 shrink-0 rounded-[3px]!" />
-                    <span className="sr-num w-[4.6em] shrink-0 text-left text-[11px] whitespace-nowrap text-muted-foreground">{pr.id}</span>
+                    <Triad palette={pr.dims.palette} mode={pr.defaultMode} className="h-3.5 w-7 shrink-0" />
+                    <span className="sr-num w-[4.6em] shrink-0 text-left text-sm/snug whitespace-nowrap text-muted-foreground">{pr.id}</span>
                     <span className="min-w-0 flex-1 truncate text-left">{pr.name}</span>
                   </button>
                   <button type="button" aria-label={`打开 ${pr.name} 专属页`} title="在右侧打开专属风格页"
@@ -212,9 +212,9 @@ export function Sidebar(p: SidebarProps) {
       <div className="lv-side-foot">
         <div className="flex items-center gap-2">
           <Triad palette={p.look.dims.palette} mode={p.mode} className="h-4 w-8 shrink-0 rounded-full!" />
-          <span className="min-w-0 flex-1 truncate text-[12px] font-strong" title={p.presetName}>{p.presetName}</span>
+          <span className="min-w-0 flex-1 truncate text-sm/snug font-strong" title={p.presetName}>{p.presetName}</span>
         </div>
-        <p className="mt-1.5 text-[12px] text-muted-foreground">
+        <p className="mt-1.5 text-sm/snug text-muted-foreground">
           已选特效 <span className="sr-num font-strong text-foreground" data-testid="side-recipe">{p.recipeCount}</span> 项
           <span className="mx-1 opacity-50">·</span>整页生效 <span className="sr-num">{p.activeCount}</span>
         </p>
