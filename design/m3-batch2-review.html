@@ -1,0 +1,1983 @@
+<!doctype html>
+<html lang="zh-CN" data-review-mode="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Design Hub M3+ 第二批候选预设审查：EDU-19、MED-20</title>
+  <link rel="icon" href="data:,">
+  <style>
+/* ==========================================================================
+   1. Token 作用域：由 scripts/hub.mjs 原样生成，仅包含本页候选与对照预设
+      所涉四维取值。任何预设均由 data-palette / data-surface / data-density /
+      data-typo 四个属性组合而成，业务样式区不另写色值与字阶。
+   ========================================================================== */
+:root {
+  --base-z-dropdown: 10;
+  --base-z-sticky: 20;
+  --base-z-modal: 40;
+  --base-z-toast: 50;
+  --base-duration-hover: 120ms;
+  --base-duration-press: 90ms;
+  --base-duration-enter: 180ms;
+  --base-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --base-touch-min: 44px;
+  --base-icon-stroke: 1.75;
+}
+[data-palette="ink-night"] {
+  --background: oklch(0.96 0.012 205);
+  --foreground: oklch(0.215 0.021 240);
+  --card: oklch(0.994 0.002 240);
+  --card-foreground: oklch(0.215 0.021 240);
+  --popover: oklch(0.994 0.002 240);
+  --popover-foreground: oklch(0.215 0.021 240);
+  --primary: oklch(0.445 0.07 200);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0.012 240);
+  --secondary-foreground: oklch(0.215 0.021 240);
+  --muted: oklch(0.925 0.012 240);
+  --muted-foreground: oklch(0.475 0.018 240);
+  --accent: oklch(0.905 0.024 240);
+  --accent-foreground: oklch(0.215 0.021 240);
+  --border: oklch(0.838 0.016 240);
+  --input: oklch(0.838 0.016 240);
+  --ring: oklch(0.445 0.07 200);
+  --sidebar: oklch(0.925 0.012 240);
+  --sidebar-foreground: oklch(0.215 0.021 240);
+  --sidebar-primary: oklch(0.445 0.07 200);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.994 0.002 240);
+  --sidebar-accent-foreground: oklch(0.215 0.021 240);
+  --sidebar-border: oklch(0.838 0.016 240);
+  --sidebar-ring: oklch(0.445 0.07 200);
+  --brand: oklch(0.445 0.07 200);
+  --brand-foreground: oklch(1 0 0);
+  --surface-sunken: oklch(0.917 0.01 240);
+  --overlay: oklch(0.08 0 0 / 0.48);
+  --shade-ink: oklch(0.08 0 0 / 0.105);
+  --shade-soft: oklch(0.08 0 0 / 0.055);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.47 0.157 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.47 0.094 149);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.47 0.09 60);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.47 0.113 248);
+  --info-foreground: oklch(1 0 0);
+  --chart-1: oklch(0.445 0.07 200);
+  --chart-2: oklch(0.54 0.121 65);
+  --chart-3: oklch(0.54 0.096 165);
+  --chart-4: oklch(0.54 0.139 318);
+  --chart-5: oklch(0.54 0.166 27);
+  --chart-6: oklch(0.54 0.102 99);
+  --chart-7: oklch(0.54 0.16 275);
+  --chart-8: oklch(0.54 0.079 195);
+}
+.dark [data-palette="ink-night"],
+[data-palette="ink-night"].dark {
+  --background: oklch(0.18 0.015 250);
+  --foreground: oklch(0.92 0.01 240);
+  --card: oklch(0.225 0.002 240);
+  --card-foreground: oklch(0.92 0.01 240);
+  --popover: oklch(0.225 0.002 240);
+  --popover-foreground: oklch(0.92 0.01 240);
+  --primary: oklch(0.75 0.11 200);
+  --primary-foreground: oklch(0.105 0 0);
+  --secondary: oklch(0.29 0.012 240);
+  --secondary-foreground: oklch(0.92 0.01 240);
+  --muted: oklch(0.29 0.012 240);
+  --muted-foreground: oklch(0.748 0.018 240);
+  --accent: oklch(0.33 0.024 240);
+  --accent-foreground: oklch(0.92 0.01 240);
+  --border: oklch(0.385 0.016 240);
+  --input: oklch(0.385 0.016 240);
+  --ring: oklch(0.75 0.11 200);
+  --sidebar: oklch(0.29 0.012 240);
+  --sidebar-foreground: oklch(0.92 0.01 240);
+  --sidebar-primary: oklch(0.75 0.11 200);
+  --sidebar-primary-foreground: oklch(0.105 0 0);
+  --sidebar-accent: oklch(0.225 0.002 240);
+  --sidebar-accent-foreground: oklch(0.92 0.01 240);
+  --sidebar-border: oklch(0.385 0.016 240);
+  --sidebar-ring: oklch(0.75 0.11 200);
+  --brand: oklch(0.75 0.11 200);
+  --brand-foreground: oklch(0.105 0 0);
+  --surface-sunken: oklch(0.145 0.01 240);
+  --overlay: oklch(0.08 0 0 / 0.72);
+  --shade-ink: oklch(0.08 0 0 / 0.32);
+  --shade-soft: oklch(0.08 0 0 / 0.16);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.775 0.1319 27);
+  --destructive-foreground: oklch(0.105 0 0);
+  --success: oklch(0.775 0.079 149);
+  --success-foreground: oklch(0.105 0 0);
+  --warning: oklch(0.775 0.0756 60);
+  --warning-foreground: oklch(0.105 0 0);
+  --info: oklch(0.775 0.0949 248);
+  --info-foreground: oklch(0.105 0 0);
+  --chart-1: oklch(0.75 0.11 200);
+  --chart-2: oklch(0.74 0.124 65);
+  --chart-3: oklch(0.74 0.096 165);
+  --chart-4: oklch(0.74 0.139 318);
+  --chart-5: oklch(0.74 0.158 27);
+  --chart-6: oklch(0.74 0.102 99);
+  --chart-7: oklch(0.74 0.134 275);
+  --chart-8: oklch(0.74 0.079 195);
+}
+[data-palette="graphite"] {
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.21 0.006 265);
+  --card: oklch(0.994 0.002 265);
+  --card-foreground: oklch(0.21 0.006 265);
+  --popover: oklch(0.994 0.002 265);
+  --popover-foreground: oklch(0.21 0.006 265);
+  --primary: oklch(0.485 0.15 255);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0.012 265);
+  --secondary-foreground: oklch(0.21 0.006 265);
+  --muted: oklch(0.925 0.012 265);
+  --muted-foreground: oklch(0.475 0.018 265);
+  --accent: oklch(0.905 0.024 265);
+  --accent-foreground: oklch(0.21 0.006 265);
+  --border: oklch(0.838 0.016 265);
+  --input: oklch(0.838 0.016 265);
+  --ring: oklch(0.485 0.15 255);
+  --sidebar: oklch(0.925 0.012 265);
+  --sidebar-foreground: oklch(0.21 0.006 265);
+  --sidebar-primary: oklch(0.485 0.15 255);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.994 0.002 265);
+  --sidebar-accent-foreground: oklch(0.21 0.006 265);
+  --sidebar-border: oklch(0.838 0.016 265);
+  --sidebar-ring: oklch(0.485 0.15 255);
+  --brand: oklch(0.485 0.15 255);
+  --brand-foreground: oklch(1 0 0);
+  --surface-sunken: oklch(0.917 0.01 265);
+  --overlay: oklch(0.08 0 0 / 0.48);
+  --shade-ink: oklch(0.08 0 0 / 0.105);
+  --shade-soft: oklch(0.08 0 0 / 0.055);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.47 0.157 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.47 0.094 149);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.47 0.09 60);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.47 0.113 248);
+  --info-foreground: oklch(1 0 0);
+  --chart-1: oklch(0.485 0.15 255);
+  --chart-2: oklch(0.54 0.121 65);
+  --chart-3: oklch(0.54 0.096 165);
+  --chart-4: oklch(0.54 0.139 318);
+  --chart-5: oklch(0.54 0.166 27);
+  --chart-6: oklch(0.54 0.102 99);
+  --chart-7: oklch(0.54 0.16 275);
+  --chart-8: oklch(0.54 0.079 195);
+}
+.dark [data-palette="graphite"],
+[data-palette="graphite"].dark {
+  --background: oklch(0.185 0.009 265);
+  --foreground: oklch(0.945 0.006 265);
+  --card: oklch(0.23 0.002 265);
+  --card-foreground: oklch(0.945 0.006 265);
+  --popover: oklch(0.23 0.002 265);
+  --popover-foreground: oklch(0.945 0.006 265);
+  --primary: oklch(0.775 0.11 255);
+  --primary-foreground: oklch(0.105 0 0);
+  --secondary: oklch(0.29 0.012 265);
+  --secondary-foreground: oklch(0.945 0.006 265);
+  --muted: oklch(0.29 0.012 265);
+  --muted-foreground: oklch(0.748 0.018 265);
+  --accent: oklch(0.33 0.024 265);
+  --accent-foreground: oklch(0.945 0.006 265);
+  --border: oklch(0.385 0.016 265);
+  --input: oklch(0.385 0.016 265);
+  --ring: oklch(0.775 0.11 255);
+  --sidebar: oklch(0.29 0.012 265);
+  --sidebar-foreground: oklch(0.945 0.006 265);
+  --sidebar-primary: oklch(0.775 0.11 255);
+  --sidebar-primary-foreground: oklch(0.105 0 0);
+  --sidebar-accent: oklch(0.23 0.002 265);
+  --sidebar-accent-foreground: oklch(0.945 0.006 265);
+  --sidebar-border: oklch(0.385 0.016 265);
+  --sidebar-ring: oklch(0.775 0.11 255);
+  --brand: oklch(0.775 0.11 255);
+  --brand-foreground: oklch(0.105 0 0);
+  --surface-sunken: oklch(0.145 0.01 265);
+  --overlay: oklch(0.08 0 0 / 0.72);
+  --shade-ink: oklch(0.08 0 0 / 0.32);
+  --shade-soft: oklch(0.08 0 0 / 0.16);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.775 0.1319 27);
+  --destructive-foreground: oklch(0.105 0 0);
+  --success: oklch(0.775 0.079 149);
+  --success-foreground: oklch(0.105 0 0);
+  --warning: oklch(0.775 0.0756 60);
+  --warning-foreground: oklch(0.105 0 0);
+  --info: oklch(0.775 0.0949 248);
+  --info-foreground: oklch(0.105 0 0);
+  --chart-1: oklch(0.775 0.11 255);
+  --chart-2: oklch(0.74 0.124 65);
+  --chart-3: oklch(0.74 0.096 165);
+  --chart-4: oklch(0.74 0.139 318);
+  --chart-5: oklch(0.74 0.158 27);
+  --chart-6: oklch(0.74 0.102 99);
+  --chart-7: oklch(0.74 0.134 275);
+  --chart-8: oklch(0.74 0.079 195);
+}
+[data-palette="plum"] {
+  --background: oklch(0.975 0.008 330);
+  --foreground: oklch(0.25 0.03 330);
+  --card: oklch(0.994 0.002 330);
+  --card-foreground: oklch(0.25 0.03 330);
+  --popover: oklch(0.994 0.002 330);
+  --popover-foreground: oklch(0.25 0.03 330);
+  --primary: oklch(0.45 0.1 340);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0.012 330);
+  --secondary-foreground: oklch(0.25 0.03 330);
+  --muted: oklch(0.925 0.012 330);
+  --muted-foreground: oklch(0.475 0.018 330);
+  --accent: oklch(0.905 0.024 330);
+  --accent-foreground: oklch(0.25 0.03 330);
+  --border: oklch(0.838 0.016 330);
+  --input: oklch(0.838 0.016 330);
+  --ring: oklch(0.45 0.1 340);
+  --sidebar: oklch(0.925 0.012 330);
+  --sidebar-foreground: oklch(0.25 0.03 330);
+  --sidebar-primary: oklch(0.45 0.1 340);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.994 0.002 330);
+  --sidebar-accent-foreground: oklch(0.25 0.03 330);
+  --sidebar-border: oklch(0.838 0.016 330);
+  --sidebar-ring: oklch(0.45 0.1 340);
+  --brand: oklch(0.45 0.1 340);
+  --brand-foreground: oklch(1 0 0);
+  --surface-sunken: oklch(0.917 0.01 330);
+  --overlay: oklch(0.08 0 0 / 0.48);
+  --shade-ink: oklch(0.08 0 0 / 0.105);
+  --shade-soft: oklch(0.08 0 0 / 0.055);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.47 0.157 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.47 0.094 149);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.47 0.09 60);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.47 0.113 248);
+  --info-foreground: oklch(1 0 0);
+  --chart-1: oklch(0.45 0.1 340);
+  --chart-2: oklch(0.54 0.121 65);
+  --chart-3: oklch(0.54 0.096 165);
+  --chart-4: oklch(0.54 0.139 318);
+  --chart-5: oklch(0.54 0.166 27);
+  --chart-6: oklch(0.54 0.102 99);
+  --chart-7: oklch(0.54 0.16 275);
+  --chart-8: oklch(0.54 0.079 195);
+}
+.dark [data-palette="plum"],
+[data-palette="plum"].dark {
+  --background: oklch(0.19 0.027 330);
+  --foreground: oklch(0.945 0.014 330);
+  --card: oklch(0.235 0.002 330);
+  --card-foreground: oklch(0.945 0.014 330);
+  --popover: oklch(0.235 0.002 330);
+  --popover-foreground: oklch(0.945 0.014 330);
+  --primary: oklch(0.795 0.111 340);
+  --primary-foreground: oklch(0.105 0 0);
+  --secondary: oklch(0.29 0.012 330);
+  --secondary-foreground: oklch(0.945 0.014 330);
+  --muted: oklch(0.29 0.012 330);
+  --muted-foreground: oklch(0.748 0.018 330);
+  --accent: oklch(0.33 0.024 330);
+  --accent-foreground: oklch(0.945 0.014 330);
+  --border: oklch(0.385 0.016 330);
+  --input: oklch(0.385 0.016 330);
+  --ring: oklch(0.795 0.111 340);
+  --sidebar: oklch(0.29 0.012 330);
+  --sidebar-foreground: oklch(0.945 0.014 330);
+  --sidebar-primary: oklch(0.795 0.111 340);
+  --sidebar-primary-foreground: oklch(0.105 0 0);
+  --sidebar-accent: oklch(0.235 0.002 330);
+  --sidebar-accent-foreground: oklch(0.945 0.014 330);
+  --sidebar-border: oklch(0.385 0.016 330);
+  --sidebar-ring: oklch(0.795 0.111 340);
+  --brand: oklch(0.795 0.111 340);
+  --brand-foreground: oklch(0.105 0 0);
+  --surface-sunken: oklch(0.145 0.01 330);
+  --overlay: oklch(0.08 0 0 / 0.72);
+  --shade-ink: oklch(0.08 0 0 / 0.32);
+  --shade-soft: oklch(0.08 0 0 / 0.16);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.775 0.1319 27);
+  --destructive-foreground: oklch(0.105 0 0);
+  --success: oklch(0.775 0.079 149);
+  --success-foreground: oklch(0.105 0 0);
+  --warning: oklch(0.775 0.0756 60);
+  --warning-foreground: oklch(0.105 0 0);
+  --info: oklch(0.775 0.0949 248);
+  --info-foreground: oklch(0.105 0 0);
+  --chart-1: oklch(0.795 0.111 340);
+  --chart-2: oklch(0.74 0.124 65);
+  --chart-3: oklch(0.74 0.096 165);
+  --chart-4: oklch(0.74 0.139 318);
+  --chart-5: oklch(0.74 0.158 27);
+  --chart-6: oklch(0.74 0.102 99);
+  --chart-7: oklch(0.74 0.134 275);
+  --chart-8: oklch(0.74 0.079 195);
+}
+[data-palette="civic"] {
+  --background: oklch(0.98 0.004 250);
+  --foreground: oklch(0.24 0.03 255);
+  --card: oklch(0.994 0.002 255);
+  --card-foreground: oklch(0.24 0.03 255);
+  --popover: oklch(0.994 0.002 255);
+  --popover-foreground: oklch(0.24 0.03 255);
+  --primary: oklch(0.42 0.12 255);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0.012 255);
+  --secondary-foreground: oklch(0.24 0.03 255);
+  --muted: oklch(0.925 0.012 255);
+  --muted-foreground: oklch(0.475 0.018 255);
+  --accent: oklch(0.905 0.024 255);
+  --accent-foreground: oklch(0.24 0.03 255);
+  --border: oklch(0.838 0.016 255);
+  --input: oklch(0.838 0.016 255);
+  --ring: oklch(0.42 0.12 255);
+  --sidebar: oklch(0.28 0.065 255);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0.24 0.03 255);
+  --sidebar-accent: oklch(0.39 0.075 255);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.46 0.08 255);
+  --sidebar-ring: oklch(1 0 0);
+  --brand: oklch(0.42 0.12 255);
+  --brand-foreground: oklch(1 0 0);
+  --surface-sunken: oklch(0.917 0.01 255);
+  --overlay: oklch(0.08 0 0 / 0.48);
+  --shade-ink: oklch(0.08 0 0 / 0.105);
+  --shade-soft: oklch(0.08 0 0 / 0.055);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.47 0.157 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.47 0.094 149);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.47 0.09 60);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.47 0.113 248);
+  --info-foreground: oklch(1 0 0);
+  --chart-1: oklch(0.42 0.12 255);
+  --chart-2: oklch(0.54 0.121 65);
+  --chart-3: oklch(0.54 0.096 165);
+  --chart-4: oklch(0.54 0.139 318);
+  --chart-5: oklch(0.54 0.166 27);
+  --chart-6: oklch(0.54 0.102 99);
+  --chart-7: oklch(0.54 0.16 275);
+  --chart-8: oklch(0.54 0.079 195);
+}
+.dark [data-palette="civic"],
+[data-palette="civic"].dark {
+  --background: oklch(0.17 0.025 255);
+  --foreground: oklch(0.95 0.008 250);
+  --card: oklch(0.215 0.002 250);
+  --card-foreground: oklch(0.95 0.008 250);
+  --popover: oklch(0.215 0.002 250);
+  --popover-foreground: oklch(0.95 0.008 250);
+  --primary: oklch(0.78 0.108 255);
+  --primary-foreground: oklch(0.105 0 0);
+  --secondary: oklch(0.29 0.012 250);
+  --secondary-foreground: oklch(0.95 0.008 250);
+  --muted: oklch(0.29 0.012 250);
+  --muted-foreground: oklch(0.748 0.018 250);
+  --accent: oklch(0.33 0.024 250);
+  --accent-foreground: oklch(0.95 0.008 250);
+  --border: oklch(0.385 0.016 250);
+  --input: oklch(0.385 0.016 250);
+  --ring: oklch(0.78 0.108 255);
+  --sidebar: oklch(0.29 0.012 250);
+  --sidebar-foreground: oklch(0.95 0.008 250);
+  --sidebar-primary: oklch(0.78 0.108 255);
+  --sidebar-primary-foreground: oklch(0.105 0 0);
+  --sidebar-accent: oklch(0.215 0.002 250);
+  --sidebar-accent-foreground: oklch(0.95 0.008 250);
+  --sidebar-border: oklch(0.385 0.016 250);
+  --sidebar-ring: oklch(0.78 0.108 255);
+  --brand: oklch(0.78 0.108 255);
+  --brand-foreground: oklch(0.105 0 0);
+  --surface-sunken: oklch(0.145 0.01 250);
+  --overlay: oklch(0.08 0 0 / 0.72);
+  --shade-ink: oklch(0.08 0 0 / 0.32);
+  --shade-soft: oklch(0.08 0 0 / 0.16);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.775 0.1319 27);
+  --destructive-foreground: oklch(0.105 0 0);
+  --success: oklch(0.775 0.079 149);
+  --success-foreground: oklch(0.105 0 0);
+  --warning: oklch(0.775 0.0756 60);
+  --warning-foreground: oklch(0.105 0 0);
+  --info: oklch(0.775 0.0949 248);
+  --info-foreground: oklch(0.105 0 0);
+  --chart-1: oklch(0.78 0.108 255);
+  --chart-2: oklch(0.74 0.124 65);
+  --chart-3: oklch(0.74 0.096 165);
+  --chart-4: oklch(0.74 0.139 318);
+  --chart-5: oklch(0.74 0.158 27);
+  --chart-6: oklch(0.74 0.102 99);
+  --chart-7: oklch(0.74 0.134 275);
+  --chart-8: oklch(0.74 0.079 195);
+}
+[data-palette="signal"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.1 0 0);
+  --card: oklch(0.994 0 0);
+  --card-foreground: oklch(0.1 0 0);
+  --popover: oklch(0.994 0 0);
+  --popover-foreground: oklch(0.1 0 0);
+  --primary: oklch(0.39 0.159 260);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0 0);
+  --secondary-foreground: oklch(0.1 0 0);
+  --muted: oklch(0.925 0 0);
+  --muted-foreground: oklch(0.31 0 0);
+  --accent: oklch(0.905 0 0);
+  --accent-foreground: oklch(0.1 0 0);
+  --border: oklch(0.39 0 0);
+  --input: oklch(0.39 0 0);
+  --ring: oklch(0 0 0);
+  --sidebar: oklch(0.925 0 0);
+  --sidebar-foreground: oklch(0.1 0 0);
+  --sidebar-primary: oklch(0.39 0.159 260);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.994 0 0);
+  --sidebar-accent-foreground: oklch(0.1 0 0);
+  --sidebar-border: oklch(0.39 0 0);
+  --sidebar-ring: oklch(0.39 0.159 260);
+  --brand: oklch(0.39 0.159 260);
+  --brand-foreground: oklch(1 0 0);
+  --surface-sunken: oklch(0.917 0 0);
+  --overlay: oklch(0.08 0 0 / 0.48);
+  --shade-ink: oklch(0.08 0 0 / 0.105);
+  --shade-soft: oklch(0.08 0 0 / 0.055);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.37 0.1083 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.37 0.0649 149);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.37 0.0621 60);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.37 0.078 248);
+  --info-foreground: oklch(1 0 0);
+  --chart-1: oklch(0.39 0.159 260);
+  --chart-2: oklch(0.54 0.121 65);
+  --chart-3: oklch(0.54 0.096 165);
+  --chart-4: oklch(0.54 0.139 318);
+  --chart-5: oklch(0.54 0.166 27);
+  --chart-6: oklch(0.54 0.102 99);
+  --chart-7: oklch(0.54 0.16 275);
+  --chart-8: oklch(0.54 0.079 195);
+}
+.dark [data-palette="signal"],
+[data-palette="signal"].dark {
+  --background: oklch(0 0 0);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.14 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(0.87 0.06 255);
+  --primary-foreground: oklch(0.105 0 0);
+  --secondary: oklch(0.29 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.29 0 0);
+  --muted-foreground: oklch(0.84 0 0);
+  --accent: oklch(0.33 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --border: oklch(0.8 0 0);
+  --input: oklch(0.8 0 0);
+  --ring: oklch(0.94 0.112 98);
+  --sidebar: oklch(0.29 0 0);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(0.87 0.06 255);
+  --sidebar-primary-foreground: oklch(0.105 0 0);
+  --sidebar-accent: oklch(0.14 0 0);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.8 0 0);
+  --sidebar-ring: oklch(0.87 0.06 255);
+  --brand: oklch(0.87 0.06 255);
+  --brand-foreground: oklch(0.105 0 0);
+  --surface-sunken: oklch(0.145 0 0);
+  --overlay: oklch(0.08 0 0 / 0.72);
+  --shade-ink: oklch(0.08 0 0 / 0.32);
+  --shade-soft: oklch(0.08 0 0 / 0.16);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.865 0.0723 27);
+  --destructive-foreground: oklch(0.105 0 0);
+  --success: oklch(0.865 0.0649 149);
+  --success-foreground: oklch(0.105 0 0);
+  --warning: oklch(0.865 0.0621 60);
+  --warning-foreground: oklch(0.105 0 0);
+  --info: oklch(0.865 0.069 248);
+  --info-foreground: oklch(0.105 0 0);
+  --chart-1: oklch(0.87 0.06 255);
+  --chart-2: oklch(0.74 0.124 65);
+  --chart-3: oklch(0.74 0.096 165);
+  --chart-4: oklch(0.74 0.139 318);
+  --chart-5: oklch(0.74 0.158 27);
+  --chart-6: oklch(0.74 0.102 99);
+  --chart-7: oklch(0.74 0.134 275);
+  --chart-8: oklch(0.74 0.079 195);
+}
+[data-palette="sand"] {
+  --background: oklch(0.965 0.01 70);
+  --foreground: oklch(0.28 0.02 50);
+  --card: oklch(0.994 0.002 50);
+  --card-foreground: oklch(0.28 0.02 50);
+  --popover: oklch(0.994 0.002 50);
+  --popover-foreground: oklch(0.28 0.02 50);
+  --primary: oklch(0.485 0.128 45);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0.012 50);
+  --secondary-foreground: oklch(0.28 0.02 50);
+  --muted: oklch(0.925 0.012 50);
+  --muted-foreground: oklch(0.475 0.018 50);
+  --accent: oklch(0.905 0.024 50);
+  --accent-foreground: oklch(0.28 0.02 50);
+  --border: oklch(0.838 0.016 50);
+  --input: oklch(0.838 0.016 50);
+  --ring: oklch(0.485 0.128 45);
+  --sidebar: oklch(0.925 0.012 50);
+  --sidebar-foreground: oklch(0.28 0.02 50);
+  --sidebar-primary: oklch(0.485 0.128 45);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.994 0.002 50);
+  --sidebar-accent-foreground: oklch(0.28 0.02 50);
+  --sidebar-border: oklch(0.838 0.016 50);
+  --sidebar-ring: oklch(0.485 0.128 45);
+  --brand: oklch(0.485 0.128 45);
+  --brand-foreground: oklch(1 0 0);
+  --surface-sunken: oklch(0.917 0.01 50);
+  --overlay: oklch(0.08 0 0 / 0.48);
+  --shade-ink: oklch(0.08 0 0 / 0.105);
+  --shade-soft: oklch(0.08 0 0 / 0.055);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.47 0.157 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.47 0.094 149);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.47 0.09 60);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.47 0.113 248);
+  --info-foreground: oklch(1 0 0);
+  --chart-1: oklch(0.485 0.128 45);
+  --chart-2: oklch(0.54 0.121 65);
+  --chart-3: oklch(0.54 0.096 165);
+  --chart-4: oklch(0.54 0.139 318);
+  --chart-5: oklch(0.54 0.166 27);
+  --chart-6: oklch(0.54 0.102 99);
+  --chart-7: oklch(0.54 0.16 275);
+  --chart-8: oklch(0.54 0.079 195);
+}
+.dark [data-palette="sand"],
+[data-palette="sand"].dark {
+  --background: oklch(0.21 0.018 50);
+  --foreground: oklch(0.945 0.015 75);
+  --card: oklch(0.255 0.002 75);
+  --card-foreground: oklch(0.945 0.015 75);
+  --popover: oklch(0.255 0.002 75);
+  --popover-foreground: oklch(0.945 0.015 75);
+  --primary: oklch(0.795 0.11 45);
+  --primary-foreground: oklch(0.105 0 0);
+  --secondary: oklch(0.29 0.012 75);
+  --secondary-foreground: oklch(0.945 0.015 75);
+  --muted: oklch(0.29 0.012 75);
+  --muted-foreground: oklch(0.748 0.018 75);
+  --accent: oklch(0.33 0.024 75);
+  --accent-foreground: oklch(0.945 0.015 75);
+  --border: oklch(0.385 0.016 75);
+  --input: oklch(0.385 0.016 75);
+  --ring: oklch(0.795 0.11 45);
+  --sidebar: oklch(0.29 0.012 75);
+  --sidebar-foreground: oklch(0.945 0.015 75);
+  --sidebar-primary: oklch(0.795 0.11 45);
+  --sidebar-primary-foreground: oklch(0.105 0 0);
+  --sidebar-accent: oklch(0.255 0.002 75);
+  --sidebar-accent-foreground: oklch(0.945 0.015 75);
+  --sidebar-border: oklch(0.385 0.016 75);
+  --sidebar-ring: oklch(0.795 0.11 45);
+  --brand: oklch(0.795 0.11 45);
+  --brand-foreground: oklch(0.105 0 0);
+  --surface-sunken: oklch(0.145 0.01 75);
+  --overlay: oklch(0.08 0 0 / 0.72);
+  --shade-ink: oklch(0.08 0 0 / 0.32);
+  --shade-soft: oklch(0.08 0 0 / 0.16);
+  --shade-clear: oklch(0 0 0 / 0);
+  --destructive: oklch(0.775 0.1319 27);
+  --destructive-foreground: oklch(0.105 0 0);
+  --success: oklch(0.775 0.079 149);
+  --success-foreground: oklch(0.105 0 0);
+  --warning: oklch(0.775 0.0756 60);
+  --warning-foreground: oklch(0.105 0 0);
+  --info: oklch(0.775 0.0949 248);
+  --info-foreground: oklch(0.105 0 0);
+  --chart-1: oklch(0.795 0.11 45);
+  --chart-2: oklch(0.74 0.124 65);
+  --chart-3: oklch(0.74 0.096 165);
+  --chart-4: oklch(0.74 0.139 318);
+  --chart-5: oklch(0.74 0.158 27);
+  --chart-6: oklch(0.74 0.102 99);
+  --chart-7: oklch(0.74 0.134 275);
+  --chart-8: oklch(0.74 0.079 195);
+}
+[data-surface="inset"] {
+  --radius: 6px;
+  --surface-border-width: 1px;
+  --surface-shadow-sm: inset 0px 1px 1px 0px var(--shade-ink), 0px 1px 1px 0px var(--shade-soft);
+  --surface-shadow-md: inset 0px 1px 2px 0px var(--shade-ink), 0px 1px 2px 0px var(--shade-soft);
+  --surface-shadow-lg: inset 0px 1px 4px 0px var(--shade-ink), 0px 1px 4px 0px var(--shade-soft);
+  --surface-blur: 0px;
+  --surface-texture: none;
+  --surface-card-alpha: 1;
+}
+[data-surface="flat"] {
+  --radius: 4px;
+  --surface-border-width: 1px;
+  --surface-shadow-sm: none;
+  --surface-shadow-md: none;
+  --surface-shadow-lg: none;
+  --surface-blur: 0px;
+  --surface-texture: none;
+  --surface-card-alpha: 1;
+}
+[data-surface="soft"] {
+  --radius: 12px;
+  --surface-border-width: 0px;
+  --surface-shadow-sm: 0px 1px 3px 0px var(--shade-ink), 0px 2px 6px 0px var(--shade-soft);
+  --surface-shadow-md: 0px 2px 6px 0px var(--shade-ink), 0px 4px 12px 0px var(--shade-soft);
+  --surface-shadow-lg: 0px 4px 12px 0px var(--shade-ink), 0px 8px 24px 0px var(--shade-soft);
+  --surface-blur: 0px;
+  --surface-texture: none;
+  --surface-card-alpha: 1;
+}
+[data-density="compact"] {
+  --density-unit: 0.2rem;
+  --density-control-sm: 28px;
+  --density-control-md: 32px;
+  --density-control-lg: 36px;
+  --density-text-base: 13px;
+  --density-leading: 1.45;
+  --density-row: 32px;
+  --density-icon: 16px;
+}
+[data-density="comfortable"] {
+  --density-unit: 0.25rem;
+  --density-control-sm: 32px;
+  --density-control-md: 36px;
+  --density-control-lg: 44px;
+  --density-text-base: 14px;
+  --density-leading: 1.55;
+  --density-row: 44px;
+  --density-icon: 18px;
+}
+[data-density="spacious"] {
+  --density-unit: 0.3rem;
+  --density-control-sm: 36px;
+  --density-control-md: 44px;
+  --density-control-lg: 52px;
+  --density-text-base: 16px;
+  --density-leading: 1.7;
+  --density-row: 56px;
+  --density-icon: 20px;
+}
+[data-typo="humanist"] {
+  --typo-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-heading: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-mono: "IBM Plex Mono", monospace;
+  --typo-numeric: "IBM Plex Mono", monospace;
+  --typo-scale-ratio: 1.25;
+  --typo-weight-heading: 600;
+  --typo-weight-body: 400;
+  --typo-weight-strong: 700;
+  --typo-tracking-heading: -0.01em;
+}
+[data-typo="neutral-sans"] {
+  --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-heading: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-mono: "JetBrains Mono", monospace;
+  --typo-numeric: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-scale-ratio: 1.2;
+  --typo-weight-heading: 600;
+  --typo-weight-body: 400;
+  --typo-weight-strong: 700;
+  --typo-tracking-heading: -0.015em;
+}
+[data-typo="mono-tech"] {
+  --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-mono: "JetBrains Mono", monospace;
+  --typo-numeric: "JetBrains Mono", monospace;
+  --typo-scale-ratio: 1.2;
+  --typo-weight-heading: 700;
+  --typo-weight-body: 400;
+  --typo-weight-strong: 700;
+  --typo-tracking-heading: -0.025em;
+}
+[data-typo="display-grotesk"] {
+  --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-mono: "JetBrains Mono", monospace;
+  --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --typo-scale-ratio: 1.333;
+  --typo-weight-heading: 700;
+  --typo-weight-body: 400;
+  --typo-weight-strong: 700;
+  --typo-tracking-heading: -0.035em;
+}
+[data-typo="serif-reading"] {
+  --typo-body: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --typo-heading: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --typo-mono: "Source Code Pro", monospace;
+  --typo-numeric: "Source Code Pro", monospace;
+  --typo-scale-ratio: 1.25;
+  --typo-weight-heading: 700;
+  --typo-weight-body: 400;
+  --typo-weight-strong: 700;
+  --typo-tracking-heading: 0.01em;
+}
+/* === END TOKEN SCOPES === */
+
+/* ==========================================================================
+   2. 审查台外壳（沿用 PRO-15 四维）。以下 100% 仅引用语义 CSS Token。
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+html.dark { color-scheme: dark; }
+.canvas.dark { color-scheme: dark; }
+
+body, .canvas {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--typo-body);
+  font-size: var(--density-text-base);
+  font-weight: var(--typo-weight-body);
+  line-height: var(--density-leading);
+}
+body { margin: 0; }
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--typo-heading);
+  font-weight: var(--typo-weight-heading);
+  letter-spacing: var(--typo-tracking-heading);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+p, dl, dd, ul, ol, fieldset, figure, table { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+legend { padding: 0; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button, select, label { cursor: pointer; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); margin: 0; }
+p { text-wrap: pretty; }
+strong { font-weight: var(--typo-weight-strong); }
+code { font-family: var(--typo-mono); font-size: calc(var(--density-text-base) * 0.9); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.num { font-family: var(--typo-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: var(--typo-mono); }
+.quiet { color: var(--muted-foreground); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 4);
+  background-color: var(--primary); color: var(--primary-foreground);
+  z-index: var(--base-z-toast); text-decoration: none;
+}
+.skip-link:focus { left: calc(var(--density-unit) * 3); top: calc(var(--density-unit) * 3); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--density-unit) * 1.5);
+  min-height: var(--density-control-md);
+  padding: 0 calc(var(--density-unit) * 3.5);
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover { background-color: var(--accent); color: var(--accent-foreground); }
+.btn[aria-pressed="true"] {
+  background-color: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+.btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: var(--typo-weight-strong);
+}
+.btn-primary:hover {
+  background-color: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+.top .btn, .bar .btn, .pick select { min-height: var(--base-touch-min); }
+
+.wrap { max-width: 1480px; margin: 0 auto; padding: 0 calc(var(--density-unit) * 6); }
+.top { display: grid; gap: calc(var(--density-unit) * 8); padding-top: calc(var(--density-unit) * 10); padding-bottom: calc(var(--density-unit) * 8); }
+.top h1 { font-size: calc(var(--density-text-base) * pow(var(--typo-scale-ratio), 2.7)); }
+.top-intro { display: grid; gap: calc(var(--density-unit) * 3); align-content: start; max-width: 40em; }
+
+.wcag-strip { display: flex; flex-wrap: wrap; gap: calc(var(--density-unit) * 2); margin-top: calc(var(--density-unit) * 1); }
+.badge {
+  display: inline-flex; align-items: center; gap: calc(var(--density-unit) * 1.5);
+  padding: calc(var(--density-unit) * 1) calc(var(--density-unit) * 2.5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  font-size: calc(var(--density-text-base) * 0.88);
+}
+.badge-pass { border-color: var(--success); }
+.badge-tag {
+  padding: 0 calc(var(--density-unit) * 1.5);
+  border-radius: var(--radius);
+  background-color: var(--success);
+  color: var(--success-foreground);
+  font-weight: var(--typo-weight-strong);
+  font-size: calc(var(--density-text-base) * 0.8);
+}
+.badge-warn {
+  padding: 0 calc(var(--density-unit) * 1.5);
+  border-radius: var(--radius);
+  background-color: var(--warning);
+  color: var(--warning-foreground);
+  font-weight: var(--typo-weight-strong);
+  font-size: calc(var(--density-text-base) * 0.8);
+}
+.badge-info {
+  padding: 0 calc(var(--density-unit) * 1.5);
+  border-radius: var(--radius);
+  background-color: var(--info);
+  color: var(--info-foreground);
+  font-weight: var(--typo-weight-strong);
+  font-size: calc(var(--density-text-base) * 0.8);
+}
+.badge-danger {
+  padding: 0 calc(var(--density-unit) * 1.5);
+  border-radius: var(--radius);
+  background-color: var(--destructive);
+  color: var(--destructive-foreground);
+  font-weight: var(--typo-weight-strong);
+  font-size: calc(var(--density-text-base) * 0.8);
+}
+
+.ban summary { min-height: var(--base-touch-min); display: list-item; align-content: center; cursor: pointer; font-weight: var(--typo-weight-strong); }
+.ban ul { padding-left: 1.4em; display: grid; gap: calc(var(--density-unit) * 1.5); margin-top: calc(var(--density-unit) * 1); }
+
+.checks { width: 100%; border-collapse: collapse; }
+.checks th, .checks td { border-bottom: 1px solid var(--border); vertical-align: middle; }
+.checks thead th { padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 1); font-weight: var(--typo-weight-strong); white-space: nowrap; }
+.checks thead th:first-child { padding-left: 0; text-align: left; }
+.checks tbody th { padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3) calc(var(--density-unit) * 2.5) 0; text-align: left; font-weight: var(--typo-weight-body); }
+.checks tbody th strong { display: block; }
+.checks td { width: 88px; padding: 0; }
+.checks td label { display: grid; place-items: center; min-height: 52px; border-radius: var(--radius); }
+.checks td label:hover { background-color: var(--accent); }
+.checks input { width: 20px; height: 20px; }
+
+.gate-actions { display: flex; flex-wrap: wrap; gap: calc(var(--density-unit) * 2); align-items: center; margin-top: calc(var(--density-unit) * 4); }
+.gate-actions output { flex: 1 1 14em; }
+.gate-text {
+  width: 100%; min-height: 13em; margin-top: calc(var(--density-unit) * 3);
+  padding: calc(var(--density-unit) * 3);
+  border: 1px solid var(--input); border-radius: var(--radius);
+  background-color: var(--card); color: var(--card-foreground);
+  font-family: var(--typo-mono); font-size: calc(var(--density-text-base) * 0.88);
+}
+
+.bar {
+  position: sticky; top: 0; z-index: var(--base-z-sticky);
+  background-color: var(--background);
+  border-block: 1px solid var(--border);
+}
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--density-unit) * 2); padding-top: calc(var(--density-unit) * 2); padding-bottom: calc(var(--density-unit) * 2); }
+.bar nav { display: flex; flex-wrap: wrap; gap: calc(var(--density-unit) * 1); margin-right: auto; }
+.bar nav a {
+  display: inline-flex; align-items: center; min-height: var(--base-touch-min);
+  padding: 0 calc(var(--density-unit) * 2.5);
+  color: var(--foreground); border-radius: var(--radius); text-underline-offset: 4px;
+}
+.bar nav a:hover { background-color: var(--accent); color: var(--accent-foreground); }
+.mode-group { display: inline-flex; flex-wrap: wrap; gap: calc(var(--density-unit) * 1); align-items: center; }
+
+.candidate { padding-top: calc(var(--density-unit) * 11); padding-bottom: calc(var(--density-unit) * 8); scroll-margin-top: 64px; }
+.candidate + .candidate { border-top: 1px solid var(--border); }
+.brief { display: grid; gap: calc(var(--density-unit) * 6); margin-bottom: calc(var(--density-unit) * 6); }
+.brief h2 { font-size: calc(var(--density-text-base) * pow(var(--typo-scale-ratio), 2.1)); }
+.brief p { max-width: 44em; margin-top: calc(var(--density-unit) * 2); }
+.facts { display: grid; gap: calc(var(--density-unit) * 2); align-content: start; }
+.facts div { display: grid; grid-template-columns: 7.5em 1fr; gap: calc(var(--density-unit) * 3); }
+.facts dt { color: var(--muted-foreground); }
+
+.diff-wrap {
+  margin-bottom: calc(var(--density-unit) * 5);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--card);
+}
+.diff-table { width: 100%; border-collapse: collapse; font-size: calc(var(--density-text-base) * 0.92); }
+.diff-table th, .diff-table td {
+  padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 3);
+  border-bottom: 1px solid var(--border);
+  text-align: left; vertical-align: middle;
+}
+.diff-table tr:last-child th, .diff-table tr:last-child td { border-bottom: 0; }
+.diff-table thead th { background-color: var(--muted); color: var(--foreground); font-weight: var(--typo-weight-strong); }
+.diff-status-diff { font-weight: var(--typo-weight-strong); color: var(--primary); }
+.diff-status-same { color: var(--muted-foreground); }
+
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--density-unit) * 2.5); margin-bottom: calc(var(--density-unit) * 4); }
+.pick select {
+  max-width: 100%; padding: 0 calc(var(--density-unit) * 3);
+  border: 1px solid var(--input); border-radius: var(--radius);
+  background-color: var(--card); color: var(--card-foreground);
+}
+
+.panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--density-unit) * 6); }
+.pane { display: flex; flex-direction: column; min-width: 0; }
+.pane figcaption {
+  display: grid; gap: calc(var(--density-unit) * 1.5);
+  margin-bottom: calc(var(--density-unit) * 2.5);
+}
+.pane-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: calc(var(--density-unit) * 2); }
+.dims { display: flex; flex-wrap: wrap; gap: calc(var(--density-unit) * 0.5) calc(var(--density-unit) * 3.5); font-size: calc(var(--density-text-base) * 0.9); }
+.dims li { list-style: none; }
+.dims .differs { font-weight: var(--typo-weight-strong); color: var(--foreground); }
+.dims .same { color: var(--muted-foreground); }
+
+.frame { container: frame / inline-size; flex: 1; display: flex; }
+.canvas {
+  flex: 1; min-width: 0;
+  padding: calc(var(--density-unit) * 5) calc(var(--density-unit) * 4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-image: var(--surface-texture);
+}
+
+.matrix-sec { padding-top: calc(var(--density-unit) * 10); padding-bottom: calc(var(--density-unit) * 8); border-top: 1px solid var(--border); scroll-margin-top: 64px; }
+.matrix-sec h2 { font-size: calc(var(--density-text-base) * pow(var(--typo-scale-ratio), 1.8)); margin-bottom: calc(var(--density-unit) * 2); }
+.matrix-sec > p { max-width: 46em; margin-bottom: calc(var(--density-unit) * 4); }
+
+.foot { padding-top: calc(var(--density-unit) * 6); padding-bottom: calc(var(--density-unit) * 14); border-top: 1px solid var(--border); }
+.foot p { max-width: 52em; }
+
+/* ==========================================================================
+   3. EDU-19 样张：夜课书签（在线课程 / 知识学院）
+      内嵌课纲窄栏 + 当前小节短书签 + 宽行讲义 + 页边讲师笔记 + 随堂测验反馈
+   ========================================================================== */
+.edu { display: grid; gap: calc(var(--density-unit) * 5); }
+.edu-rail {
+  padding: calc(var(--density-unit) * 4);
+  border: var(--surface-border-width) solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface-sunken);
+  box-shadow: var(--surface-shadow-sm);
+  display: grid; gap: calc(var(--density-unit) * 3.5); align-content: start;
+}
+.edu-course-title { font-size: calc(var(--density-text-base) * var(--typo-scale-ratio)); }
+.edu-progress-meta {
+  display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--density-unit) * 2);
+  font-size: calc(var(--density-text-base) * 0.88);
+}
+.edu-progress-track {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--density-unit) * 1);
+  list-style: none;
+}
+.edu-progress-track li {
+  height: calc(var(--density-unit) * 1.5);
+  border-radius: var(--radius);
+  background-color: var(--muted);
+}
+.edu-progress-track li.is-done { background-color: var(--primary); }
+.edu-syllabus { list-style: none; display: grid; gap: calc(var(--density-unit) * 1); }
+.edu-lesson-btn {
+  width: 100%; text-align: left;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--density-unit) * 2);
+  min-height: var(--density-row);
+  padding: calc(var(--density-unit) * 1.5) calc(var(--density-unit) * 2.5);
+  border: var(--surface-border-width) solid transparent;
+  border-left: 3px solid transparent;
+  border-radius: var(--radius);
+  background-color: transparent;
+  color: var(--foreground);
+}
+.edu-lesson-btn:hover { background-color: var(--accent); color: var(--accent-foreground); }
+.edu-lesson-btn[aria-current="step"] {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+  border-left: 3px solid var(--brand);
+  font-weight: var(--typo-weight-strong);
+}
+.edu-lesson-tag {
+  font-size: calc(var(--density-text-base) * 0.8);
+  color: var(--muted-foreground);
+}
+.edu-lesson-btn[aria-current="step"] .edu-lesson-tag { color: var(--primary); }
+
+.edu-desk { display: grid; gap: calc(var(--density-unit) * 5); align-content: start; min-width: 0; }
+.edu-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: calc(var(--density-unit) * 2);
+  padding-bottom: calc(var(--density-unit) * 3);
+  border-bottom: 1px solid var(--border);
+}
+.edu-head h3 { font-size: calc(var(--density-text-base) * pow(var(--typo-scale-ratio), 1.8)); }
+.edu-timebar {
+  display: inline-flex; align-items: center; gap: calc(var(--density-unit) * 2);
+  padding: calc(var(--density-unit) * 1) calc(var(--density-unit) * 2.5);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background-color: var(--card); color: var(--card-foreground);
+  font-size: calc(var(--density-text-base) * 0.88);
+}
+
+.edu-lecture { display: grid; gap: calc(var(--density-unit) * 4); }
+.edu-para-row { display: grid; gap: calc(var(--density-unit) * 2.5); align-items: start; }
+.edu-para-row p { max-width: 36em; }
+.edu-margin-note {
+  padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 3);
+  border-left: 2px solid var(--brand);
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius);
+  font-size: calc(var(--density-text-base) * 0.9);
+  color: var(--muted-foreground);
+}
+.edu-margin-note strong { color: var(--foreground); display: block; margin-bottom: calc(var(--density-unit) * 0.5); }
+
+.edu-notes-composer {
+  display: grid; gap: calc(var(--density-unit) * 2);
+  padding-top: calc(var(--density-unit) * 3);
+  border-top: 1px solid var(--border);
+}
+.edu-notes-row { display: flex; flex-wrap: wrap; gap: calc(var(--density-unit) * 2); }
+.edu-notes-row input[type="text"] {
+  flex: 1 1 14em; min-height: var(--density-control-md);
+  padding: 0 calc(var(--density-unit) * 3);
+  border: 1px solid var(--input); border-radius: var(--radius);
+  background-color: var(--card); color: var(--card-foreground);
+}
+.edu-note-list { list-style: none; display: grid; gap: calc(var(--density-unit) * 1.5); }
+.edu-note-list li {
+  display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: calc(var(--density-unit) * 2);
+  font-size: calc(var(--density-text-base) * 0.92);
+  padding: calc(var(--density-unit) * 1.5) 0;
+  border-bottom: 1px solid var(--border);
+}
+.edu-note-ts { color: var(--primary); font-weight: var(--typo-weight-strong); }
+
+.edu-quiz {
+  padding: calc(var(--density-unit) * 4);
+  border: var(--surface-border-width) solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--card); color: var(--card-foreground);
+  box-shadow: var(--surface-shadow-sm);
+  display: grid; gap: calc(var(--density-unit) * 3);
+}
+.edu-quiz legend { font-weight: var(--typo-weight-strong); margin-bottom: calc(var(--density-unit) * 2); }
+.edu-quiz-opts { display: grid; gap: calc(var(--density-unit) * 1.5); }
+.edu-quiz-opt {
+  display: flex; align-items: center; gap: calc(var(--density-unit) * 2.5);
+  min-height: var(--density-control-md);
+  padding: calc(var(--density-unit) * 1.5) calc(var(--density-unit) * 3);
+  border: 1px solid var(--input); border-radius: var(--radius);
+  background-color: var(--background); color: var(--foreground);
+}
+.edu-quiz-opt:hover { background-color: var(--accent); color: var(--accent-foreground); }
+.edu-quiz-opt:has(input:checked) { border-color: var(--primary); background-color: var(--accent); color: var(--accent-foreground); }
+.edu-quiz-foot { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--density-unit) * 3); }
+.edu-quiz-feedback {
+  flex: 1 1 16em;
+  padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 3);
+  border-left: 3px solid var(--border);
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius);
+  font-size: calc(var(--density-text-base) * 0.92);
+}
+.edu-quiz-feedback[data-state="ok"] { border-left-color: var(--success); }
+.edu-quiz-feedback[data-state="err"] { border-left-color: var(--destructive); }
+
+/* ==========================================================================
+   4. MED-20 样张：石墨诊次笺（医疗健康 / 临床问诊，虚构演示数据）
+      体征概览 + 分诊队列 + 左栏日期对齐与右栏三列 SOAP 病程纵览
+   ========================================================================== */
+.med { display: grid; gap: calc(var(--density-unit) * 5); }
+.med-top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: calc(var(--density-unit) * 2);
+  padding-bottom: calc(var(--density-unit) * 3);
+  border-bottom: var(--surface-border-width) solid var(--border);
+}
+.med-top h3 { font-size: calc(var(--density-text-base) * pow(var(--typo-scale-ratio), 1.8)); }
+.med-demo-note { font-size: calc(var(--density-text-base) * 0.86); color: var(--muted-foreground); }
+.med-allergy {
+  display: inline-flex; align-items: center; gap: calc(var(--density-unit) * 1.5);
+  padding: calc(var(--density-unit) * 1) calc(var(--density-unit) * 2.5);
+  border: 1px solid var(--destructive);
+  border-radius: var(--radius);
+  background-color: var(--card); color: var(--card-foreground);
+  font-size: calc(var(--density-text-base) * 0.88);
+}
+
+.med-vitals {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--density-unit) * 2.5);
+}
+.vital-cell {
+  padding: calc(var(--density-unit) * 3);
+  border: var(--surface-border-width) solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--card); color: var(--card-foreground);
+  box-shadow: var(--surface-shadow-sm);
+  display: grid; gap: calc(var(--density-unit) * 1);
+}
+.vital-cell.is-flag { border-left: 3px solid var(--warning); }
+.vital-label { font-size: calc(var(--density-text-base) * 0.86); color: var(--muted-foreground); }
+.vital-val { font-size: calc(var(--density-text-base) * pow(var(--typo-scale-ratio), 1.4)); font-weight: var(--typo-weight-strong); line-height: 1.15; }
+.vital-sub { font-size: calc(var(--density-text-base) * 0.84); color: var(--muted-foreground); }
+
+.med-block-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: calc(var(--density-unit) * 2);
+  margin-bottom: calc(var(--density-unit) * 2.5);
+}
+.med-block-head h4 { font-size: calc(var(--density-text-base) * var(--typo-scale-ratio)); }
+
+.triage-list { list-style: none; border-top: 1px solid var(--border); }
+.triage-item { border-bottom: 1px solid var(--border); }
+.triage-btn {
+  width: 100%; text-align: left;
+  display: grid; grid-template-columns: 3.6em minmax(0, 1fr) auto auto; align-items: center; gap: calc(var(--density-unit) * 2.5);
+  min-height: var(--density-row);
+  padding: calc(var(--density-unit) * 1.5) calc(var(--density-unit) * 2);
+  border: 0; background-color: transparent; color: var(--foreground);
+}
+.triage-btn:hover { background-color: var(--muted); }
+.triage-btn[aria-pressed="true"] { background-color: var(--accent); color: var(--accent-foreground); font-weight: var(--typo-weight-strong); }
+.triage-status {
+  padding: 0 calc(var(--density-unit) * 1.5);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: calc(var(--density-text-base) * 0.82); white-space: nowrap;
+}
+.triage-status.is-priority { border-color: var(--warning); background-color: var(--warning); color: var(--warning-foreground); font-weight: var(--typo-weight-strong); }
+.triage-status.is-active { border-color: var(--primary); background-color: var(--primary); color: var(--primary-foreground); font-weight: var(--typo-weight-strong); }
+
+.soap-head-row {
+  display: none;
+  padding-bottom: calc(var(--density-unit) * 2);
+  font-size: calc(var(--density-text-base) * 0.86);
+  color: var(--muted-foreground);
+  font-weight: var(--typo-weight-strong);
+}
+.soap-visit {
+  display: grid; gap: calc(var(--density-unit) * 2.5);
+  padding: calc(var(--density-unit) * 3.5) 0;
+  border-top: 1px solid var(--border);
+}
+.soap-visit[data-older="true"].is-collapsed { display: none; }
+.soap-date { display: grid; gap: calc(var(--density-unit) * 0.5); align-content: start; }
+.soap-date strong { font-size: var(--density-text-base); }
+.soap-cols { display: grid; gap: calc(var(--density-unit) * 3); }
+.soap-col h5 {
+  margin: 0 0 calc(var(--density-unit) * 1) 0;
+  font-size: calc(var(--density-text-base) * 0.84);
+  font-weight: var(--typo-weight-strong);
+  color: var(--muted-foreground);
+}
+.soap-col p { font-size: calc(var(--density-text-base) * 0.94); }
+.soap-sign {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--density-unit) * 3);
+  padding-top: calc(var(--density-unit) * 3);
+  border-top: 2px solid var(--foreground);
+}
+.soap-sign output { font-size: calc(var(--density-text-base) * 0.9); color: var(--muted-foreground); }
+
+/* ==========================================================================
+   5. 容器查询与响应式断点。样张按画布自身宽度自适应，并排对比不挤压溢出。
+   ========================================================================== */
+@container frame (min-width: 600px) {
+  .canvas { padding: calc(var(--density-unit) * 7) calc(var(--density-unit) * 6); }
+  .soap-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container frame (min-width: 680px) {
+  .med-vitals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container frame (min-width: 720px) {
+  .edu { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); gap: calc(var(--density-unit) * 6); }
+  .edu-para-row { grid-template-columns: minmax(0, 1.35fr) minmax(180px, 0.9fr); gap: calc(var(--density-unit) * 5); }
+  .soap-head-row {
+    display: grid; grid-template-columns: 7.5em repeat(3, minmax(0, 1fr)); gap: calc(var(--density-unit) * 3.5);
+  }
+  .soap-visit {
+    grid-template-columns: 7.5em minmax(0, 1fr); gap: calc(var(--density-unit) * 3.5);
+  }
+  .soap-col h5 { display: none; }
+}
+@media (min-width: 1024px) {
+  .top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: calc(var(--density-unit) * 14); }
+  .brief { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: calc(var(--density-unit) * 12); }
+  .is-compare .panes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .wrap { padding-left: calc(var(--density-unit) * 4); padding-right: calc(var(--density-unit) * 4); }
+  .top { padding-top: calc(var(--density-unit) * 6); }
+  .top h1 { font-size: calc(var(--density-text-base) * pow(var(--typo-scale-ratio), 2)); }
+  .checks td { width: 64px; }
+}
+@media (pointer: coarse) {
+  .canvas .btn, .edu-lesson-btn, .triage-btn, .edu-quiz-opt { min-height: var(--base-touch-min); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .btn, .edu-lesson-btn, .triage-btn, .edu-quiz-opt, .checks td label {
+    transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                border-color var(--base-duration-hover) var(--base-ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .edu-lesson-btn[aria-current="step"],
+  .triage-btn[aria-pressed="true"] { outline: 2px solid; }
+}
+  </style>
+</head>
+<body class="is-compare" data-palette="graphite" data-surface="soft" data-density="comfortable" data-typo="display-grotesk">
+<a class="skip-link" href="#main-content">跳至审查主体</a>
+
+<header class="wrap top">
+  <div class="top-intro">
+    <h1>第二批候选预设审片：EDU-19 与 MED-20</h1>
+    <p>本页为 M3+ 第二批候选预设的 Preview-First 视觉门禁工作室。请分别在浅色（Light）与深色（Dark）模式下检查两套候选样张，并与当前 18 套正式预设中距离最近的预设并排对比；全部通过右侧人工核对清单后，复制拍板签收摘要留档。</p>
+    <p class="quiet">左右并排画布渲染完全相同的领域业务内容与结构，视觉差别 100% 来自 palette、surface、density、typography 四维语义 Token。</p>
+    <div class="wcag-strip" aria-label="WCAG 对比度门禁徽标">
+      <span class="badge badge-pass"><span class="badge-tag">WCAG AA</span> EDU-19 深墨 浅色最低 <strong class="num">5.03:1</strong> / 深色最低 <strong class="num">5.45:1</strong>（84/84 通过）</span>
+      <span class="badge badge-pass"><span class="badge-tag">WCAG AA</span> MED-20 石墨 浅色最低 <strong class="num">5.03:1</strong> / 深色最低 <strong class="num">5.46:1</strong>（84/84 通过）</span>
+    </div>
+    <details class="ban" open>
+      <summary>Anti-slop 人工审核红线（看片时逐条对照）</summary>
+      <ul>
+        <li>禁止卡片里套卡片，或把所有信息无脑塞进圆角阴影框</li>
+        <li>禁止一屏内出现两个以上主按钮，或标题、正文、数值层级不分</li>
+        <li>禁止无业务理由的渐变、发光、毛玻璃与无限循环动画</li>
+        <li>EDU-19 明确禁用：滚动弹幕、悬浮打卡榜、连播倒计时</li>
+        <li>MED-20 明确禁用：整屏警示色、悬浮卡片堆叠、仅靠颜色标记异常</li>
+        <li>禁止外部字体或 CDN 依赖、营销腔占位文案、以 Emoji 充当图标</li>
+      </ul>
+    </details>
+  </div>
+
+  <section aria-labelledby="gate-title">
+    <h2 id="gate-title" class="sr-only">Anti-slop 与视觉门禁人工核对清单</h2>
+    <table class="checks">
+      <thead>
+        <tr>
+          <th scope="col">人工审核项</th>
+          <th scope="col">EDU-19</th>
+          <th scope="col">MED-20</th>
+        </tr>
+      </thead>
+      <tbody id="checks"></tbody>
+    </table>
+    <div class="gate-actions">
+      <output id="gate-status" aria-live="polite"></output>
+      <button class="btn" type="button" id="gate-clear">清空勾选</button>
+      <button class="btn btn-primary" type="button" id="gate-copy">复制拍板签收摘要</button>
+    </div>
+    <textarea class="gate-text" id="gate-text" aria-label="拍板签收摘要文本" readonly hidden></textarea>
+  </section>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <nav aria-label="快速跳转">
+      <a href="#EDU-19">EDU-19 夜课书签</a>
+      <a href="#MED-20">MED-20 石墨诊次笺</a>
+      <a href="#matrix">四维差异总表</a>
+    </nav>
+    <div class="mode-group" role="group" aria-label="深浅色模式切换">
+      <button class="btn" type="button" id="mode-default" data-mode-btn="default" aria-pressed="true">各自默认</button>
+      <button class="btn" type="button" id="mode-light" data-mode-btn="light" aria-pressed="false">浅色 Light</button>
+      <button class="btn" type="button" id="mode-dark" data-mode-btn="dark" aria-pressed="false">深色 Dark</button>
+    </div>
+    <button class="btn" type="button" id="toggle-compare" aria-pressed="true">并排对比</button>
+  </div>
+</div>
+
+<main id="main-content">
+  <section class="wrap candidate" id="EDU-19" aria-labelledby="h-edu">
+    <div class="brief">
+      <div>
+        <h2 id="h-edu">EDU-19 夜课书签 · 在线课程 / 知识学院</h2>
+        <p>面向夜间跟读、知识学院分章研习与沉浸式听课回放。课纲嵌在左侧内凹窄栏里，一枚短书签停在当前小节旁；右侧讲义每段留出一行空白，记笔记时播放时刻落在页边。</p>
+        <p><strong>审查重点：</strong>验证 <code>ink-night</code> + <code>inset</code> + <code>spacious</code> + <code>humanist</code> 在默认深色与切换浅色下均保持阅读松弛感，与同色板紧凑终端风格 <code>DATA-12</code>、同表面桌面风格 <code>DESK-08</code> 一眼区分。</p>
+      </div>
+      <dl class="facts">
+        <div><dt>四维组合</dt><dd><code>ink-night</code> × <code>inset</code> × <code>spacious</code> × <code>humanist</code>（默认深色）</dd></div>
+        <div><dt>最近正式预设</dt><dd>DESK-08 私人效率（差 2 维）；同距近邻 DATA-12、MOB-14（均为差 2 维）</dd></div>
+        <div><dt>WCAG 对比度</dt><dd>浅色最低 <span class="num">5.03:1</span>（正文 <span class="num">15.62:1</span>）；深色最低 <span class="num">5.45:1</span>（正文 <span class="num">14.86:1</span>）</dd></div>
+        <div><dt>准入五关</dt><dd>structure / provenance / rules / contrast / distance 全部通过，0 告警</dd></div>
+      </dl>
+    </div>
+    <div class="pick" id="pick-EDU-19"></div>
+    <div class="diff-wrap" id="diff-EDU-19"></div>
+    <div class="panes" id="panes-EDU-19"></div>
+  </section>
+
+  <section class="wrap candidate" id="MED-20" aria-labelledby="h-med">
+    <div class="brief">
+      <div>
+        <h2 id="h-med">MED-20 石墨诊次笺 · 医疗健康 / 临床问诊</h2>
+        <p>面向门诊问诊记录、复诊病程对照与社区健康随访档案。就诊日期沿左栏向下排，每次问诊从一条石墨细横线开始；右侧把主诉、检查与评估处置分成三列，复诊时沿主诉一列即可读出前后变化。</p>
+        <p><strong>审查重点：</strong>验证 <code>graphite</code> + <code>flat</code> + <code>comfortable</code> + <code>neutral-sans</code> 仅靠细线与留白分层、所有异常体征均同时给出文字标注与细色条，避免整屏警示色与卡片堆叠。</p>
+      </div>
+      <dl class="facts">
+        <div><dt>四维组合</dt><dd><code>graphite</code> × <code>flat</code> × <code>comfortable</code> × <code>neutral-sans</code>（默认浅色）</dd></div>
+        <div><dt>最近正式预设</dt><dd>GOV-01 政务端稳（差 2 维）；同距近邻 PRO-02、PRO-15、A11Y-13、DESK-07、READ-05</dd></div>
+        <div><dt>WCAG 对比度</dt><dd>浅色最低 <span class="num">5.03:1</span>（正文 <span class="num">16.97:1</span>）；深色最低 <span class="num">5.46:1</span>（正文 <span class="num">15.87:1</span>）</dd></div>
+        <div><dt>准入五关</dt><dd>structure / provenance / rules / contrast / distance 全部通过，0 告警</dd></div>
+      </dl>
+    </div>
+    <div class="pick" id="pick-MED-20"></div>
+    <div class="diff-wrap" id="diff-MED-20"></div>
+    <div class="panes" id="panes-MED-20"></div>
+  </section>
+
+  <section class="wrap matrix-sec" id="matrix" aria-labelledby="h-matrix">
+    <h2 id="h-matrix">四维差异总览表（候选与最近正式预设）</h2>
+    <p class="quiet">下表汇总 EDU-19、MED-20 以及两套候选彼此之间与各自核心对照预设的四维键（palette、surface、density、typography）、默认模式与 WCAG 最低对比度。EDU-19 与 MED-20 四维全部不同（距离 4 维）。</p>
+    <div class="diff-wrap">
+      <table class="diff-table">
+        <thead>
+          <tr>
+            <th scope="col">预设编号</th>
+            <th scope="col">定位</th>
+            <th scope="col">palette（色板）</th>
+            <th scope="col">surface（表面）</th>
+            <th scope="col">density（密度）</th>
+            <th scope="col">typography（字体）</th>
+            <th scope="col">默认模式</th>
+            <th scope="col">WCAG 最低对比度（浅 / 深）</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="quiet">本页严格零外部 CDN 与网络字体依赖。若本机未安装 IBM Plex Sans、Inter 或 Space Grotesk，将自动回退至系统无衬线与中文字体，审查字重与行距节律时请将此纳入考量。医疗演示数据（林清和等）均为虚构，仅用于临床排版审查；勾选记录仅存于本机浏览器。</p>
+</footer>
+<noscript><p class="wrap">交互式并排对照与人工核对清单需要启用 JavaScript。</p></noscript>
+
+<template id="scene-EDU-19">
+  <article class="edu" aria-label="EDU-19 在线课程业务切片">
+    <aside class="edu-rail" aria-label="课程大纲进度卡">
+      <div>
+        <p class="quiet">声学与空间设计 · 第三周</p>
+        <h4 class="edu-course-title">现代建筑声学基础</h4>
+      </div>
+      <div>
+        <div class="edu-progress-meta">
+          <span>本周进度</span>
+          <strong class="num" data-edu-out="progress">3 / 5 节 · 60%</strong>
+        </div>
+        <ol class="edu-progress-track" aria-label="章节完成进度">
+          <li class="is-done"></li>
+          <li class="is-done"></li>
+          <li class="is-done"></li>
+          <li></li>
+          <li></li>
+        </ol>
+      </div>
+      <ol class="edu-syllabus" aria-label="课程小节目录">
+        <li><button class="edu-lesson-btn" type="button" data-edu-lesson="0"><span class="num">3.1</span><span>直达声与早期反射</span><span class="edu-lesson-tag">已完成</span></button></li>
+        <li><button class="edu-lesson-btn" type="button" data-edu-lesson="1" aria-current="step"><span class="num">3.2</span><span>赛宾公式与混响时间</span><span class="edu-lesson-tag">当前小节</span></button></li>
+        <li><button class="edu-lesson-btn" type="button" data-edu-lesson="2"><span class="num">3.3</span><span>多孔吸声材料边界</span><span class="edu-lesson-tag">已完成</span></button></li>
+        <li><button class="edu-lesson-btn" type="button" data-edu-lesson="3"><span class="num">3.4</span><span>音乐厅侧墙扩散设计</span><span class="edu-lesson-tag">未学习</span></button></li>
+        <li><button class="edu-lesson-btn" type="button" data-edu-lesson="4"><span class="num">3.5</span><span>实测脉冲响应解读</span><span class="edu-lesson-tag">未学习</span></button></li>
+      </ol>
+    </aside>
+
+    <div class="edu-desk">
+      <header class="edu-head">
+        <div>
+          <p class="quiet" data-edu-out="section-no">第 3.2 节 · 讲义跟读</p>
+          <h3 data-edu-out="section-title">赛宾公式与混响时间估算</h3>
+        </div>
+        <div class="edu-timebar">
+          <span class="quiet">播放时刻</span>
+          <strong class="num" data-edu-out="timestamp">14:28 / 26:40</strong>
+          <span class="quiet">1.0×</span>
+        </div>
+      </header>
+
+      <section class="edu-lecture" aria-label="宽行讲义与讲师笔记区">
+        <div class="edu-para-row">
+          <p data-edu-out="para-1">声源停止发声后，室内声压级衰减 60 分贝所需的时间称为混响时间 RT60。赛宾在 1898 年通过对哈佛讲堂坐垫逐一增减，得出近似关系：RT60 = 0.161 × V / A，其中 V 为房间容积，A 为房间总吸声量。</p>
+          <aside class="edu-margin-note">
+            <strong>讲师笔记 · 06:12</strong>
+            公式里的 0.161 对应常温空气声速 343 m/s；若换算英尺单位，系数变为 0.049，切勿混用。
+          </aside>
+        </div>
+
+        <div class="edu-para-row">
+          <p data-edu-out="para-2">在语音报告厅中，过长的混响会让前一个音节的尾音淹没下一个辅音，通常将中频 RT60 控制在 0.8 至 1.1 秒；交响音乐厅则需要更充沛的声场包围感，常设计在 1.8 至 2.1 秒之间。</p>
+          <aside class="edu-margin-note">
+            <strong>讲师笔记 · 14:28</strong>
+            对比第 2 节听辨录音：同一段朗诵在 0.9 秒与 2.2 秒混响下的辅音清晰度差异最明显。
+          </aside>
+        </div>
+
+        <div class="edu-notes-composer">
+          <p class="quiet">页边学习笔记（提交后自动附带当前播放时刻）</p>
+          <div class="edu-notes-row">
+            <label class="sr-only" data-edu-label="note">新增课堂笔记</label>
+            <input type="text" data-edu-input="note" placeholder="记下本段推导要点或疑问…" maxlength="90">
+            <button class="btn" type="button" data-edu-act="add-note">落在页边</button>
+          </div>
+          <ul class="edu-note-list" data-edu-out="note-list">
+            <li><span class="edu-note-ts num">11:04</span><span>总吸声量 A = Σ(Sᵢ · αᵢ)，空场与满场观众吸声差需单独验算。</span></li>
+            <li><span class="edu-note-ts num">14:28</span><span>报告厅重语音清晰度，RT60 宁短勿长；音乐厅需兼顾低频温暖度。</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="edu-quiz" aria-label="随堂测验反馈">
+        <fieldset>
+          <legend>随堂测验：容积 V 不变时，将木质座椅更换为厚织物软包座椅，中频混响时间 RT60 会如何变化？</legend>
+          <div class="edu-quiz-opts">
+            <label class="edu-quiz-opt"><input type="radio" name="edu-q" value="shorter" checked><span>RT60 缩短（总吸声量 A 增大，分母变大）</span></label>
+            <label class="edu-quiz-opt"><input type="radio" name="edu-q" value="longer"><span>RT60 延长（织物反射更多早期声能）</span></label>
+            <label class="edu-quiz-opt"><input type="radio" name="edu-q" value="same"><span>RT60 不变（容积未变化，混响与表面材质无关）</span></label>
+          </div>
+        </fieldset>
+        <div class="edu-quiz-foot">
+          <button class="btn btn-primary" type="button" data-edu-act="submit-quiz">提交作答</button>
+          <output class="edu-quiz-feedback" data-edu-out="quiz-feedback" data-state="idle" aria-live="polite">请选择一个选项并提交，检验本节赛宾公式理解。</output>
+        </div>
+      </section>
+    </div>
+  </article>
+</template>
+
+<template id="scene-MED-20">
+  <article class="med" aria-label="MED-20 临床问诊业务切片">
+    <header class="med-top">
+      <div>
+        <p class="med-demo-note">虚构演示病历 · 心内科慢病复诊 · 档案号 DEMO-2026-0418</p>
+        <h3 data-med-out="patient-title">林清和（男 · 54 岁）</h3>
+      </div>
+      <div class="med-allergy">
+        <span class="badge-danger">过敏提醒</span>
+        <span data-med-out="allergy">青霉素皮试阳性</span>
+      </div>
+    </header>
+
+    <section aria-label="体征概览卡">
+      <div class="med-vitals">
+        <div class="vital-cell is-flag">
+          <span class="vital-label">诊室血压（坐位）</span>
+          <span class="vital-val num" data-med-out="bp">138 / 86 mmHg</span>
+          <span class="vital-sub"><span class="badge-warn">轻度偏高</span> 较上月 −8</span>
+        </div>
+        <div class="vital-cell">
+          <span class="vital-label">静息心率</span>
+          <span class="vital-val num" data-med-out="hr">74 次/分</span>
+          <span class="vital-sub">律齐 · 正常范围</span>
+        </div>
+        <div class="vital-cell">
+          <span class="vital-label">指脉血氧 SpO₂</span>
+          <span class="vital-val num" data-med-out="spo2">98 %</span>
+          <span class="vital-sub">静息 · 正常范围</span>
+        </div>
+        <div class="vital-cell">
+          <span class="vital-label">耳温</span>
+          <span class="vital-val num" data-med-out="temp">36.6 °C</span>
+          <span class="vital-sub">无发热 · 正常范围</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="门诊分诊队列">
+      <div class="med-block-head">
+        <h4>当前分诊队列（点击切换查看演示档案）</h4>
+        <span class="quiet num">候诊 3 人 · 优先 1 人</span>
+      </div>
+      <ul class="triage-list">
+        <li class="triage-item"><button class="triage-btn" type="button" data-med-patient="0" aria-pressed="true"><span class="num">M-01</span><span>林清和 · 慢病复诊（高血压随访）</span><span class="triage-status is-active">问诊中</span><span class="num quiet">09:10</span></button></li>
+        <li class="triage-item"><button class="triage-btn" type="button" data-med-patient="1" aria-pressed="false"><span class="num">M-02</span><span>周敏仪 · 胸闷复查（需优先核对心电图）</span><span class="triage-status is-priority">优先复核</span><span class="num quiet">候诊 12 分</span></button></li>
+        <li class="triage-item"><button class="triage-btn" type="button" data-med-patient="2" aria-pressed="false"><span class="num">M-03</span><span>陈国栋 · 社区慢阻肺年度随访</span><span class="triage-status">常规候诊</span><span class="num quiet">候诊 18 分</span></button></li>
+        <li class="triage-item"><button class="triage-btn" type="button" data-med-patient="3" aria-pressed="false"><span class="num">M-04</span><span>许安然 · 空腹血糖与糖化血红蛋白回传</span><span class="triage-status">检验回传</span><span class="num quiet">待复读</span></button></li>
+      </ul>
+    </section>
+
+    <section aria-label="SOAP 临床记录与纵向病程对照">
+      <div class="med-block-head">
+        <h4>SOAP 临床记录摘要（左栏日期对齐 · 右栏三列纵览）</h4>
+        <button class="btn" type="button" data-med-act="toggle-history" aria-pressed="false">仅看本次诊次</button>
+      </div>
+      <div class="soap-head-row" aria-hidden="true">
+        <span>就诊日期</span>
+        <span>S 主诉</span>
+        <span>O 客观检查</span>
+        <span>A · P 评估与处置</span>
+      </div>
+      <div class="soap-visit" data-older="false">
+        <div class="soap-date">
+          <strong class="num">2026-12-26</strong>
+          <span class="quiet">本次复诊</span>
+        </div>
+        <div class="soap-cols">
+          <div class="soap-col"><h5>S 主诉</h5><p data-med-out="soap-s">晨起轻度头胀感较上月明显减轻，居家自测收缩压多在 132 至 138 mmHg，无胸痛或夜间阵发呼吸困难。</p></div>
+          <div class="soap-col"><h5>O 客观检查</h5><p data-med-out="soap-o">诊室血压 138/86 mmHg，心率 74 次/分律齐，双肺呼吸音清，双下肢无浮肿，血钾 4.1 mmol/L。</p></div>
+          <div class="soap-col"><h5>A · P 评估与处置</h5><p data-med-out="soap-ap">原发性高血压 1 级控制趋稳。维持当前氨氯地平 5 mg 每日一次，嘱限盐每日 &lt; 5 g，4 周后复测动态血压。</p></div>
+        </div>
+      </div>
+      <div class="soap-visit" data-older="true">
+        <div class="soap-date">
+          <strong class="num">2026-11-28</strong>
+          <span class="quiet">上次复诊</span>
+        </div>
+        <div class="soap-cols">
+          <div class="soap-col"><h5>S 主诉</h5><p>偶有晨起枕部紧绷感，近两周加班后睡眠偏晚，按时服药未漏服。</p></div>
+          <div class="soap-col"><h5>O 客观检查</h5><p>诊室血压 146/90 mmHg（偏高），心率 78 次/分，常规心电图窦性心律无 ST 段改变。</p></div>
+          <div class="soap-col"><h5>A · P 评估与处置</h5><p>血压控制未达标。嘱加强家庭早晚血压记录，调整作息并复查电解质与肾功能。</p></div>
+        </div>
+      </div>
+      <div class="soap-visit" data-older="true">
+        <div class="soap-date">
+          <strong class="num">2026-10-30</strong>
+          <span class="quiet">初诊建档</span>
+        </div>
+        <div class="soap-cols">
+          <div class="soap-col"><h5>S 主诉</h5><p>单位体检连续两次发现血压升高，无视物模糊及胸闷，平素饮食偏咸。</p></div>
+          <div class="soap-col"><h5>O 客观检查</h5><p>诊室血压 152/94 mmHg（偏高），BMI 25.4 kg/m²，空腹血糖 5.4 mmol/L。</p></div>
+          <div class="soap-col"><h5>A · P 评估与处置</h5><p>建立慢病随访档案，起始低剂量钙通道阻滞剂，提供低钠饮食指导单。</p></div>
+        </div>
+      </div>
+      <div class="soap-sign">
+        <output data-med-out="sign-status" aria-live="polite">状态：待主诊医师核对签收（演示交互）</output>
+        <button class="btn btn-primary" type="button" data-med-act="sign">确认本次诊次摘要</button>
+      </div>
+    </section>
+  </article>
+</template>
+
+<script>
+(() => {
+  'use strict'
+  const $ = (selector, root = document) => root.querySelector(selector)
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props)
+    node.append(...children)
+    return node
+  }
+
+  const AXES = [
+    ['palette', 'palette', '色板'],
+    ['surface', 'surface', '表面'],
+    ['density', 'density', '密度'],
+    ['typo', 'typography', '字体']
+  ]
+  const LABELS = {
+    palette: { 'ink-night': '深墨', graphite: '石墨', plum: '茄紫', civic: '政务藏青', signal: '高对比', sand: '砂岩' },
+    surface: { inset: '桌面原生', flat: '扁平描边', soft: '柔和浮层' },
+    density: { compact: '紧凑', comfortable: '舒适', spacious: '宽松' },
+    typo: { humanist: '人文无衬线', 'neutral-sans': '中性无衬线', 'mono-tech': '等宽技术', 'display-grotesk': '展示怪诞体', 'serif-reading': '衬线阅读' }
+  }
+  const WCAG = {
+    'ink-night': { light: '5.03:1', dark: '5.45:1', tag: 'AA 4.5+' },
+    graphite: { light: '5.03:1', dark: '5.46:1', tag: 'AA 4.5+' },
+    plum: { light: '5.04:1', dark: '5.47:1', tag: 'AA 4.5+' },
+    civic: { light: '5.03:1', dark: '5.45:1', tag: 'AA 4.5+' },
+    signal: { light: '7.94:1', dark: '7.48:1', tag: 'AAA 7.0+' },
+    sand: { light: '5.04:1', dark: '5.46:1', tag: 'AA 4.5+' }
+  }
+  const PRESETS = {
+    'EDU-19': {
+      name: '夜课书签', role: '候选 · 在线课程/知识学院', defaultMode: 'dark',
+      dims: ['ink-night', 'inset', 'spacious', 'humanist'],
+      against: ['DESK-08', 'DATA-12', 'MOB-14']
+    },
+    'MED-20': {
+      name: '石墨诊次笺', role: '候选 · 医疗健康/临床问诊', defaultMode: 'light',
+      dims: ['graphite', 'flat', 'comfortable', 'neutral-sans'],
+      against: ['GOV-01', 'PRO-02', 'PRO-15', 'A11Y-13', 'DESK-07', 'READ-05']
+    },
+    'DESK-08': { name: '私人效率', role: '正式 · EDU-19 最近邻', defaultMode: 'light', dims: ['plum', 'inset', 'compact', 'humanist'] },
+    'DATA-12': { name: '终端值守', role: '正式 · EDU-19 同色板近邻', defaultMode: 'dark', dims: ['ink-night', 'inset', 'compact', 'mono-tech'] },
+    'MOB-14': { name: '轻办事', role: '正式 · EDU-19 同密度近邻', defaultMode: 'light', dims: ['civic', 'soft', 'spacious', 'humanist'] },
+    'GOV-01': { name: '政务端稳', role: '正式 · MED-20 最近邻', defaultMode: 'light', dims: ['civic', 'flat', 'compact', 'neutral-sans'] },
+    'PRO-02': { name: '石墨控制台', role: '正式 · MED-20 同色板近邻', defaultMode: 'light', dims: ['graphite', 'flat', 'compact', 'mono-tech'] },
+    'PRO-15': { name: '分析报表', role: '正式 · MED-20 同色板近邻', defaultMode: 'light', dims: ['graphite', 'soft', 'comfortable', 'display-grotesk'] },
+    'A11Y-13': { name: '高对比无障碍', role: '正式 · MED-20 同表面近邻', defaultMode: 'light', dims: ['signal', 'flat', 'spacious', 'neutral-sans'] },
+    'DESK-07': { name: '原生桌面', role: '正式 · MED-20 同字体近邻', defaultMode: 'light', dims: ['sand', 'inset', 'comfortable', 'neutral-sans'] },
+    'READ-05': { name: '夜读', role: '正式 · MED-20 同表面近邻', defaultMode: 'dark', dims: ['ink-night', 'flat', 'comfortable', 'serif-reading'] }
+  }
+  const CANDIDATES = ['EDU-19', 'MED-20']
+  const distance = (a, b) => PRESETS[a].dims.filter((v, i) => v !== PRESETS[b].dims[i]).length
+  const modeLabel = m => (m === 'dark' ? '深色 dark' : '浅色 light')
+
+  // —— EDU-19 领域交互数据 ——
+  const LESSONS = [
+    {
+      no: '第 3.1 节 · 讲义跟读', title: '直达声与早期反射', ts: '08:15 / 19:20',
+      p1: '听众最先听到的是未经反射的直达声，随后 50 毫秒内到达的墙面反射称为早期反射声，它与直达声融合并决定声音的空间清晰感。',
+      p2: '设计小型阶梯教室时，可通过略微倾斜的侧墙把早期反射导向后排座位，在不增加扩声功率的前提下提升后排语音可懂度。'
+    },
+    {
+      no: '第 3.2 节 · 讲义跟读', title: '赛宾公式与混响时间估算', ts: '14:28 / 26:40',
+      p1: '声源停止发声后，室内声压级衰减 60 分贝所需的时间称为混响时间 RT60。赛宾在 1898 年通过对哈佛讲堂坐垫逐一增减，得出近似关系：RT60 = 0.161 × V / A，其中 V 为房间容积，A 为房间总吸声量。',
+      p2: '在语音报告厅中，过长的混响会让前一个音节的尾音淹没下一个辅音，通常将中频 RT60 控制在 0.8 至 1.1 秒；交响音乐厅则需要更充沛的声场包围感，常设计在 1.8 至 2.1 秒之间。'
+    },
+    {
+      no: '第 3.3 节 · 讲义跟读', title: '多孔吸声材料边界', ts: '11:40 / 22:10',
+      p1: '玻璃棉与微孔木丝板主要依靠空气在细密孔隙中的黏滞摩擦将声能转化为热能，对中高频吸收显著，对低频则受限于材料厚度。',
+      p2: '当多孔材料背后留出 50 至 100 毫米空腔时，有效吸声频率可向低频延伸半个倍频程，这是教室吊顶常用的经济做法。'
+    },
+    {
+      no: '第 3.4 节 · 讲义跟读', title: '音乐厅侧墙扩散设计', ts: '04:05 / 24:50',
+      p1: '大面积平行光滑墙面容易产生颤动回声，通过二次剩余扩散体打散声波相位，可在不显著损失能量的情况下柔化侧向声场。',
+      p2: '鞋盒式音乐厅宽度通常控制在 20 至 24 米，使侧墙早期反射及时抵达听众双耳，带来明显的声源展宽感。'
+    },
+    {
+      no: '第 3.5 节 · 讲义跟读', title: '实测脉冲响应解读', ts: '02:10 / 21:00',
+      p1: '现场验收常使用对数扫频信号反卷积得到房间脉冲响应，再通过施罗德反向积分曲线读取 T20 与 T30 推算混响时间。',
+      p2: '解读曲线时须核对本底噪声至少低于峰值 45 分贝，否则尾部抬升会人为拉长混响读数。'
+    }
+  ]
+
+  // —— MED-20 领域交互数据（虚构演示） ——
+  const PATIENTS = [
+    {
+      title: '林清和（男 · 54 岁）', allergy: '青霉素皮试阳性',
+      bp: '138 / 86 mmHg', hr: '74 次/分', spo2: '98 %', temp: '36.6 °C',
+      s: '晨起轻度头胀感较上月明显减轻，居家自测收缩压多在 132 至 138 mmHg，无胸痛或夜间阵发呼吸困难。',
+      o: '诊室血压 138/86 mmHg，心率 74 次/分律齐，双肺呼吸音清，双下肢无浮肿，血钾 4.1 mmol/L。',
+      ap: '原发性高血压 1 级控制趋稳。维持当前氨氯地平 5 mg 每日一次，嘱限盐每日 < 5 g，4 周后复测动态血压。'
+    },
+    {
+      title: '周敏仪（女 · 62 岁）', allergy: '磺胺类药物皮疹史',
+      bp: '148 / 92 mmHg', hr: '88 次/分', spo2: '97 %', temp: '36.8 °C',
+      s: '近两日快步上楼偶发胸前压迫感，休息 3 分钟可自行缓解，今日携外院心电图复核。',
+      o: '诊室血压 148/92 mmHg（偏高），静息心率 88 次/分，外院心电图提示 V4-V6 T 波低平，待复查心肌酶。',
+      ap: '劳力性胸闷待查，优先开具静息十二导联心电图及肌钙蛋白快检，嘱静坐候诊避免剧烈活动。'
+    },
+    {
+      title: '陈国栋（男 · 68 岁）', allergy: '无已知药物过敏',
+      bp: '126 / 78 mmHg', hr: '76 次/分', spo2: '95 %', temp: '36.5 °C',
+      s: '秋冬季清晨咳少量白色黏痰，平地步行 500 米无明显气促，吸入装置每日规律使用。',
+      o: '血氧饱和度 95 %，双肺底偶闻及少许干啰音，肺功能复测 FEV1/FVC 为 64 %。',
+      ap: '慢性阻塞性肺疾病稳定期。核对吸入器手法正确，继续维持支气管扩张剂，预约春季随访。'
+    },
+    {
+      title: '许安然（女 · 46 岁）', allergy: '无已知药物过敏',
+      bp: '122 / 76 mmHg', hr: '70 次/分', spo2: '99 %', temp: '36.7 °C',
+      s: '空腹检验结果已回传，近一月坚持餐后步行 30 分钟，无低血糖心悸出汗发作。',
+      o: '空腹血糖 6.3 mmol/L，糖化血红蛋白 6.6 %（较三个月前 7.2 % 下降），肝肾功能未见异常。',
+      ap: '2 型糖尿病血糖控制改善。维持当前饮食运动方案，3 个月后复查糖化血红蛋白及眼底筛查。'
+    }
+  ]
+
+  let currentMode = 'default'
+  let mounted = 0
+
+  function applyCanvasMode(canvas, presetId) {
+    const isDark = currentMode === 'dark' || (currentMode === 'default' && PRESETS[presetId].defaultMode === 'dark')
+    canvas.classList.toggle('dark', isDark)
+  }
+
+  function wireEdu(canvas) {
+    const noteInput = $('[data-edu-input="note"]', canvas)
+    const noteLabel = $('[data-edu-label="note"]', canvas)
+    const inputId = 'edu-note-' + mounted
+    noteInput.id = inputId
+    noteLabel.htmlFor = inputId
+
+    canvas.addEventListener('click', event => {
+      const lessonBtn = event.target.closest('[data-edu-lesson]')
+      if (lessonBtn) {
+        const idx = Number(lessonBtn.dataset.eduLesson)
+        const data = LESSONS[idx]
+        $$('[data-edu-lesson]', canvas).forEach(btn => {
+          const active = btn === lessonBtn
+          if (active) btn.setAttribute('aria-current', 'step')
+          else btn.removeAttribute('aria-current')
+          const tag = $('.edu-lesson-tag', btn)
+          if (active) tag.textContent = '当前小节'
+          else tag.textContent = Number(btn.dataset.eduLesson) < 3 ? '已完成' : '未学习'
+        })
+        $('[data-edu-out="section-no"]', canvas).textContent = data.no
+        $('[data-edu-out="section-title"]', canvas).textContent = data.title
+        $('[data-edu-out="timestamp"]', canvas).textContent = data.ts
+        $('[data-edu-out="para-1"]', canvas).textContent = data.p1
+        $('[data-edu-out="para-2"]', canvas).textContent = data.p2
+        return
+      }
+      const actBtn = event.target.closest('[data-edu-act]')
+      if (!actBtn) return
+      if (actBtn.dataset.eduAct === 'add-note') {
+        const text = noteInput.value.trim()
+        if (!text) return
+        const ts = $('[data-edu-out="timestamp"]', canvas).textContent.split('/')[0].trim()
+        const li = el('li', {}, el('span', { className: 'edu-note-ts num', textContent: ts }), el('span', { textContent: text }))
+        $('[data-edu-out="note-list"]', canvas).prepend(li)
+        noteInput.value = ''
+      } else if (actBtn.dataset.eduAct === 'submit-quiz') {
+        const picked = $('input[type="radio"]:checked', canvas)?.value
+        const out = $('[data-edu-out="quiz-feedback"]', canvas)
+        if (picked === 'shorter') {
+          out.dataset.state = 'ok'
+          out.textContent = '回答正确：织物软包提高吸声系数 α，总吸声量 A 增大，由 RT60 = 0.161V/A 可知混响时间缩短。'
+        } else {
+          out.dataset.state = 'err'
+          out.textContent = '再核对分母：织物软包属于多孔吸声表面，会增大分母 A，使 RT60 缩短而非延长或不变。'
+        }
+      }
+    })
+  }
+
+  function wireMed(canvas) {
+    canvas.addEventListener('click', event => {
+      const pBtn = event.target.closest('[data-med-patient]')
+      if (pBtn) {
+        const data = PATIENTS[Number(pBtn.dataset.medPatient)]
+        $$('[data-med-patient]', canvas).forEach(btn => btn.setAttribute('aria-pressed', String(btn === pBtn)))
+        $('[data-med-out="patient-title"]', canvas).textContent = data.title
+        $('[data-med-out="allergy"]', canvas).textContent = data.allergy
+        $('[data-med-out="bp"]', canvas).textContent = data.bp
+        $('[data-med-out="hr"]', canvas).textContent = data.hr
+        $('[data-med-out="spo2"]', canvas).textContent = data.spo2
+        $('[data-med-out="temp"]', canvas).textContent = data.temp
+        $('[data-med-out="soap-s"]', canvas).textContent = data.s
+        $('[data-med-out="soap-o"]', canvas).textContent = data.o
+        $('[data-med-out="soap-ap"]', canvas).textContent = data.ap
+        return
+      }
+      const actBtn = event.target.closest('[data-med-act]')
+      if (!actBtn) return
+      if (actBtn.dataset.medAct === 'toggle-history') {
+        const onlyLatest = actBtn.getAttribute('aria-pressed') !== 'true'
+        actBtn.setAttribute('aria-pressed', String(onlyLatest))
+        actBtn.textContent = onlyLatest ? '展开全部诊次' : '仅看本次诊次'
+        $$('[data-older="true"]', canvas).forEach(row => row.classList.toggle('is-collapsed', onlyLatest))
+      } else if (actBtn.dataset.medAct === 'sign') {
+        const patient = $('[data-med-out="patient-title"]', canvas).textContent
+        $('[data-med-out="sign-status"]', canvas).textContent = `已核对签收：${patient}（2026-12-26 演示记录）`
+      }
+    })
+  }
+
+  function mount(sceneId, presetId, versusId) {
+    mounted++
+    const canvas = el('div', { className: 'canvas' })
+    canvas.dataset.presetId = presetId
+    AXES.forEach(([attr], i) => { canvas.dataset[attr] = PRESETS[presetId].dims[i] })
+    applyCanvasMode(canvas, presetId)
+    canvas.append($('#scene-' + sceneId).content.cloneNode(true))
+    $$('input[type="radio"]', canvas).forEach(input => { input.name += '-' + mounted })
+    if (sceneId === 'EDU-19') wireEdu(canvas)
+    else wireMed(canvas)
+
+    const preset = PRESETS[presetId]
+    const wcag = WCAG[preset.dims[0]]
+    const dims = el('ul', { className: 'dims' }, ...AXES.map(([attr, key, title], i) => {
+      const val = preset.dims[i]
+      const differs = versusId && PRESETS[versusId].dims[i] !== val
+      return el('li', {
+        className: versusId ? (differs ? 'differs' : 'same') : '',
+        textContent: `${title}(${key}) ${LABELS[attr][val]} ${val}` + (versusId ? (differs ? ' [差异]' : ' [相同]') : '')
+      })
+    }))
+    const head = el('div', { className: 'pane-head' },
+      el('strong', { textContent: `${presetId} ${preset.name}（默认${modeLabel(preset.defaultMode)}）` }),
+      el('span', { className: 'quiet num', textContent: `WCAG ${wcag.tag} · 浅 ${wcag.light} / 深 ${wcag.dark}` })
+    )
+    return el('figure', { className: 'pane' }, el('figcaption', {}, head, dims), el('div', { className: 'frame' }, canvas))
+  }
+
+  function renderDiffTable(candidateId, baselineId) {
+    const host = document.getElementById('diff-' + candidateId)
+    const cand = PRESETS[candidateId]
+    const base = PRESETS[baselineId]
+    const dist = distance(candidateId, baselineId)
+    const rows = AXES.map(([attr, key, title], i) => {
+      const cv = cand.dims[i]
+      const bv = base.dims[i]
+      const diff = cv !== bv
+      return el('tr', {},
+        el('th', { scope: 'row', textContent: `${title} (${key})` }),
+        el('td', { textContent: `${LABELS[attr][cv]} · ${cv}` }),
+        el('td', { textContent: `${LABELS[attr][bv]} · ${bv}` }),
+        el('td', { className: diff ? 'diff-status-diff' : 'diff-status-same', textContent: diff ? '差异（区分维度）' : '相同' })
+      )
+    })
+    rows.push(el('tr', {},
+      el('th', { scope: 'row', textContent: '默认模式 (defaultMode)' }),
+      el('td', { textContent: modeLabel(cand.defaultMode) }),
+      el('td', { textContent: modeLabel(base.defaultMode) }),
+      el('td', { className: cand.defaultMode !== base.defaultMode ? 'diff-status-diff' : 'diff-status-same', textContent: cand.defaultMode !== base.defaultMode ? '不同默认模式' : '相同默认模式' })
+    ))
+    const table = el('table', { className: 'diff-table' },
+      el('thead', {}, el('tr', {},
+        el('th', { scope: 'col', textContent: `四维差异对比（汉明距离：差 ${dist} 维）` }),
+        el('th', { scope: 'col', textContent: `${candidateId} ${cand.name}（候选）` }),
+        el('th', { scope: 'col', textContent: `${baselineId} ${base.name}（正式近邻）` }),
+        el('th', { scope: 'col', textContent: '判定' })
+      )),
+      el('tbody', {}, ...rows)
+    )
+    host.replaceChildren(table)
+  }
+
+  function renderCandidatePanes(id) {
+    const compareOn = document.body.classList.contains('is-compare')
+    const baseId = document.getElementById('against-' + id).value
+    renderDiffTable(id, baseId)
+    const panes = document.getElementById('panes-' + id)
+    panes.replaceChildren(mount(id, id))
+    if (compareOn) panes.append(mount(id, baseId, id))
+  }
+
+  for (const id of CANDIDATES) {
+    const select = el('select', { id: 'against-' + id })
+    for (const other of PRESETS[id].against) {
+      select.append(el('option', { value: other, textContent: `${other} ${PRESETS[other].name}（差 ${distance(id, other)} 维）` }))
+    }
+    select.addEventListener('change', () => renderCandidatePanes(id))
+    const pick = document.getElementById('pick-' + id)
+    pick.append(
+      el('label', { htmlFor: select.id, textContent: '并排对照正式预设（18 套正式库近邻）' }),
+      select
+    )
+    renderCandidatePanes(id)
+  }
+
+  // —— 四维总览表 ——
+  const MATRIX_IDS = ['EDU-19', 'DESK-08', 'DATA-12', 'MOB-14', 'MED-20', 'GOV-01', 'PRO-02', 'PRO-15']
+  const matrixBody = $('#matrix-body')
+  for (const id of MATRIX_IDS) {
+    const p = PRESETS[id]
+    const w = WCAG[p.dims[0]]
+    matrixBody.append(el('tr', {},
+      el('th', { scope: 'row', textContent: `${id} ${p.name}` }),
+      el('td', { textContent: p.role }),
+      el('td', { textContent: `${LABELS.palette[p.dims[0]]} (${p.dims[0]})` }),
+      el('td', { textContent: `${LABELS.surface[p.dims[1]]} (${p.dims[1]})` }),
+      el('td', { textContent: `${LABELS.density[p.dims[2]]} (${p.dims[2]})` }),
+      el('td', { textContent: `${LABELS.typo[p.dims[3]]} (${p.dims[3]})` }),
+      el('td', { textContent: modeLabel(p.defaultMode) }),
+      el('td', { className: 'num', textContent: `${w.light} / ${w.dark} (${w.tag})` })
+    ))
+  }
+
+  // —— 深浅色模式 & 并排对比 ——
+  function setMode(mode) {
+    currentMode = mode
+    document.documentElement.dataset.reviewMode = mode
+    document.documentElement.classList.toggle('dark', mode === 'dark')
+    $$('[data-mode-btn]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.modeBtn === mode)))
+    $$('.canvas').forEach(canvas => applyCanvasMode(canvas, canvas.dataset.presetId))
+  }
+  $$('[data-mode-btn]').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.modeBtn)))
+
+  $('#toggle-compare').addEventListener('click', event => {
+    const on = event.currentTarget.getAttribute('aria-pressed') !== 'true'
+    event.currentTarget.setAttribute('aria-pressed', String(on))
+    document.body.classList.toggle('is-compare', on)
+    for (const id of CANDIDATES) renderCandidatePanes(id)
+  })
+
+  // —— Anti-slop 人工审核清单与一键复制拍板签收摘要 ——
+  const CHECKS = [
+    ['distinct', '区分度至少 2 维', '遮住名称仍可与 18 套正式近邻一眼分辨'],
+    ['rhythm', '领域阅读与扫描节律', '宽行讲义页边笔记 / 三列 SOAP 病程清晰顺畅'],
+    ['antislop', '无 Anti-slop 堆砌', '无套娃卡片、无无故渐变、无单屏多主按钮与禁词元素'],
+    ['contrast', 'Light / Dark 双模式对比度', '浅色与深色下主次文字、异常标注与焦点环清晰'],
+    ['zero-dep', '零外部依赖与原创度', '不加载网络字体仍成立，无特定品牌雷同感']
+  ]
+  const STORAGE_KEY = 'ui-design-hub.m3-batch2-review.v1'
+  let ticked = new Set()
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (Array.isArray(saved)) ticked = new Set(saved)
+  } catch { /* 存储受限时回退至内存态 */ }
+
+  for (const [key, title, hint] of CHECKS) {
+    const cells = CANDIDATES.map(id => {
+      const input = el('input', { type: 'checkbox', value: `${id}:${key}`, checked: ticked.has(`${id}:${key}`) })
+      input.setAttribute('aria-label', `${id}，${title}`)
+      return el('td', {}, el('label', {}, input))
+    })
+    const head = el('th', { scope: 'row' }, el('strong', { textContent: title }), el('span', { className: 'quiet', textContent: hint }))
+    $('#checks').append(el('tr', {}, head, ...cells))
+  }
+
+  const boxes = $$('#checks input')
+  function renderGate(save = true) {
+    const done = boxes.filter(b => b.checked)
+    const passed = CANDIDATES.filter(id => boxes.filter(b => b.value.startsWith(id)).every(b => b.checked))
+    $('#gate-status').textContent = `已确认 ${done.length} / ${boxes.length} 项` + (passed.length ? `（${passed.join('、')} 全部勾选）` : '')
+    $('#gate-text').hidden = true
+    if (!save) return
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(done.map(b => b.value))) } catch { /* 同上 */ }
+  }
+
+  function buildSignoffSummary() {
+    const lines = [
+      'UI-Design-Hub M3+ 第二批候选预设拍板签收摘要',
+      `审查模式快照：${currentMode}（已验证 Light / Dark 与并排对比）`,
+      ...CANDIDATES.map(id => {
+        const p = PRESETS[id]
+        const baseId = document.getElementById('against-' + id).value
+        const w = WCAG[p.dims[0]]
+        const missing = CHECKS.filter(([key]) => !boxes.find(b => b.value === `${id}:${key}`).checked).map(c => c[1])
+        const verdict = missing.length ? `待补确认：${missing.join('、')}` : '全部 5 项人工核对通过，准予进入转正流程'
+        return `- ${id} ${p.name}（${p.dims.join(' × ')}，默认 ${p.defaultMode}，对照 ${baseId} 差 ${distance(id, baseId)} 维，WCAG ${w.light}/${w.dark}）：${verdict}`
+      })
+    ]
+    return lines.join('\n')
+  }
+
+  $('#checks').addEventListener('change', () => renderGate())
+  $('#gate-clear').addEventListener('click', () => {
+    boxes.forEach(b => { b.checked = false })
+    renderGate()
+  })
+  $('#gate-copy').addEventListener('click', async () => {
+    const text = $('#gate-text')
+    text.value = buildSignoffSummary()
+    try {
+      await navigator.clipboard.writeText(text.value)
+      $('#gate-status').textContent = '拍板签收摘要已复制到剪贴板'
+    } catch {
+      text.hidden = false
+      text.select()
+      $('#gate-status').textContent = '剪贴板不可用，请在下方文本框中手动复制拍板签收摘要'
+    }
+  })
+
+  renderGate(false)
+})()
+</script>
+</body>
+</html>
