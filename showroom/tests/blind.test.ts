@@ -6,7 +6,7 @@ import { dimDiff } from '../src/lib/distance'
 import { check } from '../src/lib/rules'
 
 const all = catalog.presets.map(lookOf)
-const make = (seed = 7, looks = all) => createSession({ looks, seed, source: 'all', note: '全部 15 套', mode: 'light', now: '2026-12-15T00:00:00Z' })
+const make = (seed = 7, looks = all) => createSession({ looks, seed, source: 'all', note: `全部 ${all.length} 套`, mode: 'light', now: '2026-12-15T00:00:00Z' })
 
 function play(s: BlindSession, seed: number, maxSteps = 200) {
   const rng = mulberry32(seed)
@@ -20,7 +20,7 @@ function play(s: BlindSession, seed: number, maxSteps = 200) {
 }
 
 describe('盲选状态机', () => {
-  it('匿名化：方案 A…O，顺序由种子决定且可复现', () => {
+  it('匿名化：方案 A…R，顺序由种子决定且可复现', () => {
     const a = make(1), b = make(1), c = make(2)
     expect(a.candidates.map(x => x.label)[0]).toBe('方案 A')
     expect(a.candidates.map(x => x.look.base)).toEqual(b.candidates.map(x => x.look.base))
@@ -32,13 +32,13 @@ describe('盲选状态机', () => {
     expect(canAdvance(s)).toBe(false)
     expect(advance(s)).toBe(s)
   })
-  it('15 → 8 → 4 → 3 → 揭晓；候选总数守恒', () => {
+  it('18 → 9 → 5 → 3 → 揭晓；候选总数守恒', () => {
     const s = play(make(), 42)
-    expect(s.rounds.map(r => r.active.length)).toEqual([15, 8, 4, 3])
+    expect(s.rounds.map(r => r.active.length)).toEqual([18, 9, 5, 3])
     expect(s.finalChoice).toBeTruthy()
-    expect(s.candidates).toHaveLength(15)
+    expect(s.candidates).toHaveLength(all.length)
     const rows = results(s)
-    expect(rows).toHaveLength(15)
+    expect(rows).toHaveLength(all.length)
     expect(rows[0].final).toBe(true)
   })
   it('淘汰后半段：保留本轮高分', () => {
@@ -70,7 +70,7 @@ describe('盲选状态机', () => {
   })
   it('1000 局随机对局零崩溃、无死锁', () => {
     for (let i = 0; i < 1000; i++) {
-      const n = 3 + (i % 13)
+      const n = 3 + (i % (all.length - 2))
       const s = play(make(i, all.slice(0, n)), i * 7 + 1)
       expect(s.stage).toBe('reveal')
       expect(currentRound(s).active.length).toBeLessThanOrEqual(3)
@@ -83,7 +83,7 @@ describe('盲选状态机', () => {
     expect(out.rounds).toHaveLength(4)
     expect(out.finalists).toHaveLength(3)
     expect(out.finalChoice).toEqual(s.candidates.find(c => c.key === s.finalChoice)!.look)
-    expect(out.candidates).toHaveLength(15)
+    expect(out.candidates).toHaveLength(all.length)
   })
   it('随机抽样：合法且两两至少 2 维不同', () => {
     const rng = mulberry32(2026)

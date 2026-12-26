@@ -1,7 +1,7 @@
 import { useId, useReducer, useRef, useState, type ReactNode } from 'react'
 import { Heart, Minus, Plus, ShoppingBag, X } from 'lucide-react'
-import { Button } from '../../components/ui/button'
-import { cn } from '../../lib/cn'
+import { Button } from '../components/ui/button'
+import { cn } from '../lib/cn'
 
 type Kind = '陶' | '木' | '织' | '铜'
 type View = '正面' | '近看' | '材质'

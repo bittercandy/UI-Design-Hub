@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { ArrowUp, Scale } from 'lucide-react'
-import { cn } from '../../lib/cn'
+import { cn } from '../lib/cn'
 
 const chapters = [
   {

@@ -2,7 +2,7 @@
   "id": "FIN-17",
   "name": "深蓝对账簿",
   "version": "1.0.0",
-  "status": "candidate",
+  "status": "approved",
   "dims": {
     "palette": "ocean-data",
     "surface": "soft",

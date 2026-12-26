@@ -109,7 +109,7 @@ describe('自检摘要 Markdown', () => {
     expect(md).not.toMatch(/undefined|NaN|无数据/)
     expect(md.endsWith('|\n')).toBe(true)
   })
-  it('15 套预设的对比度数值与等级都和 contrastReport 一致', () => {
+  it('全部预设的对比度数值与等级都和 contrastReport 一致', () => {
     for (const p of catalog.presets) {
       const md = report(lookOf(p), [p.defaultMode])
       for (const pair of CORE_PAIRS) {

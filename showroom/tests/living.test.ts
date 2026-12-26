@@ -248,7 +248,7 @@ describe('防跳：悬停预览不改变页面几何（TASK-006）', () => {
     }
   })
 
-  it('15 套预设悬停预览保持布局稳定：density / typography 永远等于锁定值', () => {
+  it('全部预设悬停预览保持布局稳定：density / typography 永远等于锁定值', () => {
     for (const locked of catalog.presets) {
       const b: Living = { look: lookOf(locked), mode: locked.defaultMode, recipe: [] }
       for (const p of catalog.presets) {
@@ -335,8 +335,8 @@ describe('防跳：living.css 无限动画不改变文档流（TASK-006）', () 
 })
 
 describe('专属样板注册表', () => {
-  it('覆盖 15 套预设，缺页时仍能渲染当前主题', () => {
-    expect(signatures.size).toBe(15)
+  it('覆盖 全部预设，缺页时仍能渲染当前主题', () => {
+    expect(signatures.size).toBe(catalog.presets.length)
     for (const p of catalog.presets) {
       expect(signatures.has(p.id)).toBe(true)
       const state = decodeState('preset=' + p.id + '&view=signature&mode=dark')
@@ -397,7 +397,7 @@ describe('全宽侧栏画廊与紧凑首屏（TASK-013A）', () => {
     }
   })
 
-  it('Sidebar：品牌 + ⌘K、15 套预设（Triad + 激活高亮 + 悬停预览）、9 大类锚点与数量角标、配方导出卡片', () => {
+  it('Sidebar：品牌 + ⌘K、全部预设（Triad + 激活高亮 + 悬停预览）、9 大类锚点与数量角标、配方导出卡片', () => {
     const html = renderToStaticMarkup(createElement(Sidebar, sideProps()))
     expect(html).toContain('UI Design Hub')
     expect(html).toContain('⌘K')
@@ -414,7 +414,7 @@ describe('全宽侧栏画廊与紧凑首屏（TASK-013A）', () => {
       expect(html, c.id).toMatch(new RegExp(`${c.zh}</span><span class="lv-side-count sr-num">${c.count}</span>`))
     }
     expect(html).toContain('9 大类 · 100 展厅')
-    expect(html).toContain('15 套基准预设')
+    expect(html).toContain(`${catalog.presets.length} 套基准预设`)
     expect(html).toMatch(/data-testid="side-recipe">3</)
   })
 
@@ -464,18 +464,18 @@ describe('全宽侧栏画廊与紧凑首屏（TASK-013A）', () => {
     expect(css).toMatch(/\[data-fx-dotgrid\] \.lv-bg::before, \[data-fx-aurora\] \.lv-bg::before, \[data-fx-mesh\] \.lv-bg::before,\s*\[data-fx-halftone\] \.lv-bg::before \{ opacity: 0; \}/)
   })
 
-  it('紧凑首屏：pt-20 pb-8，信息徽章行 15 预设 · 100 展厅 · 7 样板（读真实数据源）', () => {
+  it('紧凑首屏：pt-20 pb-8，信息徽章行 预设 · 100 展厅 · 7 样板（读真实数据源）', () => {
     const hero = src('home', 'Hero.tsx')
     expect(hero).toMatch(/pt-20 pb-8/)
     expect(hero).not.toMatch(/pt-28|pb-16/)
-    expect(HERO_STATS.map(s => `${s.n} ${s.label}`)).toEqual(['15 预设', '100 展厅', '7 样板'])
+    expect(HERO_STATS.map(s => `${s.n} ${s.label}`)).toEqual([`${catalog.presets.length} 预设`, '100 展厅', '7 样板'])
     const p = catalog.presets[0]
     const html = renderToStaticMarkup(createElement(Hero, {
       titleFx: null, enterKey: 'none', flip: false, countKey: 0, aiKey: 0, skeleton: false, dims: p.dims, mode: p.defaultMode, hover: true,
       presetName: p.name, onMode: noop, onDensity: noop, onHover: noop, onWall: noop, onExport: noop, onLightbox: noop
     }))
     const text = html.replace(/<[^>]+>/g, '')
-    for (const t of ['15 预设', '100 展厅', '7 样板']) expect(text).toContain(t)
+    for (const t of [`${catalog.presets.length} 预设`, '100 展厅', '7 样板']) expect(text).toContain(t)
     expect(html).toContain('aria-label="主页概览"')
   })
 })
@@ -557,7 +557,7 @@ describe('左侧目录常驻 + 右侧主画布原地打开（TASK-014）', () =>
       p => p['aria-label'] === '打开 ' + preset('DATA-11').name + ' 专属页')
     expect(onOpenSignature).toHaveBeenCalledWith('DATA-11')
     expect(onPick).not.toHaveBeenCalled()
-    expect(html.match(/class="lv-side-go"/g)!.length).toBe(15 + CATEGORIES.length)
+    expect(html.match(/class="lv-side-go"/g)!.length).toBe(catalog.presets.length + CATEGORIES.length)
   })
 
   it('9 大类默认收起；点击展开该类术语列表，点术语直接在右侧打开示例页；再点收起', () => {

@@ -2,7 +2,7 @@
   "id": "SHOP-18",
   "name": "砂色橱窗",
   "version": "1.0.0",
-  "status": "candidate",
+  "status": "approved",
   "dims": {
     "palette": "sand",
     "surface": "flat",

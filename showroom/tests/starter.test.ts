@@ -8,8 +8,8 @@ import { escapeHtml, generateStarterHtml } from '../src/lib/starter'
 const look = lookOf(catalog.presets[0])
 
 describe('Starter HTML · 离线样张', () => {
-  it('覆盖全部 15 套基准预设和双模式', () => {
-    expect(catalog.presets).toHaveLength(15)
+  it('覆盖全部 18 套基准预设和双模式', () => {
+    expect(catalog.presets).toHaveLength(18)
     expect(MODES).toEqual(['light', 'dark'])
   })
 

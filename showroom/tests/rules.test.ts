@@ -30,7 +30,7 @@ describe('R1–R4 剪枝规则', () => {
   it('R4：paper 表面不配 ocean-data', () => {
     expect(optionBlock({ ...base, palette: 'ocean-data' }, 'surface', 'paper', ['dark'])?.rule.id).toBe('R4')
   })
-  it('15 套基准预设在默认模式下全部合法', () => {
+  it('全部基准预设在默认模式下全部合法', () => {
     for (const p of catalog.presets) expect(check(p.dims, [p.defaultMode]), p.id).toBeUndefined()
   })
 })

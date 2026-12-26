@@ -12,7 +12,7 @@
         "reducedMotion": "取消按压缩放，保留焦点轮廓。"
       },
       "tokensUsed": ["semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.secondary", "semantic.color.secondary-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<div role=\"group\" aria-label=\"文稿操作\"><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">保存</button><button type=\"button\" style=\"background:var(--secondary);color:var(--secondary-foreground)\">取消</button></div>"
     },
     {
@@ -26,7 +26,7 @@
         "reducedMotion": "直接展示校验信息，关闭抖动。"
       },
       "tokensUsed": ["semantic.color.input", "semantic.color.foreground", "semantic.color.background"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<label>搜索文稿 <input type=\"search\" name=\"query\" style=\"border-color:var(--input);color:var(--foreground);background:var(--background)\"></label>"
     },
     {
@@ -40,7 +40,7 @@
         "reducedMotion": "直接展开和收起选项。"
       },
       "tokensUsed": ["semantic.color.background", "semantic.color.foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<label>文稿类型 <input list=\"doc-types\" style=\"background:var(--background);color:var(--foreground)\"></label><datalist id=\"doc-types\"><option value=\"报告\"></option><option value=\"笔记\"></option></datalist>"
     },
     {
@@ -54,7 +54,7 @@
         "reducedMotion": "去掉抽屉滑入和遮罩淡入。"
       },
       "tokensUsed": ["semantic.color.popover", "semantic.color.popover-foreground", "semantic.surface.shadow.lg"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<button type=\"button\" commandfor=\"draft-dialog\" command=\"show-modal\">查看草稿</button><dialog id=\"draft-dialog\" aria-label=\"草稿\" style=\"background:var(--popover);color:var(--popover-foreground);box-shadow:var(--surface-shadow-lg)\"><p>已保存草稿</p><form method=\"dialog\"><button>关闭</button></form></dialog>"
     },
     {
@@ -68,7 +68,7 @@
         "reducedMotion": "取消面板缩放，选中行即时切换。"
       },
       "tokensUsed": ["semantic.color.popover", "semantic.color.popover-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<button type=\"button\" commandfor=\"commands\" command=\"show-modal\">命令菜单</button><dialog id=\"commands\" aria-label=\"命令菜单\" style=\"background:var(--popover);color:var(--popover-foreground)\"><input type=\"search\" aria-label=\"搜索命令\"><a href=\"#drafts\">打开草稿箱</a><form method=\"dialog\"><button>关闭</button></form></dialog>"
     },
     {
@@ -82,7 +82,7 @@
         "reducedMotion": "停用 active-switch 滑块，保留静态选中态。"
       },
       "tokensUsed": ["semantic.color.primary", "semantic.color.border"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<fieldset style=\"accent-color:var(--primary);border-color:var(--border)\"><legend>视图</legend><label><input type=\"radio\" name=\"view\" checked value=\"list\">列表</label><label><input type=\"radio\" name=\"view\" value=\"grid\">网格</label></fieldset>"
     },
     {
@@ -96,7 +96,7 @@
         "reducedMotion": "排序直接更新行顺序。"
       },
       "tokensUsed": ["semantic.color.foreground", "semantic.color.background", "semantic.density.row"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<table style=\"color:var(--foreground);background:var(--background)\"><caption>文稿</caption><thead><tr><th scope=\"col\" aria-sort=\"ascending\"><button type=\"button\">名称</button></th><th scope=\"col\">版本</th></tr></thead><tbody><tr style=\"height:var(--density-row)\"><td>周报</td><td>3</td></tr></tbody></table>"
     },
     {
@@ -110,7 +110,7 @@
         "reducedMotion": "静态显示消息，取消滑入与淡出。"
       },
       "tokensUsed": ["semantic.color.success-foreground", "semantic.color.success"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<p role=\"status\" style=\"color:var(--success-foreground);background:var(--success)\">草稿已保存</p>"
     },
     {
@@ -124,7 +124,7 @@
         "reducedMotion": "关闭状态脉冲，保留状态文字。"
       },
       "tokensUsed": ["semantic.color.warning", "semantic.color.warning-foreground", "semantic.surface.radius"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<span style=\"background:var(--warning);color:var(--warning-foreground);border-radius:var(--radius)\">待复核 3 项</span>"
     },
     {
@@ -138,7 +138,7 @@
         "reducedMotion": "取消浮层位移，直接显示内容。"
       },
       "tokensUsed": ["semantic.color.popover", "semantic.color.popover-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<button type=\"button\" popovertarget=\"save-help\">保存说明</button><p popover id=\"save-help\" style=\"background:var(--popover);color:var(--popover-foreground)\">保存后仍可编辑。</p>"
     },
     {
@@ -152,7 +152,7 @@
         "reducedMotion": "展开时直接显示正文，取消高度动画。"
       },
       "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<details style=\"background:var(--card);color:var(--card-foreground)\"><summary>版本记录</summary><p>今天更新了摘要。</p></details>"
     },
     {
@@ -166,7 +166,7 @@
         "reducedMotion": "直接切页，取消步骤连线动画。"
       },
       "tokensUsed": ["semantic.color.foreground", "semantic.color.primary"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<nav aria-label=\"分页\" style=\"color:var(--foreground)\"><span aria-current=\"page\">第 1 页</span> <a href=\"?page=2\" style=\"color:var(--primary)\">下一页</a></nav>"
     },
     {
@@ -180,7 +180,7 @@
         "reducedMotion": "禁用进场错峰和悬停抬升。"
       },
       "tokensUsed": ["semantic.density.unit", "semantic.color.card", "semantic.color.card-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<section aria-label=\"项目概览\" style=\"display:grid;gap:var(--density-unit)\"><article style=\"background:var(--card);color:var(--card-foreground);grid-column:span 2\">本周完成 8 篇</article><article>待审 3 篇</article><article>草稿 2 篇</article></section>"
     },
     {
@@ -194,7 +194,7 @@
         "reducedMotion": "关闭指针追光，使用静态边框。"
       },
       "tokensUsed": ["semantic.surface.border-width", "semantic.color.border", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.ring"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<a href=\"#report\" style=\"display:block;border:var(--surface-border-width) solid var(--border);background:var(--card);color:var(--card-foreground);outline-color:var(--ring)\">查看月度报告</a>"
     },
     {
@@ -208,7 +208,7 @@
         "reducedMotion": "关闭扫光与磁吸位移，保留静态主色。"
       },
       "tokensUsed": ["semantic.color.primary", "semantic.color.primary-foreground", "semantic.surface.radius", "semantic.base.touch-min"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground);border-radius:var(--radius);min-height:var(--base-touch-min)\">生成报告</button>"
     },
     {
@@ -222,7 +222,7 @@
         "reducedMotion": "立即显示最终数字。"
       },
       "tokensUsed": ["semantic.typo.family.numeric", "semantic.color.foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<p>本周完成 <output style=\"font-family:var(--typo-numeric);color:var(--foreground)\">128</output> 份</p>"
     },
     {
@@ -236,7 +236,7 @@
         "reducedMotion": "停用自动滚动，改用可换行列表。"
       },
       "tokensUsed": ["semantic.density.unit", "semantic.color.muted-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<ul aria-label=\"近期更新\" style=\"display:flex;flex-wrap:wrap;gap:var(--density-unit);color:var(--muted-foreground)\"><li>新增报告预览</li><li>支持离线阅读</li></ul>"
     },
     {
@@ -250,7 +250,7 @@
         "reducedMotion": "取消靠近放大，工具保持固定尺寸。"
       },
       "tokensUsed": ["semantic.surface.blur", "semantic.color.card", "semantic.surface.shadow.md", "semantic.color.card-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<nav aria-label=\"快捷工具\" style=\"backdrop-filter:blur(var(--surface-blur));background:var(--card);box-shadow:var(--surface-shadow-md)\"><a href=\"#drafts\" style=\"color:var(--card-foreground)\">草稿</a> <a href=\"#archive\" style=\"color:var(--card-foreground)\">归档</a></nav>"
     },
     {
@@ -264,7 +264,7 @@
         "reducedMotion": "禁用滑块过渡，保留静态选中标识。"
       },
       "tokensUsed": ["semantic.density.unit", "semantic.color.accent", "semantic.color.accent-foreground", "semantic.color.foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<nav aria-label=\"报告视图\" style=\"display:flex;gap:var(--density-unit)\"><a href=\"#summary\" aria-current=\"location\" style=\"background:var(--accent);color:var(--accent-foreground)\">摘要</a><a href=\"#details\" style=\"color:var(--foreground)\">明细</a></nav>"
     },
     {
@@ -278,7 +278,7 @@
         "reducedMotion": "关闭骨架脉冲，保留进度文字。"
       },
       "tokensUsed": ["semantic.color.foreground", "semantic.density.control.sm", "semantic.color.muted"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<div role=\"status\" style=\"color:var(--foreground)\">正在生成摘要…<div aria-hidden=\"true\" style=\"height:var(--density-control-sm);background:var(--muted)\"></div></div>"
     },
     {
@@ -292,7 +292,7 @@
         "reducedMotion": "关闭标题进场和背景视差。"
       },
       "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.primary", "semantic.color.primary-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<header style=\"background:var(--background);color:var(--foreground)\"><h1>团队文稿库</h1><a href=\"#create\" style=\"background:var(--primary);color:var(--primary-foreground)\">新建文稿</a> <a href=\"#guide\" style=\"color:var(--foreground)\">使用指南</a><p>支持本地离线保存</p></header>"
     },
     {
@@ -306,7 +306,7 @@
         "reducedMotion": "卡片静态排列，取消滚动入场。"
       },
       "tokensUsed": ["semantic.density.unit", "semantic.color.card-foreground", "semantic.color.card"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<section aria-label=\"核心功能\" style=\"display:grid;gap:var(--density-unit);color:var(--card-foreground);background:var(--card)\"><article style=\"grid-column:span 2\"><h2>离线编辑</h2><p>断网时继续写作。</p></article><article><h2>版本回溯</h2></article><article><h2>全文检索</h2></article></section>"
     },
     {
@@ -320,7 +320,7 @@
         "reducedMotion": "立即替换价格，取消数字滚动。"
       },
       "tokensUsed": ["semantic.color.foreground", "semantic.color.primary", "semantic.color.card", "semantic.color.card-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<section aria-label=\"套餐\" style=\"color:var(--foreground)\"><fieldset style=\"accent-color:var(--primary)\"><legend>计费周期</legend><label><input type=\"radio\" name=\"period\" checked value=\"month\">按月</label><label><input type=\"radio\" name=\"period\" value=\"year\">按年</label></fieldset><p>个人版 免费</p><p style=\"background:var(--card);color:var(--card-foreground)\">团队版（推荐）每月 30 元，按年 300 元</p></section>"
     },
     {
@@ -334,7 +334,7 @@
         "reducedMotion": "禁用错误抖动和表单切换动画。"
       },
       "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.color.primary", "semantic.color.primary-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<form method=\"post\" style=\"background:var(--card);color:var(--card-foreground)\"><h2>验证码登录</h2><label>邮箱 <input name=\"email\" type=\"email\" autocomplete=\"email\" required></label><label>验证码 <input name=\"otp\" inputmode=\"numeric\" autocomplete=\"one-time-code\" required></label><button type=\"submit\" style=\"background:var(--primary);color:var(--primary-foreground)\">登录</button></form>"
     },
     {
@@ -348,7 +348,7 @@
         "reducedMotion": "关闭侧栏滑动，直接展开或收起。"
       },
       "tokensUsed": ["semantic.color.sidebar", "semantic.color.sidebar-foreground", "semantic.color.background", "semantic.color.foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<a href=\"#main\">跳到正文</a><aside style=\"background:var(--sidebar);color:var(--sidebar-foreground)\"><nav aria-label=\"工作区\"><a href=\"#docs\" style=\"color:inherit\">文稿</a></nav></aside><header><nav aria-label=\"面包屑\">工作区 / <span aria-current=\"page\">文稿</span></nav></header><main id=\"main\" tabindex=\"-1\" style=\"background:var(--background);color:var(--foreground)\"><h1>文稿</h1></main>"
     },
     {
@@ -362,7 +362,7 @@
         "reducedMotion": "关闭计数和趋势动画，直接展示统计结果。"
       },
       "tokensUsed": ["semantic.color.foreground", "semantic.typo.family.numeric"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<header style=\"color:var(--foreground)\"><label>周期 <select><option>本周</option><option>本月</option></select></label><dl style=\"font-family:var(--typo-numeric)\"><dt>新增</dt><dd>20</dd><dt>待审</dt><dd>5</dd><dt>通过</dt><dd>12</dd><dt>退回</dt><dd>3</dd></dl><label>通过率 <meter min=\"0\" max=\"100\" value=\"60\">60%</meter>60%，上升 5 个百分点</label></header>"
     },
     {
@@ -376,7 +376,7 @@
         "reducedMotion": "禁用插图漂浮，提示立即可见。"
       },
       "tokensUsed": ["semantic.color.foreground", "semantic.color.background", "semantic.color.primary"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<section style=\"color:var(--foreground);background:var(--background)\"><h2>找不到文稿</h2><p>文稿可能已移动或归档。</p><a href=\"#docs\" style=\"color:var(--primary)\">返回文稿列表</a></section>"
     },
     {
@@ -390,7 +390,7 @@
         "reducedMotion": "关闭输入栏伸缩动画，静态提示发送状态。"
       },
       "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.surface.radius", "semantic.color.primary", "semantic.color.primary-foreground"],
-      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18"],
       "snippet": "<form method=\"post\" style=\"background:var(--card);color:var(--card-foreground)\"><label>消息 <textarea name=\"message\"></textarea></label><button type=\"button\" style=\"border-radius:var(--radius)\">总结要点</button><label>模型 <select name=\"model\"><option>快速</option><option>标准</option></select></label><button type=\"submit\" style=\"background:var(--primary);color:var(--primary-foreground)\">发送</button></form>"
     }
   ]

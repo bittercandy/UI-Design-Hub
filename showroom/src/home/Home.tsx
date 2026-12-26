@@ -293,7 +293,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     { id: 'signature', group: '操作', label: '专属风格页', keywords: 'signature 专属样板', run: () => openSignature() },
     { id: 'samples', group: '操作', label: '多视口样板（工作台 / 状态墙 / 表单 / 长文 / Bento / 移动端 / 数据大屏）', keywords: 'viewport iframe 样板 mobile datawall', run: () => actions.patch({ view: 'samples' }) },
     { id: 'compare', group: '操作', label: '对比（2/4 宫格）', keywords: 'compare 对比', run: () => actions.toggleView('compare') },
-    { id: 'blind', group: '操作', label: '盲选淘汰赛（15→8→4→3）', keywords: 'blind 盲选', run: () => actions.toggleView('blind') },
+    { id: 'blind', group: '操作', label: `盲选淘汰赛（${catalog.presets.length} 套逐轮淘汰至 3 套）`, keywords: 'blind 盲选', run: () => actions.toggleView('blind') },
     { id: 'hover', group: '操作', label: hoverOn ? '关闭悬停预览' : '开启悬停预览', keywords: 'hover 悬停 预览', run: () => setHoverOn(h => !h) },
     ...catalog.presets.map<Cmd>(p => ({
       id: p.id, group: '基准预设', label: `${p.id} ${p.name}`, sub: p.scenes.join('、'), keywords: p.memoryPoint,
@@ -438,11 +438,11 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
           ))}
         </div>
 
-        {/* ---------- Section 1 · 15 套基准预设 + 四维自定义 ---------- */}
+        {/* ---------- Section 1 · 基准预设 + 四维自定义 ---------- */}
         <section id="themes" aria-labelledby="themes-h" className="lv-reveal lv-zone lv-zone-alt w-full border-t border-border/60 px-6 xl:px-8 pt-8 pb-12 max-md:px-4">
           <div className="mb-6 flex flex-wrap items-end gap-4">
             <div className="min-w-0 flex-1">
-              <h2 id="themes-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text="15 套基准预设" fx={titleFx} /></h2>
+              <h2 id="themes-h" className="lv-h sr-h text-[clamp(1.6rem,1.1rem+1.4vw,2.4rem)] leading-tight"><FxText key={titleFx ?? 'plain'} text={`${catalog.presets.length} 套基准预设`} fx={titleFx} /></h2>
               <p className="mt-2 max-w-[44em] text-muted-foreground">{mobile && !hoverOn ? '点按任意预设即锁定整页主题。' : '指针停留 0.12 秒预览配色与材质，移开复原；点击锁定后再完整应用密度与字体。'}也可以展开四维旋钮自己拼。</p>
             </div>
             <button type="button" onClick={actions.random} className="lv-btn lv-btn-ghost"><Dices className="size-4" />随机合法组合</button>
@@ -507,7 +507,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
           </Suspense>
         </section>
         <footer className="w-full px-6 xl:px-8 pb-28 text-sm text-muted-foreground max-md:px-4">
-          UI Design Hub · 四维 DTCG Token × 15 套预设 × 100 个术语。快捷键：← → 切预设 · D 深浅色 · R 随机 · ⌘K 搜索 · E / ⌘E 导出
+          UI Design Hub · 四维 DTCG Token × {catalog.presets.length} 套预设 × 100 个术语。快捷键：← → 切预设 · D 深浅色 · R 随机 · ⌘K 搜索 · E / ⌘E 导出
         </footer>
       </main>
       )}

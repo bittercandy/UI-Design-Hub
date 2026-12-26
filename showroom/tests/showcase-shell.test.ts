@@ -2,7 +2,7 @@ import { Children, createElement, isValidElement, type ComponentProps, type Reac
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { categoryOf, TERM_BY_ID, TERMS } from '../src/craft/catalog'
-import { AXES, findPreset } from '../src/lib/catalog'
+import { AXES, catalog, findPreset } from '../src/lib/catalog'
 import { defaultState } from '../src/lib/url'
 import { ShowcaseShell, SignaturePage, SignatureView } from '../src/shell/SignatureView'
 import { TermShowcasePage, TermShowcaseView } from '../src/shell/TermShowcaseView'
@@ -63,7 +63,7 @@ describe.each(['term', 'signature'] as const)('%s 展厅', view => {
       expect(html).toContain(label)
     }
     if (view === 'term') expect(html.match(/<optgroup/g)).toHaveLength(9)
-    else expect(html.match(/<option /g)).toHaveLength(15 + 4)
+    else expect(html.match(/<option /g)).toHaveLength(catalog.presets.length + 4)
   })
 
   it('检查器显示当前内容，并可从顶栏或抽屉关闭', () => {

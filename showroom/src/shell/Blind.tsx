@@ -223,7 +223,7 @@ function Setup({ mode, stacked, onStart }: { mode: Mode; stacked: boolean; onSta
     const looks: Look[] = source === 'random'
       ? sampleDistinct(n, [mode], mulberry32(seed)).map(dims => ({ base: nearestPreset(dims).preset.id, dims }))
       : pool.map(lookOf)
-    const note = source === 'all' ? '全部 15 套基准预设' : source === 'scene'
+    const note = source === 'all' ? `全部 ${catalog.presets.length} 套基准预设` : source === 'scene'
       ? '场景：' + SCENE_GROUPS.filter(g => scenes.includes(g.id)).map(g => g.label).join('、') : `随机抽取 ${n} 套有效组合`
     onStart(createSession({ looks, seed, source, note, mode }))
   }
@@ -235,7 +235,7 @@ function Setup({ mode, stacked, onStart }: { mode: Mode; stacked: boolean; onSta
       </div>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-strong">候选池</legend>
-        {([['all', '全部 15 套基准预设'], ['scene', '按场景筛选基准预设'], ['random', '从 794 个有效组合中随机抽取']] as const).map(([id, label]) => (
+        {([['all', `全部 ${catalog.presets.length} 套基准预设`], ['scene', '按场景筛选基准预设'], ['random', '从 794 个有效组合中随机抽取']] as const).map(([id, label]) => (
           <label key={id} className={cn('flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3 max-md:min-h-11', source === id ? 'border-primary ring-1 ring-primary' : 'border-border hover:bg-accent/60')}>
             <input type="radio" name="pool" checked={source === id} onChange={() => setSource(id)} className="size-4 accent-[var(--primary)]" />
             {label}

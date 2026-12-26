@@ -3,9 +3,9 @@ import { resolve } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as page from '../src/signatures/staged/FIN-17'
+import * as page from '../src/signatures/FIN-17'
 
-const file = resolve(import.meta.dirname, '../src/signatures/staged/FIN-17.tsx')
+const file = resolve(import.meta.dirname, '../src/signatures/FIN-17.tsx')
 const source = readFileSync(file, 'utf8')
 const render = () => renderToString(createElement(page.default))
 /** 去掉标签与 React 注释节点，得到读者看到的文字 */

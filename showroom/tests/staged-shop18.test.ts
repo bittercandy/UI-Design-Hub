@@ -4,20 +4,21 @@ import { resolve } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import Shop18, { bagReducer, PRODUCTS, summarize, toLine, type BagLine } from '../src/signatures/staged/SHOP-18'
+import Shop18, { bagReducer, PRODUCTS, summarize, toLine, type BagLine } from '../src/signatures/SHOP-18'
 
 const root = resolve(import.meta.dirname, '..', '..')
-const file = 'showroom/src/signatures/staged/SHOP-18.tsx'
+const file = 'showroom/src/signatures/SHOP-18.tsx'
 const source = readFileSync(resolve(root, file), 'utf8')
 const html = renderToString(createElement(Shop18))
 const vase = PRODUCTS.find(p => p.id === 'vase')!
 const candle = PRODUCTS.find(p => p.id === 'candle')!
 
-describe('SHOP-18 暂存签名页 · 契约', () => {
-  it('默认导出无参函数组件，且只放在 staged/', () => {
+describe('SHOP-18 签名页 · 契约', () => {
+  it('默认导出无参函数组件，且已转正、暂存目录不再保留', () => {
     expect(Shop18).toBeTypeOf('function')
     expect(Shop18.length).toBe(0)
-    expect(existsSync(resolve(root, 'showroom/src/signatures/SHOP-18.tsx'))).toBe(false)
+    expect(existsSync(resolve(root, file))).toBe(true)
+    expect(existsSync(resolve(root, 'showroom/src/signatures/staged'))).toBe(false)
   })
 
   it('SSR 零异常，最外层为 max-w-[1680px] 容器', () => {
@@ -38,7 +39,7 @@ describe('SHOP-18 暂存签名页 · 契约', () => {
   })
 })
 
-describe('SHOP-18 暂存签名页 · 视觉红线', () => {
+describe('SHOP-18 签名页 · 视觉红线', () => {
   it('无图片标签与外链资源', () => {
     expect(html).not.toMatch(/<(?:img|image|picture|video|iframe|link)\b/i)
     // 图标组件输出的 SVG 命名空间声明不是网络请求，仅剔除这一个固定字符串
@@ -65,7 +66,7 @@ describe('SHOP-18 暂存签名页 · 视觉红线', () => {
   })
 })
 
-describe('SHOP-18 暂存签名页 · 购物袋逻辑', () => {
+describe('SHOP-18 签名页 · 购物袋逻辑', () => {
   const add = (bag: BagLine[], line: BagLine) => bagReducer(bag, { type: 'add', line })
 
   it('同规格合并数量，不同材质或尺寸各占一行', () => {

@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import Edit16 from '../src/signatures/staged/EDIT-16'
+import Edit16 from '../src/signatures/EDIT-16'
 
-const source = readFileSync(new URL('../src/signatures/staged/EDIT-16.tsx', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../src/signatures/EDIT-16.tsx', import.meta.url), 'utf8')
 
 describe('EDIT-16 · 黑白刊眉', () => {
   it('默认导出无参函数组件', () => {
