@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 首批新预设提案/预览门禁与原语/模板扩展（`TASK-001` ~ `TASK-035`）已全部 VERIFIED（189 Node + 589 Vitest = 778/778 全绿）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 四批 17 任务（`TASK-001` ~ `TASK-040`）已全部 VERIFIED（189 Node + 643 Vitest = 832/832 全绿）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -309,40 +309,25 @@
 
 ### [TASK-036] [IMPL/STD] 将 `Starter HTML` 接入 `ExportDrawer`（页签预览/复制/下载 + 纳入 ZIP）
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `showroom-starter-wire` | `showroom/src/shell/ExportDrawer.tsx`, `showroom/tests/export-drawer.test.ts`
-- **Interface & Stop Conditions:** 复用 `showroom/src/lib/starter.ts` 的 `generateStarterHtml(look, mode, selection.ids)`，在 `ExportDrawer` 新增「Starter HTML」页签（支持代码预览、复制与下载 `starter.html`）并在「打包下载全部（ZIP）」中同步打入 `starter.html`；保持既有 5 件套与 CLI 逐字节一致不变；100% 语义 Token、0 裸色。
-- **Acceptance Criteria:** `typecheck`、`showroom test`（含 `export-drawer.test.ts` 校验 ZIP 内含 `starter.html`）、`showroom build`、`verify-invariants`（`ExportDrawer.tsx` 0 errors）全绿。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-036@6db1bed` 至 `main`，`ExportDrawer.tsx` 0 errors，ZIP 与既有 5 件套契约全绿）
+- **Changed Files:** showroom/src/shell/ExportDrawer.tsx, showroom/tests/export-drawer.test.ts
 
 ### [TASK-037] [IMPL/STD] 新增 `EDIT-16` 编辑出版专属签名页（暂存 `staged/`）与 SSR 交互单测
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `showroom-sig-edit16` | `showroom/src/signatures/staged/EDIT-16.tsx`, `showroom/tests/staged-edit16.test.ts`
-- **Interface & Stop Conditions:** 对齐 `candidates/EDIT-16.preset.json` 与 `showroom/src/signatures/READ-04.tsx` 契约（默认导出无参函数组件、包含 `max-w-[1680px]` 容器、100% 语义 Token、0 硬编码裸色、`prefers-reduced-motion` 友好）；暂存 `staged/` 待 3 页齐备后统一转正。
-- **Acceptance Criteria:** `staged-edit16.test.ts`、`typecheck`、`showroom test`、`showroom build`、`verify-invariants`（`EDIT-16.tsx` 0 errors）全绿。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（隔离副本导出 `TASK-037.patch` 经宿主机验收入库 `wt/TASK-037@bc5d06f`，`staged-edit16.test.ts` 4/4 PASS，`verify-invariants` 0 errors）
+- **Changed Files:** showroom/src/signatures/staged/EDIT-16.tsx, showroom/tests/staged-edit16.test.ts
 
 ### [TASK-038] [ARCH/HARD] 新增 `FIN-17` 金融账务专属签名页（暂存 `staged/`）与 SSR 交互单测
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `showroom-sig-fin17` | `showroom/src/signatures/staged/FIN-17.tsx`, `showroom/tests/staged-fin17.test.ts`
-- **Interface & Stop Conditions:** 对齐 `candidates/FIN-17.preset.json` 与 `showroom/src/signatures/PRO-02.tsx` 契约（默认导出无参函数组件、包含 `max-w-[1680px]` 容器、等宽数字对齐 `tabular-nums`、100% 语义 Token、0 硬编码裸色、键盘可操作）；暂存 `staged/` 待 3 页齐备后统一转正。
-- **Acceptance Criteria:** `staged-fin17.test.ts`、`typecheck`、`showroom test`、`showroom build`、`verify-invariants`（`FIN-17.tsx` 0 errors）全绿。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-038@148d270` 至 `main`，`staged-fin17.test.ts` 20/20 PASS，`verify-invariants` 0 errors）
+- **Changed Files:** showroom/src/signatures/staged/FIN-17.tsx, showroom/tests/staged-fin17.test.ts
 
 ### [TASK-039] [ARCH/HARD] 新增 `SHOP-18` 精品零售专属签名页（暂存 `staged/`）与 SSR 交互单测
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `showroom-sig-shop18` | `showroom/src/signatures/staged/SHOP-18.tsx`, `showroom/tests/staged-shop18.test.ts`
-- **Interface & Stop Conditions:** 对齐 `candidates/SHOP-18.preset.json` 与 `showroom/src/signatures/CRE-10.tsx` 契约（默认导出无参函数组件、包含 `max-w-[1680px]` 容器、商品规格切换/加入购物袋交互、100% 语义 Token、0 硬编码裸色）；暂存 `staged/` 待 3 页齐备后统一转正。
-- **Acceptance Criteria:** `staged-shop18.test.ts`、`typecheck`、`showroom test`、`showroom build`、`verify-invariants`（`SHOP-18.tsx` 0 errors）全绿。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-039@d639d85` 至 `main`，`staged-shop18.test.ts` 28/28 PASS，`verify-invariants` 0 errors）
+- **Changed Files:** showroom/src/signatures/staged/SHOP-18.tsx, showroom/tests/staged-shop18.test.ts
 
 ### [TASK-040] [ARCH/HARD] P1 跨框架三大原语交互实验室 `design/primitives-playground.html`
 - **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** IN_PROGRESS
-- **Package & Allowed Paths:** `hub-primitives-playground` | `design/primitives-playground.html`
-- **Interface & Stop Conditions:** 零外部依赖单文件交互展板，直观演示 `primitives/craft/` 下全部 3 个原语（`press` 按压反馈、`active-switch` 选中项切换、`focus-trap` 焦点捕获与安全还焦），含浅/深主题切换、减弱动态效果模拟、实时事件日志与一键复制接入代码，100% 语义 Token、0 硬编码裸色、390px 零横向溢出。
-- **Acceptance Criteria:** `node scripts/verify-invariants.mjs --target . --files design/primitives-playground.html` 0 errors，零外部 CDN 请求。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-040@de1cb61` 至 `main`，2,551 行零外部依赖单文件三大原语交互实验室，`verify-invariants` 0 errors）
+- **Changed Files:** design/primitives-playground.html

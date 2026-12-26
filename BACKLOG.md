@@ -35,6 +35,7 @@
 - [x] [M3+ / TASK-030] `⌘K` 命令面板直搜直跳 28 项组件/区块 + `SelfCheck` 摘要复制与 `I2` 清零
 - [x] [M3+ / TASK-031] 落地 M3+ 外部预设扩编合规规范（`docs/M3_PRESET_EXPANSION_PLAN.md`）与零依赖候选预设准入校验器（`scripts/validate-preset-candidate.mjs`）
 - [x] [M3+ / TASK-032 & TASK-034] 首批 3 套原创候选预设（`candidates/{EDIT-16,FIN-17,SHOP-18}.preset.json`）通过 CLI 五关校验 + Preview-First 视觉门禁页 `design/m3-presets-review.html` 就绪
-- [x] [M3+ / TASK-033] 零依赖单页 `Starter HTML` 模板生成器（`showroom/src/lib/starter.ts`，待接入导出抽屉下载按钮）
-- [x] [P1+ / TASK-035] 跨框架焦点捕获与还焦原语（`primitives/craft/focus-trap.{mjs,css}`）
-- [ ] [M3+] 人类审阅 `design/m3-presets-review.html` 拍板后，将 `EDIT-16` / `FIN-17` / `SHOP-18` 正式入库 `presets/` 并补齐 3 套专属签名页（及将 `starter.html` 接入 `ExportDrawer`）
+- [x] [M3+ / TASK-033 & TASK-036] 零依赖单页 `Starter HTML` 生成器（`showroom/src/lib/starter.ts`）并已接入 `ExportDrawer` 页签预览/下载与 ZIP 打包
+- [x] [P1+ / TASK-035 & TASK-040] 跨框架焦点捕获与还焦原语（`primitives/craft/focus-trap.{mjs,css}`）+ 三大原语交互实验室 `design/primitives-playground.html`
+- [x] [M3+ / TASK-037..039] 新增 3 套暂存签名页（`showroom/src/signatures/staged/{EDIT-16,FIN-17,SHOP-18}.tsx`）及独立 SSR/交互单测
+- [ ] [M3+] 原子转正：将 `candidates/{EDIT-16,FIN-17,SHOP-18}.preset.json` 移入 `presets/`、`staged/*.tsx` 移入 `signatures/` 并同步更新 15→18 套件断言与组件注册表
