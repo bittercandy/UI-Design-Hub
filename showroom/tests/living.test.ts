@@ -418,11 +418,19 @@ describe('全宽侧栏画廊与紧凑首屏（TASK-013A）', () => {
     expect(html).toMatch(/data-testid="side-recipe">3</)
   })
 
-  it('Sidebar 字阶与圆角只用 Token 刻度：品牌 text-lg、小字 text-sm，无像素任意值（TASK-027）', () => {
-    const file = 'showroom/src/home/Sidebar.tsx'
+  function verifyInvariants(file: string) {
     const root = resolve(import.meta.dirname, '..', '..')
-    const out = JSON.parse(execFileSync(process.execPath,
+    return JSON.parse(execFileSync(process.execPath,
       [resolve(root, 'scripts/verify-invariants.mjs'), '--target', root, '--files', file, '--json'], { encoding: 'utf8' }))
+  }
+
+  it('living.css 非特效字号和阴影不引入 V02 / V03 违规（TASK-028）', () => {
+    const out = verifyInvariants('showroom/src/styles/living.css')
+    expect(out.summary).toMatchObject({ errors: 0, filesScanned: 1 })
+  })
+
+  it('Sidebar 字阶与圆角只用 Token 刻度：品牌 text-lg、小字 text-sm，无像素任意值（TASK-027）', () => {
+    const out = verifyInvariants('showroom/src/home/Sidebar.tsx')
     expect(out.summary).toMatchObject({ errors: 0, warnings: 0, filesScanned: 1 })
     expect(out.exemptions).toEqual([])
     const html = renderToStaticMarkup(createElement(Sidebar, sideProps()))
