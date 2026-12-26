@@ -101,13 +101,20 @@ describe('工作台 SSR 与语义 Token', () => {
       gallery: shown => createElement(ComponentsGalleryView, { state: shown, actions, onExport: noop, onOpenMenu: noop })
     }))
   }
-  it('常驻双栏同步主题四维，28 项均渲染，区块仅含一个 main', () => {
+  it.each(COMPONENT_FILTERS)('$id 分类的唯一 main 是画廊主舞台', ({ id, count }) => {
+    const html = render('category=' + id)
+    expect(html.match(/data-item-id="/g)).toHaveLength(count)
+    expect(html.match(/<main\b/g)).toHaveLength(1)
+    expect(html).toContain('<main class="gallery-stage">')
+    expect(html).not.toContain('role="main"')
+    expect(html.includes('aria-label="示例主内容区"')).toBe(id === 'all' || id === 'page-block')
+  })
+  it('常驻双栏同步主题四维，28 项均渲染', () => {
     const html = render('preset=READ-04&mode=dark&surface=soft&density=compact&typo=humanist')
     expect(html).toContain('组件与区块（28）')
     expect(html).toContain('class="lv dark"')
     for (const attr of ['data-surface="soft"', 'data-density="compact"', 'data-typo="humanist"', 'aria-label="实时交互预览区"']) expect(html).toContain(attr)
     expect(html.match(/data-item-id="/g)).toHaveLength(28)
-    expect(html.match(/<main\b/g)).toHaveLength(1)
     expect(html.match(/★ Showpiece/g)).toHaveLength(2)
   })
   it('深链打开对应检查器并展示两类无障碍说明', () => {

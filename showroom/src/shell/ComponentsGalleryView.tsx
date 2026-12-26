@@ -77,7 +77,7 @@ export default function ComponentsGalleryView({ state, actions, onOpenMenu, onEx
   const [query, setQuery] = useState('')
   const [tuning, setTuning] = useState(false)
   const trigger = useRef<HTMLButtonElement | null>(null)
-  const list = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLElement>(null)
   const selection = useSelection()
   const items = filterGallery(state.category, query)
   const current = galleryItems.find(item => item.id === state.component)
@@ -124,7 +124,7 @@ export default function ComponentsGalleryView({ state, actions, onOpenMenu, onEx
         </label>
       </div>
     </header>
-    <div className="gallery-stage" ref={list}>
+    <main className="gallery-stage" ref={list}>
       {current && <Inspector key={current.id} item={current} onClose={closeInspector} onExport={onExport} />}
       <div role="region" aria-label="实时交互预览区" className="gallery-grid">
         {items.length === 0 && <div className="col-span-full py-12 text-center">
@@ -153,6 +153,6 @@ export default function ComponentsGalleryView({ state, actions, onOpenMenu, onEx
           </article>
         })}
       </div>
-    </div>
+    </main>
   </div>
 }

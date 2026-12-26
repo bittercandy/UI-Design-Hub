@@ -200,7 +200,8 @@ describe('应用框架', () => {
   it('提供跳到正文链接，侧栏与面包屑分别命名', () => {
     const out = html(AppShell)
     const target = /<a href="#([^"]+)"[^>]*>跳到正文/.exec(out)![1]
-    expect(out).toMatch(new RegExp(`<main id="${target}" tabindex="-1"`))
+    expect(out).not.toMatch(/<main\b|role="main"/)
+    expect(out).toContain(`<div role="region" aria-label="示例主内容区" id="${target}" tabindex="-1"`)
     expect(out).toContain('aria-label="工作区"')
     expect(out).toContain('aria-label="面包屑"')
   })
