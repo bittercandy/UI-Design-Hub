@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Check, Copy, Download, FlaskConical, Link2, TriangleAlert, X } from 'lucide-react'
 import { lookTitle, type Look, type Mode } from '../lib/catalog'
-import { cliCommand, exportFiles, shareQuery, type ExportFiles } from '../lib/exporters'
+import { shareQuery, type ExportFiles } from '../lib/exporters'
+import { ExportSelection, selectionCommand, selectionFiles, useSelection } from '../components/ExportDrawer'
 import { cn } from '../lib/cn'
 import { buildRecipePrompt } from '../craft/recipe'
 import { copyText, download } from './state'
@@ -40,6 +41,7 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
   /** 实验室配方：非空时 DESIGN.md 追加「## 11. 高级质感与交互配方」 */
   recipe?: readonly string[]
 }) {
+  const selection = useSelection()
   const [tab, setTab] = useState<Tab>(recipe.length ? 'prompt' : 'DESIGN.md')
   // 有配方时多一个「Vibe Prompt」页签（不影响任何导出文件的字节）
   const tabs = recipe.length ? [{ id: 'prompt' as Tab, label: 'Vibe Prompt' }, ...TABS] : TABS
@@ -53,9 +55,10 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
     let alive = true
     setError(null)
     if (invalid) { setFiles(null); return }
-    exportFiles(look, mode, undefined, undefined, { recipe }).then(f => { if (alive) setFiles(f) }, e => { if (alive) setError(String(e.message ?? e)) })
+    setFiles(null)
+    selectionFiles(look, mode, recipe, selection.ids).then(f => { if (alive) setFiles(f) }, e => { if (alive) setError(String(e.message ?? e)) })
     return () => { alive = false }
-  }, [look, mode, invalid, recipe])
+  }, [look, mode, invalid, recipe, selection.ids])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -63,7 +66,7 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
     return () => removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const cmd = cliCommand(look, mode, to.trim() || './design')
+  const cmd = selectionCommand(look, mode, to.trim() || './design', selection.ids)
   const share = location.origin + location.pathname + '?' + shareQuery(look, mode)
 
   return (
@@ -78,6 +81,7 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = [] }: {
           </div>
           <button type="button" aria-label="关闭导出（Esc）" onClick={onClose} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent max-md:size-11"><X className="size-4" /></button>
         </div>
+        <ExportSelection selection={selection} />
         <div role="tablist" className="shell-scroll flex gap-1 overflow-x-auto border-b border-border px-5">
           {tabs.map(t => (
             <button key={t.id} type="button" role="tab" aria-selected={view === t.id} onClick={() => setTab(t.id)}

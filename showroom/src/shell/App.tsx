@@ -7,6 +7,7 @@ import { decodeState, PAGE_LABEL, PAGES, type AppState } from '../lib/url'
 import type { BlindSession } from '../lib/blind'
 import { cn } from '../lib/cn'
 import { normalizeRecipe, RECIPE_KEY } from '../craft/recipe'
+import { normalizeSelection, SELECTION_KEY, SelectionContext, toggleSelection } from '../components/ExportDrawer'
 import { Home } from '../home/Home'
 import { Blind } from './Blind'
 import { Compare } from './Compare'
@@ -22,6 +23,7 @@ import { BLIND_KEY, DRAFTS_KEY, modesOf, useAppState, useIsMobile, useStored, ty
 const TermShowcasePage = lazy(() => import('./TermShowcaseView').then(m => ({ default: m.TermShowcasePage })))
 // URL 同步会清除临时参数，保留本次文档加载时的视口标记。
 const termFrame = new URLSearchParams(location.search).get('termFrame') === '1'
+const ComponentsGalleryView = lazy(() => import('./ComponentsGalleryView'))
 const CraftLab = lazy(() => import('../craft/CraftLab'))
 
 function useShortcuts(actions: Actions | null, onHomeExport?: () => void) {
@@ -50,7 +52,7 @@ function useShortcuts(actions: Actions | null, onHomeExport?: () => void) {
  * 把上一条地址保留为历史记录并 push 新地址，popstate 时按地址还原状态，使双栏工作台支持前进 / 后退。
  */
 function useHistoryNav(state: AppState, patch: Actions['patch']) {
-  const page = state.view + '|' + (state.view === 'term' ? state.term : '') + '|' + (state.view === 'signature' ? state.look.base : '')
+  const page = (state.view === 'components' ? [state.view, state.category, state.component].join('|') : state.view) + '|' + (state.view === 'term' ? state.term : '') + '|' + (state.view === 'signature' ? state.look.base : '')
   const last = useRef({ page, href: location.href })
   const popping = useRef(false)
   useEffect(() => {
@@ -100,6 +102,16 @@ function useDrafts(look: AppState['look'], mode: AppState['mode']) {
 }
 
 export default function App() {
+  const [raw, setRaw] = useStored<string[]>(SELECTION_KEY, [])
+  const selection = useMemo(() => ({
+    ids: normalizeSelection(raw),
+    toggle: (id: string) => setRaw(prev => toggleSelection(prev, id)),
+    clear: () => setRaw([])
+  }), [raw, setRaw])
+  return <SelectionContext value={selection}><Workspace /></SelectionContext>
+}
+
+function Workspace() {
   const { state, actions, violation } = useAppState()
   useHistoryNav(state, actions.patch)
   const mobile = useIsMobile()
@@ -117,9 +129,9 @@ export default function App() {
   const [homeExport, setHomeExport] = useState(false)
   const home = state.view === 'browse'
   // TASK-014：总览 / 术语示例页 / 预设专属页统一由 Home 双栏壳层承接（左侧目录常驻，右侧原地切换）
-  const shell = home || state.view === 'term' || state.view === 'signature'
+  const shell = home || state.view === 'term' || state.view === 'signature' || state.view === 'components'
   const openHomeExport = useCallback(() => setHomeExport(true), [])
-  useShortcuts(state.view === 'signature' || state.view === 'term' ? null : actions, home ? openHomeExport : undefined)
+  useShortcuts(shell && !home ? null : actions, home ? openHomeExport : undefined)
   useEffect(() => { if (!shell) setHomeExport(false) }, [shell])
   const modes = modesOf(state)
   const closeExport = useCallback(() => { if (labExport) setLabExport(false); else actions.patch({ view: 'browse' }) }, [actions, labExport])
@@ -163,6 +175,11 @@ export default function App() {
   }
   if (shell) {
     return <Home state={state} actions={actions} recipe={recipe} setRecipe={setRecipe} violation={violation} mobile={mobile}
+      gallery={(shown, onOpenMenu, onExport) => (
+        <Suspense fallback={<p className="p-6" role="status">正在加载组件与区块…</p>}>
+          <ComponentsGalleryView state={shown} actions={actions} onOpenMenu={onOpenMenu} onExport={onExport} />
+        </Suspense>
+      )}
       exportOpen={homeExport} setExportOpen={setHomeExport} />
   }
   if (mobile) return <MobileShell {...{ state, actions, main, exporting, sheet, setSheet, knobs, selfCheck }} />

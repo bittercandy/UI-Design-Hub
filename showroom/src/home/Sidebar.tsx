@@ -6,6 +6,7 @@ import {
   Activity, ArrowDownUp, ArrowUpRight, Bot, ChevronRight, Command, Crosshair, FileDown, House, LayoutGrid, Lightbulb, MousePointer2, Palette, Type, Workflow, X
 } from 'lucide-react'
 import { catalog, isCustom, type Look, type Mode } from '../lib/catalog'
+import { COMPONENT_FILTERS, type ComponentCategory } from '../lib/url'
 import { cn } from '../lib/cn'
 import { CATEGORIES, TERM_BY_ID, TERMS } from '../craft/catalog'
 import type { CategoryId } from '../craft/types'
@@ -28,7 +29,9 @@ export interface SidebarProps {
   /** rail：≥1280px 常驻左栏；drawer：窄屏抽屉 */
   variant: 'rail' | 'drawer'
   /** 右侧主画布当前内容：总览 / 术语示例页 / 预设专属页 */
-  view: 'browse' | 'term' | 'signature'
+  view: 'browse' | 'term' | 'signature' | 'components'
+  category?: ComponentCategory
+  onComponents?: (category: ComponentCategory) => void
   /** 当前术语 id（view=term 时高亮并自动展开其大类） */
   term: string
   look: Look
@@ -108,6 +111,21 @@ export function Sidebar(p: SidebarProps) {
       </div>
 
       <div ref={scroller} className="lv-side-scroll">
+        {p.onComponents && <nav aria-label="组件与区块" className="px-2 pb-3">
+          <button type="button" className="lv-side-item" data-active={p.view === 'components' || undefined}
+            aria-current={p.view === 'components' ? 'page' : undefined} onClick={after(() => p.onComponents?.('all'))}>
+            <LayoutGrid className="size-4 shrink-0" />
+            组件与区块（{COMPONENT_FILTERS[0].count}）
+          </button>
+          {p.view === 'components' && <ul className="lv-side-sub">
+            {COMPONENT_FILTERS.map(({ id, label, count }) => <li key={id}>
+              <button type="button" className="lv-side-item lv-side-term" aria-pressed={p.category === id}
+                data-active={p.category === id || undefined} onClick={after(() => p.onComponents?.(id))}>
+                <span className="flex-1 text-left">{label}</span><span className="lv-side-count sr-num">{count}</span>
+              </button>
+            </li>)}
+          </ul>}
+        </nav>}
         {/* ---------- 15 套基准预设 ---------- */}
         <nav aria-label="15 套基准预设" className="px-2 pb-3">
           <button type="button" onClick={after(() => p.onJump('themes'))} className="lv-side-label">

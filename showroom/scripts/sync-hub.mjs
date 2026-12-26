@@ -3,6 +3,7 @@
 // 2. 原样拷贝这两个文件；
 // 3. 从 templates/theme.css 去掉 @import 行，得到 Tailwind v4 的 @theme inline 映射；
 // 4. 用 hub.mjs 的 loadHub() 导出浏览器端导出器所需的 Token 集合（export-kit.json）。
+// 5. 原样同步组件与区块注册表（components-catalog.json）。
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -39,4 +40,5 @@ const kit = {
   }
 }
 writeFileSync(join(out, 'export-kit.json'), JSON.stringify(kit))
-console.log('showroom: synced catalog.json, showroom-themes.css, theme.css, export-kit.json')
+copyFileSync(join(root, 'registry', 'components-registry.json'), join(out, 'components-catalog.json'))
+console.log('showroom: synced catalog.json, showroom-themes.css, theme.css, export-kit.json, components-catalog.json')

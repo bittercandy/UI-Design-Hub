@@ -1,8 +1,24 @@
+import registry from '../generated/components-catalog.json'
 import { TERM_BY_ID } from '../craft/catalog'
 import { AXES, catalog, findPreset, lookOf, option, sameDims, type Catalog, type Dims, type Look, type Mode } from './catalog'
 import { nearestPreset } from './distance'
 
-export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term'] as const
+export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term', 'components'] as const
+
+export const COMPONENT_CATEGORIES = ['all', 'classic-core', 'popular-motion', 'page-block'] as const
+export type ComponentCategory = (typeof COMPONENT_CATEGORIES)[number]
+export const CATEGORY_NAMES = {
+  all: '全部', 'classic-core': '经典核心', 'popular-motion': '热门动效', 'page-block': '页面区块'
+}
+export const COMPONENT_FILTERS = COMPONENT_CATEGORIES.map(id => ({
+  id, label: CATEGORY_NAMES[id], count: registry.items.filter(item => id === 'all' || item.category === id).length
+}))
+
+function componentRoute(category: string | null, component: string | null) {
+  const filter = oneOf(COMPONENT_CATEGORIES, category) ?? 'all'
+  const entry = registry.items.find(item => item.id === component && (filter === 'all' || item.category === filter))
+  return { category: filter, component: entry?.id ?? '' }
+}
 export type View = (typeof VIEWS)[number]
 export const PAGES = ['dashboard', 'states', 'form', 'reading', 'bento', 'mobile', 'datawall'] as const
 export type Page = (typeof PAGES)[number]
@@ -27,6 +43,8 @@ export interface AppState {
   page: Page
   vp: Viewport
   term: string
+  category: ComponentCategory
+  component: string
   view: View
   grid: 2 | 4
   cells: Look[]
@@ -41,7 +59,7 @@ export function defaultState(cat: Catalog = catalog): AppState {
   const preset = cat.presets[0]
   return {
     look: lookOf(preset), mode: preset.defaultMode, split: false, page: 'dashboard', vp: 1440,
-    view: 'browse', term: 'bento-grid', grid: 2, cells: defaultCells(4, preset.id, cat)
+    view: 'browse', category: 'all', component: '', term: 'bento-grid', grid: 2, cells: defaultCells(4, preset.id, cat)
   }
 }
 
@@ -73,11 +91,16 @@ export function encodeState(state: AppState, cat: Catalog = catalog): string {
   q.set('preset', preset.id)
   for (const k of AXES) if (state.look.dims[k] !== preset.dims[k]) q.set(PARAM[k], state.look.dims[k])
   if (state.mode !== preset.defaultMode) q.set('mode', state.mode)
-  if (state.split && state.view !== 'term') q.set('split', '1')
+  if (state.split && state.view !== 'term' && state.view !== 'components') q.set('split', '1')
   if (state.page !== 'dashboard') q.set('page', state.page)
   if (state.vp !== 1440) q.set('vp', String(state.vp))
   if (state.view !== 'browse') q.set('view', state.view)
   if (state.view === 'term') q.set('term', state.term)
+  if (state.view === 'components') {
+    const { category, component } = componentRoute(state.category, state.component)
+    if (component) q.set('component', component)
+    if (category !== 'all') q.set('category', category)
+  }
   if (state.view === 'compare') {
     q.set('grid', String(state.grid))
     q.set('cells', state.cells.slice(0, state.grid).map(c => encodeLook(c, cat)).join(','))
@@ -111,7 +134,8 @@ export function decodeState(search: string, cat: Catalog = catalog): AppState {
     look: view === 'signature' ? lookOf(preset) : { base: preset.id, dims },
     mode: oneOf(['light', 'dark'] as const, q.get('mode')) ?? preset.defaultMode,
     term: TERM_BY_ID.has(term) ? term : base.term,
-    split: view !== 'signature' && view !== 'term' && q.get('split') === '1',
+    ...componentRoute(view === 'components' ? q.get('category') : null, view === 'components' ? q.get('component') : null),
+    split: view !== 'components' && view !== 'signature' && view !== 'term' && q.get('split') === '1',
     page: oneOf(PAGES, q.get('page')) ?? base.page,
     vp: oneOf(VIEWPORTS, q.get('vp')) ?? base.vp,
     view,

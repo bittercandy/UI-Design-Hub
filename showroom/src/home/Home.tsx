@@ -30,14 +30,15 @@ const TermWall = lazy(() => import('./TermWall'))
 const TermShowcaseView = lazy(() => import('../shell/TermShowcaseView').then(m => ({ default: m.TermShowcaseView })))
 
 /** 双栏壳层承接的视图：总览 + 右侧原地打开的两类展厅 */
-const SHELL_VIEWS = ['browse', 'term', 'signature'] as const
+const SHELL_VIEWS = ['browse', 'term', 'signature', 'components'] as const
 type ShellView = (typeof SHELL_VIEWS)[number]
 const isShellView = (v: AppState['view']): v is ShellView => (SHELL_VIEWS as readonly string[]).includes(v)
 const StageDialog = lazy(() => import('./TermWall').then(m => ({ default: m.StageDialog })))
 
 type Demo = 'drawer' | 'sheet' | 'lightbox' | 'approval' | null
 
-export function Home({ state, actions, recipe, setRecipe, violation, mobile, exportOpen, setExportOpen }: {
+export function Home({ state, actions, recipe, setRecipe, violation, mobile, exportOpen, setExportOpen, gallery }: {
+  gallery?: (state: AppState, openSide: () => void, openExport: () => void) => ReactNode
   state: AppState; actions: Actions; recipe: string[]; setRecipe: (fn: (r: string[]) => string[]) => void
   violation: ReturnType<typeof check>; mobile: boolean; exportOpen: boolean; setExportOpen: (v: boolean) => void
 }) {
@@ -317,6 +318,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
 
   const sideProps = {
     view, term: state.term,
+    category: state.category,
+    onComponents: (category: AppState['category']) => { intent.commit(); actions.patch({ view: 'components', category, component: '', split: false }) },
     look: state.look, mode: state.mode, preview, recipeCount: recipe.length, activeCount: locked.active.length, presetName,
     // 点击预设：切换全局主题；右侧开着术语页则实时换肤，开着专属页则同步切到该预设专属页（专属页跟随 look.base）
     onHover, onPick: (id: string) => { intent.commit(); actions.selectPreset(id) },
@@ -405,7 +408,9 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
         </div>
       )}
 
-      {view === 'term' ? (
+      {view === 'components' ? (
+        <div className="lv-main lv-main-embed" role="region" aria-label="组件与区块工作台">{gallery?.(viewState, openSide, openExport)}</div>
+      ) : view === 'term' ? (
         <main className="lv-main lv-main-embed" aria-label="术语示例页">
           <Suspense fallback={<p role="status" className="p-6">正在加载术语展厅…</p>}>
             <TermShowcaseView {...embedProps} state={viewState} actions={actions} recipe={recipe} setRecipe={setRecipe} />
