@@ -165,18 +165,18 @@ function AiTile() {
         <span className="inline-flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="size-4" /></span>
         <h3 className="sr-h text-sm">风格助手</h3>
         <span className={cn('ml-auto inline-flex items-center gap-1 text-xs', thinking ? 'text-muted-foreground' : 'text-success')}>
-          {thinking ? <><Loader2 className="size-3 animate-spin" />思考中</> : <><Check className="size-3" />已完成</>}
+          {thinking ? <><Loader2 className="size-3" />思考中</> : <><Check className="size-3" />已完成</>}
         </span>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {PLAN.map((p, i) => (
-          <span key={p} className={cn('inline-flex h-6 items-center gap-1 rounded-full border px-2 text-[11px] transition-colors',
+          <span key={p} className={cn('inline-flex h-6 items-center gap-1 rounded-full border px-2 text-xs transition-colors',
             i < step ? 'border-success/40 bg-success/10 text-success' : i === step ? 'border-primary/50 text-foreground' : 'border-border text-muted-foreground')}>
             {i < step ? <Check className="size-3" /> : <Wrench className="size-3" />}{p}
           </span>
         ))}
       </div>
-      <p className="mt-3 min-h-[3.2em] text-sm leading-relaxed" aria-live="polite">
+      <p className="mt-3 min-h-11 text-sm leading-relaxed" aria-live="polite">
         {ANSWER.slice(0, chars)}{chars > 0 && chars < ANSWER.length && <span className="lv-caret" />}
       </p>
     </>
@@ -184,20 +184,25 @@ function AiTile() {
 }
 
 /** 当前主题的 Token 实时色板 */
-const SWATCHES = ['--background', '--foreground', '--primary', '--brand', '--chart-1', '--chart-2', '--chart-3', '--chart-5']
+const SWATCHES = [
+  ['--background', 'bg-background'], ['--foreground', 'bg-foreground'],
+  ['--primary', 'bg-primary'], ['--brand', 'bg-brand'],
+  ['--chart-1', 'bg-chart-1'], ['--chart-2', 'bg-chart-2'],
+  ['--chart-3', 'bg-chart-3'], ['--chart-5', 'bg-chart-5']
+] as const
 function TokenTile({ palette, mode }: { palette: string; mode: Mode }) {
   return (
     <>
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="sr-h text-sm">实时 Token</h3>
-        <span className="truncate font-mono text-[11px] text-muted-foreground">{palette} · {mode}</span>
+        <span className="truncate font-mono text-xs text-muted-foreground">{palette} · {mode}</span>
       </div>
       <div className="mt-3 grid grid-cols-4 gap-1.5">
-        {SWATCHES.map(v => (
-          <span key={v} title={`var(${v})`} className="aspect-square rounded-[calc(var(--radius)*0.6)] ring-1 ring-foreground/12 transition-colors duration-300" style={{ background: `var(${v})` }} />
+        {SWATCHES.map(([token, bg]) => (
+          <span key={token} title={`var(${token})`} className={cn('aspect-square rounded-sm ring-1 ring-foreground/12 transition-colors duration-300', bg)} />
         ))}
       </div>
-      <p className="mt-auto pt-2 font-mono text-[11px] text-muted-foreground">--primary · --brand · --chart-1…8</p>
+      <p className="mt-auto pt-2 font-mono text-xs text-muted-foreground">--primary · --brand · --chart-1…8</p>
     </>
   )
 }
@@ -205,10 +210,10 @@ function TokenTile({ palette, mode }: { palette: string; mode: Mode }) {
 /** 生成式插画：双色调 / 半调 / 色差 / 变形的承载面 */
 export function Art({ className }: { className?: string }) {
   return (
-    <div className={cn('lv-art relative overflow-hidden rounded-[calc(var(--lv-radius,var(--radius))*0.7)] bg-chart-1/15', className)}>
-      <div className="lv-blob absolute top-[12%] left-[14%] h-[70%] w-[62%] bg-chart-1/70" style={{ borderRadius: '42% 58% 63% 37% / 41% 44% 56% 59%' }} />
-      <div className="absolute right-[10%] bottom-[10%] size-[38%] rounded-full bg-brand/80 mix-blend-multiply" />
-      <div className="absolute top-[18%] right-[18%] size-[18%] rounded-full border-2 border-foreground/70" />
+    <div className={cn('lv-art relative overflow-hidden rounded-md bg-chart-1/15', className)}>
+      <div className="lv-blob absolute top-1/8 left-1/7 h-7/10 w-5/8 rounded-full bg-chart-1/70" />
+      <div className="absolute right-1/10 bottom-1/10 size-3/8 rounded-full bg-brand/80 mix-blend-multiply" />
+      <div className="absolute top-1/6 right-1/6 size-1/6 rounded-full border-2 border-foreground/70" />
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
         <path d="M0 78 C 22 60, 40 92, 62 70 S 92 58, 100 66 L100 100 L0 100Z" className="fill-chart-3/55" />
       </svg>
@@ -307,12 +312,12 @@ export function Hero({ titleFx, enterKey, flip, countKey, aiKey, skeleton, dims,
     {
       label: '关键指标', peek: '数字随「数字递增动画」重播',
       body: (
-        <div key={countKey} className="grid h-full grid-cols-3 gap-3 [container-type:inline-size]">
+        <div key={countKey} className="@container grid h-full grid-cols-3 gap-3">
           {[
             { v: catalog.presets.length, s: '', l: '套基准预设' }, { v: 794, s: '+', l: '合法四维组合' }, { v: 6.5, s: ' ms', l: '平均换肤耗时', d: 1 }
           ].map(k => (
             <div key={k.l} className="flex min-w-0 flex-col justify-end">
-              <span className="sr-h text-[clamp(1.25rem,7cqi,2.6rem)] leading-none whitespace-nowrap"><CountUp value={k.v} digits={k.d} suffix={k.s} /></span>
+              <span className="sr-h text-xl @xs:text-2xl @md:text-3xl @xl:text-4xl leading-none whitespace-nowrap"><CountUp value={k.v} digits={k.d} suffix={k.s} /></span>
               <span className="mt-1.5 text-xs text-muted-foreground">{k.l}</span>
             </div>
           ))}
@@ -342,7 +347,7 @@ export function Hero({ titleFx, enterKey, flip, countKey, aiKey, skeleton, dims,
             ))}
           </p>
           <FxTitle key={titleFx ?? 'plain'} fx={titleFx} lines={['指向一种风格，', '整页立刻换上它。']} />
-          <p className="max-w-[34em] text-[1.0625rem] leading-relaxed text-muted-foreground">
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
             {catalog.presets.length} 套基准预设、四维调色、9 大类 100 个质感术语都摊在这一页。悬停预览，点击锁定；导出的 DESIGN.md 与命令行逐字节一致。
           </p>
           <div className="flex flex-wrap items-center gap-3">

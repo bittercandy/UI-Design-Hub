@@ -15,6 +15,10 @@ const KPIS = [
   { label: '平均换肤耗时', value: 6.5, suffix: ' ms', delta: '-41%', icon: Zap, digits: 1 }
 ]
 const SPARK = [18, 22, 21, 27, 31, 29, 36, 41, 39, 47, 52, 58]
+const CHART_COLORS = [
+  'bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4',
+  'bg-chart-5', 'bg-chart-6', 'bg-chart-7', 'bg-chart-8'
+] as const
 const COMMANDS = [
   { id: 'new', label: '新建设计系统', hint: 'N', icon: Sparkles, group: '创建' },
   { id: 'theme', label: '切换主题预设…', hint: 'T', icon: Palette, group: '创建' },
@@ -61,7 +65,7 @@ function Tile({ className, children, beam, spot }: { className?: string; childre
     e.currentTarget.style.setProperty('--bn-my', `${e.clientY - r.top}px`)
   }
   return (
-    <div onPointerMove={onMove} className={cn('sr-card bn-tile relative flex flex-col overflow-hidden', beam && 'bn-beam', spot && 'bn-spot', className)}>
+    <div onPointerMove={onMove} className={cn('sr-card bn-tile relative flex min-h-38 flex-col overflow-hidden', beam && 'bn-beam', spot && 'bn-spot', className)}>
       {children}
     </div>
   )
@@ -95,7 +99,7 @@ function CommandPalette({ open, onClose, onRun }: { open: boolean; onClose: () =
   }
   let lastGroup = ''
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center bg-overlay/60 px-4 pt-[14vh]" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex items-start justify-center bg-overlay/60 px-4 pt-12 sm:pt-24 lg:pt-32" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label="命令面板" onClick={e => e.stopPropagation()} onKeyDown={onKey}
         className="sr-pop bn-palette w-full max-w-lg overflow-hidden">
         <div className="flex items-center gap-2 border-b border-border px-4">
@@ -103,7 +107,7 @@ function CommandPalette({ open, onClose, onRun }: { open: boolean; onClose: () =
           <input ref={input} value={q} onChange={e => { setQ(e.target.value); setActive(0) }} placeholder="输入命令或搜索…"
             role="combobox" aria-expanded="true" aria-controls="bn-cmd-list" aria-activedescendant={list[active] ? `bn-cmd-${list[active].id}` : undefined}
             className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
-          <kbd className="rounded-sm border border-border px-1.5 font-mono text-[11px] text-muted-foreground">Esc</kbd>
+          <kbd className="rounded-sm border border-border px-1.5 font-mono text-xs text-muted-foreground">Esc</kbd>
         </div>
         <ul id="bn-cmd-list" role="listbox" className="max-h-80 overflow-y-auto p-1.5">
           {list.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">没有匹配的命令</li>}
@@ -115,10 +119,10 @@ function CommandPalette({ open, onClose, onRun }: { open: boolean; onClose: () =
                 <button type="button" id={`bn-cmd-${c.id}`} role="option" aria-selected={i === active}
                   onPointerMove={() => setActive(i)} onClick={() => { onRun(c.label); onClose() }}
                   className={cn('flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left text-sm max-md:min-h-touch',
-                    i === active ? 'bg-accent text-accent-foreground' : 'text-foreground')}>
-                  <c.icon className="size-4 text-muted-foreground" />
+                    i === active ? 'bg-brand text-brand-foreground' : 'text-foreground')}>
+                  <c.icon className={cn('size-4', i !== active && 'text-muted-foreground')} />
                   <span className="flex-1">{c.label}</span>
-                  {i === active ? <CornerDownLeft className="size-3.5 text-muted-foreground" /> : <kbd className="font-mono text-[11px] text-muted-foreground">{c.hint}</kbd>}
+                  {i === active ? <CornerDownLeft className="size-3.5" /> : <kbd className="font-mono text-xs text-muted-foreground">{c.hint}</kbd>}
                 </button>
               </li>
             )
@@ -163,7 +167,7 @@ export default function Bento() {
         <button type="button" onClick={() => setPalette(true)}
           className="sr-field ml-auto flex h-9 w-64 items-center gap-2 px-3 text-sm text-muted-foreground max-md:w-auto max-md:min-h-touch">
           <Search className="size-4" /><span className="flex-1 text-left max-md:sr-only">搜索或执行命令…</span>
-          <kbd className="inline-flex items-center gap-0.5 rounded-sm border border-border px-1.5 font-mono text-[11px]">{isMac ? <Command className="size-3" /> : 'Ctrl'}K</kbd>
+          <kbd className="inline-flex items-center gap-0.5 rounded-sm border border-border px-1.5 font-mono text-xs">{isMac ? <Command className="size-3" /> : 'Ctrl'}K</kbd>
         </button>
       </header>
 
@@ -177,7 +181,7 @@ export default function Bento() {
           <Button onClick={() => setPalette(true)}><Command className="size-4" />打开命令面板</Button>
         </div>
 
-        <div className="grid auto-rows-[minmax(150px,auto)] grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+        <div className="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
           <Tile beam className="col-span-2 row-span-2 justify-between p-7 max-sm:col-span-1">
             <div>
               <p className="text-sm text-muted-foreground">主卡 · 边框流光</p>
@@ -217,14 +221,14 @@ export default function Bento() {
               ))}
             </div>
             <div className="mt-4 flex gap-1.5" aria-label="当前色板图表色">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map(i => <span key={i} className="h-2 flex-1 rounded-full" style={{ background: `var(--chart-${i})` }} />)}
+              {CHART_COLORS.map(bg => <span key={bg} className={cn('h-2 flex-1 rounded-full', bg)} />)}
             </div>
           </Tile>
 
           <Tile className="col-span-2 flex-row items-center gap-5 p-5 max-sm:col-span-1 max-sm:flex-col max-sm:items-start">
             <div className="flex -space-x-2">
               {['周', '林', 'K', '许'].map((n, i) => (
-                <span key={n} className="inline-flex size-9 items-center justify-center rounded-full border-2 border-card text-sm font-strong text-primary-foreground" style={{ background: `var(--chart-${i + 1})` }}>{n}</span>
+                <span key={n} className={cn('inline-flex size-9 items-center justify-center rounded-full border-2 border-card text-sm font-strong text-primary-foreground', CHART_COLORS[i])}>{n}</span>
               ))}
             </div>
             <div className="min-w-0 flex-1">
