@@ -142,6 +142,7 @@
     background: linear-gradient(90deg, var(--primary), var(--brand), var(--chart-3));
   }
 
+  /* 导航和侧栏以正文下一级为基准，按原有比例区分按钮、标签和快捷键。 */
   /* ---------- 导航层：反色胶囊，任何主题/特效下都清晰 ---------- */
   .lv-nav {
     position: fixed; top: 12px; left: 50%; translate: -50% 0; z-index: 70;
@@ -149,19 +150,20 @@
     display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 16px;
     border-radius: 9999px;
     background-color: var(--foreground); color: var(--background);
-    box-shadow: 0 10px 30px -10px var(--shade-ink), 0 0 0 1px color-mix(in oklch, var(--background) 14%, transparent) inset;
+    box-shadow: var(--surface-shadow-md);
+    outline: 1px solid color-mix(in oklch, var(--background) 14%, transparent); outline-offset: -1px;
     transition: width 360ms var(--base-ease-out), padding 360ms var(--base-ease-out), background-color 280ms;
   }
   .lv-nav-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 10px;
-    border-radius: 9999px; font-size: 13px; white-space: nowrap; color: color-mix(in oklch, var(--background) 78%, transparent);
+    border-radius: 9999px; font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.16); white-space: nowrap; color: color-mix(in oklch, var(--background) 78%, transparent);
     transition: background-color 160ms, color 160ms;
   }
   .lv-nav-btn:hover, .lv-nav-btn[aria-pressed="true"] { background-color: color-mix(in oklch, var(--background) 14%, transparent); color: var(--background); }
   .lv-nav-btn:focus-visible { outline: 2px solid var(--background); outline-offset: 1px; }
   .lv-nav-sep { width: 1px; height: 20px; background: color-mix(in oklch, var(--background) 22%, transparent); }
   .lv-nav-badge {
-    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 4px; border-radius: 9999px; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 4px; border-radius: 9999px; font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.07);
     background: color-mix(in oklch, var(--background) 12%, transparent);
   }
   .lv-switch { position: relative; width: 30px; height: 18px; border-radius: 9999px; background: color-mix(in oklch, var(--background) 25%, transparent); transition: background-color 160ms; }
@@ -330,7 +332,7 @@
   .lv-peek { display: none; }
   [data-fx-hover-reveal] .lv-peek {
     display: flex; position: absolute; inset: auto 8px 8px; z-index: 4; align-items: center; gap: 6px; padding: 8px 12px;
-    border-radius: calc(var(--lv-radius, var(--radius)) * 0.6); font-size: 12px;
+    border-radius: calc(var(--lv-radius, var(--radius)) * 0.6); font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.07);
     background: var(--foreground); color: var(--background);
     clip-path: inset(100% 0 0 0 round 8px); transition: clip-path 320ms var(--base-ease-out);
   }
@@ -340,7 +342,7 @@
   .lv-btn {
     position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden;
     height: calc(var(--density-control-md) + 8px); padding: 0 18px; border-radius: calc(var(--radius) * 0.9 + 4px);
-    font-size: 15px; font-weight: var(--typo-weight-strong); white-space: nowrap;
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.34); font-weight: var(--typo-weight-strong); white-space: nowrap;
     transition: background-color 160ms, box-shadow 220ms, translate 180ms var(--base-ease-out);
     translate: var(--lv-bx, 0px) var(--lv-by, 0px);
   }
@@ -441,7 +443,7 @@
     display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 30px; padding: 4px 14px;
     border-radius: 9999px; border: 1px solid color-mix(in oklch, var(--border) 90%, transparent);
     background-color: color-mix(in oklch, var(--background) 72%, transparent);
-    font-size: 12.5px; line-height: 1.3; color: var(--muted-foreground);
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.12); line-height: 1.3; color: var(--muted-foreground);
   }
   .lv-hero-dot { opacity: 0.55; }
   /* 分区层次：预设区用极淡的 muted 渐层与术语墙拉开节奏 */
@@ -488,7 +490,7 @@
     background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklch, var(--foreground) 9%, transparent) 50%, transparent 70%);
     background-size: 200% 100%; animation: lv-shimmer 1.1s linear infinite; }
 
-  .lv-term-kind { font-size: 11px; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; white-space: nowrap; }
+  .lv-term-kind { font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 0.98); height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; white-space: nowrap; }
   .lv-term[data-locked] { outline: 2px solid var(--primary); outline-offset: 2px; }
   .lv-term[data-previewing] { outline: 2px dashed color-mix(in oklch, var(--primary) 70%, transparent); outline-offset: 2px; }
   .lv-stage {
@@ -501,7 +503,7 @@
   /* ---------- 目录侧栏（TASK-013A）：rail ≥1280px 常驻；drawer 窄屏抽屉 ---------- */
   .lv-side {
     display: none; position: fixed; inset: 0 auto 0 0; z-index: 60; width: 240px; flex-direction: column;
-    color: var(--foreground); font-size: 13px; line-height: 1.35;
+    color: var(--foreground); font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.16); line-height: 1.35;
     background-color: color-mix(in oklch, var(--background) 90%, transparent);
     border-right: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
@@ -509,37 +511,38 @@
   }
   .lv-side-drawer {
     display: flex; position: absolute; width: min(300px, 86vw); background-color: var(--background);
-    box-shadow: 0 24px 60px -20px var(--shade-ink);
+    box-shadow: var(--surface-shadow-lg);
   }
   .lv-drawer-side-in { animation: lv-drawer-left 280ms var(--base-ease-out) both; }
   .lv-side-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .lv-side-label {
     display: flex; width: 100%; align-items: center; height: 28px; padding: 0 8px; border-radius: 6px;
-    font-size: 11px; letter-spacing: 0.04em; color: var(--muted-foreground); transition: color 140ms;
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 0.98); letter-spacing: 0.04em; color: var(--muted-foreground); transition: color 140ms;
   }
   .lv-side-label:hover { color: var(--foreground); }
   /* 悬停只换背景 / 文字色，不改尺寸、字重、边框宽度，保证 0 跳动 */
   .lv-side-item {
-    display: flex; width: 100%; align-items: center; gap: 8px; height: 30px; padding: 0 8px;
+    display: flex; width: 100%; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 6px;
+    border-left: 2px solid transparent;
     border-radius: calc(var(--radius) * 0.6); color: color-mix(in oklch, var(--foreground) 86%, transparent);
     transition: background-color 140ms, color 140ms;
   }
   .lv-side-item:hover { background-color: color-mix(in oklch, var(--foreground) 6%, transparent); color: var(--foreground); }
-  .lv-side-item[data-active] { background-color: color-mix(in oklch, var(--primary) 13%, transparent); color: var(--foreground); box-shadow: inset 2px 0 0 var(--primary); }
+  .lv-side-item[data-active] { background-color: color-mix(in oklch, var(--primary) 13%, transparent); color: var(--foreground); border-left-color: var(--primary); }
   .lv-side-item[data-previewing] { outline: 1.5px dashed color-mix(in oklch, var(--primary) 70%, transparent); outline-offset: -1.5px; }
   .lv-side-item:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
   .lv-side-count {
     display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 18px; padding: 0 6px; border-radius: 9999px;
-    font-size: 11px; color: var(--muted-foreground); background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 0.98); color: var(--muted-foreground); background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
   }
   .lv-side-search {
     display: flex; width: 100%; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 12px; border-radius: 9999px;
     border: 1px solid var(--border); background-color: color-mix(in oklch, var(--background) 70%, transparent);
-    font-size: 12px; color: var(--muted-foreground); transition: border-color 140ms, color 140ms;
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.07); color: var(--muted-foreground); transition: border-color 140ms, color 140ms;
   }
   .lv-side-search:hover { border-color: color-mix(in oklch, var(--primary) 50%, var(--border)); color: var(--foreground); }
   .lv-side-kbd {
-    display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; font-size: 10.5px;
+    display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 0.94);
     color: var(--muted-foreground); background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
   }
   .lv-side-kbd-inv { color: inherit; background-color: color-mix(in oklch, var(--background) 18%, transparent); }
@@ -551,7 +554,7 @@
   }
   .lv-side-export {
     display: flex; width: 100%; align-items: center; gap: 8px; height: 34px; margin-top: 10px; padding: 0 6px 0 12px; border-radius: 9999px;
-    font-size: 12.5px; background-color: var(--foreground); color: var(--background); transition: background-color 140ms;
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.12); background-color: var(--foreground); color: var(--background); transition: background-color 140ms;
   }
   .lv-side-export:hover { background-color: color-mix(in oklch, var(--foreground) 84%, var(--primary)); }
   /* TASK-014 可展开直选：行内快捷按钮（↗ 专属页 / ⌖ 定位）绝对定位在行尾，不改行高；子列表缩进 + 细竖线 */
@@ -572,7 +575,7 @@
     display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px 15px; padding-left: 8px;
     border-left: 1px solid color-mix(in oklch, var(--border) 90%, transparent);
   }
-  .lv-side-term { height: 28px; font-size: 12.5px; }
+  .lv-side-term { height: 28px; font-size: calc(var(--density-text-base) / var(--typo-scale-ratio) * 1.12); }
 
   /* TASK-014 右侧画布原地承接术语示例页 / 预设专属页：主画布定高铺满，不再整页滚动 */
   .lv-main-embed { height: 100%; }
@@ -589,7 +592,7 @@
     .lv div:has(> .lv-dock) { left: 240px; }
     .lv[data-full] .lv-main { padding-left: 0; }
   }
-  .lv-dock { box-shadow: 0 16px 40px -14px var(--shade-ink); }
+  .lv-dock { box-shadow: var(--surface-shadow-lg); }
   .lv-island-pop { animation: lv-pop 320ms cubic-bezier(.34, 1.56, .64, 1) both; }
   .lv-sheet-in { animation: lv-sheet 320ms var(--base-ease-out) both; }
   .lv-drawer-in { animation: lv-drawer 320ms var(--base-ease-out) both; }
