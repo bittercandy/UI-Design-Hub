@@ -199,52 +199,39 @@
 
 ### [TASK-020A] [BATCH/BURN] P2 6 个基础表单/反馈经典组件实现与 A11y 单测
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
-- **Status:** DONE
+- **Status:** VERIFIED（已合并 `wt/TASK-020A` 至 `main`，Vitest 新增 29/29 PASS，`verify-invariants` 0 errors / 0 warnings）
 - **Changed Files:** showroom/src/components-kit/classic-base/ButtonGroup.tsx, showroom/src/components-kit/classic-base/Feedback.tsx, showroom/src/components-kit/classic-base/Fields.tsx, showroom/src/components-kit/classic-base/classic-base.css, showroom/src/components-kit/classic-base/index.ts, showroom/tests/components-classic-base.test.ts
-- **Smoke Test Result:** typecheck exit 0，Vitest 327/327（新增 29/29），verify-invariants 入口及全部 5 个源文件均 0 errors / 0 warnings。
-- **Notes:** 6 个 classic-core ID 与片段对齐注册表。无锁文件，I1/V06、I7 未覆盖。浏览器环境受限，未实测焦点、窄屏和控制台。
-- **Package & Allowed Paths:** `showroom-components-classic-base` | `showroom/src/components-kit/classic-base/**`, `showroom/tests/components-classic-base.test.ts`
-- **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 6 个 `classic-core` ID（`button-group`, `input-field`, `select-combobox`, `toast-alert`, `badge-status`, `tooltip-popover`），导出统一的组件展示元数据与 React 组件映射表 `classicBaseComponents`（100% 语义 Token，零硬编码裸色，支持键盘与 `prefers-reduced-motion`）；沙箱受限标 `BLOCKED_ENV`，同逻辑报错 2 轮失败标 `BLOCKED_LOGIC`。
-- **Acceptance Criteria:**
-  1. 6 个组件全部交互可用（按钮组/拆分态、输入校验与 OTP、可搜索下拉键盘上下与 Esc、Toast 状态与关闭、语义徽章、Tooltip/Popover 键盘焦点与 Esc）；
-  2. 可执行验收命令：`npm --prefix showroom run typecheck`（0 errors）、`npm --prefix showroom test`（含 `tests/components-classic-base.test.ts` 全绿）、`node scripts/verify-invariants.mjs --target . --files showroom/src/components-kit/classic-base/index.ts`（0 errors）。
-- **Phase Clause (Optional):** `实证交卷`
 
 ### [TASK-020B] [BATCH/BURN] P2 6 个复杂容器/数据经典组件实现与 A11y 单测
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
-- **Status:** DONE
-- **Changed Files:** showroom/src/components-kit/classic-complex/Controls.tsx, showroom/src/components-kit/classic-complex/DataTable.tsx, showroom/src/components-kit/classic-complex/Overlays.tsx, showroom/src/components-kit/classic-complex/classic-complex.css, showroom/src/components-kit/classic-complex/index.ts, showroom/tests/components-classic-complex.test.ts, TASKS.md
-- **Smoke Test Result:** typecheck exit 0，Vitest 14 文件 318/318（新增 20/20），verify-invariants 入口及全部 5 个源码文件 0 errors / 0 warnings，离线浏览器 23 项交互与布局检查通过，0 Console Error。
-- **Notes:** 6 个 classic-core ID 与片段复用注册表，390px 下 15 预设 × 深浅模式无页面横溢。缺设计锁与配套 tokens.css，I1/V06、I7 未覆盖。未接入展厅壳层，未提交。
-- **Package & Allowed Paths:** `showroom-components-classic-complex` | `showroom/src/components-kit/classic-complex/**`, `showroom/tests/components-classic-complex.test.ts`
-- **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 6 个 `classic-core` ID（`dialog-drawer`, `command-palette`, `tabs-segmented`, `data-table`, `accordion-collapsible`, `pagination-stepper`），导出统一映射表 `classicComplexComponents`（100% 语义 Token，零硬编码裸色，支持键盘与 `prefers-reduced-motion`）；沙箱受限标 `BLOCKED_ENV`，同逻辑报错 2 轮失败标 `BLOCKED_LOGIC`。
-- **Acceptance Criteria:**
-  1. 6 个组件全部交互可用（Dialog/Drawer Esc 关闭、Command Palette 搜索筛选与方向键、Tabs/Segmented 键盘切换、DataTable 排序/筛选/密度切换、Accordion 展开折叠、Pagination/Stepper 切页与 `aria-current`）；
-  2. 可执行验收命令：`npm --prefix showroom run typecheck`（0 errors）、`npm --prefix showroom test`（含 `tests/components-classic-complex.test.ts` 全绿）、`node scripts/verify-invariants.mjs --target . --files showroom/src/components-kit/classic-complex/index.ts`（0 errors）。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-020B` 至 `main`，Vitest 新增 20/20 PASS，`verify-invariants` 0 errors / 0 warnings，离线浏览器 23 项检查 0 Console Error）
+- **Changed Files:** showroom/src/components-kit/classic-complex/Controls.tsx, showroom/src/components-kit/classic-complex/DataTable.tsx, showroom/src/components-kit/classic-complex/Overlays.tsx, showroom/src/components-kit/classic-complex/classic-complex.css, showroom/src/components-kit/classic-complex/index.ts, showroom/tests/components-classic-complex.test.ts
 
 ### [TASK-021A] [ARCH/HARD] P2 8 个热门动效与微交互组件实现与降级单测
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** DONE
-- **Changed Files:** `showroom/src/components-kit/popular/index.ts`, `showroom/src/components-kit/popular/bento-card.tsx`, `showroom/src/components-kit/popular/bento-card.css`, `showroom/src/components-kit/popular/spotlight-card.tsx`, `showroom/src/components-kit/popular/spotlight-card.css`, `showroom/src/components-kit/popular/shimmer-button.tsx`, `showroom/src/components-kit/popular/shimmer-button.css`, `showroom/src/components-kit/popular/number-ticker.tsx`, `showroom/src/components-kit/popular/number-ticker.css`, `showroom/src/components-kit/popular/infinite-marquee.tsx`, `showroom/src/components-kit/popular/infinite-marquee.css`, `showroom/src/components-kit/popular/floating-dock.tsx`, `showroom/src/components-kit/popular/floating-dock.css`, `showroom/src/components-kit/popular/animated-tabs.tsx`, `showroom/src/components-kit/popular/animated-tabs.css`, `showroom/src/components-kit/popular/ai-thinking-skeleton.tsx`, `showroom/src/components-kit/popular/ai-thinking-skeleton.css`, `showroom/tests/components-popular.test.ts`
-- **Smoke Test Result:** `typecheck` 0 errors；`npm --prefix showroom test` 328/328（新增 30）；`verify-invariants` index.ts 与整目录均 0 errors；Chrome 实测点击/悬停 0 布局位移、`reduced-motion` 下 0 运行动画、15 预设×深浅×375/1400px 无溢出
-- **Notes:** 无 `[ADJACENT_PATCH]`；整目录 3 条 `W-ANIMATE` 警告均有 `reduced-motion` 关闭规则。TASK-022 注意：Vitest 默认清空 `.css?raw`，断言 `codeSnippet` 样式须走 Vite `ssrLoadModule`
-- **Package & Allowed Paths:** `showroom-components-popular` | `showroom/src/components-kit/popular/**`, `showroom/tests/components-popular.test.ts`
-- **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 8 个 `popular-motion` ID（`bento-card`, `spotlight-card`, `shimmer-button`, `number-ticker`, `infinite-marquee`, `floating-dock`, `animated-tabs`, `ai-thinking-skeleton`），导出统一映射表 `popularMotionComponents`（100% 语义 Token，零硬编码裸色，仅 `spotlight-card` 与 `shimmer-button` 标 `tier: "showpiece"`，全部支持 `prefers-reduced-motion` 完整降级）；环境受限标 `BLOCKED_ENV`，连续 2 轮失败标 `BLOCKED_LOGIC`。
-- **Acceptance Criteria:**
-  1. 8 个动效组件交互质感细腻且零布局跳动（`infinite-marquee` 含键盘暂停按钮与悬停暂停，`spotlight-card` 无悬停也可读，`number-ticker` 在 `reduced-motion` 下直显终值）；
-  2. 可执行验收命令：`npm --prefix showroom run typecheck`（0 errors）、`npm --prefix showroom test`（含 `tests/components-popular.test.ts` 全绿）、`node scripts/verify-invariants.mjs --target . --files showroom/src/components-kit/popular/index.ts`（0 errors）。
-- **Phase Clause (Optional):** `实证交卷`
+- **Status:** VERIFIED（已合并 `wt/TASK-021A@2a71da0` 至 `main`，Vitest 新增 30/30 PASS，`verify-invariants` 0 errors，Chrome 0 布局位移 / `reduced-motion` 0 运行动画）
+- **Changed Files:** showroom/src/components-kit/popular/index.ts, showroom/src/components-kit/popular/bento-card.tsx, showroom/src/components-kit/popular/bento-card.css, showroom/src/components-kit/popular/spotlight-card.tsx, showroom/src/components-kit/popular/spotlight-card.css, showroom/src/components-kit/popular/shimmer-button.tsx, showroom/src/components-kit/popular/shimmer-button.css, showroom/src/components-kit/popular/number-ticker.tsx, showroom/src/components-kit/popular/number-ticker.css, showroom/src/components-kit/popular/infinite-marquee.tsx, showroom/src/components-kit/popular/infinite-marquee.css, showroom/src/components-kit/popular/floating-dock.tsx, showroom/src/components-kit/popular/floating-dock.css, showroom/src/components-kit/popular/animated-tabs.tsx, showroom/src/components-kit/popular/animated-tabs.css, showroom/src/components-kit/popular/ai-thinking-skeleton.tsx, showroom/src/components-kit/popular/ai-thinking-skeleton.css, showroom/tests/components-popular.test.ts
 
 ### [TASK-021B] [ARCH/HARD] P2 8 个高频页面区块实现与响应式单测
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** DONE（`wt/TASK-021B` 本地提交，待 `review-gate` 终审与合并）
-- **Changed Files:** showroom/src/components-kit/blocks/index.ts, showroom/src/components-kit/blocks/hero-cta.tsx, showroom/src/components-kit/blocks/feature-bento.tsx, showroom/src/components-kit/blocks/pricing-tiers.tsx, showroom/src/components-kit/blocks/auth-card.tsx, showroom/src/components-kit/blocks/app-shell.tsx, showroom/src/components-kit/blocks/dashboard-kpi.tsx, showroom/src/components-kit/blocks/empty-error.tsx, showroom/src/components-kit/blocks/ai-composer.tsx, showroom/tests/components-blocks.test.ts, TASKS.md
-- **Smoke Test Result:** showroom typecheck 0 errors；showroom test 367/367 PASS（新增 69）；`verify-invariants.mjs` 对 index.ts 0 errors / 0 warnings，对全部 9 个区块文件 0 errors / 1 warning；浏览器 15 预设 × 320/375/768/1280 零横向溢出
-- **Notes:** 唯一警告为重试图标 `motion-safe:animate-spin`。`codeSnippet` 取自源码 `?raw`，只依赖 react 与 lucide-react。`block-app-shell` 含 `<main>`，TASK-022 接入时避免外层再套 `<main>`。无邻近修补。
-- **Package & Allowed Paths:** `showroom-components-blocks` | `showroom/src/components-kit/blocks/**`, `showroom/tests/components-blocks.test.ts`
-- **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 8 个 `page-block` ID（`block-hero-cta`, `block-feature-bento`, `block-pricing-tiers`, `block-auth-card`, `block-app-shell`, `block-dashboard-kpi`, `block-empty-error`, `block-ai-composer`），导出统一映射表 `pageBlockComponents`（100% 语义 Token，零硬编码裸色，支持桌面/移动自适应与 `prefers-reduced-motion`）；环境受限标 `BLOCKED_ENV`，连续 2 轮失败标 `BLOCKED_LOGIC`。
+- **Status:** VERIFIED（已合并 `wt/TASK-021B@57cdd6a` 至 `main`，Vitest 新增 69/69 PASS，`verify-invariants` 0 errors，15 预设 × 320/375/768/1280 零横向溢出）
+- **Changed Files:** showroom/src/components-kit/blocks/index.ts, showroom/src/components-kit/blocks/hero-cta.tsx, showroom/src/components-kit/blocks/feature-bento.tsx, showroom/src/components-kit/blocks/pricing-tiers.tsx, showroom/src/components-kit/blocks/auth-card.tsx, showroom/src/components-kit/blocks/app-shell.tsx, showroom/src/components-kit/blocks/dashboard-kpi.tsx, showroom/src/components-kit/blocks/empty-error.tsx, showroom/src/components-kit/blocks/ai-composer.tsx, showroom/tests/components-blocks.test.ts
+
+### [TASK-022] [BATCH/BURN] P2 Showroom 左栏「组件与区块」工作台接入、实时换肤与导出抽屉联动
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
+- **Status:** TODO
+- **Package & Allowed Paths:** `showroom-components-integration` | `showroom/scripts/sync-hub.mjs`, `showroom/src/generated/**`, `showroom/src/components-kit/index.ts`, `showroom/src/lib/url.ts`, `showroom/src/home/Sidebar.tsx`, `showroom/src/shell/App.tsx`, `showroom/src/shell/ComponentsGalleryView.tsx`, `showroom/src/components/ExportDrawer.tsx`, `showroom/src/styles/living.css`, `showroom/tests/components-gallery.test.ts`, `showroom/tests/url.test.ts`
+- **Interface & Stop Conditions:** 聚合 4 个已合入模块（28 项）并同步 `registry/components-registry.json` 至 Showroom；参考 `design/p2-components-review.html` 交互布局；渲染 `block-app-shell` 时外层用 `<div>` 而非嵌套 `<main>`；沙箱受限标 `BLOCKED_ENV`，同逻辑报错连续 2 轮失败标 `BLOCKED_LOGIC`。
 - **Acceptance Criteria:**
-  1. 8 个页面区块均具备真实交互（如定价表月/年切换、认证卡表单校验、Dashboard 周期筛选、AI Composer 快捷胶囊填充与模型选择）；
-  2. 可执行验收命令：`npm --prefix showroom run typecheck`（0 errors）、`npm --prefix showroom test`（含 `tests/components-blocks.test.ts` 全绿）、`node scripts/verify-invariants.mjs --target . --files showroom/src/components-kit/blocks/index.ts`（0 errors）。
+  1. 左栏新增「组件与区块（28）」入口，支持 `?view=components` 与分类筛选（全部 / 经典核心 12 / 热门动效 8 / 页面区块 8）、搜索、实时跟随当前预设与深浅主题换肤、单卡展开 Inspector 复制代码/查看 `tokensUsed` 与 `a11y`，以及勾选加入导出清单；
+  2. `ExportDrawer` 联动展示已选 `components` 与 `blocks`（同步生成 `hub.mjs export --preset ... --components ... --blocks ...` 命令并更新导出清单）；
+  3. 可执行验收命令：`npm --prefix showroom run typecheck`、`npm --prefix showroom test`、`npm --prefix showroom run build`、`npm test` 全部退出码 `0`，且 `node scripts/verify-invariants.mjs --target . --files showroom/src/shell/ComponentsGalleryView.tsx,showroom/src/components-kit/index.ts` 为 `0 errors`。
 - **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-023] [ARCH/HARD] P2 `review-gate` 终审、Playwright 离线采证与「真对抗搞崩」加固审计
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** TODO（待 `TASK-022` 合入后执行）
+- **Package & Allowed Paths:** `p2-audit` | `TASKS.md`, `BACKLOG.md`, `HANDOFF.md`（若发现阻塞缺陷则仅限最小修复对应文件）
+- **Interface & Stop Conditions:** 以攻防视角尝试破坏 P2 全部新增功能（路由非法参数、空选/全选导出、Showpiece ★ 超限、窄屏溢出、焦点陷阱、裸色泄露），每条问题必须附可复现命令证据，无阻塞问题写“未发现”并判 `PASS`。
+- **Acceptance Criteria:** `npm test`、`npm --prefix showroom run typecheck`、`npm --prefix showroom test`、`npm --prefix showroom run build` 全绿，且 `review-gate` 输出二元裁决 `STATUS: PASS`。
+- **Phase Clause (Optional):** `真对抗搞崩`
