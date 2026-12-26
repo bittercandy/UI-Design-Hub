@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UI Design Hub Components and Blocks v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "items"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "kind", "category", "tier", "a11y", "tokensUsed", "compatiblePresets", "snippet"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+          "name": { "type": "string", "pattern": "\\S" },
+          "kind": { "enum": ["component", "block"] },
+          "category": { "enum": ["classic-core", "popular-motion", "page-block"] },
+          "tier": { "enum": ["standard", "showpiece"] },
+          "a11y": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["keyboard", "reducedMotion"],
+            "properties": {
+              "keyboard": { "type": "string", "pattern": "\\S" },
+              "reducedMotion": { "type": "string", "pattern": "\\S" }
+            }
+          },
+          "tokensUsed": {
+            "description": "Canonical tokens[].path values in registry/token-registry.json.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^semantic(?:\\.[a-z0-9-]+)+$" }
+          },
+          "compatiblePresets": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-[0-9]{2}$" }
+          },
+          "snippet": {
+            "description": "Copyable HTML example using the CSS variables exported by hub.",
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "oneOf": [
+          { "properties": { "kind": { "const": "component" }, "category": { "enum": ["classic-core", "popular-motion"] } } },
+          { "properties": { "kind": { "const": "block" }, "category": { "const": "page-block" } } }
+        ]
+      }
+    }
+  }
+}

@@ -234,7 +234,30 @@ function compatibility(vars, palette) {
   }
 }
 
-function renderDesign(catalog, preset, dims, mode, vars, digest, version) {
+function selectItems(options, preset) {
+  const ids = {}
+  const lines = []
+  if (options.components === undefined && options.blocks === undefined) return { ids, lines }
+
+  const { items } = json('registry/components-registry.json')
+  const byId = new Map(items.map(item => [item.id, item]))
+  for (const [flag, kind, title] of [['components', 'component', '组件'], ['blocks', 'block', '页面区块']]) {
+    if (options[flag] === undefined) continue
+    ids[flag] = [...new Set(options[flag].split(',').map(id => id.trim()))]
+    lines.push('', '## 选用' + title)
+    for (const id of ids[flag]) {
+      check(id, `Empty ID in --${flag}`)
+      const item = byId.get(id)
+      check(item?.kind === kind, `Unknown ${kind} in --${flag}: ${id}`)
+      check(item.compatiblePresets.includes(preset), `${id} is incompatible with ${preset}`)
+      const star = item.tier === 'showpiece' ? ' ★' : ''
+      lines.push(`- \`${id}\` ${item.name}${star}`)
+    }
+  }
+  return { ids, lines }
+}
+
+function renderDesign(catalog, preset, dims, mode, vars, digest, version, lines) {
   const metadata = axes.map(k => catalog.dimensions[k].find(entry => entry.id === dims[k]))
   const custom = mode !== preset.defaultMode || axes.some(k => dims[k] !== preset.dims[k])
   const fields = {
@@ -248,10 +271,11 @@ function renderDesign(catalog, preset, dims, mode, vars, digest, version) {
     control: vars['--density-control-md'], radius: vars['--radius'],
     body: vars['--typo-body'], heading: vars['--typo-heading']
   }
-  const result = read('templates/DESIGN.md.tmpl').replace(/{{(\w+)}}/g, (_, key) => {
+  const template = read('templates/DESIGN.md.tmpl').replace(/{{(\w+)}}/g, (_, key) => {
     check(Object.hasOwn(fields, key), 'Unknown template field ' + key)
     return fields[key]
   })
+  const result = lines.length ? template + lines.join('\n') + '\n' : template
   check(result.trimEnd().split('\n').length <= 250, 'DESIGN.md exceeds 250 lines')
   return result
 }
@@ -262,6 +286,7 @@ export function exportTheme({ catalog, sets, validate }, options) {
   const dims = Object.fromEntries(axes.map(k => [k, options[k] ?? preset.dims[k]]))
   const mode = options.mode ?? preset.defaultMode
   validate(dims, mode)
+  const { ids, lines } = selectItems(options, preset.id)
   const palette = sets.palette[dims.palette]
   const common = [sets.base, sets.surface[dims.surface], sets.density[dims.density], sets.typography[dims.typography]]
   const values = m => Object.assign({}, palette[m].vars, ...common.map(s => s.vars))
@@ -278,10 +303,10 @@ export function exportTheme({ catalog, sets, validate }, options) {
     'tokens.css': css,
     'theme.css': read('templates/theme.css'),
     'tokens.json': stringify({ meta, primitive, semantic: { ...semantic, light, dark }, component }),
-    'DESIGN.md': renderDesign(catalog, preset, dims, mode, vars, hash(css), hubVersion)
+    'DESIGN.md': renderDesign(catalog, preset, dims, mode, vars, hash(css), hubVersion, lines)
   }
   const sha256 = Object.fromEntries(Object.entries(files).map(([file, data]) => [file, hash(data)]))
-  files['hub-lock.json'] = stringify({ ...meta, sha256 })
+  files['hub-lock.json'] = stringify({ ...meta, ...ids, sha256 })
   return files
 }
 
@@ -296,7 +321,10 @@ async function main([command, ...args]) {
     process.exitCode = await runCli(args)
     return
   }
-  const commands = { combos: ['valid', 'json', 'mode'], build: [], export: ['preset', ...axes, 'mode', 'to'] }
+  const commands = {
+    combos: ['valid', 'json', 'mode'], build: [],
+    export: ['preset', ...axes, 'mode', 'to', 'out', 'components', 'blocks']
+  }
   check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export|assets')
   const options = Object.fromEntries(commands[command].map(k => [k, {
     type: ['json', 'valid'].includes(k) ? 'boolean' : 'string'
@@ -310,9 +338,11 @@ async function main([command, ...args]) {
     save(join(root, 'dist'), build(hub))
     console.log(`dist: ${hub.catalog.presets.length} presets, ${hub.contrasts.length} contrast checks passed`)
   } else {
-    check(values.to && values.preset, 'export requires --preset <ID> --to <dir>')
+    check(values.to === undefined || values.out === undefined, 'Use only one of --to or --out')
+    const destination = values.to ?? values.out
+    check(destination && values.preset, 'export requires --preset <ID> --to <dir>')
     const files = exportTheme(hub, values)
-    save(resolve(values.to), files)
+    save(resolve(destination), files)
     console.log(Object.keys(files).join(', '))
   }
 }

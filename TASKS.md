@@ -185,7 +185,10 @@
 
 ### [TASK-018] [ARCH/HARD] P2 组件/区块注册表契约（20 组件 + 8 区块）与 `hub.mjs` 导出扩展
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` (Fallback: `Claude Code | Opus 5.6 @ High`) — *已核对 `MODEL_MATRIX.md`*
-- **Status:** TODO
+- **Status:** DONE
+- **Changed Files:** schemas/components-registry.v1.schema.json, registry/components-registry.json, scripts/hub.mjs, tests/components-registry.test.mjs, TASKS.md
+- **Smoke Test Result:** `npm test` 111/111 PASS（原有 103 + 新增 8，退出码 0），15 套预设默认导出逐字节一致，全选 28 项时摘要均匹配。
+- **Notes:** 12 经典 + 8 动效（2 ★）+ 8 区块。锁文件仅记录已选组的有序去重 ID，支持 --to 或 --out。无邻近修补，未提交。
 - **Package & Allowed Paths:** `hub-registry` | `schemas/components-registry.v1.schema.json`, `registry/components-registry.json`, `scripts/hub.mjs`, `tests/components-registry.test.mjs`
 - **Interface & Stop Conditions:** 契约按 `docs/P2_COMPONENTS_PLAN.md` 落地 `components-registry.v1.schema.json`（含 `id`/`kind`/`category`/`tier`/`a11y`/`tokensUsed`/`snippet` 等字段）并保持既有 `hub.mjs export` 向后兼容；沙箱/权限受限标 `BLOCKED_ENV`，同逻辑报错连续 2 轮失败标 `BLOCKED_LOGIC`。
 - **Acceptance Criteria:**

@@ -1,0 +1,172 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { exportTheme, loadHub } from '../scripts/hub.mjs'
+
+const root = resolve(import.meta.dirname, '..')
+const json = file => JSON.parse(readFileSync(join(root, file), 'utf8'))
+const schema = json('schemas/components-registry.v1.schema.json')
+const registry = json('registry/components-registry.json')
+const { items } = registry
+const hub = loadHub()
+const byCategory = category => items.filter(item => item.category === category).map(item => item.id)
+const stars = ['spotlight-card', 'shimmer-button']
+
+// Evaluate the v1 schema directly, without installing a validator. Fail on new keywords.
+function matches(value, rule) {
+  return Object.entries(rule).every(([key, constraint]) => {
+    switch (key) {
+      case '$schema': case 'title': case 'description': return true
+      case 'type':
+        if (constraint === 'array') return Array.isArray(value)
+        if (constraint === 'object') return !!value && typeof value === 'object' && !Array.isArray(value)
+        return typeof value === constraint
+      case 'const': return value === constraint
+      case 'enum': return constraint.includes(value)
+      case 'pattern': return new RegExp(constraint, 'u').test(value)
+      case 'minItems': return value.length >= constraint
+      case 'uniqueItems': return !constraint || new Set(value).size === value.length
+      case 'items': return value.every(entry => matches(entry, constraint))
+      case 'required': return constraint.every(k => Object.hasOwn(value, k))
+      case 'additionalProperties': return constraint || Object.keys(value).every(k => Object.hasOwn(rule.properties, k))
+      case 'properties':
+        return Object.entries(constraint).every(([k, child]) => !Object.hasOwn(value, k) || matches(value[k], child))
+      case 'oneOf': return constraint.filter(branch => matches(value, branch)).length === 1
+      default: assert.fail('Unsupported schema keyword: ' + key)
+    }
+  })
+}
+
+test('registry and every entry satisfy the closed v1 schema', () => {
+  assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema')
+  assert.equal(registry.schemaVersion, 1)
+  assert.ok(matches(registry, schema))
+  for (const item of items) assert.ok(matches(item, schema.properties.items.items), item.id)
+})
+
+test('schema rejects missing fields, mismatched kinds, invalid IDs and incomplete metadata', () => {
+  const valid = items[0]
+  const accepts = item => matches({ schemaVersion: 1, items: [item] }, schema)
+  for (const key of ['id', 'name', 'kind', 'category', 'tier', 'a11y', 'tokensUsed', 'compatiblePresets', 'snippet']) {
+    const copy = { ...valid }
+    delete copy[key]
+    assert.equal(accepts(copy), false, key)
+  }
+  for (const patch of [
+    { id: '../button' }, { kind: 'block' }, { category: 'page-block' }, { category: 'custom' },
+    { tier: 'gold' }, { a11y: { keyboard: 'Tab' } }, { a11y: { reducedMotion: '静态' } },
+    { tokensUsed: [] }, { tokensUsed: ['--primary'] }, { compatiblePresets: ['PRO-02', 'PRO-02'] },
+    { snippet: ' ' }, { extra: true }
+  ]) assert.equal(accepts({ ...valid, ...patch }), false, JSON.stringify(patch))
+})
+
+test('P2 has exactly 12 classic and 8 motion components plus 8 blocks with globally unique IDs', () => {
+  const planned = {
+    'classic-core': 'button-group input-field select-combobox dialog-drawer command-palette tabs-segmented data-table toast-alert badge-status tooltip-popover accordion-collapsible pagination-stepper',
+    'popular-motion': 'bento-card spotlight-card shimmer-button number-ticker infinite-marquee floating-dock animated-tabs ai-thinking-skeleton',
+    'page-block': 'block-hero-cta block-feature-bento block-pricing-tiers block-auth-card block-app-shell block-dashboard-kpi block-empty-error block-ai-composer'
+  }
+  assert.equal(items.length, 28)
+  assert.equal(new Set(items.map(item => item.id)).size, 28)
+  for (const [category, ids] of Object.entries(planned)) {
+    assert.deepEqual(byCategory(category).sort(), ids.split(' ').sort())
+  }
+  assert.equal(items.filter(item => item.kind === 'component').length, 20)
+  assert.equal(items.filter(item => item.kind === 'block').length, 8)
+})
+
+test('only spotlight-card and shimmer-button carry the showpiece tier', () => {
+  for (const item of items) assert.equal(item.tier, stars.includes(item.id) ? 'showpiece' : 'standard', item.id)
+})
+
+test('snippets reference exactly their declared semantic tokens and cover all 15 presets', () => {
+  const tokens = new Map(json('registry/token-registry.json').tokens.map(t => [t.path, t.css]))
+  const presets = hub.catalog.presets.map(p => p.id).sort()
+  assert.equal(presets.length, 15)
+  for (const item of items) {
+    assert.deepEqual(item.compatiblePresets.toSorted(), presets, item.id)
+    const declared = item.tokensUsed.map(path => {
+      assert.ok(tokens.get(path), item.id + ': ' + path)
+      return tokens.get(path)
+    })
+    const used = Array.from(item.snippet.matchAll(/var\((--[\w-]+)\)/g), match => match[1])
+    assert.deepEqual(new Set(used), new Set(declared), item.id)
+    assert.doesNotMatch(item.snippet, /#[\da-f]{3,8}\b|(?:rgba?|hsla?|oklch)\(/i)
+  }
+})
+
+function sandbox(t) {
+  const dir = mkdtempSync(join(import.meta.dirname, '.components-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  return join(dir, 'design')
+}
+
+function cli(...args) {
+  return spawnSync(process.execPath, ['scripts/hub.mjs', 'export', '--preset', 'PRO-02', ...args],
+    { cwd: root, encoding: 'utf8' })
+}
+
+function readExport(dir) {
+  return Object.fromEntries(readdirSync(dir).map(name => [name, readFileSync(join(dir, name), 'utf8')]))
+}
+
+test('CLI exports the task selection via --out, with matching DESIGN digest and unchanged theme files', t => {
+  const dir = sandbox(t)
+  const flags = ['--components', 'button-group,command-palette', '--blocks', 'block-hero-cta']
+  const result = cli(...flags, '--out', dir)
+  assert.equal(result.status, 0, result.stderr)
+  const files = readExport(dir)
+  const lock = JSON.parse(files['hub-lock.json'])
+  const design = files['DESIGN.md']
+  assert.deepEqual(lock.components, ['button-group', 'command-palette'])
+  assert.deepEqual(lock.blocks, ['block-hero-cta'])
+  for (const id of [...lock.components, ...lock.blocks]) assert.ok(design.includes('`' + id + '`'))
+  assert.doesNotMatch(design, /spotlight-card|block-auth-card/)
+  assert.equal(lock.sha256['DESIGN.md'], createHash('sha256').update(design).digest('hex'))
+  const original = exportTheme(hub, { preset: 'PRO-02' })
+  for (const name of ['tokens.css', 'theme.css', 'tokens.json']) assert.equal(files[name], original[name])
+  assert.equal(cli(...flags, '--to', dir).status, 0)
+  assert.deepEqual(readExport(dir), files)
+})
+
+test('CLI preserves first selection order, omits unused groups and clears previous choices on plain export', t => {
+  const dir = sandbox(t)
+  for (const [flag, list, omitted] of [
+    ['components', ['shimmer-button', 'spotlight-card'], 'blocks'],
+    ['blocks', ['block-ai-composer', 'block-app-shell'], 'components']
+  ]) {
+    const result = cli('--to', dir, '--' + flag, [...list, list[0]].join(', '))
+    assert.equal(result.status, 0, result.stderr)
+    const files = readExport(dir)
+    const lock = JSON.parse(files['hub-lock.json'])
+    assert.deepEqual(lock[flag], list)
+    assert.ok(!Object.hasOwn(lock, omitted))
+    const design = files['DESIGN.md']
+    assert.ok(design.indexOf(list[0]) < design.indexOf(list[1]))
+    for (const id of list) assert.equal(design.split(id).length, 2)
+    if (flag === 'components') assert.match(design, /shimmer-button.*★\n.*spotlight-card.*★/)
+  }
+  assert.equal(cli('--to', dir).status, 0)
+  const plain = readExport(dir)
+  assert.deepEqual(plain, exportTheme(hub, { preset: 'PRO-02' }))
+  assert.deepEqual(Object.keys(JSON.parse(plain['hub-lock.json'])),
+    ['hub', 'hubVersion', 'registryVersion', 'preset', 'dims', 'defaultMode', 'sha256'])
+  assert.doesNotMatch(plain['DESIGN.md'], /选用组件|选用页面区块/)
+})
+
+test('CLI rejects unknown, empty and swapped IDs or conflicting destinations before writing', t => {
+  const dir = sandbox(t)
+  for (const args of [
+    ['--components', 'button-group,missing'], ['--blocks', 'block-hero-cta,'],
+    ['--components', ' '], ['--components', 'block-app-shell'], ['--blocks', 'button-group'],
+    ['--components', 'input-field', '--blocks', 'unknown'], ['--out', dir]
+  ]) {
+    const result = cli('--to', dir, ...args)
+    assert.equal(result.status, 2, result.stderr)
+    assert.match(result.stderr, /--components|--blocks|--out/)
+    assert.equal(existsSync(dir), false)
+  }
+})
