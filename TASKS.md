@@ -230,3 +230,39 @@
 - **Changed Files:** showroom/src/styles/living.css, showroom/tests/components-gallery.test.ts, TASKS.md, BACKLOG.md, HANDOFF.md
 - **Smoke Test Result:** `npm test` 111/111 PASS、`typecheck` 0 errors、`showroom test` 466/466 PASS、`showroom build` exit 0、`verify-invariants` 0 errors；浏览器 11 种非法 URL / 8 种脏 localStorage / CLI 边界 / 浏览器与 CLI 五文件逐字节一致 / 15 预设×深浅色窄屏零溢出 / 焦点陷阱与 `reduced-motion` 全通过；`.gallery-stage` 加 `position: relative` 后 320/390/768/1440px 工具栏位移归零。
 - **Notes:** 3 条非阻塞存量建议（导出抽屉焦点管理、部分分类 `<main>` 地标、`living.css`/`Sidebar.tsx` 存量 invariants）已登记至 `BACKLOG.md`。
+
+---
+
+## M3+ 体验打磨与存量加固（4 路零冲突并行批次）
+
+### [TASK-024] [BATCH/BURN] 导出抽屉焦点捕获/还焦 + 零依赖「全部打包下载（ZIP）」
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `showroom-export-drawer` | `showroom/src/lib/zip.ts`, `showroom/src/shell/ExportDrawer.tsx`, `showroom/tests/export-drawer.test.ts`
+- **Interface & Stop Conditions:** 零新增外部 npm 依赖，手写标准 Store-mode ZIP（含 CRC32）；打开抽屉自动将焦点移入抽屉、Tab/Shift+Tab 循环捕获不逃逸至背景页、关闭归还触发元素焦点；沙箱受限标 `BLOCKED_ENV`，同逻辑报错连续 2 轮标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:** 浏览器一键打包下载全部导出文件（5 件套 + 有配方时含 `vibe-prompt.md`），单测校验 ZIP 魔数/CRC32/逐字节一致与焦点循环，`typecheck`、`showroom test`、`showroom build`、`verify-invariants` 全绿。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-025] [BATCH/BURN] 工作台 `<main>` 地标全分类统一 + 键盘 `1–4` 聚焦四维旋钮
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN 升档)* — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `showroom-a11y-shortcuts` | `showroom/src/shell/ComponentsGalleryView.tsx`, `showroom/src/components-kit/blocks/app-shell.tsx`, `showroom/src/shell/Knobs.tsx`, `showroom/tests/components-gallery.test.ts`, `showroom/tests/components-blocks.test.ts`, `showroom/tests/knobs-shortcuts.test.ts`
+- **Interface & Stop Conditions:** 保证 4 个组件分类下整页均有且仅有 1 个顶级 `<main>` 地标（`block-app-shell` 预览内不得嵌套 `<main>`）；`Knobs` 支持按 `1/2/3/4` 聚焦对应四维旋钮且在输入框/修饰键激活时静默忽略；沙箱受限标 `BLOCKED_ENV`，同逻辑报错连续 2 轮标 `BLOCKED_LOGIC`。
+- **Acceptance Criteria:** 4 个分类 SSR 均恰好含 1 个 `<main>`，`1–4` 快捷键与输入框防误触单测全绿，`typecheck`、`showroom test`、`showroom build`、`verify-invariants` 全绿。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-026] [ARCH/HARD] 手机端盲选卡片堆叠手势交互（左滑淘汰 / 右滑保留 / 上滑高分）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `showroom-blind-gestures` | `showroom/src/shell/Blind.tsx`, `showroom/tests/blind-gestures.test.ts`
+- **Interface & Stop Conditions:** 基于原生 Pointer Events 实现跟手卡片堆叠手势（左滑淘汰 / 右滑保留 / 上滑高分 + 阈值回弹 + 撤销上一张），保留桌面端按钮与键盘快捷键（`←`/`→`/`↑`）及 `prefers-reduced-motion` 无位移降级，100% 语义 Token、0 硬编码裸色。
+- **Acceptance Criteria:** 手势判定/回弹/撤销与键盘/降级单测全绿，`typecheck`、`showroom test`、`showroom build`、`verify-invariants` 全绿。
+- **Phase Clause (Optional):** `实证交卷`
+
+### [TASK-027] [ARCH/HARD] 清理 `Sidebar.tsx` 存量 invariants 债 + `verify-invariants` 特效样式审计收口
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** IN_PROGRESS
+- **Package & Allowed Paths:** `hub-invariants-hygiene` | `showroom/src/home/Sidebar.tsx`, `scripts/verify-invariants.mjs`, `tests/verify-invariants.test.mjs`, `showroom/tests/living.test.ts`
+- **Interface & Stop Conditions:** 清零 `Sidebar.tsx` 全部 5 条 `I2` 违规；不得放松普通业务文件的 `verify-invariants` 校验红线，仅对特技展示层（如 `living.css` 已登记特效）设计最小可审计白名单机制或明确规则边界，保持 `npm test` 全部既有门禁契约不回归。
+- **Acceptance Criteria:** `node scripts/verify-invariants.mjs --target . --files showroom/src/home/Sidebar.tsx` 输出 `0 errors`，`npm test`、`typecheck`、`showroom test`、`showroom build` 全绿。
+- **Phase Clause (Optional):** `真对抗搞崩`
