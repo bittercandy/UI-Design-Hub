@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Design Hub · 四大跨框架交互原语实验室</title>
+  <title>UI Design Hub · 五大跨框架交互原语实验室</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
@@ -273,6 +273,42 @@
     }
 
     :root[data-reduced-motion="true"] :where([data-roving-active="true"]:focus-visible) {
+      transition: none;
+    }
+
+    /* --- primitives/craft/disclosure.css --- */
+    /* 宿主为面板设置 display 时，收起状态仍须隐藏。 */
+    [data-disclosure-state="closed"][hidden] {
+      display: none;
+    }
+
+    [data-craft-disclosure]:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / 2);
+    }
+
+    /* 零优先级，不覆盖宿主自己的圆角与过渡。收起立即生效，避免互斥切换时两块面板同时占位。 */
+    :where([data-craft-disclosure]:focus-visible) {
+      border-radius: var(--radius);
+    }
+
+    :where([data-disclosure-state="open"]) {
+      transition: opacity var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    @starting-style {
+      :where([data-disclosure-state="open"]) {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :where([data-disclosure-state="open"]) {
+        transition: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] :where([data-disclosure-state="open"]) {
       transition: none;
     }
 
@@ -1585,6 +1621,424 @@
     }
 
     /* ==========================================================================
+       8.6. Primitive 5: Disclosure & Accordion Lab Components
+       ========================================================================== */
+    .disclosure-inspector {
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      overflow: hidden;
+    }
+
+    .disclosure-inspector-head {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .disclosure-inspector-title {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-heading);
+      font-size: var(--density-text-base);
+      font-weight: var(--typo-weight-heading);
+      color: var(--foreground);
+    }
+
+    .disclosure-inspector-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .disclosure-aria-wrap {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      overflow-x: auto;
+    }
+
+    .disclosure-aria-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+    }
+
+    .disclosure-aria-table th,
+    .disclosure-aria-table td {
+      padding: calc(var(--density-unit) * 1.75) calc(var(--density-unit) * 2.5);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .disclosure-aria-table th {
+      color: var(--muted-foreground);
+      font-weight: var(--typo-weight-strong);
+      background-color: var(--card);
+    }
+
+    .disclosure-aria-table tbody tr {
+      background-color: var(--card);
+    }
+
+    .disclosure-aria-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .disclosure-aria-table tbody tr[data-expanded="true"] {
+      background-color: color-mix(in oklch, var(--primary) 8%, var(--card));
+    }
+
+    .disclosure-aria-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 calc(var(--density-unit) * 1.75);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      color: var(--muted-foreground);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.78);
+      font-weight: var(--typo-weight-strong);
+    }
+
+    .disclosure-aria-pill[data-state="open"] {
+      border-color: var(--primary);
+      background-color: color-mix(in oklch, var(--primary) 14%, var(--card));
+      color: var(--primary);
+    }
+
+    .disclosure-aria-pill[data-state="disabled"] {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .disclosure-event-wrap {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .disclosure-event-cols,
+    .disclosure-event-row {
+      display: grid;
+      grid-template-columns: 96px 128px minmax(0, 1fr) 86px;
+      gap: calc(var(--density-unit) * 2.5);
+      align-items: center;
+    }
+
+    .disclosure-event-cols {
+      padding: 0 calc(var(--density-unit) * 2.5);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.8);
+      color: var(--muted-foreground);
+    }
+
+    .disclosure-event-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1.5);
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .disclosure-event-row {
+      padding: calc(var(--density-unit) * 1.75) calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.83);
+    }
+
+    .disclosure-event-row[data-next="open"] {
+      border-color: color-mix(in oklch, var(--primary) 50%, var(--border));
+    }
+
+    .disclosure-event-row[data-next="sync"] {
+      border-color: color-mix(in oklch, var(--chart-5) 50%, var(--border));
+    }
+
+    .disclosure-event-empty {
+      padding: calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) dashed var(--border);
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      font-size: calc(var(--density-text-base) * 0.88);
+      text-align: center;
+    }
+
+    .disclosure-stage-card {
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 3.5);
+    }
+
+    .disclosure-popover-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: calc(var(--density-unit) * 4);
+      align-items: start;
+    }
+
+    .disclosure-popover-stage {
+      position: relative;
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .disclosure-popover-anchor {
+      position: relative;
+      width: 100%;
+    }
+
+    .disclosure-chevron {
+      transition: transform var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    [aria-expanded="true"] .disclosure-chevron {
+      transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .disclosure-chevron {
+        transition: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] .disclosure-chevron {
+      transition: none;
+    }
+
+    .disclosure-popover-panel {
+      margin-top: calc(var(--density-unit) * 2.5);
+      width: 100%;
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--primary);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .disclosure-popover-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .disclosure-popover-panel-head strong {
+      font-family: var(--typo-heading);
+      font-size: var(--density-text-base);
+    }
+
+    .disclosure-popover-panel p {
+      color: var(--muted-foreground);
+      font-size: calc(var(--density-text-base) * 0.9);
+    }
+
+    .disclosure-popover-panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .disclosure-focus-card {
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) dashed var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .disclosure-focus-card[data-focus-zone="panel"] {
+      border-style: solid;
+      border-color: var(--primary);
+      background-color: color-mix(in oklch, var(--primary) 8%, var(--surface-sunken));
+    }
+
+    .disclosure-focus-card[data-focus-zone="returned"] {
+      border-style: solid;
+      border-color: var(--success);
+      background-color: color-mix(in oklch, var(--success) 10%, var(--surface-sunken));
+    }
+
+    .disclosure-focus-kv {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: calc(var(--density-unit) * 1.5) calc(var(--density-unit) * 3);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.84);
+      margin: 0;
+    }
+
+    .disclosure-focus-kv dt {
+      color: var(--muted-foreground);
+    }
+
+    .disclosure-focus-kv dd {
+      margin: 0;
+      color: var(--foreground);
+      font-weight: var(--typo-weight-strong);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Accordion Stage */
+    .accordion-mode-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 1);
+      padding: calc(var(--density-unit) * 1);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+    }
+
+    .accordion-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      height: var(--density-control-sm);
+      padding: 0 calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+      font-weight: var(--typo-weight-strong);
+      color: var(--muted-foreground);
+    }
+
+    .accordion-mode-btn:hover {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .accordion-mode-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .accordion-list {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+      padding: calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+    }
+
+    .accordion-item {
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      overflow: hidden;
+    }
+
+    .accordion-item[data-item-open="true"] {
+      border-color: var(--primary);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      min-height: var(--density-control-lg);
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 3);
+      text-align: left;
+      color: var(--foreground);
+      font-weight: var(--typo-weight-strong);
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+                  color var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    .accordion-trigger:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .accordion-trigger[aria-expanded="true"] {
+      background-color: color-mix(in oklch, var(--primary) 10%, var(--card));
+      color: var(--primary);
+    }
+
+    .accordion-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2.5);
+      min-width: 0;
+    }
+
+    .accordion-trigger-right {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      flex-shrink: 0;
+    }
+
+    .accordion-panel {
+      padding: calc(var(--density-unit) * 3.5) calc(var(--density-unit) * 4);
+      border-top: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      color: var(--muted-foreground);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .accordion-panel-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+      color: var(--muted-foreground);
+    }
+
+    .accordion-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-size: calc(var(--density-text-base) * 0.88);
+      color: var(--muted-foreground);
+    }
+
+    /* ==========================================================================
        9. Snippet Box (Copyable Integration Code per Primitive)
        ========================================================================== */
     .snippet-box {
@@ -1768,6 +2222,11 @@
       color: var(--chart-2);
     }
 
+    .log-source[data-source="disclosure"] {
+      background-color: color-mix(in oklch, var(--chart-5) 16%, var(--card));
+      color: var(--chart-5);
+    }
+
     .log-source[data-source="system"] {
       background-color: var(--muted);
       color: var(--muted-foreground);
@@ -1853,7 +2312,8 @@
       .compare-grid,
       .checklist-grid,
       .roving-state-strip,
-      .roving-menu-shell {
+      .roving-menu-shell,
+      .disclosure-popover-shell {
         grid-template-columns: minmax(0, 1fr);
       }
 
@@ -1863,6 +2323,15 @@
       }
 
       .roving-keylog-time {
+        display: none;
+      }
+
+      .disclosure-event-cols,
+      .disclosure-event-row {
+        grid-template-columns: 84px 104px minmax(0, 1fr);
+      }
+
+      .disclosure-event-time {
         display: none;
       }
 
@@ -1915,8 +2384,8 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-title">UI Design Hub · 四大跨框架交互原语实验室</div>
-            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex</div>
+            <div class="brand-title">UI Design Hub · 五大跨框架交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure</div>
           </div>
         </div>
 
@@ -1925,6 +2394,7 @@
           <a class="nav-anchor" href="#sec-switch">02 active-switch</a>
           <a class="nav-anchor" href="#sec-trap">03 focus-trap</a>
           <a class="nav-anchor" href="#sec-roving">04 roving-tabindex</a>
+          <a class="nav-anchor" href="#sec-disclosure">05 disclosure</a>
         </nav>
 
         <div class="toolbar-controls">
@@ -1950,11 +2420,11 @@
         <!-- Intro Strip -->
         <section class="intro-strip" aria-label="实验室概览">
           <div class="intro-copy">
-            <h1>四大跨框架交互原语手感与无障碍标定台</h1>
-            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环及多模式 Roving Tabindex 复合控件漫游。</p>
+            <h1>五大跨框架交互原语手感与无障碍标定台</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游及 Disclosure 浮层与手风琴。</p>
           </div>
           <div class="spec-badges">
-            <span class="spec-pill" data-tone="ok">4 大交互原语</span>
+            <span class="spec-pill" data-tone="ok">5 大交互原语</span>
             <span class="spec-pill" data-tone="ok">0 外部依赖</span>
             <span class="spec-pill">100% 语义变量</span>
             <span class="spec-pill">A11y 键盘闭环</span>
@@ -2511,6 +2981,335 @@ const grid = attachRovingTabindex(document.querySelector('#matrix-grid'), {
             </div>
           </div>
         </section>
+
+        <!-- ================================================================
+             Primitive 5: disclosure (Popover + Accordion + Live ARIA Monitor)
+             ================================================================ -->
+        <section class="module-card" id="sec-disclosure" aria-labelledby="heading-disclosure">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-disclosure">原语 5：disclosure 展开收起与手风琴</h2>
+                <span class="module-file">primitives/craft/disclosure.{mjs,css}</span>
+              </div>
+              <p class="module-desc">通过 <code>attachDisclosure(trigger, panel, options)</code> 与 <code>attachAccordion(container, options)</code> 统一管理 <code>aria-expanded</code>、<code>aria-controls</code>、<code>data-disclosure-state</code> 与 <code>hidden</code>，支持 <kbd>Escape</kbd> 分层收起、外部点击关闭、面板收起自动还焦、手风琴 <code>single</code> / <code>multiple</code> 实时切换与动态增删 <code>sync()</code>。</p>
+            </div>
+            <div class="module-meter" id="disclosureLiveMeter" data-live="true">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="disclosureLiveText">Popover: closed · Accordion: 1 展开 (single)</span>
+            </div>
+          </div>
+
+          <div class="module-body">
+            <!-- Real-time ARIA & Toggle Event Monitor -->
+            <div class="disclosure-inspector" id="disclosureInspector" aria-label="实时 ARIA 与切换事件监视器">
+              <div class="disclosure-inspector-head">
+                <div class="disclosure-inspector-title">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>实时 ARIA 与切换事件监视器</span>
+                </div>
+                <div class="disclosure-inspector-actions">
+                  <span class="spec-pill num" id="disclosureEventCountPill">最近切换 0 / 12</span>
+                  <button type="button" class="btn btn-sm" id="disclosureClearLogBtn">清空事件流</button>
+                </div>
+              </div>
+
+              <div class="disclosure-aria-wrap">
+                <table class="disclosure-aria-table" id="disclosureAriaTable" aria-label="触发器与面板实时 ARIA 属性表">
+                  <thead>
+                    <tr>
+                      <th>实例 / 槽位</th>
+                      <th>aria-expanded</th>
+                      <th>aria-controls</th>
+                      <th>data-disclosure-state</th>
+                      <th>附加状态</th>
+                    </tr>
+                  </thead>
+                  <tbody id="disclosureAriaRows"></tbody>
+                </table>
+              </div>
+
+              <div class="disclosure-event-wrap">
+                <div class="disclosure-event-cols" aria-hidden="true">
+                  <span>来源</span>
+                  <span>状态迁移</span>
+                  <span>切换详情</span>
+                  <span class="disclosure-event-time">时间</span>
+                </div>
+                <ol class="disclosure-event-list" id="disclosureEventLogList" aria-live="polite"></ol>
+              </div>
+            </div>
+
+            <!-- Stage A: Standalone Disclosure Popover -->
+            <div class="disclosure-stage-card" id="disclosureStagePopover">
+              <div class="stage-label">
+                <h3>场景 A：独立披露浮层（Disclosure Popover）</h3>
+                <span class="stage-hint">实时切换 <code>closeOnEscape</code> 与 <code>closeOnOutsideClick</code>；将焦点移入面板输入框后再按 <kbd>Esc</kbd> 或点外部，观察焦点安全归还至触发器</span>
+              </div>
+
+              <div class="roving-controls" id="disclosurePopoverControls">
+                <button type="button" class="toggle-btn" id="disclosureEscapeToggle" aria-pressed="true">
+                  <span class="toggle-dot" aria-hidden="true"></span>
+                  <span id="disclosureEscapeLabel">closeOnEscape：开启</span>
+                </button>
+                <button type="button" class="toggle-btn" id="disclosureOutsideToggle" aria-pressed="true">
+                  <span class="toggle-dot" aria-hidden="true"></span>
+                  <span id="disclosureOutsideLabel">closeOnOutsideClick：开启</span>
+                </button>
+                <button type="button" class="btn btn-sm" id="disclosurePopoverOpenBtn">open()</button>
+                <button type="button" class="btn btn-sm" id="disclosurePopoverCloseBtn">close()</button>
+                <button type="button" class="btn btn-sm" id="disclosurePopoverToggleBtn">toggle()</button>
+                <span class="roving-status-note num" id="disclosurePopoverStatus">isOpen=false · esc=true · outside=true</span>
+              </div>
+
+              <div class="disclosure-popover-shell">
+                <div class="disclosure-popover-stage">
+                  <div class="disclosure-popover-anchor">
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      id="disclosurePopoverTrigger"
+                      aria-controls="disclosurePopoverPanel"
+                      data-disclosure-label="浮层触发器"
+                    >
+                      <span>展开不变量配置浮层</span>
+                      <svg class="ico disclosure-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
+
+                    <div
+                      class="disclosure-popover-panel"
+                      id="disclosurePopoverPanel"
+                      role="region"
+                      aria-labelledby="disclosurePopoverTrigger"
+                      hidden
+                    >
+                      <div class="disclosure-popover-panel-head">
+                        <strong>浮层面板（data-disclosure-state="open"）</strong>
+                        <span class="disclosure-aria-pill num" data-state="open">id=disclosurePopoverPanel</span>
+                      </div>
+                      <p>将光标聚焦在下方输入框中，然后按 <kbd>Escape</kbd> 或点击面板外部区域收起：<code>attachDisclosure</code> 会先将焦点安全归还给触发器，再写入 <code>hidden</code>，避免焦点跌落到 <code>body</code>。</p>
+                      <div class="field">
+                        <label for="disclosurePopoverInput">面板内可聚焦输入框（测试收起还焦）</label>
+                        <input
+                          id="disclosurePopoverInput"
+                          class="text-input"
+                          type="text"
+                          value="聚焦此处后按 Esc 观察触发器还焦"
+                        />
+                      </div>
+                      <div class="disclosure-popover-panel-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" id="disclosurePopoverActionBtn">校验面板内焦点</button>
+                        <button type="button" class="btn btn-sm" id="disclosurePopoverCloseInnerBtn">收起并还焦</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="disclosure-focus-card" id="disclosurePopoverFocusCard" data-focus-zone="outside" aria-live="polite">
+                  <strong>触发器与面板焦点 / 状态联动</strong>
+                  <dl class="disclosure-focus-kv">
+                    <dt>aria-expanded</dt>
+                    <dd id="popoverKvExpanded">false</dd>
+                    <dt>aria-controls</dt>
+                    <dd id="popoverKvControls">disclosurePopoverPanel</dd>
+                    <dt>data-disclosure-state</dt>
+                    <dd id="popoverKvState">closed</dd>
+                    <dt>hidden 属性</dt>
+                    <dd id="popoverKvHidden">true</dd>
+                    <dt>焦点联动状态</dt>
+                    <dd id="popoverKvFocus">焦点在浮层外</dd>
+                  </dl>
+                  <p class="compare-slot-note" id="popoverFocusHint">点击「展开不变量配置浮层」后将焦点点入输入框，实测关闭瞬间的自动还焦链路。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage B: Multi-item Accordion -->
+            <div class="disclosure-stage-card" id="disclosureStageAccordion">
+              <div class="stage-label">
+                <h3>场景 B：多项手风琴（Accordion · single / multiple · 键盘导航 · sync()）</h3>
+                <span class="stage-hint">聚焦任一标题按 <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> 跳转（自动跳过禁用项，不改变 Tab 顺序）；支持动态禁用、增删项与 <code>closeAll()</code></span>
+              </div>
+
+              <div class="roving-controls">
+                <div class="accordion-mode-seg" id="accordionModeGroup" role="group" aria-label="手风琴展开模式切换">
+                  <button type="button" class="accordion-mode-btn" id="accordionModeSingleBtn" data-mode="single" aria-pressed="true">single（互斥）</button>
+                  <button type="button" class="accordion-mode-btn" id="accordionModeMultipleBtn" data-mode="multiple" aria-pressed="false">multiple（多开）</button>
+                </div>
+                <button type="button" class="toggle-btn" id="accordionToggleDisabledBtn" aria-pressed="false">
+                  <span class="toggle-dot" aria-hidden="true"></span>
+                  <span id="accordionDisabledLabel">禁用 #1 项：已关闭</span>
+                </button>
+                <button type="button" class="btn btn-sm" id="accordionAddItemBtn">+ 新增项</button>
+                <button type="button" class="btn btn-sm" id="accordionRemoveItemBtn">- 删除末项</button>
+                <button type="button" class="btn btn-primary btn-sm" id="accordionSyncBtn">调用 sync()</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="accordionCloseAllBtn">closeAll()</button>
+              </div>
+
+              <div
+                class="accordion-list"
+                id="demoAccordionContainer"
+                data-accordion-mode="single"
+                aria-label="多项手风琴 disclosure 舞台"
+              >
+                <div class="accordion-item" data-accordion-slot>
+                  <button
+                    type="button"
+                    class="accordion-trigger"
+                    data-accordion-trigger
+                    aria-expanded="true"
+                    aria-controls="acc-panel-1"
+                    data-disclosure-label="手风琴 #0 属性契约"
+                  >
+                    <span class="accordion-trigger-left">
+                      <span class="roving-idx num" data-acc-idx>#0</span>
+                      <span>触发器与面板 ARIA 属性契约</span>
+                    </span>
+                    <span class="accordion-trigger-right">
+                      <span class="disclosure-aria-pill num" data-acc-badge data-state="open">open</span>
+                      <svg class="ico disclosure-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </span>
+                  </button>
+                  <div class="accordion-panel" id="acc-panel-1" data-accordion-panel>
+                    <p>挂载时自动补齐面板 <code>id</code> 与触发器 <code>aria-controls</code>，并同步维护 <code>aria-expanded</code>、<code>data-disclosure-state="open|closed"</code> 与原生 <code>hidden</code> 属性；销毁时按快照完整还原宿主 DOM。</p>
+                    <div class="accordion-panel-meta">
+                      <span>配对方式：显式 aria-controls="acc-panel-1"</span>
+                      <button type="button" class="btn btn-sm" data-acc-inner-close>从面板内收起（测试还焦）</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="accordion-item" data-accordion-slot>
+                  <button
+                    type="button"
+                    class="accordion-trigger"
+                    id="accordionDisableTarget"
+                    data-accordion-trigger
+                    aria-controls="acc-panel-2"
+                    data-disclosure-label="手风琴 #1 禁用跳过"
+                  >
+                    <span class="accordion-trigger-left">
+                      <span class="roving-idx num" data-acc-idx>#1</span>
+                      <span>single 互斥收起与动态禁用（可切换禁用态）</span>
+                    </span>
+                    <span class="accordion-trigger-right">
+                      <span class="disclosure-aria-pill num" data-acc-badge data-state="closed">closed</span>
+                      <svg class="ico disclosure-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </span>
+                  </button>
+                  <div class="accordion-panel" id="acc-panel-2" data-accordion-panel>
+                    <p>在 <code>single: true</code> 模式下展开本项会自动收起其他已展开项，且 <code>onToggle(false, otherIndex)</code> 同样派发通知；将本项设为禁用后，点击与 <code>open()</code> 被忽略，方向键自动跳过，而 <code>closeAll()</code> 仍可安全收起。</p>
+                    <div class="accordion-panel-meta">
+                      <span>配对方式：显式 aria-controls="acc-panel-2"</span>
+                      <button type="button" class="btn btn-sm" data-acc-inner-close>从面板内收起（测试还焦）</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="accordion-item" data-accordion-slot>
+                  <button
+                    type="button"
+                    class="accordion-trigger"
+                    data-accordion-trigger
+                    aria-controls="acc-panel-3"
+                    data-disclosure-label="手风琴 #2 键盘导航"
+                  >
+                    <span class="accordion-trigger-left">
+                      <span class="roving-idx num" data-acc-idx>#2</span>
+                      <span>ArrowUp / ArrowDown / Home / End 键盘焦点漫游</span>
+                    </span>
+                    <span class="accordion-trigger-right">
+                      <span class="disclosure-aria-pill num" data-acc-badge data-state="closed">closed</span>
+                      <svg class="ico disclosure-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </span>
+                  </button>
+                  <div class="accordion-panel" id="acc-panel-3" data-accordion-panel>
+                    <p>方向键仅在可见且未禁用的触发器之间移动焦点，所有触发器保留在原生 <code>Tab</code> 顺序内，遵循 WAI-ARIA Authoring Practices Accordion 规范。</p>
+                    <div class="accordion-panel-meta">
+                      <span>配对方式：显式 aria-controls="acc-panel-3"</span>
+                      <button type="button" class="btn btn-sm" data-acc-inner-close>从面板内收起（测试还焦）</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="accordion-item" data-accordion-slot>
+                  <button
+                    type="button"
+                    class="accordion-trigger"
+                    data-accordion-trigger
+                    aria-controls="acc-panel-4"
+                    data-disclosure-label="手风琴 #3 动态同步"
+                  >
+                    <span class="accordion-trigger-left">
+                      <span class="roving-idx num" data-acc-idx>#3</span>
+                      <span>动态增删项、自动补全 ID 与 sync() 幂等同步</span>
+                    </span>
+                    <span class="accordion-trigger-right">
+                      <span class="disclosure-aria-pill num" data-acc-badge data-state="closed">closed</span>
+                      <svg class="ico disclosure-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </span>
+                  </button>
+                  <div class="accordion-panel" id="acc-panel-4" data-accordion-panel>
+                    <p>点击上方「+ 新增项」将插入一个不预设 <code>id</code> 与 <code>aria-controls</code> 的新条目并调用 <code>sync()</code>：原语会自动按紧邻 DOM 配对并生成 <code>craft-disclosure-*</code> ID，同时保持既有项展开状态不变。</p>
+                    <div class="accordion-panel-meta">
+                      <span>配对方式：显式 aria-controls="acc-panel-4"</span>
+                      <button type="button" class="btn btn-sm" data-acc-inner-close>从面板内收起（测试还焦）</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-foot">
+                <span class="num" id="accordionFootMeta">mode=single · 共 4 项 · 已展开 1 项 · 禁用 0 项</span>
+                <span id="accordionSyncHint">手风琴 DOM 与原语已同步</span>
+              </div>
+            </div>
+
+            <!-- Copyable Code Snippet -->
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/disclosure.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-disclosure">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>复制接入代码</span>
+                </button>
+              </div>
+              <pre class="snippet-pre" id="snippet-disclosure"><code>import '@ui-hub/primitives/craft/disclosure.css'
+import { attachDisclosure, attachAccordion } from '@ui-hub/primitives/craft/disclosure.mjs'
+
+// 1) 独立披露浮层：支持 Escape 分层收起、外部点击关闭与自动还焦
+const popover = attachDisclosure(triggerEl, panelEl, {
+  closeOnEscape: true,
+  closeOnOutsideClick: true,
+  onToggle(open) { console.log('popover:', open) },
+})
+
+// 2) 多项手风琴：single 互斥 / false 多开，增删项后调用 sync()
+const accordion = attachAccordion(containerEl, {
+  single: true,
+  onToggle(open, index) { console.log('accordion:', index, open) },
+})
+// accordion.sync()
+// accordion.closeAll()</code></pre>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -2543,6 +3342,7 @@ const grid = attachRovingTabindex(document.querySelector('#matrix-grid'), {
           <button type="button" class="filter-chip" data-log-filter="active-switch" aria-pressed="false">switch</button>
           <button type="button" class="filter-chip" data-log-filter="focus-trap" aria-pressed="false">trap</button>
           <button type="button" class="filter-chip" data-log-filter="roving-tabindex" aria-pressed="false">roving</button>
+          <button type="button" class="filter-chip" data-log-filter="disclosure" aria-pressed="false">disclosure</button>
         </div>
 
         <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
@@ -2985,6 +3785,249 @@ const grid = attachRovingTabindex(document.querySelector('#matrix-grid'), {
         return { focusIndex, sync, destroy };
       }
 
+      /** primitives/craft/disclosure.mjs */
+      const DISCLOSURE_HIDDEN = '[hidden], [inert], [aria-hidden="true"]';
+      const DISCLOSURE_LAYOUT = { visibilityProperty: true, checkVisibilityCSS: true };
+      const DISCLOSURE_TRIGGER_ATTRS = ['aria-expanded', 'aria-controls', 'data-craft-disclosure'];
+      const DISCLOSURE_PANEL_ATTRS = ['id', 'hidden', 'data-disclosure-state'];
+
+      // 已展开且允许 Escape 关闭的触发器，后展开的在末尾。焦点不在任何一组内时只关最上层。
+      const disclosureLayers = [];
+      let disclosureUid = 0;
+
+      const isDisclosureElement = (value) => value?.nodeType === 1;
+      const disclosureShown = (el) => !el.closest(DISCLOSURE_HIDDEN) && el.checkVisibility?.(DISCLOSURE_LAYOUT) !== false;
+      const disclosureDisabled = (el) => Boolean(el.disabled) || el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true';
+
+      function disclosureSnapshot(el, names) {
+        const values = names.map((name) => [name, el.getAttribute(name)]);
+        return () => {
+          for (const [name, value] of values) {
+            if (value === null) el.removeAttribute(name);
+            else el.setAttribute(name, value);
+          }
+        };
+      }
+
+      function ensureDisclosureId(panel) {
+        if (panel.getAttribute('id')) return;
+        let id;
+        do id = 'craft-disclosure-' + ++disclosureUid;
+        while (panel.ownerDocument.getElementById(id));
+        panel.setAttribute('id', id);
+      }
+
+      function attachDisclosure(trigger, panel, options = {}) {
+        if (!isDisclosureElement(trigger) || !isDisclosureElement(panel)) {
+          return { open() {}, close() {}, toggle() {}, isOpen: () => false, destroy() {} };
+        }
+
+        const {
+          defaultOpen = trigger.getAttribute('aria-expanded') === 'true',
+          closeOnEscape = false, closeOnOutsideClick = false, onToggle,
+        } = options ?? {};
+        const doc = trigger.ownerDocument;
+        const restoreTrigger = disclosureSnapshot(trigger, DISCLOSURE_TRIGGER_ATTRS);
+        const restorePanel = disclosureSnapshot(panel, DISCLOSURE_PANEL_ATTRS);
+        let expanded = false;
+        let destroyed = false;
+
+        function unlayer() {
+          const index = disclosureLayers.lastIndexOf(trigger);
+          if (index >= 0) disclosureLayers.splice(index, 1);
+        }
+
+        function render(next) {
+          expanded = next;
+          trigger.setAttribute('aria-expanded', String(next));
+          panel.setAttribute('data-disclosure-state', next ? 'open' : 'closed');
+          if (next) panel.removeAttribute('hidden');
+          else panel.setAttribute('hidden', '');
+          if (!closeOnEscape) return;
+          if (next) disclosureLayers.push(trigger);
+          else unlayer();
+        }
+
+        function set(next, focusOptions) {
+          if (destroyed || next === expanded || (next && disclosureDisabled(trigger))) return;
+          // 先移焦再隐藏，避免焦点掉到 body。
+          if (!next && panel.contains(panel.getRootNode().activeElement)) trigger.focus(focusOptions);
+          // 移焦会同步触发宿主的 focus / blur 回调，其中可能已经收起或销毁。
+          if (destroyed || next === expanded) return;
+          render(next);
+          onToggle?.(next);
+        }
+
+        function click() {
+          if (!disclosureDisabled(trigger)) set(!expanded);
+        }
+
+        function activate(event) {
+          if (event.target !== trigger || event.defaultPrevented || event.isComposing
+            || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          const native = event.key === 'Enter' ? 'button, input, summary, a[href]'
+            : event.key === ' ' ? 'button, input, summary' : null;
+          if (!native || trigger.matches(native)) return;
+          event.preventDefault();
+          if (!event.repeat) trigger.click();
+        }
+
+        // 触发器与面板先于外层容器处理，document 兜底焦点在别处的情况。
+        function escape(event) {
+          if (!expanded || event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+          if (event.currentTarget === doc) {
+            if (disclosureLayers.findLast((el) => el.ownerDocument === doc && el.isConnected && disclosureShown(el)) !== trigger) return;
+          } else if (disclosureLayers.some((el) => el !== trigger && panel.contains(el) && disclosureShown(el))) return;
+          event.preventDefault();
+          set(false);
+        }
+
+        // 用 pointerdown 而非 click，从面板内拖选文字到外部松开时不会误关。
+        function outside(event) {
+          const path = event.composedPath();
+          if (expanded && !path.includes(trigger) && !path.includes(panel)) set(false, { preventScroll: true });
+        }
+
+        const listeners = [[trigger, 'click', click], [trigger, 'keydown', activate]];
+        if (closeOnEscape) for (const el of [trigger, panel, doc]) listeners.push([el, 'keydown', escape]);
+        if (closeOnOutsideClick) listeners.push([doc, 'pointerdown', outside, true]);
+
+        ensureDisclosureId(panel);
+        trigger.setAttribute('aria-controls', panel.getAttribute('id'));
+        trigger.setAttribute('data-craft-disclosure', '');
+        render(Boolean(defaultOpen));
+        for (const [el, ...args] of listeners) el.addEventListener(...args);
+
+        function destroy() {
+          if (destroyed) return;
+          destroyed = true;
+          expanded = false;
+          unlayer();
+          for (const [el, ...args] of listeners) el.removeEventListener(...args);
+          restoreTrigger();
+          restorePanel();
+        }
+
+        return {
+          open() { set(true); },
+          close() { set(false); },
+          toggle() { set(!expanded); },
+          isOpen: () => expanded,
+          destroy,
+        };
+      }
+
+      function attachAccordion(container, options = {}) {
+        if (!isDisclosureElement(container)) return { open() {}, close() {}, closeAll() {}, sync() {}, destroy() {} };
+
+        const {
+          triggerSelector = '[data-accordion-trigger]', panelSelector = '[data-accordion-panel]',
+          single = true, onToggle,
+        } = options ?? {};
+        let items = [];
+        let destroyed = false;
+
+        // 位于本容器某个面板之内的节点属于嵌套手风琴。
+        function own(node) {
+          const outer = node.parentElement?.closest(panelSelector);
+          return !outer || outer.contains(container);
+        }
+
+        function pairs() {
+          const nodes = [...container.querySelectorAll(triggerSelector + ', ' + panelSelector)].filter(own);
+          const triggers = nodes.filter((node) => node.matches(triggerSelector));
+          const free = new Set(nodes.filter((node) => !node.matches(triggerSelector)));
+          const matched = new Map();
+          const claim = (trigger, panel) => {
+            if (panel && free.delete(panel)) matched.set(trigger, panel);
+          };
+          for (const trigger of triggers) {
+            const ids = (trigger.getAttribute('aria-controls') ?? '').split(/\s+/).filter(Boolean);
+            claim(trigger, [...free].find((panel) => ids.includes(panel.getAttribute('id'))));
+          }
+          for (const trigger of triggers) {
+            if (!matched.has(trigger)) claim(trigger, nodes[nodes.indexOf(trigger) + 1]);
+          }
+          return triggers.filter((trigger) => matched.has(trigger)).map((trigger) => [trigger, matched.get(trigger)]);
+        }
+
+        function toggled(item, open) {
+          if (open && single) {
+            for (const other of [...items]) if (other !== item) other.api.close();
+          }
+          // 上面的回调可能已销毁手风琴或再次改变本项，过期状态不通知。
+          const index = items.indexOf(item);
+          if (index >= 0 && item.api.isOpen() === open) onToggle?.(open, index);
+        }
+
+        function keydown(event) {
+          if (event.defaultPrevented || event.isComposing || event.shiftKey || event.altKey
+            || event.ctrlKey || event.metaKey) return;
+          const triggers = items.map((item) => item.trigger);
+          const from = triggers.indexOf(event.currentTarget);
+          const after = [...triggers.slice(from + 1), ...triggers.slice(0, from)];
+          const order = {
+            ArrowDown: after, ArrowUp: after.toReversed(), Home: triggers, End: triggers.toReversed(),
+          }[event.key];
+          if (!order) return;
+          event.preventDefault();
+          order.find((trigger) => !disclosureDisabled(trigger) && disclosureShown(trigger))?.focus();
+        }
+
+        function mount(trigger, panel, defaultOpen) {
+          const item = { trigger, panel };
+          item.api = attachDisclosure(trigger, panel, { defaultOpen, onToggle: (open) => toggled(item, open) });
+          trigger.addEventListener('keydown', keydown);
+          return item;
+        }
+
+        function release(item) {
+          item.trigger.removeEventListener('keydown', keydown);
+          item.api.destroy();
+        }
+
+        function sync() {
+          if (destroyed) return;
+          const next = pairs();
+          const kept = new Map();
+          const reopen = new Set();
+          // 先全部释放再挂载，面板换绑触发器时不会被旧快照覆盖。
+          for (const item of items) {
+            if (next.some(([trigger, panel]) => trigger === item.trigger && panel === item.panel)) kept.set(item.trigger, item);
+            else {
+              if (item.api.isOpen()) reopen.add(item.trigger);
+              release(item);
+            }
+          }
+          // 面板被替换的触发器延续展开状态，且优先于新增项的预置状态。
+          let occupied = [...kept.values()].some((item) => item.api.isOpen())
+            || next.some(([trigger]) => reopen.has(trigger));
+          items = next.map(([trigger, panel]) => {
+            if (kept.has(trigger)) return kept.get(trigger);
+            const preset = trigger.getAttribute('aria-expanded') === 'true';
+            const open = reopen.has(trigger) || (preset && !(single && occupied));
+            occupied ||= open;
+            return mount(trigger, panel, open);
+          });
+        }
+
+        function destroy() {
+          if (destroyed) return;
+          destroyed = true;
+          for (const item of items) release(item);
+          items = [];
+        }
+
+        sync();
+        return {
+          open(index) { items[index]?.api?.open(); },
+          close(index) { items[index]?.api?.close(); },
+          closeAll() { for (const item of [...items]) item.api.close(); },
+          sync,
+          destroy,
+        };
+      }
+
       /* ========================================================================
          2. Laboratory Event Logger, Telemetry & Clipboard Utilities
          ======================================================================== */
@@ -3007,7 +4050,7 @@ const grid = attachRovingTabindex(document.querySelector('#matrix-grid'), {
         if (!el || el === document.body) return 'body';
         const tag = el.tagName.toLowerCase();
         if (el.id) return `${tag}#${el.id}`;
-        const label = el.dataset?.rovingLabel || el.dataset?.pressDemo || el.dataset?.tabKey || el.textContent?.trim().slice(0, 18);
+        const label = el.dataset?.disclosureLabel || el.dataset?.rovingLabel || el.dataset?.pressDemo || el.dataset?.tabKey || el.textContent?.trim().slice(0, 18);
         return label ? `${tag}("${label}")` : tag;
       }
 
@@ -3766,6 +4809,548 @@ const grid = attachRovingTabindex(document.querySelector('#matrix-grid'), {
       attachPress(rovingGridRemoveBtn, { keyboard: true });
 
       /* ========================================================================
+         6.6. Wire Primitive 5: disclosure (Popover + Accordion + ARIA Monitor)
+         ======================================================================== */
+      const MAX_DISCLOSURE_EVENTS = 12;
+      const disclosureEvents = [];
+
+      const disclosureLiveMeter = document.getElementById('disclosureLiveMeter');
+      const disclosureLiveText = document.getElementById('disclosureLiveText');
+      const disclosureEventCountPill = document.getElementById('disclosureEventCountPill');
+      const disclosureClearLogBtn = document.getElementById('disclosureClearLogBtn');
+      const disclosureAriaRows = document.getElementById('disclosureAriaRows');
+      const disclosureEventLogList = document.getElementById('disclosureEventLogList');
+
+      // Popover elements
+      const disclosurePopoverControls = document.getElementById('disclosurePopoverControls');
+      const disclosureEscapeToggle = document.getElementById('disclosureEscapeToggle');
+      const disclosureEscapeLabel = document.getElementById('disclosureEscapeLabel');
+      const disclosureOutsideToggle = document.getElementById('disclosureOutsideToggle');
+      const disclosureOutsideLabel = document.getElementById('disclosureOutsideLabel');
+      const disclosurePopoverOpenBtn = document.getElementById('disclosurePopoverOpenBtn');
+      const disclosurePopoverCloseBtn = document.getElementById('disclosurePopoverCloseBtn');
+      const disclosurePopoverToggleBtn = document.getElementById('disclosurePopoverToggleBtn');
+      const disclosurePopoverStatus = document.getElementById('disclosurePopoverStatus');
+      const disclosurePopoverTrigger = document.getElementById('disclosurePopoverTrigger');
+      const disclosurePopoverPanel = document.getElementById('disclosurePopoverPanel');
+      const disclosurePopoverInput = document.getElementById('disclosurePopoverInput');
+      const disclosurePopoverActionBtn = document.getElementById('disclosurePopoverActionBtn');
+      const disclosurePopoverCloseInnerBtn = document.getElementById('disclosurePopoverCloseInnerBtn');
+      const disclosurePopoverFocusCard = document.getElementById('disclosurePopoverFocusCard');
+      const popoverKvExpanded = document.getElementById('popoverKvExpanded');
+      const popoverKvControls = document.getElementById('popoverKvControls');
+      const popoverKvState = document.getElementById('popoverKvState');
+      const popoverKvHidden = document.getElementById('popoverKvHidden');
+      const popoverKvFocus = document.getElementById('popoverKvFocus');
+      const popoverFocusHint = document.getElementById('popoverFocusHint');
+
+      // Accordion elements
+      const accordionModeSingleBtn = document.getElementById('accordionModeSingleBtn');
+      const accordionModeMultipleBtn = document.getElementById('accordionModeMultipleBtn');
+      const accordionToggleDisabledBtn = document.getElementById('accordionToggleDisabledBtn');
+      const accordionDisabledLabel = document.getElementById('accordionDisabledLabel');
+      const accordionAddItemBtn = document.getElementById('accordionAddItemBtn');
+      const accordionRemoveItemBtn = document.getElementById('accordionRemoveItemBtn');
+      const accordionSyncBtn = document.getElementById('accordionSyncBtn');
+      const accordionCloseAllBtn = document.getElementById('accordionCloseAllBtn');
+      const demoAccordionContainer = document.getElementById('demoAccordionContainer');
+      const accordionFootMeta = document.getElementById('accordionFootMeta');
+      const accordionSyncHint = document.getElementById('accordionSyncHint');
+
+      let popoverCloseOnEscape = true;
+      let popoverCloseOnOutsideClick = true;
+      let popoverApi = null;
+      let popoverLastReason = '';
+      let popoverJustReturnedFocus = false;
+      let popoverOpenBeforeControlPointer = false;
+
+      let accordionSingleMode = true;
+      let accordionApi = null;
+      let accordionDynamicSeq = 4;
+
+      function renderDisclosureEventLogs() {
+        disclosureEventCountPill.textContent = `最近切换 ${disclosureEvents.length} / ${MAX_DISCLOSURE_EVENTS}`;
+        disclosureEventLogList.innerHTML = '';
+        if (!disclosureEvents.length) {
+          const empty = document.createElement('li');
+          empty.className = 'disclosure-event-empty';
+          empty.textContent = '展开或收起下方浮层 / 手风琴，或切换模式与 sync()，此处实时记录最近 12 条切换事件流。';
+          disclosureEventLogList.appendChild(empty);
+          return;
+        }
+        for (const ev of disclosureEvents) {
+          const li = document.createElement('li');
+          li.className = 'disclosure-event-row';
+          li.dataset.next = ev.next;
+
+          const srcCell = document.createElement('span');
+          srcCell.textContent = ev.source;
+
+          const transCell = document.createElement('span');
+          transCell.textContent = ev.transition;
+
+          const detailCell = document.createElement('span');
+          detailCell.textContent = ev.detail;
+
+          const timeCell = document.createElement('span');
+          timeCell.className = 'disclosure-event-time num';
+          timeCell.textContent = ev.time;
+
+          li.append(srcCell, transCell, detailCell, timeCell);
+          disclosureEventLogList.appendChild(li);
+        }
+      }
+
+      function pushDisclosureEvent(source, transition, detail, next = 'closed') {
+        disclosureEvents.unshift({
+          source,
+          transition,
+          detail,
+          next,
+          time: formatTime(new Date()),
+        });
+        if (disclosureEvents.length > MAX_DISCLOSURE_EVENTS) disclosureEvents.length = MAX_DISCLOSURE_EVENTS;
+        renderDisclosureEventLogs();
+        pushLog('disclosure', `[${source}] ${transition} · ${detail}`);
+      }
+
+      function getAccordionPairsForUi() {
+        const slots = [...demoAccordionContainer.querySelectorAll('[data-accordion-slot]')];
+        return slots.map((slot, index) => ({
+          slot,
+          index,
+          trigger: slot.querySelector('[data-accordion-trigger]'),
+          panel: slot.querySelector('[data-accordion-panel]'),
+        })).filter((item) => item.trigger && item.panel);
+      }
+
+      function updatePopoverFocusCard() {
+        const expanded = disclosurePopoverTrigger.getAttribute('aria-expanded') === 'true';
+        const controls = disclosurePopoverTrigger.getAttribute('aria-controls') || '-';
+        const state = disclosurePopoverPanel.getAttribute('data-disclosure-state') || 'closed';
+        const isHidden = disclosurePopoverPanel.hasAttribute('hidden');
+        const activeEl = document.activeElement;
+
+        popoverKvExpanded.textContent = String(expanded);
+        popoverKvControls.textContent = controls;
+        popoverKvState.textContent = state;
+        popoverKvHidden.textContent = String(isHidden);
+
+        if (disclosurePopoverPanel.contains(activeEl)) {
+          disclosurePopoverFocusCard.dataset.focusZone = 'panel';
+          popoverKvFocus.textContent = `焦点在面板内 (${describeElement(activeEl)})`;
+          popoverFocusHint.textContent = '此时按 Escape 或点击面板外区域，收起时焦点将优先安全归还至触发器。';
+        } else if (activeEl === disclosurePopoverTrigger) {
+          disclosurePopoverFocusCard.dataset.focusZone = popoverJustReturnedFocus ? 'returned' : 'trigger';
+          popoverKvFocus.textContent = popoverJustReturnedFocus ? '收起已自动还焦至触发器' : '焦点位于触发器';
+          popoverFocusHint.textContent = popoverJustReturnedFocus
+            ? '验证通过：面板隐藏前已将焦点归还至 #disclosurePopoverTrigger，未跌落到 body。'
+            : '按 Enter / Space 可直接切换展开状态；展开后可按 Tab 进入面板输入框。';
+        } else {
+          disclosurePopoverFocusCard.dataset.focusZone = 'outside';
+          popoverKvFocus.textContent = `焦点在浮层外 (${describeElement(activeEl)})`;
+          popoverFocusHint.textContent = '点击「展开不变量配置浮层」后将焦点点入输入框，实测关闭瞬间的自动还焦链路。';
+        }
+      }
+
+      function appendAriaMonitorRow(label, trigger, panel) {
+        const expanded = trigger.getAttribute('aria-expanded') ?? 'null';
+        const controls = trigger.getAttribute('aria-controls') ?? '-';
+        const state = panel.getAttribute('data-disclosure-state') ?? '-';
+        const isDisabled = disclosureDisabled(trigger);
+        const isHidden = panel.hasAttribute('hidden');
+
+        const tr = document.createElement('tr');
+        tr.dataset.expanded = expanded;
+
+        const tdName = document.createElement('td');
+        tdName.textContent = label;
+
+        const tdExpanded = document.createElement('td');
+        const expPill = document.createElement('span');
+        expPill.className = 'disclosure-aria-pill';
+        expPill.dataset.state = expanded === 'true' ? 'open' : 'closed';
+        expPill.textContent = expanded;
+        tdExpanded.appendChild(expPill);
+
+        const tdControls = document.createElement('td');
+        tdControls.textContent = controls;
+
+        const tdState = document.createElement('td');
+        const statePill = document.createElement('span');
+        statePill.className = 'disclosure-aria-pill';
+        statePill.dataset.state = state === 'open' ? 'open' : 'closed';
+        statePill.textContent = state;
+        tdState.appendChild(statePill);
+
+        const tdExtra = document.createElement('td');
+        const flags = [];
+        if (isHidden) flags.push('hidden');
+        if (isDisabled) flags.push('disabled');
+        if (trigger === document.activeElement) flags.push('trigger:focused');
+        else if (panel.contains(document.activeElement)) flags.push('panel:focused');
+        tdExtra.textContent = flags.length ? flags.join(' · ') : 'visible';
+
+        tr.append(tdName, tdExpanded, tdControls, tdState, tdExtra);
+        disclosureAriaRows.appendChild(tr);
+      }
+
+      function refreshDisclosureMonitor() {
+        const popOpen = Boolean(popoverApi?.isOpen());
+        const accPairs = getAccordionPairsForUi();
+        let accOpenCount = 0;
+        let accDisabledCount = 0;
+
+        accPairs.forEach(({ slot, index, trigger, panel }) => {
+          const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+          const isDisabled = disclosureDisabled(trigger);
+          if (isOpen) accOpenCount += 1;
+          if (isDisabled) accDisabledCount += 1;
+          slot.dataset.itemOpen = String(isOpen);
+
+          const idxEl = trigger.querySelector('[data-acc-idx]');
+          if (idxEl) idxEl.textContent = `#${index}`;
+
+          const badgeEl = trigger.querySelector('[data-acc-badge]');
+          if (badgeEl) {
+            if (isDisabled) {
+              badgeEl.dataset.state = 'disabled';
+              badgeEl.textContent = isOpen ? 'open·disabled' : 'disabled';
+            } else {
+              badgeEl.dataset.state = isOpen ? 'open' : 'closed';
+              badgeEl.textContent = isOpen ? 'open' : 'closed';
+            }
+          }
+        });
+
+        const modeText = accordionSingleMode ? 'single' : 'multiple';
+        disclosureLiveMeter.dataset.live = popOpen || accOpenCount > 0 ? 'true' : 'false';
+        disclosureLiveText.textContent = `Popover: ${popOpen ? 'open' : 'closed'} · Accordion: ${accOpenCount} 展开 (${modeText})`;
+        disclosurePopoverStatus.textContent = `isOpen=${popOpen} · esc=${popoverCloseOnEscape} · outside=${popoverCloseOnOutsideClick}`;
+        accordionFootMeta.textContent = `mode=${modeText} · 共 ${accPairs.length} 项 · 已展开 ${accOpenCount} 项 · 禁用 ${accDisabledCount} 项`;
+        demoAccordionContainer.dataset.accordionMode = modeText;
+
+        disclosureAriaRows.innerHTML = '';
+        appendAriaMonitorRow('Popover', disclosurePopoverTrigger, disclosurePopoverPanel);
+        accPairs.forEach(({ index, trigger, panel }) => {
+          appendAriaMonitorRow(`Accordion #${index}`, trigger, panel);
+        });
+
+        const disableTarget = document.getElementById('accordionDisableTarget');
+        const hasDisableTarget = Boolean(disableTarget);
+        accordionToggleDisabledBtn.disabled = !hasDisableTarget;
+        if (hasDisableTarget) {
+          const isDis = Boolean(disableTarget.disabled);
+          accordionToggleDisabledBtn.setAttribute('aria-pressed', String(isDis));
+          accordionDisabledLabel.textContent = isDis ? '禁用 #1 项：已开启' : '禁用 #1 项：已关闭';
+        } else {
+          accordionToggleDisabledBtn.setAttribute('aria-pressed', 'false');
+          accordionDisabledLabel.textContent = '禁用 #1 项：目标已移除';
+        }
+
+        updatePopoverFocusCard();
+      }
+
+      function mountDisclosurePopover(defaultOpen) {
+        if (popoverApi) popoverApi.destroy();
+        popoverApi = attachDisclosure(disclosurePopoverTrigger, disclosurePopoverPanel, {
+          defaultOpen,
+          closeOnEscape: popoverCloseOnEscape,
+          closeOnOutsideClick: popoverCloseOnOutsideClick,
+          onToggle(open) {
+            const returned = !open && document.activeElement === disclosurePopoverTrigger;
+            popoverJustReturnedFocus = returned;
+            const reason = popoverLastReason || (open ? '展开浮层' : '收起浮层');
+            popoverLastReason = '';
+            const extra = returned ? ' · 焦点已归还触发器' : '';
+            refreshDisclosureMonitor();
+            pushDisclosureEvent(
+              'popover',
+              open ? 'closed → open' : 'open → closed',
+              `${reason} · aria-expanded="${open}"${extra}`,
+              open ? 'open' : 'closed'
+            );
+          },
+        });
+        refreshDisclosureMonitor();
+      }
+
+      function mountDisclosureAccordion(preserveOpenTriggers) {
+        if (accordionApi) accordionApi.destroy();
+        if (preserveOpenTriggers) {
+          for (const trigger of demoAccordionContainer.querySelectorAll('[data-accordion-trigger]')) {
+            if (preserveOpenTriggers.has(trigger)) trigger.setAttribute('aria-expanded', 'true');
+            else trigger.removeAttribute('aria-expanded');
+          }
+        }
+        accordionApi = attachAccordion(demoAccordionContainer, {
+          single: accordionSingleMode,
+          onToggle(open, index) {
+            refreshDisclosureMonitor();
+            pushDisclosureEvent(
+              'accordion',
+              open ? `#${index} closed → open` : `#${index} open → closed`,
+              `mode=${accordionSingleMode ? 'single' : 'multiple'} · aria-expanded="${open}"`,
+              open ? 'open' : 'closed'
+            );
+          },
+        });
+        refreshDisclosureMonitor();
+      }
+
+      // Passive observers for reason annotation & control bar pointer snapshot
+      window.addEventListener('pointerdown', (event) => {
+        if (disclosurePopoverControls.contains(event.target)) {
+          popoverOpenBeforeControlPointer = Boolean(popoverApi?.isOpen());
+        } else if (popoverApi?.isOpen()) {
+          const path = event.composedPath();
+          if (!path.includes(disclosurePopoverTrigger) && !path.includes(disclosurePopoverPanel)) {
+            popoverLastReason = 'OutsideClick 收起';
+          }
+        }
+      }, true);
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && popoverApi?.isOpen() && popoverCloseOnEscape) {
+          popoverLastReason = 'Escape 键收起';
+        }
+      }, true);
+
+      disclosurePopoverTrigger.addEventListener('click', () => {
+        popoverLastReason = popoverApi?.isOpen() ? '点击触发器收起' : '点击触发器展开';
+      }, true);
+
+      disclosureEscapeToggle.addEventListener('click', () => {
+        const keepOpen = popoverOpenBeforeControlPointer || Boolean(popoverApi?.isOpen());
+        popoverCloseOnEscape = !popoverCloseOnEscape;
+        disclosureEscapeToggle.setAttribute('aria-pressed', String(popoverCloseOnEscape));
+        disclosureEscapeLabel.textContent = popoverCloseOnEscape ? 'closeOnEscape：开启' : 'closeOnEscape：关闭';
+        mountDisclosurePopover(keepOpen);
+        pushDisclosureEvent('popover', '配置更新', `closeOnEscape=${popoverCloseOnEscape}`, 'sync');
+      });
+
+      disclosureOutsideToggle.addEventListener('click', () => {
+        const keepOpen = popoverOpenBeforeControlPointer || Boolean(popoverApi?.isOpen());
+        popoverCloseOnOutsideClick = !popoverCloseOnOutsideClick;
+        disclosureOutsideToggle.setAttribute('aria-pressed', String(popoverCloseOnOutsideClick));
+        disclosureOutsideLabel.textContent = popoverCloseOnOutsideClick ? 'closeOnOutsideClick：开启' : 'closeOnOutsideClick：关闭';
+        mountDisclosurePopover(keepOpen);
+        pushDisclosureEvent('popover', '配置更新', `closeOnOutsideClick=${popoverCloseOnOutsideClick}`, 'sync');
+      });
+
+      disclosurePopoverOpenBtn.addEventListener('click', () => {
+        popoverLastReason = '调用 open()';
+        popoverApi.open();
+      });
+
+      disclosurePopoverCloseBtn.addEventListener('click', () => {
+        popoverLastReason = '调用 close()';
+        popoverApi.close();
+      });
+
+      disclosurePopoverToggleBtn.addEventListener('click', () => {
+        const wasOpen = popoverOpenBeforeControlPointer;
+        popoverLastReason = '调用 toggle()';
+        if (wasOpen) popoverApi.close();
+        else popoverApi.open();
+      });
+
+      disclosurePopoverActionBtn.addEventListener('click', () => {
+        disclosurePopoverInput.focus();
+        updatePopoverFocusCard();
+        showToast('焦点已锁定在面板输入框，按 Esc 或点外部测试安全还焦');
+      });
+
+      disclosurePopoverCloseInnerBtn.addEventListener('click', () => {
+        popoverLastReason = '面板内收起并还焦';
+        popoverApi.close();
+      });
+
+      disclosurePopoverTrigger.addEventListener('focus', updatePopoverFocusCard);
+      disclosurePopoverPanel.addEventListener('focusin', () => {
+        popoverJustReturnedFocus = false;
+        refreshDisclosureMonitor();
+      });
+      disclosurePopoverPanel.addEventListener('focusout', () => {
+        window.setTimeout(refreshDisclosureMonitor, 0);
+      });
+      disclosurePopoverTrigger.addEventListener('blur', () => {
+        window.setTimeout(refreshDisclosureMonitor, 0);
+      });
+
+      // Accordion controls wiring
+      function setAccordionMode(nextSingle) {
+        if (accordionSingleMode === nextSingle) return;
+        const openTriggers = new Set(
+          [...demoAccordionContainer.querySelectorAll('[data-accordion-trigger]')]
+            .filter((el) => el.getAttribute('aria-expanded') === 'true')
+        );
+        accordionSingleMode = nextSingle;
+        accordionModeSingleBtn.setAttribute('aria-pressed', String(nextSingle));
+        accordionModeMultipleBtn.setAttribute('aria-pressed', String(!nextSingle));
+        mountDisclosureAccordion(openTriggers);
+        accordionSyncHint.textContent = nextSingle
+          ? '已切换 single 互斥模式（仅保留首个展开项）'
+          : '已切换 multiple 多开模式（可同时展开多项）';
+        pushDisclosureEvent('accordion', `mode → ${nextSingle ? 'single' : 'multiple'}`, `single=${nextSingle}`, 'sync');
+      }
+
+      accordionModeSingleBtn.addEventListener('click', () => setAccordionMode(true));
+      accordionModeMultipleBtn.addEventListener('click', () => setAccordionMode(false));
+
+      accordionToggleDisabledBtn.addEventListener('click', () => {
+        const target = document.getElementById('accordionDisableTarget');
+        if (!target) return;
+        const nextDisabled = !target.disabled;
+        target.disabled = nextDisabled;
+        if (nextDisabled) target.setAttribute('aria-disabled', 'true');
+        else target.removeAttribute('aria-disabled');
+        accordionSyncHint.textContent = nextDisabled
+          ? '#1 项已禁用：点击/open() 被忽略，方向键自动跳过，closeAll() 仍可收起'
+          : '#1 项已恢复启用状态';
+        refreshDisclosureMonitor();
+        pushDisclosureEvent('accordion', `#1 ${nextDisabled ? 'disabled' : 'enabled'}`, '动态切换禁用态', 'sync');
+      });
+
+      function createDynamicAccordionItem(seq) {
+        const slot = document.createElement('div');
+        slot.className = 'accordion-item';
+        slot.setAttribute('data-accordion-slot', '');
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'accordion-trigger';
+        trigger.setAttribute('data-accordion-trigger', '');
+        trigger.dataset.disclosureLabel = `动态手风琴 #${seq}`;
+
+        const left = document.createElement('span');
+        left.className = 'accordion-trigger-left';
+        const idxBadge = document.createElement('span');
+        idxBadge.className = 'roving-idx num';
+        idxBadge.setAttribute('data-acc-idx', '');
+        idxBadge.textContent = `#${seq}`;
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = `动态插入项 ${seq + 1}（自动 DOM 配对 + 生成 ID）`;
+        left.append(idxBadge, titleSpan);
+
+        const right = document.createElement('span');
+        right.className = 'accordion-trigger-right';
+        const stateBadge = document.createElement('span');
+        stateBadge.className = 'disclosure-aria-pill num';
+        stateBadge.setAttribute('data-acc-badge', '');
+        stateBadge.dataset.state = 'closed';
+        stateBadge.textContent = 'closed';
+        right.append(stateBadge);
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'ico disclosure-chevron');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        poly.setAttribute('points', '6 9 12 15 18 9');
+        svg.appendChild(poly);
+        right.appendChild(svg);
+
+        trigger.append(left, right);
+
+        const panel = document.createElement('div');
+        panel.className = 'accordion-panel';
+        panel.setAttribute('data-accordion-panel', '');
+        const p = document.createElement('p');
+        p.textContent = '该条目由「+ 新增项」动态创建且未预置 id 或 aria-controls，调用 sync() 后由 attachAccordion 自动按紧邻节点配对并分配唯一 ID，同时不干扰其他已有项的展开状态。';
+        const meta = document.createElement('div');
+        meta.className = 'accordion-panel-meta';
+        const metaSpan = document.createElement('span');
+        metaSpan.textContent = '配对方式：紧邻 DOM 自动配对（sync() 补齐 ID）';
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'btn btn-sm';
+        closeBtn.setAttribute('data-acc-inner-close', '');
+        closeBtn.textContent = '从面板内收起（测试还焦）';
+        meta.append(metaSpan, closeBtn);
+        panel.append(p, meta);
+
+        slot.append(trigger, panel);
+        return slot;
+      }
+
+      accordionAddItemBtn.addEventListener('click', () => {
+        const currentCount = getAccordionPairsForUi().length;
+        if (currentCount >= 8) {
+          showToast('手风琴演示上限为 8 项');
+          return;
+        }
+        const item = createDynamicAccordionItem(accordionDynamicSeq);
+        accordionDynamicSeq += 1;
+        demoAccordionContainer.appendChild(item);
+        accordionApi.sync();
+        const newIdx = getAccordionPairsForUi().length - 1;
+        const autoId = item.querySelector('[data-accordion-panel]').getAttribute('id');
+        accordionSyncHint.textContent = `已新增 #${newIdx} 并调用 sync()（自动分配 id="${autoId}"）`;
+        refreshDisclosureMonitor();
+        pushDisclosureEvent('accordion', `+ 新增 #${newIdx} + sync()`, `自动生成 aria-controls="${autoId}"`, 'sync');
+      });
+
+      accordionRemoveItemBtn.addEventListener('click', () => {
+        const pairs = getAccordionPairsForUi();
+        if (pairs.length <= 1) {
+          showToast('至少保留 1 个手风琴项以供交互');
+          return;
+        }
+        const last = pairs[pairs.length - 1];
+        const removedIdx = pairs.length - 1;
+        last.slot.remove();
+        accordionApi.sync();
+        accordionSyncHint.textContent = `已删除末项 #${removedIdx} 并调用 sync()，剩余 ${pairs.length - 1} 项`;
+        refreshDisclosureMonitor();
+        pushDisclosureEvent('accordion', `- 删除 #${removedIdx} + sync()`, `剩余 ${pairs.length - 1} 项`, 'sync');
+      });
+
+      accordionSyncBtn.addEventListener('click', () => {
+        accordionApi.sync();
+        const count = getAccordionPairsForUi().length;
+        accordionSyncHint.textContent = `已手动执行 sync() · 共 ${count} 项配对完好`;
+        refreshDisclosureMonitor();
+        pushDisclosureEvent('accordion', '调用 sync()', `已同步 ${count} 对触发器与面板`, 'sync');
+      });
+
+      accordionCloseAllBtn.addEventListener('click', () => {
+        accordionApi.closeAll();
+        accordionSyncHint.textContent = '已执行 closeAll()：全部手风琴项已收起';
+        refreshDisclosureMonitor();
+        pushDisclosureEvent('accordion', '调用 closeAll()', '收起全部展开项（含禁用已展开项）', 'closed');
+      });
+
+      demoAccordionContainer.addEventListener('click', (event) => {
+        const innerClose = event.target.closest('[data-acc-inner-close]');
+        if (!innerClose) return;
+        const slot = innerClose.closest('[data-accordion-slot]');
+        const idx = getAccordionPairsForUi().findIndex((item) => item.slot === slot);
+        if (idx >= 0) accordionApi.close(idx);
+      });
+
+      demoAccordionContainer.addEventListener('focusin', () => {
+        refreshDisclosureMonitor();
+      });
+
+      demoAccordionContainer.addEventListener('focusout', () => {
+        window.setTimeout(refreshDisclosureMonitor, 0);
+      });
+
+      disclosureClearLogBtn.addEventListener('click', () => {
+        disclosureEvents.length = 0;
+        renderDisclosureEventLogs();
+      });
+
+      mountDisclosurePopover(false);
+      mountDisclosureAccordion(null);
+
+      attachPress(disclosurePopoverTrigger, { keyboard: true });
+      attachPress(accordionSyncBtn, { keyboard: true });
+      attachPress(accordionCloseAllBtn, { keyboard: true });
+      attachPress(accordionAddItemBtn, { keyboard: true });
+      attachPress(accordionRemoveItemBtn, { keyboard: true });
+
+      /* ========================================================================
          7. Copy Snippets & Log Panel Controls
          ======================================================================== */
       for (const btn of document.querySelectorAll('[data-copy-target]')) {
@@ -3810,8 +5395,10 @@ const grid = attachRovingTabindex(document.querySelector('#matrix-grid'), {
       updateSwitchMeter();
       renderRovingKeyLogs();
       refreshAllRovingTelemetry();
+      renderDisclosureEventLogs();
+      refreshDisclosureMonitor();
       updateActiveElementTelemetry();
-      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex 四个跨框架原语');
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure 五个跨框架原语');
     })();
   </script>
 </body>
