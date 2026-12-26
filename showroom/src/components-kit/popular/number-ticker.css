@@ -1,0 +1,19 @@
+/* 关键帧只写 from：首次出现从 0 滚到行内 translate 指定的终值，之后由 transition 接手 */
+.nt-window {
+  display: block;
+  height: 1lh;
+  overflow: hidden;
+}
+.nt-reel {
+  display: block;
+  animation: nt-roll 900ms var(--base-ease-out);
+  transition: translate 700ms var(--base-ease-out);
+}
+
+@keyframes nt-roll {
+  from { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-reel { animation: none; transition: none; }
+}

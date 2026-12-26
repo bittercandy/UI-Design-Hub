@@ -1,0 +1,15 @@
+/* 底色加底边双重标识，选中状态不只依赖颜色 */
+.at-slider {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  background-color: var(--accent);
+  border-radius: var(--radius);
+  border-block-end: calc(var(--density-unit) / 2) solid var(--primary);
+  transition: translate calc(var(--base-duration-enter) * 1.5) var(--base-ease-out);
+}
+.at-panel { transition: opacity var(--base-duration-enter) var(--base-ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .at-slider, .at-panel { transition: none; }
+}

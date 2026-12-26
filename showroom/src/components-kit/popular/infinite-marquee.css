@@ -1,0 +1,30 @@
+/* 两份列表各自平移自身宽度的 100%，首尾相接；min-width 保证内容短时也铺满 */
+.im-viewport { overflow: hidden; }
+.im-track { display: flex; }
+.im-list {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  gap: calc(var(--density-unit) * 3);
+  min-width: 100%;
+  padding-inline-end: calc(var(--density-unit) * 3);
+  white-space: nowrap;
+  animation: im-scroll 36s linear infinite;
+}
+.im-track:nth-child(even) > .im-list { animation-direction: reverse; }
+.im-viewport:hover .im-list,
+.im-viewport:focus-visible .im-list,
+.im-viewport:has(:focus-visible) .im-list,
+.im-viewport[data-paused="true"] .im-list { animation-play-state: paused; }
+.im-toggle { display: inline-flex; }
+
+@keyframes im-scroll {
+  to { translate: -100% 0; }
+}
+
+/* 静态降级：去掉副本并换行，全部内容一次可见，暂停按钮失去意义故隐藏 */
+@media (prefers-reduced-motion: reduce) {
+  .im-list { animation: none; flex-wrap: wrap; flex-shrink: 1; justify-content: flex-start; white-space: normal; }
+  .im-list[aria-hidden="true"] { display: none; }
+  .im-toggle { display: none; }
+}

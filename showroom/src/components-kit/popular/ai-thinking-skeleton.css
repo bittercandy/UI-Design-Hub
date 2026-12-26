@@ -1,0 +1,19 @@
+/* 只动画 opacity；data-busy 结束后立即静止 */
+.ts-bar {
+  position: absolute;
+  inset: calc(var(--density-unit) / 2) 0;
+}
+p:last-child > .ts-bar { inset-inline-end: 30%; }
+[data-busy="true"].ts-bar,
+[data-busy="true"] > .ts-dot { animation: ts-pulse 1400ms ease-in-out infinite; }
+.ts-dot:nth-child(2) { animation-delay: 160ms; }
+.ts-dot:nth-child(3) { animation-delay: 320ms; }
+
+@keyframes ts-pulse {
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-busy="true"].ts-bar,
+  [data-busy="true"] > .ts-dot { animation: none; }
+}

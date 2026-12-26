@@ -1,0 +1,35 @@
+/* 透明度与模糊量都来自表面 Token，非玻璃表面自动回到实底 */
+.fd-dock {
+  background-color: color-mix(in oklch, var(--card) calc(var(--surface-card-alpha) * 100%), transparent);
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  backdrop-filter: blur(var(--surface-blur));
+}
+.fd-tile {
+  transform-origin: 50% 100%;
+  transition: translate var(--base-duration-press) var(--base-ease-out), scale var(--base-duration-press) var(--base-ease-out);
+}
+.fd-item:hover > .fd-tile {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+.fd-item[aria-pressed="true"] > .fd-tile {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.fd-label {
+  position: absolute;
+  bottom: calc(100% + var(--density-unit) * 5);
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--base-duration-hover) var(--base-ease-out);
+}
+.fd-item:hover > .fd-label,
+.fd-item:focus-visible > .fd-label { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-tile { transition: none; translate: none !important; scale: none !important; }
+  .fd-label { transition: none; }
+}
