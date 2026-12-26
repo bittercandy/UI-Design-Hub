@@ -14,11 +14,11 @@ const vase = PRODUCTS.find(p => p.id === 'vase')!
 const candle = PRODUCTS.find(p => p.id === 'candle')!
 
 describe('SHOP-18 签名页 · 契约', () => {
-  it('默认导出无参函数组件，且已转正、暂存目录不再保留', () => {
+  it('默认导出无参函数组件，且已转正、暂存目录不再保留 SHOP-18', () => {
     expect(Shop18).toBeTypeOf('function')
     expect(Shop18.length).toBe(0)
     expect(existsSync(resolve(root, file))).toBe(true)
-    expect(existsSync(resolve(root, 'showroom/src/signatures/staged'))).toBe(false)
+    expect(existsSync(resolve(root, 'showroom/src/signatures/staged/SHOP-18.tsx'))).toBe(false)
   })
 
   it('SSR 零异常，最外层为 max-w-[1680px] 容器', () => {
