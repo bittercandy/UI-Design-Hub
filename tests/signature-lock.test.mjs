@@ -6,7 +6,7 @@ import { exportTheme, loadHub } from '../scripts/hub.mjs'
 import { verify } from '../scripts/verify-invariants.mjs'
 
 const hub = loadHub()
-assert.equal(hub.catalog.presets.length, 18)
+assert.equal(hub.catalog.presets.length, 20)
 
 for (const { id, dims } of hub.catalog.presets) {
   for (const mode of ['light', 'dark']) {

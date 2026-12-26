@@ -14,8 +14,8 @@ const modules = import.meta.glob<{ default: unknown }>('../src/signatures/*.tsx'
 const idOf = (path: string) => path.split('/').pop()!.replace(/\.tsx$/, '')
 
 describe('Signature Showcase Pages', () => {
-  it('18 套基准预设齐全', () => {
-    expect(presetIds).toHaveLength(18)
+  it('20 套基准预设齐全', () => {
+    expect(presetIds).toHaveLength(20)
   })
 
   it('signatures 目录与预设 ID 一一对应（不多不少）', () => {

@@ -1,6 +1,6 @@
 import { useId, useReducer, type Dispatch } from 'react'
 import { ArrowRight, Bookmark, NotebookPen, Telescope } from 'lucide-react'
-import { cn } from '../../lib/cn'
+import { cn } from '../lib/cn'
 
 const lessons = [
   {
@@ -131,7 +131,7 @@ export function CourseView({ id, state, dispatch }: { id: string; state: Study; 
   }
 
   return (
-    <main aria-labelledby={id} className="sr-page mx-auto min-h-full w-full max-w-7xl bg-background px-4 py-6 font-sans text-foreground sm:px-8 lg:px-12 lg:py-9">
+    <main aria-labelledby={id} className="sr-page mx-auto min-h-full w-full max-w-[1680px] bg-background px-4 py-6 font-sans text-foreground sm:px-8 lg:px-12 lg:py-9">
       <header className="flex flex-wrap items-center justify-between gap-5 border-b border-border pb-6">
         <div>
           <p className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">

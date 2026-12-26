@@ -82,10 +82,10 @@ test('only spotlight-card and shimmer-button carry the showpiece tier', () => {
   for (const item of items) assert.equal(item.tier, stars.includes(item.id) ? 'showpiece' : 'standard', item.id)
 })
 
-test('snippets reference exactly their declared semantic tokens and cover all 18 presets', () => {
+test('snippets reference exactly their declared semantic tokens and cover all 20 presets', () => {
   const tokens = new Map(json('registry/token-registry.json').tokens.map(t => [t.path, t.css]))
   const presets = hub.catalog.presets.map(p => p.id).sort()
-  assert.equal(presets.length, 18)
+  assert.equal(presets.length, 20)
   for (const item of items) {
     assert.deepEqual(item.compatiblePresets.toSorted(), presets, item.id)
     const declared = item.tokensUsed.map(path => {

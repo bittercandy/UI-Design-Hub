@@ -12,7 +12,7 @@ const hub = loadHub()
 const { presets } = hub.catalog
 
 const valid = () => ({
-  id: 'EDIT-19',
+  id: 'EDIT-21',
   name: '编辑部长文',
   version: '1.0.0',
   status: 'candidate',
@@ -63,7 +63,7 @@ test('合法候选 exit 0，--json 结构完整', t => {
   assert.deepEqual(Object.keys(result).sort(),
     ['checks', 'contrast', 'id', 'nearest', 'ok', 'violations', 'warnings'])
   assert.equal(result.ok, true)
-  assert.equal(result.id, 'EDIT-19')
+  assert.equal(result.id, 'EDIT-21')
   assert.deepEqual(result.checks, Object.fromEntries(CHECKS.map(check => [check, 'pass'])))
   assert.deepEqual([result.violations, result.warnings], [[], []])
   const rows = hub.contrasts.filter(row => row.id === 'plum')
@@ -77,7 +77,7 @@ test('文本输出以 PASS / FAIL 收尾', t => {
   writeFileSync(file, JSON.stringify(valid()))
   const pass = run(file)
   assert.equal(pass.status, 0)
-  assert.match(pass.stdout, /PASS "EDIT-19"\n$/)
+  assert.match(pass.stdout, /PASS "EDIT-21"\n$/)
   writeFileSync(file, JSON.stringify(mutate(c => { c.id = 'GOV-01' })))
   const fail = run(file)
   assert.equal(fail.status, 1)
@@ -113,8 +113,8 @@ test('ID 冲突 exit 1：原样、大小写、全角、空白与序号撞库', t
 })
 
 test('ID 格式无效', () => {
-  for (const id of ['', 'EDIT', 'EDIT-1', 'EDIT-019', 'EDIT-00', 'E-19', '1EDIT-19', 'EDIT_19', 'EDIT-19\n',
-    'EDIT-19/../x', 'ЕDIT-19', 'A'.repeat(5000) + '-19', 19, null, ['EDIT-19']]) {
+  for (const id of ['', 'EDIT', 'EDIT-1', 'EDIT-021', 'EDIT-00', 'E-21', '1EDIT-21', 'EDIT_21', 'EDIT-21\n',
+    'EDIT-21/../x', 'ЕDIT-21', 'A'.repeat(5000) + '-21', 21, null, ['EDIT-21']]) {
     rejects(JSON.stringify(id)?.slice(0, 40), c => { c.id = id }, 'BAD_ID')
   }
 })
