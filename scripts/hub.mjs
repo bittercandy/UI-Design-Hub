@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { renderStarterHtml } from './starter-html.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const read = path => readFileSync(join(root, path), 'utf8')
@@ -60,7 +61,7 @@ function cssValue({ type, css }, value) {
       check(colorSpace === 'oklch' && components.length === 3 && components.every(Number.isFinite)
         && components[0] >= 0 && components[0] <= 1 && components[1] >= 0
         && alpha >= 0 && alpha <= 1, 'Invalid OKLCH ' + css)
-      return `oklch(${components.join(' ')}${alpha === 1 ? '' : ' / ' + alpha})`
+      return `${colorSpace}(${components.join(' ')}${alpha === 1 ? '' : ' / ' + alpha})`
     }
     case 'duration':
     case 'dimension': return dimension(value)
@@ -305,6 +306,9 @@ export function exportTheme({ catalog, sets, validate }, options) {
     'tokens.json': stringify({ meta, primitive, semantic: { ...semantic, light, dark }, component }),
     'DESIGN.md': renderDesign(catalog, preset, dims, mode, vars, hash(css), hubVersion, lines)
   }
+  if (options.starter) {
+    files['starter.html'] = renderStarterHtml({ preset, mode, tokensCss: css, hubMeta: meta })
+  }
   const sha256 = Object.fromEntries(Object.entries(files).map(([file, data]) => [file, hash(data)]))
   files['hub-lock.json'] = stringify({ ...meta, ...ids, sha256 })
   return files
@@ -323,11 +327,11 @@ async function main([command, ...args]) {
   }
   const commands = {
     combos: ['valid', 'json', 'mode'], build: [],
-    export: ['preset', ...axes, 'mode', 'to', 'out', 'components', 'blocks']
+    export: ['preset', ...axes, 'mode', 'to', 'out', 'components', 'blocks', 'starter']
   }
   check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export|assets')
   const options = Object.fromEntries(commands[command].map(k => [k, {
-    type: ['json', 'valid'].includes(k) ? 'boolean' : 'string'
+    type: ['json', 'valid', 'starter'].includes(k) ? 'boolean' : 'string'
   }]))
   const { values } = parseArgs({ args, options })
   const hub = loadHub()
