@@ -1,0 +1,27 @@
+{
+  "id": "MED-20",
+  "name": "石墨诊次笺",
+  "version": "1.0.0",
+  "status": "candidate",
+  "dims": {
+    "palette": "graphite",
+    "surface": "flat",
+    "density": "comfortable",
+    "typography": "neutral-sans"
+  },
+  "defaultMode": "light",
+  "scenes": [
+    "门诊问诊记录",
+    "复诊病程对照",
+    "社区健康随访档案"
+  ],
+  "keywords": {
+    "positive": ["石墨细线", "日期对齐", "分栏病程"],
+    "negative": ["整屏警示色", "悬浮卡片堆叠", "仅靠颜色标记异常"]
+  },
+  "memoryPoint": "就诊日期沿左栏向下排，每次问诊从一条细横线开始。右侧把主诉、检查和处置分成三列，复诊时沿着主诉一列就能读到前后变化。",
+  "provenance": {
+    "source": "UI-Design-Hub",
+    "license": "original"
+  }
+}
