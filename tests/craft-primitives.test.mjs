@@ -456,7 +456,7 @@ test('带锁样板实际扫描全部 craft CSS / ESM，减弱动态时禁用过�
   const dir = 'primitives/craft'
   cpSync(join(import.meta.dirname, '..', dir), join(target, dir), { recursive: true })
   const files = readdirSync(join(target, dir)).filter(name => /\.(css|mjs)$/.test(name)).map(name => dir + '/' + name)
-  assert.equal(files.length, 13)
+  assert.equal(files.length, 15)
   for (const file of files.filter(name => name.endsWith('.css'))) {
     const css = readFileSync(join(target, file), 'utf8')
     assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*transition:\s*none/)
