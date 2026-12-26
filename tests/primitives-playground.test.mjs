@@ -20,11 +20,11 @@ function extractBlocks(source, tag) {
 const styles = extractBlocks(html, 'style').join('\n')
 const scripts = extractBlocks(html, 'script').join('\n')
 
-test('1. 实验室单文件存在且为有效 HTML5 五大原语文档', () => {
+test('1. 实验室单文件存在且为有效 HTML5 六大原语文档', () => {
   assert.ok(existsSync(PLAYGROUND_PATH), 'design/primitives-playground.html 必须存在')
   assert.match(html, /^<!doctype html>/i)
   assert.match(html, /<html\s+lang="zh-CN">/i)
-  assert.match(html, /<title>[^<]*五大跨框架交互原语实验室[^<]*<\/title>/)
+  assert.match(html, /<title>[^<]*六大跨框架交互原语实验室[^<]*<\/title>/)
 })
 
 test('2. 零外部 http/https 链接依赖', () => {
@@ -43,8 +43,8 @@ test('3. 零外部 CDN 样式表、脚本或字体引入', () => {
   assert.doesNotMatch(styles, /@font-face\b/i)
 })
 
-test('4. 涵盖全部 5 个跨框架交互原语标识与内联函数实现', () => {
-  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure']) {
+test('4. 涵盖全部 6 个跨框架交互原语标识与内联函数实现', () => {
+  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue']) {
     assert.ok(html.includes(name), `页面应包含原语标识: ${name}`)
     assert.ok(html.includes(`primitives/craft/${name}.{mjs,css}`), `页面应标明原语源码路径: ${name}`)
   }
@@ -55,12 +55,13 @@ test('4. 涵盖全部 5 个跨框架交互原语标识与内联函数实现', ()
     'function attachRovingTabindex',
     'function attachDisclosure',
     'function attachAccordion',
+    'function createToastQueue',
   ]) {
     assert.ok(scripts.includes(fn), `内联脚本应包含原语实现: ${fn}`)
   }
 })
 
-test('5. 涵盖全部 5 个原语样式契约并与 roving-tabindex.css / disclosure.css 对齐', () => {
+test('5. 涵盖全部 6 个原语样式契约并与 roving-tabindex.css / disclosure.css / toast-queue.css 对齐', () => {
   const selectors = [
     '[data-craft-press]',
     '[data-craft-press][data-pressed="true"]',
@@ -70,6 +71,11 @@ test('5. 涵盖全部 5 个原语样式契约并与 roving-tabindex.css / disclo
     '[data-roving-active="true"]:focus-visible',
     '[data-disclosure-state="closed"][hidden]',
     '[data-craft-disclosure]:focus-visible',
+    '[data-craft-toast]',
+    '[data-craft-toast][data-tone="success"]',
+    '[data-craft-toast][data-tone="warning"]',
+    '[data-craft-toast][data-tone="error"]',
+    '[data-craft-toast] > [data-toast-action]',
   ]
   for (const sel of selectors) {
     assert.ok(styles.includes(sel), `样式表应包含原语契约选择器: ${sel}`)
@@ -79,17 +85,18 @@ test('5. 涵盖全部 5 个原语样式契约并与 roving-tabindex.css / disclo
   assert.match(styles, /\[data-roving-active="true"\]:focus-visible\s*\{[\s\S]*?outline:\s*calc\(var\(--density-unit\)\s*\/\s*2\)\s+solid\s+var\(--ring\)/)
 })
 
-test('6. 涵盖 5 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
-  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure']) {
+test('6. 涵盖 6 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
+  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast']) {
     assert.ok(html.includes(`href="#${id}"`), `顶部导航应包含锚点 #${id}`)
     assert.ok(html.includes(`id="${id}"`), `主体应包含分区 id="${id}"`)
   }
-  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure']) {
+  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast']) {
     assert.ok(html.includes(`id="${snippet}"`), `应包含可复制代码片段 #${snippet}`)
     assert.ok(html.includes(`data-copy-target="${snippet}"`), `应包含对应复制按钮 ${snippet}`)
   }
   assert.ok(html.includes('data-log-filter="roving-tabindex"'), '右侧日志面板应支持 roving-tabindex 筛选')
   assert.ok(html.includes('data-log-filter="disclosure"'), '右侧日志面板应支持 disclosure 筛选')
+  assert.ok(html.includes('data-log-filter="toast-queue"'), '右侧日志面板应支持 toast-queue 筛选')
 })
 
 test('7. 涵盖 roving-tabindex 全部 3 种模式舞台（horizontal / vertical / grid）', () => {
@@ -145,7 +152,7 @@ test('10. 涵盖实时 DOM 焦点与键盘事件追踪条（最近 12 条 Key / 
 
 test('11. 包含 prefers-reduced-motion 降级声明与深浅色主题切换支持', () => {
   const reducedMatches = styles.match(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/g) ?? []
-  assert.ok(reducedMatches.length >= 6, `应为 5 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
+  assert.ok(reducedMatches.length >= 7, `应为 6 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
   assert.ok(styles.includes(':root.dark'), '应支持 :root.dark 深色语义 Token 切换')
   assert.ok(html.includes('id="themeToggleBtn"'), '应保留深浅色切换按钮')
   assert.ok(html.includes('id="motionToggleBtn"'), '应保留模拟减弱动态切换按钮')
@@ -673,4 +680,458 @@ test('26. 内联 attachAccordion 运行时：动态增删项后调用 sync() 保
   assert.equal(t0.getAttribute('aria-expanded'), 'true')
   assert.equal(p0.getAttribute('data-disclosure-state'), 'open')
   acc.destroy()
+})
+
+// ==========================================================================
+// 第 6 原语 toast-queue 专项测试（新增 12 个用例）
+// ==========================================================================
+
+function loadInlinedToastQueue() {
+  const start = scripts.indexOf('/** primitives/craft/toast-queue.mjs */')
+  const end = scripts.indexOf('/* ========================================================================\n         2. Laboratory Event Logger')
+  assert.ok(start > 0 && end > start, '应能定位内联 toast-queue.mjs 源码段')
+  const toastSnippet = scripts.slice(start, end)
+  return new Function(`${toastSnippet}\nreturn createToastQueue;`)()
+}
+
+function createFakeClock() {
+  let now = 0
+  let nextHandle = 1
+  const timers = new Map()
+  return {
+    clock: {
+      now: () => now,
+      setTimeout(callback, ms) {
+        const handle = nextHandle++
+        timers.set(handle, { callback, due: now + Math.max(0, ms) })
+        return handle
+      },
+      clearTimeout(handle) {
+        timers.delete(handle)
+      },
+    },
+    advance(ms) {
+      const target = now + ms
+      while (true) {
+        let earliestHandle = null
+        let earliestDue = Infinity
+        for (const [handle, entry] of timers.entries()) {
+          if (entry.due <= target && entry.due < earliestDue) {
+            earliestDue = entry.due
+            earliestHandle = handle
+          }
+        }
+        if (earliestHandle === null) break
+        const entry = timers.get(earliestHandle)
+        timers.delete(earliestHandle)
+        now = entry.due
+        entry.callback()
+      }
+      now = target
+    },
+    pendingCount: () => timers.size,
+  }
+}
+
+function createMockToastEnv() {
+  const docListeners = []
+  const doc = {
+    createElement(tag) {
+      return new MockToastEl(tag)
+    },
+    addEventListener(type, handler) {
+      docListeners.push({ type, handler })
+    },
+    removeEventListener(type, handler) {
+      for (let i = docListeners.length - 1; i >= 0; i -= 1) {
+        if (docListeners[i].type === type && docListeners[i].handler === handler) {
+          docListeners.splice(i, 1)
+        }
+      }
+    },
+    dispatchEvent(event) {
+      for (const l of [...docListeners]) {
+        if (l.type === event.type) l.handler(event)
+      }
+      return !event.defaultPrevented
+    },
+    listenerCount(type) {
+      return docListeners.filter((l) => !type || l.type === type).length
+    },
+  }
+
+  class MockToastEl {
+    nodeType = 1
+    parentElement = null
+    children = []
+    attrs = new Map()
+    listeners = []
+    textContent = ''
+    constructor(tag = 'div') {
+      this.tagName = tag.toUpperCase()
+      this.ownerDocument = doc
+    }
+    appendChild(child) {
+      child.parentElement = this
+      this.children.push(child)
+      return child
+    }
+    remove() {
+      if (!this.parentElement) return
+      const idx = this.parentElement.children.indexOf(this)
+      if (idx >= 0) this.parentElement.children.splice(idx, 1)
+      this.parentElement = null
+    }
+    setAttribute(name, value) { this.attrs.set(name, String(value)) }
+    getAttribute(name) { return this.attrs.has(name) ? this.attrs.get(name) : null }
+    hasAttribute(name) { return this.attrs.has(name) }
+    addEventListener(type, handler) { this.listeners.push({ type, handler }) }
+    removeEventListener(type, handler) {
+      this.listeners = this.listeners.filter((l) => l.type !== type || l.handler !== handler)
+    }
+    dispatchEvent(event) {
+      event.target ??= this
+      for (const l of [...this.listeners]) {
+        if (l.type === event.type) l.handler(event)
+      }
+      return !event.defaultPrevented
+    }
+    contains(other) {
+      let cur = other
+      while (cur) {
+        if (cur === this) return true
+        cur = cur.parentElement
+      }
+      return false
+    }
+    find(pred) {
+      for (const child of this.children) {
+        if (pred(child)) return child
+        const nested = child.find(pred)
+        if (nested) return nested
+      }
+      return null
+    }
+  }
+
+  return { doc, container: new MockToastEl('div'), MockToastEl }
+}
+
+test('27. 涵盖第 6 原语 toast-queue 完整样式契约（与 primitives/craft/toast-queue.css 严格对齐）', () => {
+  const toastCss = readFileSync(join(ROOT, 'primitives/craft/toast-queue.css'), 'utf8')
+  for (const token of [
+    '[data-craft-toast]',
+    'border-inline-start: var(--density-unit) solid var(--info)',
+    '[data-craft-toast][data-tone="success"]',
+    '[data-craft-toast][data-tone="warning"]',
+    '[data-craft-toast][data-tone="error"]',
+    '[data-craft-toast] > [aria-live]',
+    '[data-craft-toast] > [data-toast-action]',
+    '[data-craft-toast] > button:focus-visible',
+  ]) {
+    assert.ok(toastCss.includes(token), `源样式 toast-queue.css 应包含 ${token}`)
+    assert.ok(styles.includes(token), `实验室样式表应完整内联 ${token}`)
+  }
+  assert.match(styles, /@starting-style\s*\{\s*\[data-craft-toast\]\s*\{\s*opacity:\s*0;\s*\}\s*\}/)
+  assert.match(styles, /:root\[data-reduced-motion="true"\]\s*\[data-craft-toast\]\s*\{[\s\S]*?transition:\s*none/)
+})
+
+test('28. 涵盖 toast-queue 触发面板：四类 tone、批量推送 5 条、常驻通知与 Undo Action', () => {
+  for (const id of [
+    'toastTriggerPanel',
+    'toastPushInfoBtn',
+    'toastPushSuccessBtn',
+    'toastPushWarningBtn',
+    'toastPushErrorBtn',
+    'toastBatchPushBtn',
+    'toastStickyPushBtn',
+    'toastUndoPushBtn',
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `触发面板应包含控件 #${id}`)
+  }
+  for (const tone of ['info', 'success', 'warning', 'error']) {
+    assert.ok(html.includes(`data-toast-trigger="${tone}"`), `触发面板应包含 tone="${tone}" 触发按钮`)
+  }
+  assert.ok(html.includes('批量推送 5 条'), '应包含批量推送 5 条排队补位测试按钮')
+  assert.ok(html.includes('duration=0'), '应包含常驻通知（duration=0）测试按钮')
+  assert.ok(html.includes('Undo Action'), '应包含带 Undo Action 按钮的通知触发项')
+})
+
+test('29. 涵盖 toast-queue 参数配置与全局队列控制条（maxVisible 1–5 / defaultDuration / 开关 / pause / resume / dismissAll）', () => {
+  for (const id of [
+    'toastControlPanel',
+    'toastMaxVisibleInput',
+    'toastDurationSelect',
+    'toastPauseHoverToggle',
+    'toastPauseFocusToggle',
+    'toastEscapeToggle',
+    'toastGlobalPauseBtn',
+    'toastGlobalResumeBtn',
+    'toastDismissAllBtn',
+    'toastQueueViewport',
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `参数与全局控制区应包含控件 #${id}`)
+  }
+  assert.match(html, /id="toastMaxVisibleInput"[\s\S]*?min="1"[\s\S]*?max="5"/, 'maxVisible 调节范围应为 1–5')
+  assert.ok(html.includes('pauseOnHover'), '应提供 pauseOnHover 开关')
+  assert.ok(html.includes('pauseOnFocus'), '应提供 pauseOnFocus 开关')
+  assert.ok(html.includes('closeOnEscape'), '应提供 closeOnEscape 开关')
+  assert.match(scripts, /toastQueueApi\.pause\(\)/)
+  assert.match(scripts, /toastQueueApi\.resume\(\)/)
+  assert.match(scripts, /toastQueueApi\.dismissAll\(\)/)
+})
+
+test('30. 涵盖实时队列与无障碍双播报区监视器（visible vs waiting / role="status" / role="alert" / aria-live / 事件时间线）', () => {
+  for (const id of [
+    'toastMonitor',
+    'toastLivePoliteCard',
+    'toastLiveAssertiveCard',
+    'toastPoliteCount',
+    'toastAssertiveCount',
+    'toastVisibleList',
+    'toastWaitingList',
+    'toastEventLogList',
+    'toastClearLogBtn',
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `监视器应包含元素 #${id}`)
+  }
+  assert.ok(html.includes('role="status"'), '监视器应展示 role="status" 播报区状态')
+  assert.ok(html.includes('aria-live="polite"'), '监视器应展示 aria-live="polite" 播报区状态')
+  assert.ok(html.includes('role="alert"'), '监视器应展示 role="alert" 播报区状态')
+  assert.ok(html.includes('aria-live="assertive"'), '监视器应展示 aria-live="assertive" 播报区状态')
+  assert.match(scripts, /const\s+MAX_TOAST_EVENTS\s*=\s*12\b/, '事件时间线上限应为 12 条')
+  assert.match(scripts, /new MutationObserver/, '应通过 MutationObserver 实时捕获自动到期与排队补位')
+})
+
+test('31. 内联 createToastQueue 运行时：四类 tone 精确映射 role="status"/polite 与 role="alert"/assertive', () => {
+  const createToastQueue = loadInlinedToastQueue()
+  const { container } = createMockToastEnv()
+  const { clock } = createFakeClock()
+  const queue = createToastQueue(container, { maxVisible: 4, defaultDuration: 0, clock })
+
+  const cases = [
+    { tone: 'info', role: 'status', live: 'polite' },
+    { tone: 'success', role: 'status', live: 'polite' },
+    { tone: 'warning', role: 'alert', live: 'assertive' },
+    { tone: 'error', role: 'alert', live: 'assertive' },
+  ]
+  for (const c of cases) {
+    queue.push({ title: `标题-${c.tone}`, description: `说明-${c.tone}`, tone: c.tone })
+  }
+
+  assert.equal(container.children.length, 4)
+  cases.forEach((c, idx) => {
+    const toastNode = container.children[idx]
+    assert.equal(toastNode.getAttribute('data-tone'), c.tone)
+    const liveRegion = toastNode.children[0]
+    assert.equal(liveRegion.getAttribute('role'), c.role, `${c.tone} 应映射 role="${c.role}"`)
+    assert.equal(liveRegion.getAttribute('aria-live'), c.live, `${c.tone} 应映射 aria-live="${c.live}"`)
+    assert.equal(liveRegion.getAttribute('aria-atomic'), 'true')
+    const closeBtn = toastNode.find((el) => el.hasAttribute('data-toast-close'))
+    assert.ok(closeBtn, '应挂载原生关闭按钮')
+    assert.equal(liveRegion.contains(closeBtn), false, '交互按钮须置于播报区之外')
+  })
+  queue.destroy()
+})
+
+test('32. 内联 createToastQueue 运行时：maxVisible 限制可见数，排队项在可见项关闭后自动补位并开始计时', () => {
+  const createToastQueue = loadInlinedToastQueue()
+  const { container } = createMockToastEnv()
+  const { clock, advance } = createFakeClock()
+  const queue = createToastQueue(container, { maxVisible: 2, defaultDuration: 2000, clock })
+
+  const ids = []
+  for (let i = 1; i <= 5; i += 1) {
+    ids.push(queue.push({ title: `批次 #${i}`, tone: 'info' }))
+  }
+
+  let snap = queue.getQueue()
+  assert.equal(snap.length, 5)
+  assert.deepEqual(snap.map((x) => x.visible), [true, true, false, false, false])
+  assert.equal(container.children.length, 2)
+
+  // 推进 1000ms，前 2 条仍存活，等待项尚未开始计时
+  advance(1000)
+  assert.equal(container.children.length, 2)
+
+  // 手动关闭第 1 条后，第 3 条立即补位成为可见项
+  queue.dismiss(ids[0])
+  snap = queue.getQueue()
+  assert.equal(snap.length, 4)
+  assert.deepEqual(snap.map((x) => x.id), ids.slice(1))
+  assert.deepEqual(snap.map((x) => x.visible), [true, true, false, false])
+  assert.equal(container.children.length, 2)
+
+  // 再推进 1000ms：第 2 条到期关闭并触发第 4 条补位，而第 3 条仅消耗了 1000ms 仍在展示
+  advance(1000)
+  snap = queue.getQueue()
+  assert.deepEqual(snap.map((x) => x.id), ids.slice(2))
+  assert.deepEqual(snap.map((x) => x.visible), [true, true, false])
+  queue.destroy()
+})
+
+test('33. 内联 createToastQueue 运行时：duration=0 常驻通知不启动定时器且永不自动关闭', () => {
+  const createToastQueue = loadInlinedToastQueue()
+  const { container } = createMockToastEnv()
+  const { clock, advance, pendingCount } = createFakeClock()
+  const queue = createToastQueue(container, { maxVisible: 3, defaultDuration: 2000, clock })
+
+  const stickyId = queue.push({ title: '常驻提醒', tone: 'warning', duration: 0 })
+  assert.equal(pendingCount(), 0, 'duration=0 不应创建定时器')
+  advance(60_000)
+  assert.equal(queue.getQueue().length, 1, '经过 60 秒常驻通知仍须保留')
+  assert.equal(queue.getQueue()[0].id, stickyId)
+
+  queue.dismiss(stickyId)
+  assert.equal(queue.getQueue().length, 0)
+  queue.destroy()
+})
+
+test('34. 内联 createToastQueue 运行时：Undo Action 点击触发回调并自动关闭（含异常安全 finally）', () => {
+  const createToastQueue = loadInlinedToastQueue()
+  const { container } = createMockToastEnv()
+  const { clock } = createFakeClock()
+  const queue = createToastQueue(container, { maxVisible: 3, defaultDuration: 5000, clock })
+
+  const called = []
+  const id = queue.push({
+    title: '草稿已归档',
+    tone: 'info',
+    action: {
+      label: '撤销 Undo',
+      onClick(toastId) { called.push(toastId) },
+    },
+  })
+
+  const actionBtn = container.children[0].find((el) => el.hasAttribute('data-toast-action'))
+  assert.ok(actionBtn, '应渲染 data-toast-action 按钮')
+  assert.equal(actionBtn.textContent, '撤销 Undo')
+  actionBtn.dispatchEvent({ type: 'click' })
+  assert.deepEqual(called, [id])
+  assert.equal(queue.getQueue().length, 0, '点击 Action 后应立即关闭该通知')
+
+  // 回调抛错时仍须可靠关闭通知
+  queue.push({
+    title: '异常动作',
+    action: { label: '重试', onClick() { throw new Error('boom') } },
+  })
+  const errBtn = container.children[0].find((el) => el.hasAttribute('data-toast-action'))
+  assert.throws(() => errBtn.dispatchEvent({ type: 'click' }), /boom/)
+  assert.equal(queue.getQueue().length, 0, 'Action 回调抛错后仍须关闭通知')
+  queue.destroy()
+})
+
+test('35. 内联 createToastQueue 运行时：pauseOnHover 单条悬停暂停计时并忽略 touch 指针', () => {
+  const createToastQueue = loadInlinedToastQueue()
+  const { container } = createMockToastEnv()
+  const { clock, advance } = createFakeClock()
+  const queue = createToastQueue(container, { maxVisible: 2, defaultDuration: 2000, pauseOnHover: true, clock })
+
+  queue.push({ title: '第一条', tone: 'info' })
+  queue.push({ title: '第二条', tone: 'success' })
+  const firstNode = container.children[0]
+
+  // 推进 800ms 后悬停第一条：第一条冻结剩余 1200ms，第二条继续倒计时
+  advance(800)
+  firstNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' })
+  advance(1500)
+  assert.equal(queue.getQueue().length, 1, '第二条应到期关闭，第一条因悬停继续保留')
+  assert.equal(queue.getQueue()[0].title, '第一条')
+
+  // 触控事件 pointerleave 不应误触发恢复
+  firstNode.dispatchEvent({ type: 'pointerleave', pointerType: 'touch' })
+  advance(2000)
+  assert.equal(queue.getQueue().length, 1, 'touch 指针事件应被忽略')
+
+  // 鼠标离开后按剩余 1200ms 续计时
+  firstNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' })
+  advance(1199)
+  assert.equal(queue.getQueue().length, 1)
+  advance(1)
+  assert.equal(queue.getQueue().length, 0)
+  queue.destroy()
+})
+
+test('36. 内联 createToastQueue 运行时：pauseOnFocus 焦点进出暂停与恢复剩余倒计时', () => {
+  const createToastQueue = loadInlinedToastQueue()
+  const { container } = createMockToastEnv()
+  const { clock, advance } = createFakeClock()
+  const queue = createToastQueue(container, { maxVisible: 2, defaultDuration: 2000, pauseOnFocus: true, clock })
+
+  queue.push({ title: '可聚焦通知', tone: 'info' })
+  const node = container.children[0]
+  const closeBtn = node.find((el) => el.hasAttribute('data-toast-close'))
+
+  advance(500)
+  node.dispatchEvent({ type: 'focusin' })
+  advance(5000)
+  assert.equal(queue.getQueue().length, 1, '聚焦期间应暂停倒计时')
+
+  // 焦点仍在通知内部切换不应恢复计时
+  node.dispatchEvent({ type: 'focusout', relatedTarget: closeBtn })
+  advance(2000)
+  assert.equal(queue.getQueue().length, 1)
+
+  // 焦点移出通知后按剩余 1500ms 续计时
+  node.dispatchEvent({ type: 'focusout', relatedTarget: null })
+  advance(1499)
+  assert.equal(queue.getQueue().length, 1)
+  advance(1)
+  assert.equal(queue.getQueue().length, 0)
+  queue.destroy()
+})
+
+test('37. 内联 createToastQueue 运行时：全局 pause() / resume() 与 dismissAll() 行为精确', () => {
+  const createToastQueue = loadInlinedToastQueue()
+  const { container } = createMockToastEnv()
+  const { clock, advance, pendingCount } = createFakeClock()
+  const queue = createToastQueue(container, { maxVisible: 2, defaultDuration: 2000, clock })
+
+  queue.push({ title: 'A' })
+  queue.push({ title: 'B' })
+  queue.push({ title: 'C' })
+
+  advance(1200)
+  queue.pause()
+  assert.equal(pendingCount(), 0, 'pause() 后所有可见项定时器应停止')
+  advance(10_000)
+  assert.equal(queue.getQueue().length, 3, '全局暂停期间不应有通知过期')
+
+  queue.resume()
+  advance(799)
+  assert.equal(queue.getQueue().length, 3, 'resume() 后应从剩余 800ms 续计时')
+
+  queue.dismissAll()
+  assert.equal(queue.getQueue().length, 0, 'dismissAll() 应清空全部可见与等待项')
+  assert.equal(container.children.length, 0)
+  assert.equal(pendingCount(), 0)
+  queue.destroy()
+})
+
+test('38. 内联 createToastQueue 运行时：closeOnEscape 关闭最晚可见项、自动补位并清理监听，destroy() 后拒绝新推入', () => {
+  const createToastQueue = loadInlinedToastQueue()
+  const { doc, container } = createMockToastEnv()
+  const { clock } = createFakeClock()
+  const queue = createToastQueue(container, { maxVisible: 2, defaultDuration: 0, closeOnEscape: true, clock })
+
+  const id1 = queue.push({ title: '最早可见' })
+  const id2 = queue.push({ title: '最晚可见' })
+  const id3 = queue.push({ title: '等待排队' })
+  assert.equal(doc.listenerCount('keydown'), 1)
+
+  const esc = { type: 'keydown', key: 'Escape', defaultPrevented: false, preventDefault() { this.defaultPrevented = true } }
+  doc.dispatchEvent(esc)
+  assert.equal(esc.defaultPrevented, true)
+  // 应关闭最晚一条可见项 id2，且 id3 自动补位
+  assert.deepEqual(queue.getQueue().map((x) => x.id), [id1, id3])
+  assert.deepEqual(queue.getQueue().map((x) => x.visible), [true, true])
+
+  // 连续按 Escape 清空后应移除 document 监听
+  doc.dispatchEvent({ type: 'keydown', key: 'Escape', defaultPrevented: false, preventDefault() { this.defaultPrevented = true } })
+  doc.dispatchEvent({ type: 'keydown', key: 'Escape', defaultPrevented: false, preventDefault() { this.defaultPrevented = true } })
+  assert.equal(queue.getQueue().length, 0)
+  assert.equal(doc.listenerCount('keydown'), 0, '队列为空后应移除 keydown 监听')
+
+  queue.destroy()
+  assert.equal(queue.push({ title: '销毁后推入' }), null, 'destroy() 后 push() 应返回 null')
 })

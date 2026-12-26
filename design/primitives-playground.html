@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Design Hub · 五大跨框架交互原语实验室</title>
+  <title>UI Design Hub · 六大跨框架交互原语实验室</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
@@ -310,6 +310,74 @@
 
     :root[data-reduced-motion="true"] :where([data-disclosure-state="open"]) {
       transition: none;
+    }
+
+    /* --- primitives/craft/toast-queue.css --- */
+    [data-craft-toast] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      padding: calc(var(--density-unit) * 3);
+      color: var(--card-foreground);
+      background: var(--card);
+      border: calc(var(--density-unit) / 4) solid var(--border);
+      border-inline-start: var(--density-unit) solid var(--info);
+      border-radius: var(--radius);
+      transition: opacity var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    [data-craft-toast] + [data-craft-toast] {
+      margin-block-start: calc(var(--density-unit) * 2);
+    }
+
+    [data-craft-toast][data-tone="success"] { border-inline-start-color: var(--success); }
+    [data-craft-toast][data-tone="warning"] { border-inline-start-color: var(--warning); }
+    [data-craft-toast][data-tone="error"] { border-inline-start-color: var(--destructive); }
+
+    [data-craft-toast] > [aria-live] {
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
+    }
+
+    [data-craft-toast] > [aria-live] > div {
+      color: var(--muted-foreground);
+    }
+
+    [data-craft-toast] > button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: var(--density-unit);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    [data-craft-toast] > [data-toast-action] {
+      color: var(--primary-foreground);
+      background: var(--primary);
+    }
+
+    [data-craft-toast] > button:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / 2);
+    }
+
+    @starting-style {
+      [data-craft-toast] { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-craft-toast] {
+        transition: none;
+        animation: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] [data-craft-toast] {
+      transition: none;
+      animation: none;
     }
 
     /* ==========================================================================
@@ -2039,6 +2107,488 @@
     }
 
     /* ==========================================================================
+       8.7. Primitive 6: Toast Queue Lab Components
+       ========================================================================== */
+    .toast-lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: calc(var(--density-unit) * 4);
+      align-items: start;
+    }
+
+    .toast-control-stack {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 4);
+      min-width: 0;
+    }
+
+    .toast-stage-card {
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 3.5);
+      min-width: 0;
+    }
+
+    .toast-tone-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .btn-tone-info {
+      border-color: color-mix(in oklch, var(--info) 55%, var(--border));
+      color: var(--info);
+    }
+
+    .btn-tone-success {
+      border-color: color-mix(in oklch, var(--success) 55%, var(--border));
+      color: var(--success);
+    }
+
+    .btn-tone-warning {
+      border-color: color-mix(in oklch, var(--warning) 55%, var(--border));
+      color: var(--warning);
+    }
+
+    .btn-tone-error {
+      border-color: color-mix(in oklch, var(--destructive) 55%, var(--border));
+      color: var(--destructive);
+    }
+
+    .toast-scenario-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--density-unit) * 2.5);
+      padding-top: calc(var(--density-unit) * 3);
+      border-top: var(--surface-border-width) dashed var(--border);
+    }
+
+    .toast-params-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .toast-param-field {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .toast-param-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+      color: var(--muted-foreground);
+    }
+
+    .toast-param-val {
+      color: var(--primary);
+      font-weight: var(--typo-weight-strong);
+    }
+
+    .toast-range {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .toast-select {
+      width: 100%;
+      height: var(--density-control-sm);
+      padding: 0 calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--input);
+      background-color: var(--card);
+      color: var(--foreground);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+    }
+
+    .toast-switches-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .toast-global-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2.5);
+      padding-top: calc(var(--density-unit) * 3);
+      border-top: var(--surface-border-width) dashed var(--border);
+    }
+
+    .toast-viewport-stage {
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+      overflow: hidden;
+    }
+
+    .toast-viewport-head {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .toast-viewport-title {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-heading);
+      font-size: var(--density-text-base);
+      font-weight: var(--typo-weight-heading);
+      color: var(--foreground);
+    }
+
+    .toast-viewport-body {
+      flex: 1 1 auto;
+      padding: calc(var(--density-unit) * 4);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .toast-viewport-canvas {
+      min-height: 180px;
+    }
+
+    .toast-viewport-canvas [data-craft-toast] > button {
+      padding: calc(var(--density-unit) * 1.25) calc(var(--density-unit) * 2.5);
+      font-size: calc(var(--density-text-base) * 0.85);
+      font-weight: var(--typo-weight-strong);
+      border: var(--surface-border-width) solid var(--border);
+    }
+
+    .toast-viewport-canvas [data-craft-toast] > [data-toast-action] {
+      border-color: var(--primary);
+    }
+
+    .toast-viewport-canvas [data-craft-toast] > [data-toast-close] {
+      background-color: var(--surface-sunken);
+      color: var(--muted-foreground);
+    }
+
+    .toast-viewport-canvas [data-craft-toast] > [data-toast-close]:hover {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .toast-viewport-empty {
+      padding: calc(var(--density-unit) * 7) calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) dashed var(--border);
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      text-align: center;
+      font-size: calc(var(--density-text-base) * 0.9);
+    }
+
+    .toast-viewport-foot {
+      padding: calc(var(--density-unit) * 2.5) calc(var(--density-unit) * 4);
+      border-top: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+      color: var(--muted-foreground);
+    }
+
+    .toast-monitor {
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--surface-sunken);
+      overflow: hidden;
+    }
+
+    .toast-monitor-head {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2.5);
+    }
+
+    .toast-monitor-title {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-heading);
+      font-size: var(--density-text-base);
+      font-weight: var(--typo-weight-heading);
+      color: var(--foreground);
+    }
+
+    .toast-a11y-grid {
+      padding: calc(var(--density-unit) * 3.5) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .toast-a11y-card {
+      padding: calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      border-inline-start: calc(var(--density-unit) * 1.25) solid var(--info);
+      background-color: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1.5);
+      min-width: 0;
+    }
+
+    .toast-a11y-card[data-channel="assertive"] {
+      border-inline-start-color: var(--destructive);
+    }
+
+    .toast-a11y-card[data-active="true"][data-channel="polite"] {
+      background-color: color-mix(in oklch, var(--info) 8%, var(--card));
+    }
+
+    .toast-a11y-card[data-active="true"][data-channel="assertive"] {
+      background-color: color-mix(in oklch, var(--destructive) 8%, var(--card));
+    }
+
+    .toast-a11y-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+    }
+
+    .toast-a11y-attrs {
+      font-weight: var(--typo-weight-strong);
+      color: var(--foreground);
+    }
+
+    .toast-a11y-desc {
+      font-size: calc(var(--density-text-base) * 0.85);
+      color: var(--muted-foreground);
+    }
+
+    .toast-a11y-last {
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-queue-split {
+      padding: calc(var(--density-unit) * 3.5) calc(var(--density-unit) * 4);
+      border-bottom: var(--surface-border-width) solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .toast-queue-col {
+      padding: calc(var(--density-unit) * 3);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2.5);
+      min-width: 0;
+    }
+
+    .toast-queue-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.85);
+      font-weight: var(--typo-weight-strong);
+    }
+
+    .toast-queue-items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1.75);
+      min-height: 84px;
+    }
+
+    .toast-queue-item {
+      padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--density-unit) * 2);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+    }
+
+    .toast-queue-item-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 0.5);
+    }
+
+    .toast-queue-item-title {
+      color: var(--foreground);
+      font-weight: var(--typo-weight-strong);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-queue-item-meta {
+      color: var(--muted-foreground);
+      font-size: calc(var(--density-text-base) * 0.78);
+    }
+
+    .toast-queue-item-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--density-unit) * 1.5);
+      flex-shrink: 0;
+    }
+
+    .toast-tone-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 calc(var(--density-unit) * 1.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.76);
+      font-weight: var(--typo-weight-strong);
+      flex-shrink: 0;
+    }
+
+    .toast-tone-pill[data-tone="info"] {
+      border-color: var(--info);
+      color: var(--info);
+    }
+
+    .toast-tone-pill[data-tone="success"] {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .toast-tone-pill[data-tone="warning"] {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .toast-tone-pill[data-tone="error"] {
+      border-color: var(--destructive);
+      color: var(--destructive);
+    }
+
+    .toast-queue-empty {
+      padding: calc(var(--density-unit) * 3.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) dashed var(--border);
+      color: var(--muted-foreground);
+      text-align: center;
+      font-size: calc(var(--density-text-base) * 0.85);
+    }
+
+    .toast-timeline-wrap {
+      padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .toast-timeline-cols,
+    .toast-timeline-row {
+      display: grid;
+      grid-template-columns: 96px 84px minmax(0, 1fr) 86px;
+      gap: calc(var(--density-unit) * 2.5);
+      align-items: center;
+    }
+
+    .toast-timeline-cols {
+      padding: 0 calc(var(--density-unit) * 2.5);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.8);
+      color: var(--muted-foreground);
+    }
+
+    .toast-timeline-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 1.5);
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .toast-timeline-row {
+      padding: calc(var(--density-unit) * 1.75) calc(var(--density-unit) * 2.5);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background-color: var(--card);
+      font-family: var(--typo-mono);
+      font-size: calc(var(--density-text-base) * 0.82);
+    }
+
+    .toast-timeline-row[data-kind="push"] {
+      border-color: color-mix(in oklch, var(--info) 50%, var(--border));
+    }
+
+    .toast-timeline-row[data-kind="action"] {
+      border-color: color-mix(in oklch, var(--success) 55%, var(--border));
+    }
+
+    .toast-timeline-row[data-kind="promote"] {
+      border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+    }
+
+    .toast-timeline-row[data-kind="pause"] {
+      border-color: color-mix(in oklch, var(--warning) 55%, var(--border));
+    }
+
+    /* ==========================================================================
        9. Snippet Box (Copyable Integration Code per Primitive)
        ========================================================================== */
     .snippet-box {
@@ -2227,6 +2777,11 @@
       color: var(--chart-5);
     }
 
+    .log-source[data-source="toast-queue"] {
+      background-color: color-mix(in oklch, var(--chart-6) 16%, var(--card));
+      color: var(--chart-6);
+    }
+
     .log-source[data-source="system"] {
       background-color: var(--muted);
       color: var(--muted-foreground);
@@ -2313,8 +2868,21 @@
       .checklist-grid,
       .roving-state-strip,
       .roving-menu-shell,
-      .disclosure-popover-shell {
+      .disclosure-popover-shell,
+      .toast-lab-grid,
+      .toast-params-grid,
+      .toast-a11y-grid,
+      .toast-queue-split {
         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .toast-timeline-cols,
+      .toast-timeline-row {
+        grid-template-columns: 84px 72px minmax(0, 1fr);
+      }
+
+      .toast-timeline-time {
+        display: none;
       }
 
       .roving-keylog-cols,
@@ -2384,8 +2952,8 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-title">UI Design Hub · 五大跨框架交互原语实验室</div>
-            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure</div>
+            <div class="brand-title">UI Design Hub · 六大跨框架交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue</div>
           </div>
         </div>
 
@@ -2395,6 +2963,7 @@
           <a class="nav-anchor" href="#sec-trap">03 focus-trap</a>
           <a class="nav-anchor" href="#sec-roving">04 roving-tabindex</a>
           <a class="nav-anchor" href="#sec-disclosure">05 disclosure</a>
+          <a class="nav-anchor" href="#sec-toast">06 toast-queue</a>
         </nav>
 
         <div class="toolbar-controls">
@@ -2420,11 +2989,11 @@
         <!-- Intro Strip -->
         <section class="intro-strip" aria-label="实验室概览">
           <div class="intro-copy">
-            <h1>五大跨框架交互原语手感与无障碍标定台</h1>
-            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游及 Disclosure 浮层与手风琴。</p>
+            <h1>六大跨框架交互原语手感与无障碍标定台</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴及 Toast Queue 通知队列与双播报区。</p>
           </div>
           <div class="spec-badges">
-            <span class="spec-pill" data-tone="ok">5 大交互原语</span>
+            <span class="spec-pill" data-tone="ok">6 大交互原语</span>
             <span class="spec-pill" data-tone="ok">0 外部依赖</span>
             <span class="spec-pill">100% 语义变量</span>
             <span class="spec-pill">A11y 键盘闭环</span>
@@ -3310,6 +3879,241 @@ const accordion = attachAccordion(containerEl, {
             </div>
           </div>
         </section>
+
+        <!-- ================================================================
+             Primitive 6: toast-queue
+             ================================================================ -->
+        <section class="module-card" id="sec-toast" aria-labelledby="heading-toast">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-toast">原语 6：toast-queue 通知队列与无障碍双播报区</h2>
+                <span class="module-file">primitives/craft/toast-queue.{mjs,css}</span>
+              </div>
+              <p class="module-desc">通过 <code>createToastQueue(container, options)</code> 管理 <code>maxVisible</code> 可见上限与自动排队补位、四类语义 <code>tone</code> 映射 <code>role="status"</code>（<code>aria-live="polite"</code>）与 <code>role="alert"</code>（<code>aria-live="assertive"</code>）、单条悬停/聚焦暂停计时、整队 <code>pause()</code> / <code>resume()</code> / <code>dismissAll()</code> 与 <kbd>Escape</kbd> 关闭最新可见项。</p>
+            </div>
+            <div class="module-meter" id="toastLiveMeter" data-live="false">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="toastLiveText">visible: 0 · waiting: 0 · 运行中</span>
+            </div>
+          </div>
+
+          <div class="module-body">
+            <!-- Top Split: Trigger + Config Controls (Left) & Live Toast Stage (Right) -->
+            <div class="toast-lab-grid">
+              <div class="toast-control-stack">
+                <!-- a) Trigger Panel -->
+                <div class="toast-stage-card" id="toastTriggerPanel">
+                  <div class="stage-label">
+                    <h3>触发面板（四类 Tone 与专项队列场景）</h3>
+                    <span class="stage-hint"><code>info / success</code> 走 <code>polite</code>；<code>warning / error</code> 走 <code>assertive</code></span>
+                  </div>
+
+                  <div class="toast-tone-row" role="group" aria-label="按语义类型推送通知">
+                    <button type="button" class="btn btn-sm btn-tone-info" id="toastPushInfoBtn" data-toast-trigger="info">推送 info</button>
+                    <button type="button" class="btn btn-sm btn-tone-success" id="toastPushSuccessBtn" data-toast-trigger="success">推送 success</button>
+                    <button type="button" class="btn btn-sm btn-tone-warning" id="toastPushWarningBtn" data-toast-trigger="warning">推送 warning</button>
+                    <button type="button" class="btn btn-sm btn-tone-error" id="toastPushErrorBtn" data-toast-trigger="error">推送 error</button>
+                  </div>
+
+                  <div class="toast-scenario-row" role="group" aria-label="队列与交互专项场景">
+                    <button type="button" class="btn btn-sm btn-primary" id="toastBatchPushBtn">批量推送 5 条（测试 maxVisible 排队补位）</button>
+                    <button type="button" class="btn btn-sm btn-secondary" id="toastStickyPushBtn">推送常驻通知（duration=0）</button>
+                    <button type="button" class="btn btn-sm" id="toastUndoPushBtn">推送带 Undo Action 按钮的通知</button>
+                  </div>
+                </div>
+
+                <!-- b) Parameter & Global Control Bar -->
+                <div class="toast-stage-card" id="toastControlPanel">
+                  <div class="stage-label">
+                    <h3>参数配置与全局队列控制条</h3>
+                    <span class="stage-hint">修改参数立即重建 <code>createToastQueue</code> 实例并清空旧队列，方便精确对比</span>
+                  </div>
+
+                  <div class="toast-params-grid">
+                    <div class="toast-param-field">
+                      <label class="toast-param-head" for="toastMaxVisibleInput">
+                        <span>maxVisible（可见上限）</span>
+                        <span class="toast-param-val num" id="toastMaxVisibleVal">3 条</span>
+                      </label>
+                      <input
+                        class="toast-range"
+                        id="toastMaxVisibleInput"
+                        type="range"
+                        min="1"
+                        max="5"
+                        step="1"
+                        value="3"
+                        aria-label="最大同时可见通知数量"
+                      />
+                    </div>
+
+                    <div class="toast-param-field">
+                      <label class="toast-param-head" for="toastDurationSelect">
+                        <span>defaultDuration（默认驻留）</span>
+                        <span class="toast-param-val num" id="toastDurationVal">4000 ms</span>
+                      </label>
+                      <select class="toast-select" id="toastDurationSelect" aria-label="默认自动关闭时长">
+                        <option value="1500">1500 ms（快速补位演练）</option>
+                        <option value="3000">3000 ms（紧凑）</option>
+                        <option value="4000" selected>4000 ms（标准默认）</option>
+                        <option value="6000">6000 ms（充裕阅读）</option>
+                        <option value="8000">8000 ms（长文案）</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="toast-switches-row" role="group" aria-label="交互行为开关">
+                    <button type="button" class="toggle-btn" id="toastPauseHoverToggle" aria-pressed="true">
+                      <span class="toggle-dot" aria-hidden="true"></span>
+                      <span id="toastPauseHoverLabel">pauseOnHover：开启</span>
+                    </button>
+                    <button type="button" class="toggle-btn" id="toastPauseFocusToggle" aria-pressed="true">
+                      <span class="toggle-dot" aria-hidden="true"></span>
+                      <span id="toastPauseFocusLabel">pauseOnFocus：开启</span>
+                    </button>
+                    <button type="button" class="toggle-btn" id="toastEscapeToggle" aria-pressed="true">
+                      <span class="toggle-dot" aria-hidden="true"></span>
+                      <span id="toastEscapeLabel">closeOnEscape：开启</span>
+                    </button>
+                  </div>
+
+                  <div class="toast-global-bar" role="group" aria-label="全局队列动作">
+                    <button type="button" class="btn btn-sm" id="toastGlobalPauseBtn">pause() 暂停整队</button>
+                    <button type="button" class="btn btn-sm btn-secondary" id="toastGlobalResumeBtn">resume() 恢复计时</button>
+                    <button type="button" class="btn btn-sm btn-destructive" id="toastDismissAllBtn">dismissAll() 全部清空</button>
+                    <span class="spec-pill num" id="toastPauseStatePill">state: running</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Toast Viewport Stage -->
+              <div class="toast-viewport-stage" id="toastViewportStage" aria-label="toast-queue 实景通知舞台">
+                <div class="toast-viewport-head">
+                  <div class="toast-viewport-title">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span>实景通知容器（data-craft-toast）</span>
+                  </div>
+                  <span class="spec-pill num" id="toastViewportQuotaPill">0 / 3 可见</span>
+                </div>
+
+                <div class="toast-viewport-body">
+                  <div class="toast-viewport-empty" id="toastViewportEmpty">
+                    当前无可见通知：点击左侧推送按钮，或尝试「批量推送 5 条」观察 <code>maxVisible</code> 排队与自动补位。
+                  </div>
+                  <div class="toast-viewport-canvas" id="toastQueueViewport"></div>
+                </div>
+
+                <div class="toast-viewport-foot">
+                  <span id="toastViewportHint">鼠标悬停单条可暂停该条计时；Tab 聚焦按钮测试 pauseOnFocus；按 Esc 关闭最晚可见项</span>
+                  <span class="num" id="toastInteractionBadge">hover=0 · focus=0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- c) Real-Time Queue & Accessibility Monitor -->
+            <div class="toast-monitor" id="toastMonitor" aria-label="实时队列与无障碍双播报区监视器">
+              <div class="toast-monitor-head">
+                <div class="toast-monitor-title">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h10"></path>
+                  </svg>
+                  <span>实时队列与无障碍监视器（visible vs waiting · 双播报区 · 事件时间线）</span>
+                </div>
+                <div class="disclosure-inspector-actions">
+                  <span class="spec-pill num" id="toastEventCountPill">最近事件 0 / 12</span>
+                  <button type="button" class="btn btn-sm" id="toastClearLogBtn">清空时间线</button>
+                </div>
+              </div>
+
+              <!-- Dual Live Region Status Monitor -->
+              <div class="toast-a11y-grid" id="toastA11yGrid">
+                <div class="toast-a11y-card" id="toastLivePoliteCard" data-channel="polite" data-active="false">
+                  <div class="toast-a11y-top">
+                    <span class="toast-a11y-attrs">role="status" · aria-live="polite"</span>
+                    <span class="spec-pill num" id="toastPoliteCount">活跃 0 条</span>
+                  </div>
+                  <div class="toast-a11y-desc">非打断温和播报通道（对应 <code>tone="info"</code> 与 <code>tone="success"</code>，附带 <code>aria-atomic="true"</code>）。</div>
+                  <div class="toast-a11y-last" id="toastPoliteLast">最近播报：暂无</div>
+                </div>
+
+                <div class="toast-a11y-card" id="toastLiveAssertiveCard" data-channel="assertive" data-active="false">
+                  <div class="toast-a11y-top">
+                    <span class="toast-a11y-attrs">role="alert" · aria-live="assertive"</span>
+                    <span class="spec-pill num" id="toastAssertiveCount">活跃 0 条</span>
+                  </div>
+                  <div class="toast-a11y-desc">高优先级即时播报通道（对应 <code>tone="warning"</code> 与 <code>tone="error"</code>，附带 <code>aria-atomic="true"</code>）。</div>
+                  <div class="toast-a11y-last" id="toastAssertiveLast">最近播报：暂无</div>
+                </div>
+              </div>
+
+              <!-- Visible vs Waiting Queue Split -->
+              <div class="toast-queue-split" id="toastQueueSplit">
+                <div class="toast-queue-col">
+                  <div class="toast-queue-col-head">
+                    <span>visible 可见计时队列</span>
+                    <span class="spec-pill num" id="toastVisibleCountPill">0 条</span>
+                  </div>
+                  <ul class="toast-queue-items" id="toastVisibleList"></ul>
+                </div>
+
+                <div class="toast-queue-col">
+                  <div class="toast-queue-col-head">
+                    <span>waiting 等待补位队列（暂不计时）</span>
+                    <span class="spec-pill num" id="toastWaitingCountPill">0 条</span>
+                  </div>
+                  <ul class="toast-queue-items" id="toastWaitingList"></ul>
+                </div>
+              </div>
+
+              <!-- Recent Events Timeline -->
+              <div class="toast-timeline-wrap" id="toastTimelineWrap">
+                <div class="toast-timeline-cols" aria-hidden="true">
+                  <span>事件</span>
+                  <span>Tone / 通道</span>
+                  <span>详情</span>
+                  <span class="toast-timeline-time">时间</span>
+                </div>
+                <ol class="toast-timeline-list" id="toastEventLogList" aria-live="polite"></ol>
+              </div>
+            </div>
+
+            <!-- Copyable Code Snippet -->
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/toast-queue.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-toast">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>复制接入代码</span>
+                </button>
+              </div>
+              <pre class="snippet-pre" id="snippet-toast"><code>import '@ui-hub/primitives/craft/toast-queue.css'
+import { createToastQueue } from '@ui-hub/primitives/craft/toast-queue.mjs'
+
+const queue = createToastQueue(document.querySelector('#toast-root'), {
+  maxVisible: 3,
+  defaultDuration: 4000,
+  pauseOnHover: true,
+  pauseOnFocus: true,
+  closeOnEscape: true,
+})
+
+const id = queue.push({
+  title: '规范快照已归档',
+  description: '可在 4 秒内撤销此次操作',
+  tone: 'success',
+  action: { label: '撤销', onClick: () => restoreSnapshot() },
+})
+// queue.pause() / queue.resume() / queue.dismiss(id) / queue.dismissAll()</code></pre>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -3343,6 +4147,7 @@ const accordion = attachAccordion(containerEl, {
           <button type="button" class="filter-chip" data-log-filter="focus-trap" aria-pressed="false">trap</button>
           <button type="button" class="filter-chip" data-log-filter="roving-tabindex" aria-pressed="false">roving</button>
           <button type="button" class="filter-chip" data-log-filter="disclosure" aria-pressed="false">disclosure</button>
+          <button type="button" class="filter-chip" data-log-filter="toast-queue" aria-pressed="false">toast</button>
         </div>
 
         <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
@@ -4026,6 +4831,185 @@ const accordion = attachAccordion(containerEl, {
           sync,
           destroy,
         };
+      }
+
+      /** primitives/craft/toast-queue.mjs */
+      let toastUid = 0;
+      const TOAST_TONES = new Set(['info', 'success', 'warning', 'error']);
+      const toastDurationOf = (ms, fallback) => (Number.isFinite(ms) && ms >= 0 ? ms : fallback);
+      const toastSystemClock = {
+        now: () => performance.now(),
+        setTimeout: (callback, ms) => setTimeout(callback, ms),
+        clearTimeout: (handle) => clearTimeout(handle),
+      };
+
+      function createToastQueue(container, options = {}) {
+        const doc = container?.ownerDocument;
+        if (container?.nodeType !== 1 || !doc?.createElement || !container.appendChild) {
+          return {
+            push: () => null, dismiss() {}, dismissAll() {}, pause() {}, resume() {},
+            getQueue: () => [], destroy() {},
+          };
+        }
+        const {
+          maxVisible = 3, defaultDuration = 4000, pauseOnHover = true, pauseOnFocus = true,
+          closeOnEscape = true, clock = toastSystemClock,
+        } = options ?? {};
+        const limit = Number.isInteger(maxVisible) && maxVisible > 0 ? maxVisible : 3;
+        const fallback = toastDurationOf(defaultDuration, 4000);
+        const queue = [];
+        let paused = false;
+        let destroyed = false;
+
+        function stop(item) {
+          if (item.timer === null) return;
+          clock.clearTimeout(item.timer.handle);
+          item.remaining = Math.max(0, item.timer.deadline - clock.now());
+          item.timer = null;
+        }
+
+        function updateTimer(item) {
+          if (paused || item.hover || item.focus) return stop(item);
+          if (item.duration === 0 || item.timer !== null) return;
+          // 用独立对象识别每轮倒计时，忽略已取消但仍到达的旧回调。
+          const timer = { deadline: clock.now() + item.remaining };
+          item.timer = timer;
+          timer.handle = clock.setTimeout(() => {
+            if (item.timer === timer) dismiss(item.id);
+          }, item.remaining);
+        }
+
+        function show(item) {
+          const node = doc.createElement('div');
+          node.setAttribute('data-craft-toast', item.id);
+          node.setAttribute('data-tone', item.tone);
+          const message = doc.createElement('div');
+          const urgent = item.tone === 'warning' || item.tone === 'error';
+          message.setAttribute('role', urgent ? 'alert' : 'status');
+          message.setAttribute('aria-live', urgent ? 'assertive' : 'polite');
+          message.setAttribute('aria-atomic', 'true');
+          // 先挂载空播报区，再填入纯文本。原生按钮放在播报区外，保留独立键盘操作。
+          node.appendChild(message);
+          container.appendChild(node);
+          const title = doc.createElement('strong');
+          title.textContent = item.title;
+          message.appendChild(title);
+          if (item.description) {
+            const description = doc.createElement('div');
+            description.textContent = item.description;
+            message.appendChild(description);
+          }
+
+          const listeners = [];
+          function listen(target, type, handler) {
+            target.addEventListener(type, handler);
+            listeners.push([target, type, handler]);
+          }
+          function button(kind, label, click) {
+            const el = doc.createElement('button');
+            el.setAttribute('type', 'button');
+            el.setAttribute('data-toast-' + kind, '');
+            el.textContent = label;
+            listen(el, 'click', click);
+            node.appendChild(el);
+          }
+          if (item.onClick) {
+            button('action', item.label, (event) => {
+              try {
+                item.onClick(item.id, event);
+              } finally {
+                dismiss(item.id);
+              }
+            });
+          }
+          button('close', '关闭通知', () => dismiss(item.id));
+
+          function hover(event) {
+            if (event.pointerType === 'touch') return;
+            item.hover = event.type.endsWith('enter');
+            updateTimer(item);
+          }
+          if (pauseOnHover) {
+            for (const type of ['pointerenter', 'pointerleave', 'mouseenter', 'mouseleave']) {
+              listen(node, type, hover);
+            }
+          }
+          if (pauseOnFocus) {
+            listen(node, 'focusin', () => {
+              item.focus = true;
+              updateTimer(item);
+            });
+            listen(node, 'focusout', (event) => {
+              if (node.contains(event.relatedTarget)) return;
+              item.focus = false;
+              updateTimer(item);
+            });
+          }
+          item.remove = () => {
+            stop(item);
+            for (const [target, type, handler] of listeners) target.removeEventListener(type, handler);
+            node.remove();
+          };
+          updateTimer(item);
+        }
+
+        function escape(event) {
+          if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.repeat) return;
+          const latest = queue[Math.min(limit, queue.length) - 1];
+          if (!latest) return;
+          event.preventDefault();
+          dismiss(latest.id);
+        }
+
+        function push({ title, description, tone, duration, action } = {}) {
+          if (destroyed || !title) return null;
+          const ms = toastDurationOf(duration, fallback);
+          const onClick = typeof action === 'function' ? action : action?.onClick;
+          const item = {
+            id: 'craft-toast-' + ++toastUid, title: String(title), description: String(description ?? ''),
+            tone: TOAST_TONES.has(tone) ? tone : 'info', duration: ms, remaining: ms, timer: null,
+            label: String(action?.label || '操作'), onClick: typeof onClick === 'function' ? onClick : null,
+          };
+          queue.push(item);
+          if (queue.length === 1 && closeOnEscape) doc.addEventListener('keydown', escape);
+          if (queue.length <= limit) show(item);
+          return item.id;
+        }
+
+        function dismiss(id) {
+          const index = queue.findIndex((item) => item.id === id);
+          if (index < 0) return;
+          const [item] = queue.splice(index, 1);
+          item.remove?.();
+          // 可见项始终是队首连续的 limit 项。删除等待项无需触碰在计时的节点。
+          if (index < limit && queue.length >= limit) show(queue[limit - 1]);
+          if (!queue.length && closeOnEscape) doc.removeEventListener('keydown', escape);
+        }
+
+        function dismissAll() {
+          if (closeOnEscape) doc.removeEventListener('keydown', escape);
+          for (const item of queue.splice(0)) item.remove?.();
+        }
+
+        function setPaused(value) {
+          if (destroyed || value === paused) return;
+          paused = value;
+          for (const item of queue.slice(0, limit)) updateTimer(item);
+        }
+
+        function getQueue() {
+          return queue.map(({ id, title, description, tone, duration }, index) => (
+            { id, title, description, tone, duration, visible: index < limit }
+          ));
+        }
+
+        function destroy() {
+          if (destroyed) return;
+          destroyed = true;
+          dismissAll();
+        }
+
+        return { push, dismiss, dismissAll, pause: () => setPaused(true), resume: () => setPaused(false), getQueue, destroy };
       }
 
       /* ========================================================================
@@ -5351,6 +6335,482 @@ const accordion = attachAccordion(containerEl, {
       attachPress(accordionRemoveItemBtn, { keyboard: true });
 
       /* ========================================================================
+         6.7. Wire Primitive 6: toast-queue (Triggers + Config + Live Monitor)
+         ======================================================================== */
+      const MAX_TOAST_EVENTS = 12;
+      const toastEvents = [];
+
+      const toastLiveMeter = document.getElementById('toastLiveMeter');
+      const toastLiveText = document.getElementById('toastLiveText');
+      const toastPushInfoBtn = document.getElementById('toastPushInfoBtn');
+      const toastPushSuccessBtn = document.getElementById('toastPushSuccessBtn');
+      const toastPushWarningBtn = document.getElementById('toastPushWarningBtn');
+      const toastPushErrorBtn = document.getElementById('toastPushErrorBtn');
+      const toastBatchPushBtn = document.getElementById('toastBatchPushBtn');
+      const toastStickyPushBtn = document.getElementById('toastStickyPushBtn');
+      const toastUndoPushBtn = document.getElementById('toastUndoPushBtn');
+
+      const toastMaxVisibleInput = document.getElementById('toastMaxVisibleInput');
+      const toastMaxVisibleVal = document.getElementById('toastMaxVisibleVal');
+      const toastDurationSelect = document.getElementById('toastDurationSelect');
+      const toastDurationVal = document.getElementById('toastDurationVal');
+      const toastPauseHoverToggle = document.getElementById('toastPauseHoverToggle');
+      const toastPauseHoverLabel = document.getElementById('toastPauseHoverLabel');
+      const toastPauseFocusToggle = document.getElementById('toastPauseFocusToggle');
+      const toastPauseFocusLabel = document.getElementById('toastPauseFocusLabel');
+      const toastEscapeToggle = document.getElementById('toastEscapeToggle');
+      const toastEscapeLabel = document.getElementById('toastEscapeLabel');
+      const toastGlobalPauseBtn = document.getElementById('toastGlobalPauseBtn');
+      const toastGlobalResumeBtn = document.getElementById('toastGlobalResumeBtn');
+      const toastDismissAllBtn = document.getElementById('toastDismissAllBtn');
+      const toastPauseStatePill = document.getElementById('toastPauseStatePill');
+
+      const toastQueueViewport = document.getElementById('toastQueueViewport');
+      const toastViewportEmpty = document.getElementById('toastViewportEmpty');
+      const toastViewportQuotaPill = document.getElementById('toastViewportQuotaPill');
+      const toastInteractionBadge = document.getElementById('toastInteractionBadge');
+
+      const toastLivePoliteCard = document.getElementById('toastLivePoliteCard');
+      const toastPoliteCount = document.getElementById('toastPoliteCount');
+      const toastPoliteLast = document.getElementById('toastPoliteLast');
+      const toastLiveAssertiveCard = document.getElementById('toastLiveAssertiveCard');
+      const toastAssertiveCount = document.getElementById('toastAssertiveCount');
+      const toastAssertiveLast = document.getElementById('toastAssertiveLast');
+
+      const toastVisibleCountPill = document.getElementById('toastVisibleCountPill');
+      const toastWaitingCountPill = document.getElementById('toastWaitingCountPill');
+      const toastVisibleList = document.getElementById('toastVisibleList');
+      const toastWaitingList = document.getElementById('toastWaitingList');
+      const toastEventCountPill = document.getElementById('toastEventCountPill');
+      const toastClearLogBtn = document.getElementById('toastClearLogBtn');
+      const toastEventLogList = document.getElementById('toastEventLogList');
+
+      const toastConfig = {
+        maxVisible: 3,
+        defaultDuration: 4000,
+        pauseOnHover: true,
+        pauseOnFocus: true,
+        closeOnEscape: true,
+      };
+
+      const TOAST_SAMPLES = {
+        info: [
+          { title: '已同步设计令牌快照', description: 'semantic tokens 校验完成，0 处漂移' },
+          { title: '原语实验室检查点就绪', description: 'role="status" + aria-live="polite" 温和播报' },
+          { title: '构建缓存已预热', description: '下一次不变量门禁耗时预计低于 20 ms' },
+        ],
+        success: [
+          { title: '不变量校验全部通过', description: 'verify-invariants.mjs · 0 errors / 0 warnings' },
+          { title: '六大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
+          { title: '主题对比度核验通过', description: '浅色与深色模式均满足 WCAG AA 标准' },
+        ],
+        warning: [
+          { title: '检测到高密度队列积压', description: 'role="alert" + aria-live="assertive" 立即提醒' },
+          { title: '存在未保存的参数变更', description: '切换配置将重建当前 toast-queue 实例' },
+          { title: '单条通知驻留时间较短', description: '建议悬停或聚焦按钮暂停倒计时阅读' },
+        ],
+        error: [
+          { title: '检测到硬编码颜色漂移', description: '请改用语义 CSS Token，禁止裸写色值' },
+          { title: '同步远端索引失败', description: '网络连接受限，可稍后重试或检查本地快照' },
+          { title: '发现缺失无障碍播报属性', description: '紧急通知必须绑定 role="alert" 与 aria-live="assertive"' },
+        ],
+      };
+
+      const toneCursor = { info: 0, success: 0, warning: 0, error: 0 };
+      let toastQueueApi = null;
+      let toastGlobalPaused = false;
+      let toastPushSeq = 0;
+      let toastKnownVisibleIds = new Set();
+      let toastKnownQueueMap = new Map();
+      let toastLastPoliteMsg = '暂无';
+      let toastLastAssertiveMsg = '暂无';
+      let toastHoverCount = 0;
+      let toastFocusCount = 0;
+      let toastSuppressMutationLog = false;
+
+      function isUrgentTone(tone) {
+        return tone === 'warning' || tone === 'error';
+      }
+
+      function renderToastTimeline() {
+        toastEventCountPill.textContent = `最近事件 ${toastEvents.length} / ${MAX_TOAST_EVENTS}`;
+        toastEventLogList.innerHTML = '';
+        if (!toastEvents.length) {
+          const empty = document.createElement('li');
+          empty.className = 'toast-queue-empty';
+          empty.textContent = '推送通知、测试排队补位、触发 Undo 或 pause/resume，此处实时记录最近 12 条事件时间线。';
+          toastEventLogList.appendChild(empty);
+          return;
+        }
+        for (const ev of toastEvents) {
+          const li = document.createElement('li');
+          li.className = 'toast-timeline-row';
+          li.dataset.kind = ev.kind;
+
+          const kindCell = document.createElement('span');
+          kindCell.textContent = ev.label;
+
+          const toneCell = document.createElement('span');
+          toneCell.textContent = ev.channel;
+
+          const detailCell = document.createElement('span');
+          detailCell.textContent = ev.detail;
+
+          const timeCell = document.createElement('span');
+          timeCell.className = 'toast-timeline-time num';
+          timeCell.textContent = ev.time;
+
+          li.append(kindCell, toneCell, detailCell, timeCell);
+          toastEventLogList.appendChild(li);
+        }
+      }
+
+      function pushToastEvent(kind, label, channel, detail) {
+        toastEvents.unshift({
+          kind,
+          label,
+          channel,
+          detail,
+          time: formatTime(new Date()),
+        });
+        if (toastEvents.length > MAX_TOAST_EVENTS) toastEvents.length = MAX_TOAST_EVENTS;
+        renderToastTimeline();
+        pushLog('toast-queue', `[${label}] (${channel}) ${detail}`);
+      }
+
+      function updateToastInteractionBadge() {
+        toastInteractionBadge.textContent = `hover=${toastHoverCount} · focus=${toastFocusCount}`;
+      }
+
+      function renderQueueColumn(listEl, items, emptyText, isWaiting) {
+        listEl.innerHTML = '';
+        if (!items.length) {
+          const empty = document.createElement('li');
+          empty.className = 'toast-queue-empty';
+          empty.textContent = emptyText;
+          listEl.appendChild(empty);
+          return;
+        }
+        items.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = 'toast-queue-item';
+          li.dataset.queueItemId = item.id;
+
+          const main = document.createElement('div');
+          main.className = 'toast-queue-item-main';
+
+          const titleRow = document.createElement('div');
+          titleRow.className = 'toast-queue-item-title';
+          titleRow.textContent = `${isWaiting ? `排队 #${idx + 1} · ` : ''}${item.title}`;
+
+          const meta = document.createElement('div');
+          meta.className = 'toast-queue-item-meta';
+          const durText = item.duration === 0 ? '常驻(duration=0)' : `${item.duration}ms`;
+          const liveText = isUrgentTone(item.tone) ? 'role="alert"/assertive' : 'role="status"/polite';
+          meta.textContent = `${item.id} · ${durText} · ${liveText}`;
+
+          main.append(titleRow, meta);
+
+          const right = document.createElement('div');
+          right.className = 'toast-queue-item-actions';
+
+          const tonePill = document.createElement('span');
+          tonePill.className = 'toast-tone-pill';
+          tonePill.dataset.tone = item.tone;
+          tonePill.textContent = item.tone;
+
+          const dismissBtn = document.createElement('button');
+          dismissBtn.type = 'button';
+          dismissBtn.className = 'btn btn-sm';
+          dismissBtn.textContent = '移除';
+          dismissBtn.setAttribute('aria-label', `关闭通知 ${item.title}`);
+          dismissBtn.addEventListener('click', () => {
+            toastQueueApi.dismiss(item.id);
+            syncToastMonitor('manual-dismiss');
+          });
+
+          right.append(tonePill, dismissBtn);
+          li.append(main, right);
+          listEl.appendChild(li);
+        });
+      }
+
+      function syncToastMonitor(triggerSource = 'sync') {
+        const snapshot = toastQueueApi ? toastQueueApi.getQueue() : [];
+        const visibleItems = snapshot.filter((item) => item.visible);
+        const waitingItems = snapshot.filter((item) => !item.visible);
+
+        // 对比上一帧快照，自动捕获定时到期关闭与 waiting 队列补位
+        if (!toastSuppressMutationLog && triggerSource === 'mutation') {
+          const currentIds = new Set(snapshot.map((item) => item.id));
+          for (const [prevId, prevItem] of toastKnownQueueMap.entries()) {
+            if (!currentIds.has(prevId)) {
+              const ch = isUrgentTone(prevItem.tone) ? 'alert/assertive' : 'status/polite';
+              pushToastEvent('dismiss', '关闭/到期', `${prevItem.tone} · ${ch}`, `${prevItem.title} (${prevId})`);
+            }
+          }
+          for (const item of visibleItems) {
+            if (!toastKnownVisibleIds.has(item.id) && toastKnownQueueMap.has(item.id)) {
+              const ch = isUrgentTone(item.tone) ? 'alert/assertive' : 'status/polite';
+              pushToastEvent('promote', '排队补位', `${item.tone} · ${ch}`, `${item.title} 已从 waiting 升入 visible`);
+            }
+          }
+        }
+
+        toastKnownVisibleIds = new Set(visibleItems.map((item) => item.id));
+        toastKnownQueueMap = new Map(snapshot.map((item) => [item.id, item]));
+
+        // 实景 DOM 双播报区统计
+        const politeNodes = [...toastQueueViewport.querySelectorAll('[role="status"][aria-live="polite"]')];
+        const assertiveNodes = [...toastQueueViewport.querySelectorAll('[role="alert"][aria-live="assertive"]')];
+
+        if (politeNodes.length) {
+          const latestPolite = politeNodes[politeNodes.length - 1];
+          toastLastPoliteMsg = latestPolite.querySelector('strong')?.textContent || latestPolite.textContent || '已播报';
+        }
+        if (assertiveNodes.length) {
+          const latestAssertive = assertiveNodes[assertiveNodes.length - 1];
+          toastLastAssertiveMsg = latestAssertive.querySelector('strong')?.textContent || latestAssertive.textContent || '已播报';
+        }
+
+        toastPoliteCount.textContent = `活跃 ${politeNodes.length} 条`;
+        toastPoliteLast.textContent = `最近播报：${toastLastPoliteMsg}`;
+        toastLivePoliteCard.dataset.active = String(politeNodes.length > 0);
+
+        toastAssertiveCount.textContent = `活跃 ${assertiveNodes.length} 条`;
+        toastAssertiveLast.textContent = `最近播报：${toastLastAssertiveMsg}`;
+        toastLiveAssertiveCard.dataset.active = String(assertiveNodes.length > 0);
+
+        toastViewportEmpty.hidden = visibleItems.length > 0;
+        toastViewportQuotaPill.textContent = `${visibleItems.length} / ${toastConfig.maxVisible} 可见`;
+        toastVisibleCountPill.textContent = `${visibleItems.length} 条`;
+        toastWaitingCountPill.textContent = `${waitingItems.length} 条`;
+
+        renderQueueColumn(toastVisibleList, visibleItems, '当前无可见通知（visible=0）', false);
+        renderQueueColumn(toastWaitingList, waitingItems, '当前无等待排队项（waiting=0）', true);
+
+        const stateLabel = toastGlobalPaused ? '已暂停' : '运行中';
+        toastLiveMeter.dataset.live = visibleItems.length > 0 || waitingItems.length > 0 ? 'true' : 'false';
+        toastLiveText.textContent = `visible: ${visibleItems.length} · waiting: ${waitingItems.length} · ${stateLabel}`;
+        toastPauseStatePill.textContent = `state: ${toastGlobalPaused ? 'paused' : 'running'}`;
+        toastGlobalPauseBtn.disabled = toastGlobalPaused;
+        toastGlobalResumeBtn.disabled = !toastGlobalPaused;
+
+        if (!visibleItems.length) {
+          toastHoverCount = 0;
+          toastFocusCount = 0;
+          updateToastInteractionBadge();
+        }
+      }
+
+      function mountToastQueue(reason = '') {
+        toastSuppressMutationLog = true;
+        if (toastQueueApi) toastQueueApi.destroy();
+        toastGlobalPaused = false;
+        toastHoverCount = 0;
+        toastFocusCount = 0;
+        toastKnownVisibleIds = new Set();
+        toastKnownQueueMap = new Map();
+        toastQueueApi = createToastQueue(toastQueueViewport, {
+          maxVisible: toastConfig.maxVisible,
+          defaultDuration: toastConfig.defaultDuration,
+          pauseOnHover: toastConfig.pauseOnHover,
+          pauseOnFocus: toastConfig.pauseOnFocus,
+          closeOnEscape: toastConfig.closeOnEscape,
+        });
+        toastSuppressMutationLog = false;
+        syncToastMonitor('mount');
+        updateToastInteractionBadge();
+        if (reason) {
+          pushToastEvent(
+            'config',
+            '重建实例',
+            `max=${toastConfig.maxVisible}`,
+            `${reason} · defaultDuration=${toastConfig.defaultDuration}ms · hover=${toastConfig.pauseOnHover} · focus=${toastConfig.pauseOnFocus} · esc=${toastConfig.closeOnEscape}`
+          );
+        }
+      }
+
+      function enqueueDemoToast(tone, overrides = {}) {
+        const list = TOAST_SAMPLES[tone] || TOAST_SAMPLES.info;
+        const sample = list[toneCursor[tone] % list.length];
+        toneCursor[tone] += 1;
+        toastPushSeq += 1;
+
+        const payload = {
+          title: overrides.title ?? `#${toastPushSeq} ${sample.title}`,
+          description: overrides.description ?? sample.description,
+          tone,
+          duration: overrides.duration,
+          action: overrides.action,
+        };
+        toastSuppressMutationLog = true;
+        const id = toastQueueApi.push(payload);
+        toastSuppressMutationLog = false;
+        syncToastMonitor('push');
+
+        const snapshot = toastQueueApi.getQueue();
+        const entry = snapshot.find((item) => item.id === id);
+        const placement = entry?.visible ? '直接展示 (visible)' : '进入排队 (waiting)';
+        const ch = isUrgentTone(tone) ? 'alert/assertive' : 'status/polite';
+        pushToastEvent('push', 'push()', `${tone} · ${ch}`, `${payload.title} → ${placement}`);
+        return id;
+      }
+
+      const toastViewportObserver = new MutationObserver(() => {
+        syncToastMonitor('mutation');
+      });
+      toastViewportObserver.observe(toastQueueViewport, { childList: true });
+
+      toastQueueViewport.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'touch') return;
+        if (event.target.closest?.('[data-craft-toast]')) {
+          toastHoverCount = toastQueueViewport.querySelectorAll('[data-craft-toast]:hover').length || 1;
+          updateToastInteractionBadge();
+        }
+      }, true);
+
+      toastQueueViewport.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'touch') return;
+        if (event.target.closest?.('[data-craft-toast]')) {
+          toastHoverCount = toastQueueViewport.querySelectorAll('[data-craft-toast]:hover').length;
+          updateToastInteractionBadge();
+        }
+      }, true);
+
+      toastQueueViewport.addEventListener('focusin', () => {
+        toastFocusCount = toastQueueViewport.contains(document.activeElement) ? 1 : 0;
+        updateToastInteractionBadge();
+      });
+
+      toastQueueViewport.addEventListener('focusout', () => {
+        window.setTimeout(() => {
+          toastFocusCount = toastQueueViewport.contains(document.activeElement) ? 1 : 0;
+          updateToastInteractionBadge();
+        }, 0);
+      });
+
+      // Trigger buttons
+      toastPushInfoBtn.addEventListener('click', () => enqueueDemoToast('info'));
+      toastPushSuccessBtn.addEventListener('click', () => enqueueDemoToast('success'));
+      toastPushWarningBtn.addEventListener('click', () => enqueueDemoToast('warning'));
+      toastPushErrorBtn.addEventListener('click', () => enqueueDemoToast('error'));
+
+      toastBatchPushBtn.addEventListener('click', () => {
+        const batchPlan = [
+          { tone: 'info', title: '批量任务 1/5：加载主题变量' },
+          { tone: 'success', title: '批量任务 2/5：编译原语样式' },
+          { tone: 'warning', title: '批量任务 3/5：校验对比度阈值' },
+          { tone: 'error', title: '批量任务 4/5：拦截非法硬编码色值' },
+          { tone: 'success', title: '批量任务 5/5：生成门禁验收报告' },
+        ];
+        batchPlan.forEach((step, idx) => {
+          enqueueDemoToast(step.tone, {
+            title: step.title,
+            description: `批量排队测试第 ${idx + 1} 条（maxVisible=${toastConfig.maxVisible}）`,
+          });
+        });
+      });
+
+      toastStickyPushBtn.addEventListener('click', () => {
+        enqueueDemoToast('warning', {
+          title: `常驻通知 #${toastPushSeq + 1}（duration=0）`,
+          description: '此通知永不自动关闭，请点击「关闭通知」、按 Escape 或点击 dismissAll() 清除。',
+          duration: 0,
+        });
+      });
+
+      toastUndoPushBtn.addEventListener('click', () => {
+        const actionSeq = toastPushSeq + 1;
+        enqueueDemoToast('info', {
+          title: `已归档草稿快照 #${actionSeq}`,
+          description: '点击右侧「撤销」按钮将执行回调并立即关闭本通知。',
+          action: {
+            label: '撤销 Undo',
+            onClick(id) {
+              pushToastEvent('action', 'Undo Action', 'callback', `已执行 Undo 回调并关闭 ${id}（草稿 #${actionSeq} 已恢复）`);
+              showToast(`已撤销归档操作（快照 #${actionSeq} 已恢复）`);
+            },
+          },
+        });
+      });
+
+      // Parameter controls
+      toastMaxVisibleInput.addEventListener('input', () => {
+        toastConfig.maxVisible = Number(toastMaxVisibleInput.value);
+        toastMaxVisibleVal.textContent = `${toastConfig.maxVisible} 条`;
+        mountToastQueue(`maxVisible → ${toastConfig.maxVisible}`);
+      });
+
+      toastDurationSelect.addEventListener('change', () => {
+        toastConfig.defaultDuration = Number(toastDurationSelect.value);
+        toastDurationVal.textContent = `${toastConfig.defaultDuration} ms`;
+        mountToastQueue(`defaultDuration → ${toastConfig.defaultDuration}ms`);
+      });
+
+      toastPauseHoverToggle.addEventListener('click', () => {
+        toastConfig.pauseOnHover = !toastConfig.pauseOnHover;
+        toastPauseHoverToggle.setAttribute('aria-pressed', String(toastConfig.pauseOnHover));
+        toastPauseHoverLabel.textContent = toastConfig.pauseOnHover ? 'pauseOnHover：开启' : 'pauseOnHover：关闭';
+        mountToastQueue(`pauseOnHover → ${toastConfig.pauseOnHover}`);
+      });
+
+      toastPauseFocusToggle.addEventListener('click', () => {
+        toastConfig.pauseOnFocus = !toastConfig.pauseOnFocus;
+        toastPauseFocusToggle.setAttribute('aria-pressed', String(toastConfig.pauseOnFocus));
+        toastPauseFocusLabel.textContent = toastConfig.pauseOnFocus ? 'pauseOnFocus：开启' : 'pauseOnFocus：关闭';
+        mountToastQueue(`pauseOnFocus → ${toastConfig.pauseOnFocus}`);
+      });
+
+      toastEscapeToggle.addEventListener('click', () => {
+        toastConfig.closeOnEscape = !toastConfig.closeOnEscape;
+        toastEscapeToggle.setAttribute('aria-pressed', String(toastConfig.closeOnEscape));
+        toastEscapeLabel.textContent = toastConfig.closeOnEscape ? 'closeOnEscape：开启' : 'closeOnEscape：关闭';
+        mountToastQueue(`closeOnEscape → ${toastConfig.closeOnEscape}`);
+      });
+
+      // Global queue controls
+      toastGlobalPauseBtn.addEventListener('click', () => {
+        if (toastGlobalPaused) return;
+        toastGlobalPaused = true;
+        toastQueueApi.pause();
+        syncToastMonitor('pause');
+        pushToastEvent('pause', 'pause()', 'global', '已暂停所有可见通知倒计时（保留剩余毫秒数）');
+      });
+
+      toastGlobalResumeBtn.addEventListener('click', () => {
+        if (!toastGlobalPaused) return;
+        toastGlobalPaused = false;
+        toastQueueApi.resume();
+        syncToastMonitor('resume');
+        pushToastEvent('promote', 'resume()', 'global', '已恢复所有可见通知剩余倒计时');
+      });
+
+      toastDismissAllBtn.addEventListener('click', () => {
+        const total = toastQueueApi.getQueue().length;
+        toastSuppressMutationLog = true;
+        toastQueueApi.dismissAll();
+        toastSuppressMutationLog = false;
+        syncToastMonitor('dismissAll');
+        pushToastEvent('dismiss', 'dismissAll()', 'global', `已一次性清空全部 ${total} 条（含 visible 与 waiting）`);
+      });
+
+      toastClearLogBtn.addEventListener('click', () => {
+        toastEvents.length = 0;
+        renderToastTimeline();
+      });
+
+      mountToastQueue('');
+
+      for (const btn of [
+        toastPushInfoBtn, toastPushSuccessBtn, toastPushWarningBtn, toastPushErrorBtn,
+        toastBatchPushBtn, toastStickyPushBtn, toastUndoPushBtn,
+        toastGlobalPauseBtn, toastGlobalResumeBtn, toastDismissAllBtn,
+      ]) {
+        attachPress(btn, { keyboard: true });
+      }
+
+      /* ========================================================================
          7. Copy Snippets & Log Panel Controls
          ======================================================================== */
       for (const btn of document.querySelectorAll('[data-copy-target]')) {
@@ -5397,8 +6857,10 @@ const accordion = attachAccordion(containerEl, {
       refreshAllRovingTelemetry();
       renderDisclosureEventLogs();
       refreshDisclosureMonitor();
+      renderToastTimeline();
+      syncToastMonitor('boot');
       updateActiveElementTelemetry();
-      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure 五个跨框架原语');
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue 六个跨框架原语');
     })();
   </script>
 </body>
