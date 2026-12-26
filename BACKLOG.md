@@ -34,4 +34,7 @@
 - [x] [M3+ / TASK-029] 对比模式 `Compare.tsx` 增强（逐维差异徽标 + 一键全部随机 / 对齐基准）
 - [x] [M3+ / TASK-030] `⌘K` 命令面板直搜直跳 28 项组件/区块 + `SelfCheck` 摘要复制与 `I2` 清零
 - [x] [M3+ / TASK-031] 落地 M3+ 外部预设扩编合规规范（`docs/M3_PRESET_EXPANSION_PLAN.md`）与零依赖候选预设准入校验器（`scripts/validate-preset-candidate.mjs`）
-- [ ] [M3+] 使用 `validate-preset-candidate.mjs` 按合规边界批量收编首批外部候选预设扩充预设池
+- [x] [M3+ / TASK-032 & TASK-034] 首批 3 套原创候选预设（`candidates/{EDIT-16,FIN-17,SHOP-18}.preset.json`）通过 CLI 五关校验 + Preview-First 视觉门禁页 `design/m3-presets-review.html` 就绪
+- [x] [M3+ / TASK-033] 零依赖单页 `Starter HTML` 模板生成器（`showroom/src/lib/starter.ts`，待接入导出抽屉下载按钮）
+- [x] [P1+ / TASK-035] 跨框架焦点捕获与还焦原语（`primitives/craft/focus-trap.{mjs,css}`）
+- [ ] [M3+] 人类审阅 `design/m3-presets-review.html` 拍板后，将 `EDIT-16` / `FIN-17` / `SHOP-18` 正式入库 `presets/` 并补齐 3 套专属签名页（及将 `starter.html` 接入 `ExportDrawer`）
