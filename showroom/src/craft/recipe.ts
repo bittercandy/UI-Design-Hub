@@ -1,11 +1,21 @@
-// 配方拼装器（Recipe Builder）纯逻辑：校验、Prompt 生成、DESIGN.md §11 章节。无 DOM 依赖，供单测与 UI 共用。
-import { AXES, AXIS_LABEL, catalog, findPreset, isCustom, option, type Catalog, type Look, type Mode } from '../lib/catalog'
+// 配方拼装器（Recipe Builder）纯逻辑：校验、健康评分、精选预设、分享码/JSON 编解码、Prompt 生成、DESIGN.md §11 章节。无 DOM 依赖，供单测与 UI 共用。
+import { AXES, AXIS_LABEL, catalog, findPreset, isCustom, MODES, option, type Axis, type Catalog, type Dims, type Look, type Mode } from '../lib/catalog'
 import { categoryOf, TERM_BY_ID } from './catalog'
-import type { Term } from './types'
+import type { Scene, Term } from './types'
 
 export const RECIPE_KEY = 'ui-design-hub.showroom.recipe.v1'
 /** 每页 Showpiece 上限（克制红线） */
 export const SHOWPIECE_LIMIT = 2
+/** 分享码版本前缀（URL-safe） */
+export const RECIPE_HASH_PREFIX = 'r1.'
+/** JSON 导入导出 Schema 版本标识 */
+export const RECIPE_JSON_SCHEMA = 'ui-design-hub.craft-recipe.v1'
+/** 单次导入文本最大字符数（防超长输入 DoS） */
+export const MAX_RECIPE_IMPORT_LENGTH = 32_768
+const MAX_HASH_LENGTH = 4_096
+const MAX_JSON_DEPTH = 10
+const MAX_RECIPE_ITEMS = 200
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
 /** 互斥风格对：同页同时出现会互相抵消质感语言 */
 export const CONFLICTS: readonly (readonly [string, string, string])[] = [
@@ -20,6 +30,79 @@ export interface RecipeWarning {
   ids: string[]
   text: string
 }
+
+export interface RecipePreset {
+  id: string
+  name: string
+  scene: Scene
+  ids: readonly string[]
+  summary: string
+}
+
+/** 5 套精选起步配方：全部满足零冲突且 Showpiece ≤ 2 */
+export const RECIPE_PRESETS: readonly RecipePreset[] = [
+  {
+    id: 'editorial-minimal',
+    name: '极简编辑部',
+    scene: '通用产品',
+    ids: ['scroll-progress', 'progressive-blur', 'sticky-nav', 'progressive-disclosure', 'fade-in'],
+    summary: '长文阅读与知识库优先：粘性导航、柔和边缘模糊与阅读进度条，零光污染打扰正文。'
+  },
+  {
+    id: 'finance-terminal',
+    name: '金融精密终端',
+    scene: '通用产品',
+    ids: ['command-palette', 'debounce', 'inline-edit', 'inner-shadow', 'count-up', 'undo-pattern'],
+    summary: '高密度高频操作台：命令面板、防抖检索、内联快改与可撤销护栏，理性克制。'
+  },
+  {
+    id: 'modern-saas-motion',
+    name: '现代 SaaS 动效',
+    scene: '展示官网',
+    ids: ['bento-grid', 'spotlight', 'border-beam', 'spring', 'shimmer-skeleton', 'optimistic-ui'],
+    summary: '产品落地页与工作台兼具：便当网格与弹簧微动打底，聚光灯与边框流光双主角点睛。'
+  },
+  {
+    id: 'mobile-tactile',
+    name: '移动端触感',
+    scene: '通用产品',
+    ids: ['squircle', 'bottom-sheet', 'swipe-actions', 'rubber-banding', 'ripple', 'spring'],
+    summary: '原生级手势体验：超椭圆曲率、底部抽屉、滑动操作与橡皮筋阻尼，顺手跟指。'
+  },
+  {
+    id: 'data-wall-restrained',
+    name: '数据大屏克制版',
+    scene: '展示官网',
+    ids: ['bento-grid', 'dot-grid-pattern', 'specular-highlight', 'count-up', 'glow'],
+    summary: '指挥舱信息秩序：点阵底纹与镜面边线分层，仅以 1 处克制微光与数字递增聚焦核心指标。'
+  }
+]
+
+export type RecipeVerdict = 'clean' | 'caution' | 'overloaded'
+
+export interface RecipeHealth {
+  score: number
+  showpieceCount: number
+  showpieceLimit: number
+  conflictCount: number
+  sceneMismatchCount: number
+  verdict: RecipeVerdict
+  notes: string[]
+}
+
+export interface RecipeJsonPayload {
+  schema: typeof RECIPE_JSON_SCHEMA
+  recipe: string[]
+  theme: {
+    base: string
+    dims: Dims
+    mode: Mode
+  }
+}
+
+export type ImportRecipeResult =
+  | { ok: true; ids: string[]; look?: Look; mode?: Mode }
+  | { ok: false; error: string }
 
 /** 清洗外部（localStorage）读入的配方：只保留已知 ID，去重，保持加入顺序 */
 export function normalizeRecipe(raw: unknown): string[] {
@@ -65,6 +148,230 @@ export function lintRecipe(ids: readonly string[]): RecipeWarning[] {
   return out
 }
 
+/** 配方健康度评分（0–100）：综合 Showpiece 预算、互斥风格、场景混用与术语体量给出明确裁决 */
+export function scoreRecipeHealth(ids: readonly string[]): RecipeHealth {
+  const cleanIds = normalizeRecipe(ids)
+  const terms = termsOf(cleanIds)
+  const warnings = lintRecipe(cleanIds)
+  const showpieceCount = terms.filter(t => t.showpiece).length
+  const conflictCount = warnings.filter(w => w.kind === 'conflict').length
+  const sceneMismatchCount = warnings
+    .filter(w => w.kind === 'scene')
+    .reduce((sum, w) => sum + w.ids.length, 0)
+
+  if (terms.length === 0) {
+    return {
+      score: 100,
+      showpieceCount: 0,
+      showpieceLimit: SHOWPIECE_LIMIT,
+      conflictCount: 0,
+      sceneMismatchCount: 0,
+      verdict: 'clean',
+      notes: ['尚未选择术语，可一键载入精选模板或从卡片添加。']
+    }
+  }
+
+  let penalty = 0
+  const notes: string[] = []
+
+  if (showpieceCount > SHOWPIECE_LIMIT) {
+    const excess = showpieceCount - SHOWPIECE_LIMIT
+    penalty += 25 + excess * 18
+  }
+  if (conflictCount > 0) {
+    penalty += conflictCount * 25
+  }
+  if (sceneMismatchCount > 0) {
+    penalty += Math.min(30, sceneMismatchCount * 15)
+  }
+  if (terms.length > 10) {
+    const extra = terms.length - 10
+    penalty += Math.min(20, extra * 3)
+    notes.push(`当前配方包含 ${terms.length} 项术语，单页叠加过多交互容易稀释重点，建议精简至 10 项以内。`)
+  }
+
+  for (const w of warnings) notes.push(w.text)
+
+  const score = Math.max(0, Math.min(100, 100 - penalty))
+  const verdict: RecipeVerdict =
+    score < 60 || showpieceCount > SHOWPIECE_LIMIT
+      ? 'overloaded'
+      : score < 100 || warnings.length > 0
+        ? 'caution'
+        : 'clean'
+
+  if (notes.length === 0) {
+    notes.push(
+      showpieceCount === 0
+        ? `克制干净：共 ${terms.length} 项基础质感与交互，0 项冲突，Showpiece 预算充裕。`
+        : `克制平衡：共 ${terms.length} 项术语，含 ${showpieceCount}/${SHOWPIECE_LIMIT} 个 Showpiece 主角，0 项风格冲突。`
+    )
+  }
+
+  return {
+    score,
+    showpieceCount,
+    showpieceLimit: SHOWPIECE_LIMIT,
+    conflictCount,
+    sceneMismatchCount,
+    verdict,
+    notes
+  }
+}
+
+/** 将配方编码为 URL-safe 无损分享码（自动清洗未知 ID 与去重） */
+export function encodeRecipeHash(ids: readonly string[]): string {
+  const clean = normalizeRecipe(ids)
+  if (clean.length === 0) return ''
+  return RECIPE_HASH_PREFIX + clean.join('~')
+}
+
+/** 解码分享码（支持 r1. 前缀、# 或 recipe= 参数包装，自动清洗未知 ID 与去重，永不抛错） */
+export function decodeRecipeHash(raw: unknown): string[] {
+  if (typeof raw !== 'string') return []
+  const trimmed = raw.trim()
+  if (!trimmed || trimmed.length > MAX_HASH_LENGTH) return []
+
+  let body = trimmed
+  try {
+    body = decodeURIComponent(body)
+  } catch {
+    // 非法百分号编码按原串继续清洗
+  }
+
+  body = body.replace(/^#+/, '').replace(/^(?:recipe|r)=/i, '').trim()
+  if (body.startsWith(RECIPE_HASH_PREFIX)) body = body.slice(RECIPE_HASH_PREFIX.length)
+  if (!body) return []
+
+  const parts = body.split(/[~,\s]+/).map(s => s.trim()).filter(Boolean)
+  return normalizeRecipe(parts)
+}
+
+/** 导出结构化配方 JSON（含当前四维主题与深浅模式） */
+export function exportRecipeJson(ids: readonly string[], look: Look, mode: Mode): string {
+  const payload: RecipeJsonPayload = {
+    schema: RECIPE_JSON_SCHEMA,
+    recipe: normalizeRecipe(ids),
+    theme: {
+      base: look.base,
+      dims: {
+        palette: look.dims.palette,
+        surface: look.dims.surface,
+        density: look.dims.density,
+        typography: look.dims.typography
+      },
+      mode
+    }
+  }
+  return JSON.stringify(payload, null, 2)
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function hasUnsafeKey(value: unknown, depth = 0): boolean {
+  if (depth > MAX_JSON_DEPTH) return true
+  if (Array.isArray(value)) {
+    if (value.length > MAX_RECIPE_ITEMS) return false
+    return value.some(item => hasUnsafeKey(item, depth + 1))
+  }
+  if (!isPlainRecord(value)) return false
+  for (const key of Object.keys(value)) {
+    if (FORBIDDEN_KEYS.has(key)) return true
+    if (hasUnsafeKey(value[key], depth + 1)) return true
+  }
+  return false
+}
+
+/** 严格解析并校验导入的配方 JSON；任何畸形、原型污染、超长或非法术语均返回结构化 { ok: false, error } */
+export function importRecipeJson(rawText: unknown, cat: Catalog = catalog): ImportRecipeResult {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    return { ok: false, error: '导入内容不能为空，请粘贴有效的配方 JSON。' }
+  }
+  if (rawText.length > MAX_RECIPE_IMPORT_LENGTH) {
+    return { ok: false, error: `导入内容超过 ${MAX_RECIPE_IMPORT_LENGTH} 字符上限，已拒绝解析。` }
+  }
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(rawText)
+  } catch {
+    return { ok: false, error: 'JSON 语法无效，请检查引号、逗号与括号是否匹配。' }
+  }
+
+  if (!isPlainRecord(parsed)) {
+    return { ok: false, error: '配方 JSON 顶层必须是对象结构。' }
+  }
+  if (hasUnsafeKey(parsed)) {
+    return { ok: false, error: '检测到不安全的属性键名或过深嵌套，已拒绝导入。' }
+  }
+
+  if ('schema' in parsed && parsed.schema !== RECIPE_JSON_SCHEMA) {
+    return { ok: false, error: `不支持的配方 schema 版本（仅支持 ${RECIPE_JSON_SCHEMA}）。` }
+  }
+
+  const rawRecipe = parsed.recipe
+  if (!Array.isArray(rawRecipe)) {
+    return { ok: false, error: '缺少合法的 recipe 术语数组字段。' }
+  }
+  if (rawRecipe.length > MAX_RECIPE_ITEMS) {
+    return { ok: false, error: `recipe 列表超过 ${MAX_RECIPE_ITEMS} 项上限，已拒绝导入。` }
+  }
+
+  const seen = new Set<string>()
+  const unknown: string[] = []
+  for (const item of rawRecipe) {
+    if (typeof item !== 'string' || !item.trim()) {
+      return { ok: false, error: 'recipe 数组中的每一项都必须是非空字符串术语 ID。' }
+    }
+    if (!TERM_BY_ID.has(item)) {
+      unknown.push(item)
+      continue
+    }
+    seen.add(item)
+  }
+
+  if (unknown.length > 0) {
+    const sample = unknown.slice(0, 3).join('、')
+    const more = unknown.length > 3 ? ` 等 ${unknown.length} 项` : ''
+    return { ok: false, error: `包含未登记的术语 ID：${sample}${more}。` }
+  }
+
+  let look: Look | undefined
+  let mode: Mode | undefined
+  if ('theme' in parsed && parsed.theme !== undefined) {
+    if (!isPlainRecord(parsed.theme)) {
+      return { ok: false, error: 'theme 字段必须是对象结构。' }
+    }
+    if ('mode' in parsed.theme && parsed.theme.mode !== undefined) {
+      if (typeof parsed.theme.mode !== 'string' || !MODES.includes(parsed.theme.mode as Mode)) {
+        return { ok: false, error: 'theme.mode 仅支持 light 或 dark。' }
+      }
+      mode = parsed.theme.mode as Mode
+    }
+    if ('dims' in parsed.theme && parsed.theme.dims !== undefined) {
+      if (!isPlainRecord(parsed.theme.dims)) {
+        return { ok: false, error: 'theme.dims 必须是包含四维取值的对象。' }
+      }
+      const dims = {} as Record<Axis, string>
+      for (const axis of AXES) {
+        const val = parsed.theme.dims[axis]
+        if (typeof val !== 'string' || !option(axis, val, cat)) {
+          return { ok: false, error: `theme.dims.${axis} 取值无效。` }
+        }
+        dims[axis] = val
+      }
+      const base = typeof parsed.theme.base === 'string' && parsed.theme.base.trim()
+        ? parsed.theme.base.trim()
+        : cat.presets[0]?.id ?? 'PRO-01'
+      look = { base, dims }
+    }
+  }
+
+  return { ok: true, ids: [...seen], ...(look ? { look } : {}), ...(mode ? { mode } : {}) }
+}
+
 /** 单条术语的精准 Prompt（卡片上的“复制术语 Prompt”） */
 export function termPrompt(t: Term) {
   const cat = categoryOf(t.cat)
@@ -107,7 +414,7 @@ export function buildRecipePrompt(ids: readonly string[], look: Look, mode: Mode
     '',
     '## 1. 主题四维 Theme',
     ...themeLines(look, mode, cat),
-    '- Token：颜色只用 var(--background) / var(--foreground) / var(--primary) / var(--brand) / var(--muted) / var(--border) / var(--chart-1…8)，透明度用 color-mix(in oklch, var(--x) N%, transparent)；圆角 var(--radius)；阴影 var(--surface-shadow-sm|md|lg)；字体 var(--typo-heading) / var(--typo-body) / var(--typo-mono)。',
+    '- Token：颜色只用 var(--background) / var(--foreground) / var(--primary) / var(--brand) / var(--muted) / var(--border) / var(--chart-1…8)，透明度用 color-mix(in oklch, var(--primary) N%, transparent)；圆角 var(--radius)；阴影 var(--surface-shadow-sm|md|lg)；字体 var(--typo-heading) / var(--typo-body) / var(--typo-mono)。',
     '',
     `## 2. 配方术语 Recipe（${terms.length} 项，★ = Showpiece）`
   ]
@@ -130,7 +437,7 @@ export function buildRecipePrompt(ids: readonly string[], look: Look, mode: Mode
     '- 不引入重型 UI / 3D 库（antd、MUI、Three.js 等）；优先原生 CSS、SVG 滤镜与 Web Animations API。'
   )
   if (warnings.length) {
-    lines.push('', '## 4. 冲突提醒 Warnings', ...warnings.map(w => `- ⚠ ${w.text}`))
+    lines.push('', '## 4. 冲突提醒 Warnings', ...warnings.map(w => `- [!] ${w.text}`))
   }
   lines.push(
     '',
