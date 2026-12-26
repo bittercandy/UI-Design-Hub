@@ -219,7 +219,10 @@
 
 ### [TASK-021A] [ARCH/HARD] P2 8 个热门动效与微交互组件实现与降级单测
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
-- **Status:** TODO
+- **Status:** DONE
+- **Changed Files:** `showroom/src/components-kit/popular/index.ts`, `showroom/src/components-kit/popular/bento-card.tsx`, `showroom/src/components-kit/popular/bento-card.css`, `showroom/src/components-kit/popular/spotlight-card.tsx`, `showroom/src/components-kit/popular/spotlight-card.css`, `showroom/src/components-kit/popular/shimmer-button.tsx`, `showroom/src/components-kit/popular/shimmer-button.css`, `showroom/src/components-kit/popular/number-ticker.tsx`, `showroom/src/components-kit/popular/number-ticker.css`, `showroom/src/components-kit/popular/infinite-marquee.tsx`, `showroom/src/components-kit/popular/infinite-marquee.css`, `showroom/src/components-kit/popular/floating-dock.tsx`, `showroom/src/components-kit/popular/floating-dock.css`, `showroom/src/components-kit/popular/animated-tabs.tsx`, `showroom/src/components-kit/popular/animated-tabs.css`, `showroom/src/components-kit/popular/ai-thinking-skeleton.tsx`, `showroom/src/components-kit/popular/ai-thinking-skeleton.css`, `showroom/tests/components-popular.test.ts`
+- **Smoke Test Result:** `typecheck` 0 errors；`npm --prefix showroom test` 328/328（新增 30）；`verify-invariants` index.ts 与整目录均 0 errors；Chrome 实测点击/悬停 0 布局位移、`reduced-motion` 下 0 运行动画、15 预设×深浅×375/1400px 无溢出
+- **Notes:** 无 `[ADJACENT_PATCH]`；整目录 3 条 `W-ANIMATE` 警告均有 `reduced-motion` 关闭规则。TASK-022 注意：Vitest 默认清空 `.css?raw`，断言 `codeSnippet` 样式须走 Vite `ssrLoadModule`
 - **Package & Allowed Paths:** `showroom-components-popular` | `showroom/src/components-kit/popular/**`, `showroom/tests/components-popular.test.ts`
 - **Interface & Stop Conditions:** 严格对齐 `registry/components-registry.json` 中 8 个 `popular-motion` ID（`bento-card`, `spotlight-card`, `shimmer-button`, `number-ticker`, `infinite-marquee`, `floating-dock`, `animated-tabs`, `ai-thinking-skeleton`），导出统一映射表 `popularMotionComponents`（100% 语义 Token，零硬编码裸色，仅 `spotlight-card` 与 `shimmer-button` 标 `tier: "showpiece"`，全部支持 `prefers-reduced-motion` 完整降级）；环境受限标 `BLOCKED_ENV`，连续 2 轮失败标 `BLOCKED_LOGIC`。
 - **Acceptance Criteria:**

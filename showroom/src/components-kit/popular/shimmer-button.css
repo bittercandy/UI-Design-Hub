@@ -1,0 +1,32 @@
+/* 悬停或键盘聚焦时扫过一次；只有 aria-busy 期间才循环 */
+.sb-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: translate var(--base-duration-hover) var(--base-ease-out);
+}
+.sb-sweep {
+  position: absolute;
+  inset-block: -50%;
+  left: 0;
+  width: 30%;
+  background-color: var(--primary-foreground);
+  filter: blur(var(--density-unit));
+  opacity: 0.12;
+  rotate: 20deg;
+  translate: -200% 0;
+  pointer-events: none;
+}
+.sb-button:hover > .sb-sweep,
+.sb-button:focus-visible > .sb-sweep { animation: sb-sweep 900ms var(--base-ease-out); }
+.sb-button[aria-busy="true"] > .sb-sweep { animation: sb-sweep 1200ms linear infinite; }
+
+@keyframes sb-sweep {
+  from { translate: -200% 0; }
+  to { translate: 450% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-button { transition: none; translate: none !important; }
+  .sb-button > .sb-sweep { display: none; animation: none; }
+}

@@ -1,0 +1,21 @@
+/* 进场只播放一次；抬升只改 translate，不触发重排 */
+.bc-card {
+  animation: bc-enter var(--base-duration-enter) var(--base-ease-out) backwards;
+  transition: translate var(--base-duration-hover) var(--base-ease-out), box-shadow var(--base-duration-hover) var(--base-ease-out);
+}
+.bc-card:nth-child(2) { animation-delay: 40ms; }
+.bc-card:nth-child(3) { animation-delay: 80ms; }
+.bc-card:nth-child(n + 4) { animation-delay: 120ms; }
+.bc-card:hover {
+  translate: 0 calc(var(--density-unit) / -2);
+  box-shadow: var(--surface-shadow-md);
+}
+
+@keyframes bc-enter {
+  from { opacity: 0; translate: 0 calc(var(--density-unit) * 2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-card { animation: none; transition: none; }
+  .bc-card:hover { translate: none; }
+}

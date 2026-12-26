@@ -1,0 +1,36 @@
+/* 光斑是模糊的纯色圆，只移动 translate；底层光从 1 层描边缝隙透出，形成微光边框 */
+.sc-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: max(var(--surface-border-width), 1px);
+  background-color: var(--border);
+  color: var(--card-foreground);
+  border-radius: var(--radius);
+  box-shadow: var(--surface-shadow-sm);
+}
+.sc-face {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--card);
+  border-radius: calc(var(--radius) - max(var(--surface-border-width), 1px));
+}
+.sc-light {
+  position: absolute;
+  top: calc(var(--density-unit) * -24);
+  left: calc(var(--density-unit) * -24);
+  width: calc(var(--density-unit) * 48);
+  height: calc(var(--density-unit) * 48);
+  border-radius: 50%;
+  background-color: var(--primary);
+  filter: blur(calc(var(--density-unit) * 8));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--base-duration-enter) var(--base-ease-out);
+}
+.sc-card:hover > .sc-light-edge { opacity: 1; }
+.sc-card:hover .sc-light-face { opacity: 0.08; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-light { display: none; transition: none; }
+}
