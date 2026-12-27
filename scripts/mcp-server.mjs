@@ -574,7 +574,8 @@ function loadComposer(root, hub) {
     '../generated/components-catalog.json': JSON.parse(registryText(root)),
     './catalog': { MODES: hub.catalog.modes, catalog: { ...hub.catalog, presets }, findPreset: id => presets.find(preset => preset.id === id) },
     './exporters': { kit: { sets: hub.sets } },
-    './starter': { escapeHtml }
+    './starter': { escapeHtml },
+    './taste-contracts': { getTasteContract: id => readTasteContracts(root)?.presets?.[id] ?? null }
   }
   const names = []
   const code = stripTypes(readFileSync(join(root, 'showroom/src/lib/composer.ts'), 'utf8'))
