@@ -27,6 +27,10 @@ import { wave7ClassicUiComponents } from './wave7-classic-ui'
 import { wave7ClassicDataComponents } from './wave7-classic-data'
 import { wave7PopularComponents } from './wave7-popular'
 import { wave7BlockComponents } from './wave7-blocks'
+import { wave8ClassicFormsComponents } from './wave8-classic-forms'
+import { wave8ClassicDataComponents } from './wave8-classic-data'
+import { wave8PopularComponents } from './wave8-popular'
+import { wave8BlockComponents } from './wave8-blocks'
 import { CATEGORY_NAMES, type ComponentCategory } from '../lib/url'
 
 // 保留注册表顺序，对重复实现、缺项和孤立实现立即报错，避免 spread 覆盖同名项。
@@ -37,7 +41,8 @@ const modules = [
   wave4ClassicAppComponents, wave4ClassicVizComponents, wave4PopularComponents, wave4BlockComponents,
   wave5ClassicInputsComponents, wave5ClassicOpsComponents, wave5PopularComponents, wave5BlockComponents,
   wave6ClassicCoreComponents, wave6ClassicDataComponents, wave6PopularComponents, wave6BlockComponents,
-  wave7ClassicUiComponents, wave7ClassicDataComponents, wave7PopularComponents, wave7BlockComponents
+  wave7ClassicUiComponents, wave7ClassicDataComponents, wave7PopularComponents, wave7BlockComponents,
+  wave8ClassicFormsComponents, wave8ClassicDataComponents, wave8PopularComponents, wave8BlockComponents
 ]
 const entries = modules.flatMap(group => Object.entries(group))
 const demos = new Map(entries)
