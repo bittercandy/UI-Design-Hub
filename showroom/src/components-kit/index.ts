@@ -3,10 +3,17 @@ import { classicBaseComponents } from './classic-base'
 import { classicComplexComponents } from './classic-complex'
 import { popularMotionComponents } from './popular'
 import { pageBlockComponents } from './blocks'
+import { wave2ClassicBaseComponents } from './wave2-classic-base'
+import { wave2ClassicDataComponents } from './wave2-classic-data'
+import { wave2PopularComponents } from './wave2-popular'
+import { wave2BlockComponents } from './wave2-blocks'
 import { CATEGORY_NAMES, type ComponentCategory } from '../lib/url'
 
 // 保留注册表顺序，对重复实现、缺项和孤立实现立即报错，避免 spread 覆盖同名项。
-const modules = [classicBaseComponents, classicComplexComponents, popularMotionComponents, pageBlockComponents]
+const modules = [
+  classicBaseComponents, classicComplexComponents, popularMotionComponents, pageBlockComponents,
+  wave2ClassicBaseComponents, wave2ClassicDataComponents, wave2PopularComponents, wave2BlockComponents
+]
 const entries = modules.flatMap(group => Object.entries(group))
 const demos = new Map(entries)
 if (demos.size !== entries.length || demos.size !== registry.items.length) throw new Error('组件实现与注册表数量不符')
