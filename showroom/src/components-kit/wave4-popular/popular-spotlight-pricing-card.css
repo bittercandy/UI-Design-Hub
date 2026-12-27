@@ -1,0 +1,54 @@
+/* 聚光灯是模糊的纯色圆：底层从描边缝隙透出形成亮边，卡面上再叠一层很淡的光 */
+.psp-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: calc(var(--density-unit) / 2);
+  background-color: var(--border);
+  color: var(--card-foreground);
+  border-radius: var(--radius);
+  box-shadow: var(--surface-shadow-md);
+}
+.psp-face {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--card);
+  border-radius: calc(var(--radius) - var(--density-unit) / 2);
+}
+/* 过渡让灯光略微滞后于指针；指针离开后，同一段过渡把灯光送回选中的方案 */
+.psp-light {
+  position: absolute;
+  top: calc(var(--density-unit) * -28);
+  left: calc(var(--density-unit) * -28);
+  width: calc(var(--density-unit) * 56);
+  height: calc(var(--density-unit) * 56);
+  border-radius: 50%;
+  background-color: var(--primary);
+  filter: blur(calc(var(--density-unit) * 9));
+  pointer-events: none;
+  transition: translate calc(var(--base-duration-enter) * 1.5) var(--base-ease-out);
+}
+.psp-light-face { opacity: 0.1; }
+
+/* 键盘聚焦时整圈描边点亮，位置信息不只依赖灯光 */
+.psp-ring {
+  position: absolute;
+  inset: 0;
+  background-color: var(--primary);
+  opacity: 0;
+  transition: opacity var(--base-duration-enter) var(--base-ease-out);
+}
+.psp-card:has(:focus-visible) > .psp-ring { opacity: 1; }
+.psp-price { animation: psp-swap var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes psp-swap {
+  from { opacity: 0; translate: 0 calc(var(--density-unit) * 2); }
+}
+
+/* 静止终态：没有跟随灯光，悬停与聚焦都直接点亮整圈描边 */
+@media (prefers-reduced-motion: reduce) {
+  .psp-light { display: none; transition: none; }
+  .psp-ring { transition: none; }
+  .psp-card:hover > .psp-ring { opacity: 1; }
+  .psp-price { animation: none; }
+}

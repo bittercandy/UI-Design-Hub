@@ -1,0 +1,39 @@
+/* 详情面板盖住整个网格；只有底板从瓷砖的位置变形到全幅，文字单独淡入，过程中不会被拉伸 */
+.peb-stage { min-height: calc(var(--density-unit) * 96); }
+.peb-panel {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.peb-shape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--card);
+  border: max(var(--surface-border-width), 1px) solid var(--primary);
+  border-radius: var(--radius);
+  box-shadow: var(--surface-shadow-lg);
+  transform-origin: 0 0;
+  transition: transform calc(var(--base-duration-enter) * 1.75) var(--base-ease-out);
+}
+.peb-body {
+  height: 100%;
+  overflow-y: auto;
+  animation: peb-fade var(--base-duration-enter) var(--base-ease-out) 140ms backwards;
+  transition: opacity var(--base-duration-hover) var(--base-ease-out);
+}
+.peb-panel[data-closing="true"] > .peb-body { opacity: 0; }
+/* 展开后其余瓷砖退到背景里，收起时再浮回来 */
+.peb-grid { transition: opacity var(--base-duration-enter) var(--base-ease-out); }
+.peb-grid[data-away="true"] { opacity: 0.3; }
+
+@keyframes peb-fade {
+  from { opacity: 0; }
+}
+
+/* 静止终态：详情直接出现和消失，脚本写入的变形由 !important 覆盖 */
+@media (prefers-reduced-motion: reduce) {
+  .peb-shape { transition: none; transform: none !important; }
+  .peb-body { animation: none; transition: none; }
+  .peb-grid { transition: none; }
+}
