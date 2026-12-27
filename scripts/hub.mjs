@@ -361,7 +361,12 @@ function save(dir, files) {
   for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), data)
 }
 
-const usage = `Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp|registry|tokens
+const usage = `Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp|registry|tokens|audit
+  audit (--files <a,b> | --dir <path>) [--preset <id>] [--json] [--strict]
+    Scan TSX, JSX, HTML and CSS for aesthetic anti-patterns.
+    Exit 0 on success, 1 on errors (also warnings with --strict), 2 on invalid arguments or paths.
+    node scripts/hub.mjs audit --files page.tsx,theme.css --preset GOV-01
+    node scripts/hub.mjs audit --dir src --json --strict
   mcp: serve presets, components and primitives to AI agents over stdio (MCP)
   registry [--out <dir>] [--base-url <url>] [--preset <id>] [--json] [--check]
     Build all components and blocks plus all themes or one preset theme.
@@ -377,10 +382,10 @@ async function main([command, ...args]) {
     console.log(usage)
     return
   }
-  if (command === 'tokens') {
-    // The exporter owns argument validation, output safety checks and JSON diagnostics.
+  if (command === 'tokens' || command === 'audit') {
+    // Delegate argument validation, diagnostics and exit codes to each standalone CLI.
     const { spawnSync } = await import('node:child_process')
-    const script = join(import.meta.dirname, 'export-tokens-formats.mjs')
+    const script = join(import.meta.dirname, command === 'audit' ? 'taste-audit.mjs' : 'export-tokens-formats.mjs')
     const result = spawnSync(process.execPath, [script, ...args], { stdio: 'inherit' })
     if (result.error) throw result.error
     process.exitCode = result.status ?? 1
