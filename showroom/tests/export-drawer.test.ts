@@ -6,8 +6,9 @@ import { selectionFiles } from '../src/components/ExportDrawer'
 import { buildRecipePrompt } from '../src/craft/recipe'
 import { catalog, lookOf } from '../src/lib/catalog'
 import { generateStarterHtml } from '../src/lib/starter'
+import { buildTokenFormatFile, TOKEN_FORMAT_SPECS } from '../src/lib/token-formats'
 import { crc32, storeZip } from '../src/lib/zip'
-import { ExportDrawer, FilePreview, exportArchive, trapDrawerFocus } from '../src/shell/ExportDrawer'
+import { ExportDrawer, FilePreview, TokenFormatsPanel, exportArchive, trapDrawerFocus } from '../src/shell/ExportDrawer'
 
 const look = lookOf(catalog.presets[0])
 const mode = catalog.presets[0].defaultMode
@@ -94,6 +95,42 @@ describe('Store ZIP', () => {
         const prompt = buildRecipePrompt(recipe, look, variant)
         expect(entries.get('vibe-prompt.md')?.equals(Buffer.from(prompt))).toBe(true)
       }
+    })
+  }
+})
+
+describe('跨生态 Token 页签', () => {
+  const custom = { base: 'PRO-02', dims: { palette: 'plum', surface: 'brutal', density: 'spacious', typography: 'mono-tech' } }
+
+  it('选择附带时 ZIP 只在末尾追加 tokens/ 四个文件，原有条目逐字节不变', async () => {
+    const recipe = ['bento-grid']
+    const files = await selectionFiles(custom, 'dark', recipe, [])
+    const read = async (withFormats?: boolean) => unpack(new Uint8Array(
+      await exportArchive(files, custom, 'dark', recipe, [], withFormats).blob.arrayBuffer()))
+    const base = await read()
+    const full = await read(true)
+    expect([...base.keys()].some(name => name.startsWith('tokens/'))).toBe(false)
+    expect([...full.keys()]).toEqual([...base.keys(), 'tokens/PRO-02.style-dictionary.json',
+      'tokens/PRO-02.figma-variables.json', 'tokens/PRO-02.tailwind-v4.css', 'tokens/PRO-02.scss'])
+    for (const [name, content] of base) expect(full.get(name)?.equals(content), name).toBe(true)
+    for (const { id } of TOKEN_FORMAT_SPECS) {
+      const { filename, content } = buildTokenFormatFile(id, custom, 'dark')
+      expect(full.get('tokens/' + filename)?.equals(Buffer.from(content)), filename).toBe(true)
+    }
+  })
+
+  for (const { id, label } of TOKEN_FORMAT_SPECS) {
+    it(`${label}：标记当前格式，预览完整内容并提供复制与下载`, () => {
+      const html = renderToStaticMarkup(createElement(TokenFormatsPanel, {
+        look: custom, mode: 'light', format: id, onFormat: vi.fn(), inZip: true, onInZip: vi.fn()
+      }))
+      const { filename, content } = buildTokenFormatFile(id, custom, 'light')
+      expect(html.match(/aria-pressed="true"[^>]*>([^<]*)</)?.[1]).toBe(label)
+      expect(html.match(/aria-pressed="false"/g)).toHaveLength(TOKEN_FORMAT_SPECS.length - 1)
+      expect(html).toContain(`复制 ${filename}</button>`)
+      expect(html).toContain(`下载 ${filename}</button>`)
+      expect(html.match(/<pre[^>]*tabindex="0"[^>]*>([^]*?)<\/pre>/i)?.[1]).toBe(renderToStaticMarkup(content))
+      expect(html).toMatch(/<input type="checkbox"[^>]*checked=""/)
     })
   }
 })
@@ -198,6 +235,8 @@ describe('ExportDrawer 模态键盘', () => {
     const html = renderToStaticMarkup(createElement(ExportDrawer, { look, mode, onClose: vi.fn() }))
     expect(html).toContain('role="dialog" aria-modal="true"')
     expect(html).toMatch(/<button[^>]*role="tab"[^>]*>Starter HTML<\/button>/)
+    expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="false"[^>]*>跨生态 Token<\/button>/)
+    expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="true"[^>]*>DESIGN\.md<\/button>/)
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[^]*?打包下载全部（ZIP）<\/button>/)
   })
 })

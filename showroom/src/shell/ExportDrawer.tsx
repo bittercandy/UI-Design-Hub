@@ -3,25 +3,32 @@ import { Check, Copy, Download, FlaskConical, Link2, TriangleAlert, X } from 'lu
 import { lookTitle, type Look, type Mode } from '../lib/catalog'
 import { EXPORT_FILES, shareQuery, type ExportFiles } from '../lib/exporters'
 import { generateStarterHtml } from '../lib/starter'
+import { buildTokenFormatFile, TOKEN_FORMAT_SPECS, type TokenFormat } from '../lib/token-formats'
 import { storeZip } from '../lib/zip'
 import { ExportSelection, selectionCommand, selectionFiles, useSelection } from '../components/ExportDrawer'
 import { cn } from '../lib/cn'
 import { buildRecipePrompt } from '../craft/recipe'
 import { copyText, download } from './state'
 
-type Tab = 'DESIGN.md' | 'tokens.css' | 'tokens.json' | 'starter.html' | 'cli' | 'prompt'
+type Tab = 'DESIGN.md' | 'tokens.css' | 'tokens.json' | 'starter.html' | 'formats' | 'cli' | 'prompt'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'DESIGN.md', label: 'DESIGN.md' }, { id: 'tokens.css', label: 'tokens.css' },
   { id: 'tokens.json', label: 'tokens.json' }, { id: 'starter.html', label: 'Starter HTML' },
-  { id: 'cli', label: 'CLI & 锁定信息' }
+  { id: 'formats', label: '跨生态 Token' }, { id: 'cli', label: 'CLI & 锁定信息' }
 ]
 const MIME: Record<string, string> = { md: 'text/markdown', css: 'text/css', json: 'application/json', html: 'text/html', txt: 'text/plain' }
 const EMPTY_RECIPE: readonly string[] = []
 
-export function exportArchive(files: ExportFiles, look: Look, mode: Mode, recipe: readonly string[], selectedIds: readonly string[] = []) {
+export function exportArchive(files: ExportFiles, look: Look, mode: Mode, recipe: readonly string[], selectedIds: readonly string[] = [], withTokenFormats = false) {
   const contents = Object.fromEntries(EXPORT_FILES.map(name => [name, files[name]]))
   contents['starter.html'] = generateStarterHtml(look, mode, selectedIds)
   if (recipe.length) contents['vibe-prompt.md'] = buildRecipePrompt(recipe, look, mode)
+  if (withTokenFormats) {
+    for (const { id } of TOKEN_FORMAT_SPECS) {
+      const { filename, content } = buildTokenFormatFile(id, look, mode)
+      contents['tokens/' + filename] = content
+    }
+  }
   return {
     name: `ui-design-hub-${look.base}-${mode}.zip`,
     blob: new Blob([storeZip(contents)], { type: 'application/zip' })
@@ -81,9 +88,9 @@ function CopyBtn({ text, label = '复制' }: { text: string; label?: string }) {
     </button>
   )
 }
-function DownloadBtn({ name, text }: { name: string; text: string }) {
+function DownloadBtn({ name, text, mime }: { name: string; text: string; mime?: string }) {
   return (
-    <button type="button" onClick={() => download(name, text, MIME[name.split('.').pop() ?? 'txt'] ?? 'text/plain')}
+    <button type="button" onClick={() => download(name, text, mime ?? MIME[name.split('.').pop() ?? 'txt'] ?? 'text/plain')}
       className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent max-md:h-11">
       <Download className="size-4" />下载 {name}
     </button>
@@ -94,15 +101,40 @@ function Code({ text }: { text: string }) {
   return <pre tabIndex={0} className="min-h-0 flex-1 overflow-auto rounded-md bg-muted px-4 py-3 font-mono text-xs leading-5 whitespace-pre text-foreground">{text}</pre>
 }
 
-export function FilePreview({ name, text }: { name: string; text: string }) {
+export function FilePreview({ name, text, mime }: { name: string; text: string; mime?: string }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
         <CopyBtn text={text} label={`复制 ${name}`} />
-        <DownloadBtn name={name} text={text} />
+        <DownloadBtn name={name} text={text} mime={mime} />
         <span className="ml-auto text-xs text-muted-foreground">{text.split('\n').length} 行 · {new Blob([text]).size.toLocaleString()} 字节</span>
       </div>
       <Code text={text} />
+    </>
+  )
+}
+
+export function TokenFormatsPanel({ look, mode, format, onFormat, inZip, onInZip }: {
+  look: Look; mode: Mode; format: TokenFormat; onFormat: (format: TokenFormat) => void
+  inZip: boolean; onInZip: (inZip: boolean) => void
+}) {
+  const { filename, mime, content } = buildTokenFormatFile(format, look, mode)
+  return (
+    <>
+      <div role="group" aria-label="Token 格式" className="flex flex-wrap gap-2">
+        {TOKEN_FORMAT_SPECS.map(({ id, label }) => (
+          <button key={id} type="button" aria-pressed={format === id} onClick={() => onFormat(id)}
+            className={cn('h-8 rounded-full border px-3 text-sm max-md:h-11', format === id ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground')}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">{TOKEN_FORMAT_SPECS.find(item => item.id === format)!.description}</p>
+      <FilePreview key={format} name={filename} text={content} mime={mime} />
+      <label className="flex items-center gap-2 text-sm max-md:min-h-11">
+        <input type="checkbox" checked={inZip} onChange={e => onInZip(e.target.checked)} className="size-4 shrink-0 accent-primary" />
+        <span>打包 ZIP 时附带全部 4 种格式（放入 <code className="font-mono">tokens/</code> 目录）</span>
+      </label>
     </>
   )
 }
@@ -121,6 +153,8 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = EMPTY_RECI
   const [files, setFiles] = useState<ExportFiles | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [to, setTo] = useState('./design')
+  const [format, setFormat] = useState<TokenFormat>('style-dictionary')
+  const [formatsInZip, setFormatsInZip] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -153,7 +187,7 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = EMPTY_RECI
           </div>
           <button type="button" aria-label="关闭导出（Esc）" onClick={onClose} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent max-md:size-11"><X className="size-4" /></button>
           <button type="button" disabled={!files || !!invalid || !!error}
-            onClick={() => files && downloadArchive(exportArchive(files, look, mode, recipe, selection.ids))}
+            onClick={() => files && downloadArchive(exportArchive(files, look, mode, recipe, selection.ids, formatsInZip))}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground hover:bg-primary/88 disabled:opacity-50 max-md:h-11 max-md:w-full">
             <Download className="size-4" aria-hidden="true" />打包下载全部（ZIP）
           </button>
@@ -191,6 +225,8 @@ export function ExportDrawer({ look, mode, invalid, onClose, recipe = EMPTY_RECI
             </div>
           ) : !files ? (
             <p className="text-sm text-muted-foreground">正在生成…</p>
+          ) : view === 'formats' ? (
+            <TokenFormatsPanel look={look} mode={mode} format={format} onFormat={setFormat} inZip={formatsInZip} onInZip={setFormatsInZip} />
           ) : view !== 'cli' ? (
             <FilePreview key={view} name={view}
               text={view === 'starter.html' ? generateStarterHtml(look, mode, selection.ids) : files[view]} />
