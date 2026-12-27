@@ -331,7 +331,23 @@ function save(dir, files) {
   for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), data)
 }
 
+const usage = `Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp|registry
+  mcp: serve presets, components and primitives to AI agents over stdio (MCP)
+  registry [--out <dir>] [--base-url <url>] [--preset <id>] [--json] [--check]
+    Build all components and blocks plus all themes or one preset theme.
+    Defaults: showroom/dist/r, https://ui.zzxgrid.com/r
+    --json prints the build summary. --check verifies files without writing.`
+
 async function main([command, ...args]) {
+  if (command === '--help') {
+    console.log(usage)
+    return
+  }
+  if (command === 'registry') {
+    const { runRegistryCli } = await import('./build-shadcn-registry.mjs')
+    process.exitCode = runRegistryCli(args, 'showroom/dist/r')
+    return
+  }
   if (command === 'assets') {
     const { runCli } = await import('./assets.mjs')
     process.exitCode = await runCli(args)
@@ -347,7 +363,7 @@ async function main([command, ...args]) {
     combos: ['valid', 'json', 'mode'], build: [], doctor: ['json'],
     export: ['preset', ...axes, 'mode', 'to', 'out', 'components', 'blocks', 'starter']
   }
-  check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp\n  mcp: serve presets, components and primitives to AI agents over stdio (MCP)')
+  check(Object.hasOwn(commands, command), usage)
   const options = Object.fromEntries(commands[command].map(k => [k, {
     type: ['json', 'valid', 'starter'].includes(k) ? 'boolean' : 'string'
   }]))
