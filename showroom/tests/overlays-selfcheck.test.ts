@@ -21,13 +21,13 @@ const palette = (cmds: Cmd[] = []) => renderToStaticMarkup(createElement(Command
 afterEach(() => vi.unstubAllGlobals())
 
 describe('⌘K 组件与区块检索', () => {
-  it('空查询按注册表顺序列出全部 60 项，同属一个分组', () => {
+  it('空查询按注册表顺序列出全部 92 项，同属一个分组', () => {
     const cmds = componentCmds({ filterGallery }, '  ', noop)
     expect(cmds.map(c => c.id)).toEqual(galleryItems.map(i => i.id))
-    expect(cmds).toHaveLength(60)
+    expect(cmds).toHaveLength(92)
     expect(new Set(cmds.map(c => c.group))).toEqual(new Set(['组件与区块']))
   })
-  it('60 项都能用中文名、英文 ID（含大写）检索到', () => {
+  it('92 项都能用中文名、英文 ID（含大写）检索到', () => {
     for (const { id, name } of galleryItems) {
       expect(find(name), name).toContain(id)
       expect(find(id), id).toContain(id)
@@ -54,7 +54,7 @@ describe('⌘K 组件与区块检索', () => {
 })
 
 describe('⌘K 直达组件', () => {
-  it('60 项地址都等价于 ?view=components&category=all&component=<id>，并沿用主题与深浅色', () => {
+  it('92 项地址都等价于 ?view=components&category=all&component=<id>，并沿用主题与深浅色', () => {
     const theme = 'preset=READ-04&mode=dark&surface=soft'
     for (const { id } of galleryItems) {
       for (const from of [theme, theme + '&view=term&term=spotlight', theme + '&view=components&category=page-block&component=block-app-shell']) {
@@ -79,17 +79,17 @@ describe('⌘K 直达组件', () => {
 })
 
 describe('⌘K 面板渲染', () => {
-  it('分包未就绪时提示加载中，就绪后 60 项排在原有命令之后', async () => {
+  it('分包未就绪时提示加载中，就绪后 92 项排在原有命令之后', async () => {
     const cmd: Cmd = { id: 'mode', group: '操作', label: '切换到深色', run: noop }
     expect(palette([cmd])).toContain('正在加载组件与区块…')
     await loadKit()
     const html = palette([cmd])
     expect(html).not.toContain('正在加载组件与区块…')
-    expect(html.match(/role="option"/g)).toHaveLength(61)
+    expect(html.match(/role="option"/g)).toHaveLength(93)
     expect(html.match(/>组件与区块<\/p>/g)).toHaveLength(1)
     expect(html.indexOf('cmd-操作-mode')).toBeLessThan(html.indexOf('cmd-组件与区块-button-group'))
     // 选项不占 Tab 位，焦点始终留在输入框
-    expect(html.match(/role="option"[^>]*tabindex="-1"/g)).toHaveLength(61)
+    expect(html.match(/role="option"[^>]*tabindex="-1"/g)).toHaveLength(93)
   })
 })
 
