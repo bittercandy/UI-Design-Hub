@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十二批 65 任务（`TASK-001` ~ `TASK-088`）已全部 VERIFIED（507 Node + 1,839 Vitest = 2,346/2,346 全绿，20 套正式预设 + 7 原语 + 124 项已上架组件/区块 + 32 项 Wave 5 就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十三批 70 任务（`TASK-001` ~ `TASK-093`）已全部 VERIFIED（507 Node + 2,065 Vitest = 2,572/2,572 全绿，20 套正式预设 + 7 原语 + 156 项已上架组件/区块 + 大库高能筛选器 + 24 项 Wave 6 就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -603,3 +603,32 @@
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN)* — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-088@640fad4` → `a248d2a`，+2,617 行，含 2,375 行零依赖 32 项六预设审查台 + 242 行契约单测 13/13 PASS，`verify-invariants` 0/0）
 - **Changed Files:** design/p2-wave5-components-review.html, tests/p2-wave5-review.test.mjs
+
+---
+
+## P2+ Wave 5 原子上架（124→156）、156 款大库筛选器升级与 Wave 6 三包落地（Codex 1 路 + Claude 4 路零冲突并行批次）
+
+### [TASK-089] [ARCH/HARD] Wave 5 原子接线上架（Showroom 与 CLI 注册表 124 → 156 款）+ `kit-wave5` 分包
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-089@88bdf11` → `875594c`，+488/-30 行，`hub.mjs doctor` PASS 4/4 / 156 registry items，76 经典 + 40 热门动效 + 40 业务区块，`kit-wave5` 435 kB / 0 构建告警）
+- **Changed Files:** registry/components-registry.json, showroom/src/components-kit/index.ts, showroom/vite.config.ts, tests/components-registry.test.mjs, showroom/tests/{components-gallery,overlays-selfcheck}.test.ts
+
+### [TASK-090] [ARCH/HARD] Showroom 156 款大库选品体验升级（`ComponentsGalleryView.tsx`：仅看精选 ★ / 仅看已选 / 排序 / 清空与空态重置）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-090@f575207` → `2c10c29`，+208/-18 行，`components-gallery-filters.test.ts` 与既有 `components-gallery.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/shell/ComponentsGalleryView.tsx, showroom/tests/components-gallery-filters.test.ts
+
+### [TASK-091] [ARCH/HARD] Wave 6 当下热门动效与 AI 交互组件包（+8 款：ScrollVelocityStrip / MagneticDockTabs / GlassPrismCard ★ / AiVoiceWaveform / SpringNumberCounter / SpotlightCommandHero ★ / AiDiffSuggestionCard / FloatingReactionBar）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-091@0338c23` → `a25665a`，+1,984 行，`wave6-popular.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave6-popular/*, showroom/tests/wave6-popular.test.ts
+
+### [TASK-092] [ARCH/HARD] Wave 6 高频业务整页区块包（+8 款：IncidentStatusPage / MarketplacePluginGrid / FeatureFlagsConsole / WebhookEventsDebugger / MultiStepSurveyForm / RecruitmentAtsPipeline / InvoiceEditorPreview / AiKnowledgeBaseRag）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-092@1922871` → `4eb28b9`，+3,609 行，`wave6-blocks.test.ts` 全绿，零 `<main>` 红线达标，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave6-blocks/*, showroom/tests/wave6-blocks.test.ts
+
+### [TASK-093] [ARCH/HARD] Wave 6 经典交互组件包（+8 款：CopyFieldRow / ConfirmInlinePopover / PinTabsBar / SearchHighlightList / KeyValueEditor / CountdownTimerPill / MultiStepProgressBar / ShortcutsCheatStrip）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ Medium` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-093@d47395e` → `b614538`，+1,189 行，`wave6-classic-core.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave6-classic-core/*, showroom/tests/wave6-classic-core.test.ts
