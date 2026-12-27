@@ -24,6 +24,7 @@ const TermShowcasePage = lazy(() => import('./TermShowcaseView').then(m => ({ de
 // URL 同步会清除临时参数，保留本次文档加载时的视口标记。
 const termFrame = new URLSearchParams(location.search).get('termFrame') === '1'
 const ComponentsGalleryView = lazy(() => import('./ComponentsGalleryView'))
+const SectionComposerView = lazy(() => import('./SectionComposerView'))
 const CraftLab = lazy(() => import('../craft/CraftLab'))
 
 function useShortcuts(actions: Actions | null, onHomeExport?: () => void) {
@@ -129,7 +130,7 @@ function Workspace() {
   const [homeExport, setHomeExport] = useState(false)
   const home = state.view === 'browse'
   // TASK-014：总览 / 术语示例页 / 预设专属页统一由 Home 双栏壳层承接（左侧目录常驻，右侧原地切换）
-  const shell = home || state.view === 'term' || state.view === 'signature' || state.view === 'components'
+  const shell = home || state.view === 'term' || state.view === 'signature' || state.view === 'components' || state.view === 'composer'
   const openHomeExport = useCallback(() => setHomeExport(true), [])
   useShortcuts(shell && !home ? null : actions, home ? openHomeExport : undefined)
   useEffect(() => { if (!shell) setHomeExport(false) }, [shell])
@@ -178,6 +179,11 @@ function Workspace() {
       gallery={(shown, onOpenMenu, onExport) => (
         <Suspense fallback={<p className="p-6" role="status">正在加载组件与区块…</p>}>
           <ComponentsGalleryView state={shown} actions={actions} onOpenMenu={onOpenMenu} onExport={onExport} />
+        </Suspense>
+      )}
+      composer={(shown, onOpenMenu, onExport) => (
+        <Suspense fallback={<p className="p-6" role="status">正在加载区块拼装台…</p>}>
+          <SectionComposerView state={shown} actions={actions} onOpenMenu={onOpenMenu} onExport={onExport} />
         </Suspense>
       )}
       exportOpen={homeExport} setExportOpen={setHomeExport} />
@@ -256,7 +262,7 @@ function MobileShell({ state, actions, main, exporting, sheet, setSheet, knobs, 
         </button>
       </div>
       <main className="shell-canvas flex min-h-0 flex-1 flex-col">{main}</main>
-      <nav aria-label="模式" className="grid shrink-0 grid-cols-6 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="模式" className="grid shrink-0 grid-cols-6 border-t border-border bg-background" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {views.map(v => (
           <button key={v.id} type="button" aria-pressed={state.view === v.id} onClick={() => { if (state.view !== v.id) { if (v.id === 'browse' || v.id === 'samples') actions.patch({ view: v.id }); else actions.toggleView(v.id) } }}
             className={cn('flex h-14 flex-col items-center justify-center gap-0.5 text-xs', state.view === v.id ? 'text-primary' : 'text-muted-foreground')}>
@@ -269,7 +275,7 @@ function MobileShell({ state, actions, main, exporting, sheet, setSheet, knobs, 
         <>
           <div className="fixed inset-0 z-40 bg-overlay/50" onClick={() => setSheet(false)} />
           <section role="dialog" aria-modal="true" aria-label="调整四维风格"
-            className="shell-sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[82vh] flex-col rounded-t-xl bg-background">
+            className="shell-sheet fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-xl bg-background" style={{ maxHeight: '82vh' }}>
             <div className="flex shrink-0 items-center gap-2 px-4 pt-2 pb-1">
               <span className="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-border" />
               <p className="mt-3 flex-1 font-strong">调整风格</p>

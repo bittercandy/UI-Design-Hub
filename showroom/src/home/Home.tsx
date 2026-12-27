@@ -29,16 +29,17 @@ const TermWall = lazy(() => import('./TermWall'))
 // 术语示例页（100 个 Demo）按需加载，不拖慢总览首屏
 const TermShowcaseView = lazy(() => import('../shell/TermShowcaseView').then(m => ({ default: m.TermShowcaseView })))
 
-/** 双栏壳层承接的视图：总览 + 右侧原地打开的两类展厅 */
-const SHELL_VIEWS = ['browse', 'term', 'signature', 'components'] as const
+/** 双栏壳层承接的视图：总览 + 右侧原地打开的展厅与工作台 */
+const SHELL_VIEWS = ['browse', 'term', 'signature', 'components', 'composer'] as const
 type ShellView = (typeof SHELL_VIEWS)[number]
 const isShellView = (v: AppState['view']): v is ShellView => (SHELL_VIEWS as readonly string[]).includes(v)
 const StageDialog = lazy(() => import('./TermWall').then(m => ({ default: m.StageDialog })))
 
 type Demo = 'drawer' | 'sheet' | 'lightbox' | 'approval' | null
 
-export function Home({ state, actions, recipe, setRecipe, violation, mobile, exportOpen, setExportOpen, gallery }: {
+export function Home({ state, actions, recipe, setRecipe, violation, mobile, exportOpen, setExportOpen, gallery, composer }: {
   gallery?: (state: AppState, openSide: () => void, openExport: () => void) => ReactNode
+  composer?: (state: AppState, openSide: () => void, openExport: () => void) => ReactNode
   state: AppState; actions: Actions; recipe: string[]; setRecipe: (fn: (r: string[]) => string[]) => void
   violation: ReturnType<typeof check>; mobile: boolean; exportOpen: boolean; setExportOpen: (v: boolean) => void
 }) {
@@ -291,6 +292,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     { id: 'export', group: '操作', label: '导出 Prompt / DESIGN.md', keywords: 'export 导出 tokens', run: openExport },
     { id: 'open-term', group: '操作', label: '完整示例页 · ' + termName(currentTerm), keywords: 'term 展厅', run: () => openTerm(currentTerm) },
     { id: 'signature', group: '操作', label: '专属风格页', keywords: 'signature 专属样板', run: () => openSignature() },
+    { id: 'composer', group: '操作', label: '区块拼装台', keywords: 'composer 区块 拼装 整页 模板', run: () => actions.patch({ view: 'composer', split: false }) },
     { id: 'samples', group: '操作', label: '多视口样板（工作台 / 状态墙 / 表单 / 长文 / Bento / 移动端 / 数据大屏）', keywords: 'viewport iframe 样板 mobile datawall', run: () => actions.patch({ view: 'samples' }) },
     { id: 'compare', group: '操作', label: '对比（2/4 宫格）', keywords: 'compare 对比', run: () => actions.toggleView('compare') },
     { id: 'blind', group: '操作', label: `盲选淘汰赛（${catalog.presets.length} 套逐轮淘汰至 3 套）`, keywords: 'blind 盲选', run: () => actions.toggleView('blind') },
@@ -320,6 +322,7 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
     view, term: state.term,
     category: state.category,
     onComponents: (category: AppState['category']) => { intent.commit(); actions.patch({ view: 'components', category, component: '', split: false }) },
+    onComposer: () => { intent.commit(); actions.patch({ view: 'composer', split: false }) },
     look: state.look, mode: state.mode, preview, recipeCount: recipe.length, activeCount: locked.active.length, presetName,
     // 点击预设：切换全局主题；右侧开着术语页则实时换肤，开着专属页则同步切到该预设专属页（专属页跟随 look.base）
     onHover, onPick: (id: string) => { intent.commit(); actions.selectPreset(id) },
@@ -413,6 +416,8 @@ export function Home({ state, actions, recipe, setRecipe, violation, mobile, exp
 
       {view === 'components' ? (
         <div className="lv-main lv-main-embed" role="region" aria-label="组件与区块工作台">{gallery?.(viewState, openSide, openExport)}</div>
+      ) : view === 'composer' ? (
+        <div className="lv-main lv-main-embed" role="region" aria-label="区块拼装台">{composer?.(viewState, openSide, openExport)}</div>
       ) : view === 'term' ? (
         <main className="lv-main lv-main-embed" aria-label="术语示例页">
           <Suspense fallback={<p role="status" className="p-6">正在加载术语展厅…</p>}>

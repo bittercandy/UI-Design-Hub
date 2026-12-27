@@ -3,7 +3,7 @@
 // 只读语义 Token（--background / --foreground / --primary / --border / --accent …），随整页主题与悬停预览实时换肤。
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import {
-  Activity, ArrowDownUp, ArrowUpRight, Bot, ChevronRight, Command, Crosshair, FileDown, House, LayoutGrid, Lightbulb, MousePointer2, Palette, Type, Workflow, X
+  Activity, ArrowDownUp, ArrowUpRight, Bot, ChevronRight, Command, Crosshair, FileDown, House, Layers, LayoutGrid, Lightbulb, MousePointer2, Palette, Type, Workflow, X
 } from 'lucide-react'
 import { catalog, isCustom, type Look, type Mode } from '../lib/catalog'
 import { COMPONENT_FILTERS, type ComponentCategory } from '../lib/url'
@@ -25,13 +25,18 @@ export const wallAnchor = (cat: CategoryId) => `wall-${cat}`
 /** 术语按大类分组（模块级常量，避免每次渲染重算） */
 const TERMS_BY_CAT = new Map(CATEGORIES.map(c => [c.id, TERMS.filter(t => t.cat === c.id)]))
 
+/** 可拼装的页面区块数：取自首屏已加载的筛选计数，不为角标引入拼装引擎 */
+const BLOCK_COUNT = COMPONENT_FILTERS.find(f => f.id === 'page-block')!.count
+
 export interface SidebarProps {
   /** rail：≥1280px 常驻左栏；drawer：窄屏抽屉 */
   variant: 'rail' | 'drawer'
   /** 右侧主画布当前内容：总览 / 术语示例页 / 预设专属页 */
-  view: 'browse' | 'term' | 'signature' | 'components'
+  view: 'browse' | 'term' | 'signature' | 'components' | 'composer'
   category?: ComponentCategory
   onComponents?: (category: ComponentCategory) => void
+  /** 打开区块拼装台 */
+  onComposer?: () => void
   /** 当前术语 id（view=term 时高亮并自动展开其大类） */
   term: string
   look: Look
@@ -125,6 +130,12 @@ export function Sidebar(p: SidebarProps) {
               </button>
             </li>)}
           </ul>}
+          {p.onComposer && <button type="button" className="lv-side-item" data-testid="side-composer" data-active={p.view === 'composer' || undefined}
+            aria-current={p.view === 'composer' ? 'page' : undefined} onClick={after(p.onComposer)}>
+            <Layers className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-left">区块拼装台</span>
+            <span className="lv-side-count sr-num" title={`${BLOCK_COUNT} 个可用区块`}>{BLOCK_COUNT}</span>
+          </button>}
         </nav>}
         {/* ---------- 基准预设 ---------- */}
         <nav aria-label={`${catalog.presets.length} 套基准预设`} className="px-2 pb-3">

@@ -3,7 +3,7 @@ import { TERM_BY_ID } from '../craft/catalog'
 import { AXES, catalog, findPreset, lookOf, option, sameDims, type Catalog, type Dims, type Look, type Mode } from './catalog'
 import { nearestPreset } from './distance'
 
-export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term', 'components'] as const
+export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term', 'components', 'composer'] as const
 
 export const COMPONENT_CATEGORIES = ['all', 'classic-core', 'popular-motion', 'page-block'] as const
 export type ComponentCategory = (typeof COMPONENT_CATEGORIES)[number]
@@ -91,7 +91,7 @@ export function encodeState(state: AppState, cat: Catalog = catalog): string {
   q.set('preset', preset.id)
   for (const k of AXES) if (state.look.dims[k] !== preset.dims[k]) q.set(PARAM[k], state.look.dims[k])
   if (state.mode !== preset.defaultMode) q.set('mode', state.mode)
-  if (state.split && state.view !== 'term' && state.view !== 'components') q.set('split', '1')
+  if (state.split && state.view !== 'term' && state.view !== 'components' && state.view !== 'composer') q.set('split', '1')
   if (state.page !== 'dashboard') q.set('page', state.page)
   if (state.vp !== 1440) q.set('vp', String(state.vp))
   if (state.view !== 'browse') q.set('view', state.view)
@@ -135,7 +135,7 @@ export function decodeState(search: string, cat: Catalog = catalog): AppState {
     mode: oneOf(['light', 'dark'] as const, q.get('mode')) ?? preset.defaultMode,
     term: TERM_BY_ID.has(term) ? term : base.term,
     ...componentRoute(view === 'components' ? q.get('category') : null, view === 'components' ? q.get('component') : null),
-    split: view !== 'components' && view !== 'signature' && view !== 'term' && q.get('split') === '1',
+    split: view !== 'components' && view !== 'composer' && view !== 'signature' && view !== 'term' && q.get('split') === '1',
     page: oneOf(PAGES, q.get('page')) ?? base.page,
     vp: oneOf(VIEWPORTS, q.get('vp')) ?? base.vp,
     view,
