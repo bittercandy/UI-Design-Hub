@@ -1,0 +1,22 @@
+/* 所有牌叠在同一格，按层级沿 Z 轴后退并下移，露出下沿；翻走的牌向左倾斜滑出 */
+.psc-stage {
+  overflow: hidden;
+  padding: var(--density-unit) calc(var(--density-unit) * 3) calc(var(--density-unit) * 11);
+  perspective: calc(var(--density-unit) * 200);
+}
+.psc-card { transition: transform calc(var(--base-duration-enter) * 1.75) var(--base-ease-out), opacity calc(var(--base-duration-enter) * 1.75) var(--base-ease-out); }
+.psc-card[data-depth="-1"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-90%, 0, 0) rotate(-10deg);
+}
+.psc-card[data-depth="1"] { transform: translate3d(0, calc(var(--density-unit) * 5), calc(var(--density-unit) * -14)); }
+.psc-card[data-depth="2"] { transform: translate3d(0, calc(var(--density-unit) * 10), calc(var(--density-unit) * -28)); }
+.psc-card[data-depth="3"] {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--density-unit) * 13), calc(var(--density-unit) * -42));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psc-card { transition: none; }
+}

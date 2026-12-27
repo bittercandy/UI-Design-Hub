@@ -1,0 +1,24 @@
+/* 每个字只动画透明度，按字序错开形成一道扫过的光；次数有限，文字换步时重新开始 */
+.pts-char {
+  opacity: 0;
+  animation: pts-glow 1800ms ease-in-out 6;
+}
+.pts-chevron { transition: rotate var(--base-duration-hover) var(--base-ease-out); }
+.pts-chevron[data-open="true"] { rotate: 180deg; }
+.pts-steps { animation: pts-reveal var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes pts-glow {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes pts-reveal {
+  from { opacity: 0; translate: 0 calc(var(--density-unit) * -1); }
+}
+
+/* 静止终态：只留底层文字，当前步骤由圆点与文字说明 */
+@media (prefers-reduced-motion: reduce) {
+  .pts-char { animation: none; }
+  .pts-chevron { transition: none; }
+  .pts-steps { animation: none; }
+}

@@ -1,0 +1,54 @@
+/* 对话框本身透明，卡片底与封面是两层独立色块，从缩略图的位置变形到展开尺寸 */
+.pmd-trigger[data-away="true"] { opacity: 0; }
+.pmd-dialog {
+  width: min(calc(100% - var(--density-unit) * 8), calc(var(--density-unit) * 112));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  overflow: visible;
+  background-color: transparent;
+}
+.pmd-dialog::backdrop {
+  background-color: var(--overlay);
+  transition: opacity var(--base-duration-enter) var(--base-ease-out);
+}
+.pmd-dialog[open]::backdrop { animation: pmd-fade var(--base-duration-enter) var(--base-ease-out); }
+.pmd-dialog[data-closing="true"]::backdrop { opacity: 0; }
+.pmd-shape,
+.pmd-cover {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transition: transform calc(var(--base-duration-enter) * 1.75) var(--base-ease-out);
+}
+.pmd-shape {
+  bottom: 0;
+  background-color: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--surface-shadow-lg);
+}
+.pmd-cover {
+  background-color: var(--primary);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.pmd-body {
+  position: relative;
+  max-height: calc(100dvh - var(--density-unit) * 8);
+  overflow-y: auto;
+  animation: pmd-fade var(--base-duration-enter) var(--base-ease-out) 120ms backwards;
+  transition: opacity var(--base-duration-hover) var(--base-ease-out);
+}
+.pmd-dialog[data-closing="true"] .pmd-body { opacity: 0; }
+
+@keyframes pmd-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pmd-dialog::backdrop { transition: none; }
+  .pmd-dialog[open]::backdrop { animation: none; }
+  .pmd-shape,
+  .pmd-cover { transition: none; transform: none !important; }
+  .pmd-body { animation: none; transition: none; }
+}
