@@ -287,6 +287,12 @@ function renderDesign(catalog, preset, dims, mode, vars, digest, version, lines)
   return result
 }
 
+/** Compiled CSS variables for one 4D combination in one mode. */
+export function themeVars({ sets }, dims, mode) {
+  const common = [sets.base, sets.surface[dims.surface], sets.density[dims.density], sets.typography[dims.typography]]
+  return Object.assign({}, sets.palette[dims.palette][mode].vars, ...common.map(s => s.vars))
+}
+
 export function exportTheme({ catalog, sets, validate }, options) {
   const preset = catalog.presets.find(p => p.id === options.preset)
   check(preset, 'Unknown preset ' + options.preset)
@@ -296,7 +302,7 @@ export function exportTheme({ catalog, sets, validate }, options) {
   const { ids, lines } = selectItems(options, preset.id)
   const palette = sets.palette[dims.palette]
   const common = [sets.base, sets.surface[dims.surface], sets.density[dims.density], sets.typography[dims.typography]]
-  const values = m => Object.assign({}, palette[m].vars, ...common.map(s => s.vars))
+  const values = m => themeVars({ sets }, dims, m)
   const vars = values(mode)
   const semantic = Object.assign({}, palette[mode].semantic, ...common.map(s => s.semantic))
   const { light, dark, primitive, component } = compatibility(vars, palette)
@@ -331,11 +337,17 @@ async function main([command, ...args]) {
     process.exitCode = await runCli(args)
     return
   }
+  if (command === 'mcp') {
+    parseArgs({ args, options: {} })
+    const { serveStdio } = await import('./mcp-server.mjs')
+    await serveStdio()
+    return
+  }
   const commands = {
     combos: ['valid', 'json', 'mode'], build: [], doctor: ['json'],
     export: ['preset', ...axes, 'mode', 'to', 'out', 'components', 'blocks', 'starter']
   }
-  check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export|assets|doctor')
+  check(Object.hasOwn(commands, command), 'Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp\n  mcp: serve presets, components and primitives to AI agents over stdio (MCP)')
   const options = Object.fromEntries(commands[command].map(k => [k, {
     type: ['json', 'valid', 'starter'].includes(k) ? 'boolean' : 'string'
   }]))
