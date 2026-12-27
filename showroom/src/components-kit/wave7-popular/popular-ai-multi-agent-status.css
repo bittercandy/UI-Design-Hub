@@ -1,0 +1,26 @@
+.pas-name { width: 4em; }
+.pas-percent { width: 3em; }
+.pas-slot {
+  position: absolute;
+  inset-block: 0;
+}
+/* 过渡时长与节拍一致，相邻两拍连成匀速推进 */
+.pas-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transition: transform 700ms linear;
+}
+/* 预留四条日志的高度 */
+.pas-log { min-height: calc(var(--density-unit) * 42); }
+.pas-line { animation: pas-in var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes pas-in {
+  from { opacity: 0; transform: translateX(calc(var(--density-unit) * -2)); }
+}
+
+/* 静止终态：进度按拍直接到位，日志照常逐条出现 */
+@media (prefers-reduced-motion: reduce) {
+  .pas-fill { transition: none; }
+  .pas-line { animation: none; }
+}

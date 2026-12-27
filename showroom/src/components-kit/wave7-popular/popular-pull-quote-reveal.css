@@ -1,0 +1,24 @@
+/* 引号放大后悬在左上角，行高归零，不推开正文 */
+.ppq-mark {
+  height: 0.45em;
+  font-size: calc(var(--density-text-base) * 7);
+  line-height: 1;
+}
+/* 预留三行，换作者时下方按钮不跳动 */
+.ppq-quote { min-height: 3.75em; }
+.ppq-char { animation: ppq-ink 420ms var(--base-ease-out) backwards; }
+.ppq-by { animation: ppq-in var(--base-duration-enter) var(--base-ease-out); }
+.ppq-author { margin-top: calc(var(--surface-border-width) * -1); }
+
+@keyframes ppq-ink {
+  from { opacity: 0.25; }
+}
+@keyframes ppq-in {
+  from { opacity: 0; transform: translateX(calc(var(--density-unit) * -3)); }
+}
+
+/* 静止终态：当前句直接以正文色显示，其余保持次要色 */
+@media (prefers-reduced-motion: reduce) {
+  .ppq-char { animation: none; }
+  .ppq-by { animation: none; }
+}

@@ -1,0 +1,15 @@
+.pbg-card { min-height: calc(var(--density-unit) * 104); }
+.pbg-toggle { display: inline-flex; }
+.pbg-icon { animation: pbg-swap var(--base-duration-enter) var(--base-ease-out); }
+.pbg-still { display: none; }
+
+@keyframes pbg-swap {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+/* 静帧：脚本把光束停在第一帧，暂停按钮失去意义，换成一句说明 */
+@media (prefers-reduced-motion: reduce) {
+  .pbg-icon { animation: none; }
+  .pbg-toggle { display: none; }
+  .pbg-still { display: block; }
+}
