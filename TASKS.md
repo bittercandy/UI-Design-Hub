@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十七批 94 任务（`TASK-001` ~ `TASK-117`）已全部 VERIFIED（740 Node + 2,648 Vitest = 3,388/3,388 全绿，20 套正式预设 + 10 原语 + 本地 MCP Server + shadcn Registry v2 构建器 + 2026 现代 CSS 实验室 + Section Composer 引擎与 64 区块审查台 + 252 项已上架 + 0 体积告警分包 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十八批 100 任务（`TASK-001` ~ `TASK-123`）已全部 VERIFIED（851 Node + 2,710 Vitest = 3,561/3,561 全绿，20 套正式预设 + 11 原语 + 十大原语实验室 + Section Composer 主应用视图 + MCP Server v2（7 工具/4 资源）+ shadcn Registry v2 产线接线（275 文件）+ Token 跨生态导出引擎 + 252 项已上架 + 0 体积告警 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -768,3 +768,37 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-117@ecf7aa9` → `5430ac2`，+2,806 行；宿主机将 `TASK-112` 并行上架的 8 个 Wave-8 区块同步补齐至 64 区块模板，`composer.test.ts` 39/39 PASS，`verify-invariants` 0/0）
 - **Changed Files:** showroom/src/lib/composer.ts, showroom/tests/composer.test.ts, design/section-composer-review.html
+
+---
+
+## P2+ Section Composer 主应用接线、十大原语实验室、Registry 产线与生态导出（Claude 3 路 + Codex 3 路零冲突并行批次）
+
+### [TASK-118] [ARCH/HARD] Section Composer 正式接入 Showroom 主应用（`?view=composer`）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-118@44989e7` → `cd3473e`，+774/-12 行，左栏常驻入口 + 64 区块筛选与 4 模板一键拼装 + 实时换肤预览 + CLI/HTML 导出与 `SelectionContext` 联动，`section-composer-view.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/lib/url.ts, showroom/src/shell/{App,SectionComposerView}.tsx, showroom/src/shell/SectionComposerView.css, showroom/src/home/{Home,Sidebar}.tsx, showroom/tests/{section-composer-view,url}.test.ts
+
+### [TASK-119] [ARCH/HARD] 升级 `design/primitives-playground.html` 为十大跨框架交互原语实验室（接入 `sortable-list`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-119@7d40578` → `26e28bb`，+1,122/-18 行，含 Pointer 拖拽 + 键盘 `Space/Arrow/Escape` 重排、禁用项、方向切换与 ARIA live-region 实时监视器，`primitives-playground.test.mjs` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
+
+### [TASK-120] [ARCH/HARD] shadcn Registry v2 产线接线（`hub.mjs registry` + `build:pages` 输出 `showroom/dist/r/*.json`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-120@e53a74a` → `90d6bb8`，+159/-22 行，实跑产出 252 组件 + 20 预设 = 275 文件 / 1,081,402 bytes，baseUrl `https://ui.zzxgrid.com/r`，`shadcn-registry.test.mjs` 全绿）
+- **Changed Files:** scripts/hub.mjs, scripts/build-shadcn-registry.mjs, package.json, tests/shadcn-registry.test.mjs
+
+### [TASK-121] [ARCH/HARD] 第 11 个跨框架交互原语 `primitives/craft/dialog-sheet`（模态对话框 & 侧/底抽屉）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-121@f5055a9` → `bf4277e`，+1,287/-2 行，4 方向定位 + 焦点闭环/还焦 + 嵌套滚动锁计数 + Escape/遮罩关闭，`dialog-sheet.test.mjs` 全绿，`hub.mjs doctor` 11 module pairs PASS，`verify-invariants` 0/0）
+- **Changed Files:** primitives/craft/dialog-sheet.mjs, primitives/craft/dialog-sheet.css, primitives/craft/index.mjs, tests/dialog-sheet.test.mjs, tests/craft-primitives.test.mjs
+
+### [TASK-122] [ARCH/HARD] 本地 Design System MCP Server v2 升级（新增 `compose_page` / `get_shadcn_item` 工具与 `hub://composer/templates` 资源）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-122@d363127` → `5505b1b`，+415/-15 行，7 工具 + 4 只读资源全量 stdio JSON-RPC 2.0 端到端与对抗单测全绿）
+- **Changed Files:** scripts/mcp-server.mjs, tests/mcp-server.test.mjs
+
+### [TASK-123] [ARCH/HARD] Design Token 跨生态导出引擎 `scripts/export-tokens-formats.mjs`（Style Dictionary / Figma Variables / Tailwind v4 `@theme` / SCSS）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-123@1a65141` → `f005773`，+495 行，覆盖全部 20 套预设 × 4 种工业标准格式导出与 CLI/模块双模式校验，`export-tokens-formats.test.mjs` 全绿）
+- **Changed Files:** scripts/export-tokens-formats.mjs, tests/export-tokens-formats.test.mjs
