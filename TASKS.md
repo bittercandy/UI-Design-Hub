@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十八批 100 任务（`TASK-001` ~ `TASK-123`）已全部 VERIFIED（851 Node + 2,710 Vitest = 3,561/3,561 全绿，20 套正式预设 + 11 原语 + 十大原语实验室 + Section Composer 主应用视图 + MCP Server v2（7 工具/4 资源）+ shadcn Registry v2 产线接线（275 文件）+ Token 跨生态导出引擎 + 252 项已上架 + 0 体积告警 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十九批 106 任务（`TASK-001` ~ `TASK-129`）已全部 VERIFIED（918 Node + 2,744 Vitest = 3,662/3,662 全绿，20 套正式预设 + 12 原语 + 十一大原语实验室 + Showroom 跨生态 Token 导出抽屉 + `hub.mjs tokens` + MCP Server v2.1（8 工具/5 资源）+ `hub.mjs doctor` 6/6 全生态体检 PASS + 252 项已上架 + 0 体积告警）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -802,3 +802,37 @@
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-123@1a65141` → `f005773`，+495 行，覆盖全部 20 套预设 × 4 种工业标准格式导出与 CLI/模块双模式校验，`export-tokens-formats.test.mjs` 全绿）
 - **Changed Files:** scripts/export-tokens-formats.mjs, tests/export-tokens-formats.test.mjs
+
+---
+
+## P2+ 跨生态 Token 导出抽屉、十一大原语实验室、第 12 原语与全生态 6/6 体检（Claude 3 路 + Codex 3 路零冲突并行批次）
+
+### [TASK-124] [ARCH/HARD] Showroom `ExportDrawer` 接入四大跨生态 Token 格式（`token-formats.ts`）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-124@251f184` → `e6b2c0a`，+463/-9 行，支持 Style Dictionary / Figma Variables / Tailwind v4 `@theme` / SCSS 浏览器端实时预览、一键复制、单文件下载与打包入 ZIP，`token-formats.test.ts` 与 `export-drawer.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/lib/token-formats.ts, showroom/src/shell/ExportDrawer.tsx, showroom/tests/{token-formats,export-drawer}.test.ts
+
+### [TASK-125] [ARCH/HARD] 升级 `design/primitives-playground.html` 为十一大跨框架交互原语实验室（接入 `dialog-sheet`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-125@d3af7ba` → `6ff9f1c`，+1,151/-23 行，含 4 方向定位切换、嵌套二次弹窗滚动锁计数演练、焦点闭环还焦指示器与实时 ARIA 监视器，`primitives-playground.test.mjs` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
+
+### [TASK-126] [ARCH/HARD] CLI 接入 `hub.mjs tokens` 子命令 + `package.json` `tokens` 脚本
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-126@6f41bf3` → `b914437`，+59/-4 行，支持 `--preset / --format / --mode / --out / --json` 全量转发与真实子进程端到端测试全绿）
+- **Changed Files:** scripts/hub.mjs, package.json, tests/export-tokens-formats.test.mjs
+
+### [TASK-127] [ARCH/HARD] 第 12 个跨框架交互原语 `primitives/craft/command-palette`（⌘K 全局命令面板）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-127@3f8d5f7` → `6bc7415`，+1,335/-2 行，⌘K/Ctrl+K 唤起 + 实时模糊检索 + 分组显隐 + 禁用跳过 + IME 组合保护 + 还焦 + 822 行对抗 DOM 单测，`hub.mjs doctor` 12 module pairs PASS，`verify-invariants` 0/0）
+- **Changed Files:** primitives/craft/command-palette.mjs, primitives/craft/command-palette.css, primitives/craft/index.mjs, tests/command-palette.test.mjs, tests/craft-primitives.test.mjs
+
+### [TASK-128] [ARCH/HARD] 本地 Design System MCP Server v2.1 升级（新增 `export_tokens_format` 工具与 `hub://primitives/catalog` 资源）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-128@2fd0ce0` → `9738fc7`，+148/-12 行，8 工具 + 5 资源全量 stdio JSON-RPC 2.0 端到端单测与动态原语扫描全绿）
+- **Changed Files:** scripts/mcp-server.mjs, tests/mcp-server.test.mjs
+
+### [TASK-129] [ARCH/HARD] `hub.mjs doctor` 体检升级（4 项 → 6 项：新增 `registry` 与 `ecosystem` 全生态体检）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-129@f55314c` → `f044173`，+200/-17 行，`hub.mjs doctor` 实跑 `PASS (6/6)`，动态覆盖 252 shadcn 项 / 20 主题 / 4 Token 格式 / MCP 8 工具 5 资源 / 12 对原语，`doctor.test.mjs` 全绿）
+- **Changed Files:** scripts/doctor.mjs, tests/doctor.test.mjs
