@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Design Hub · 十大跨框架交互原语实验室</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
+  <title>UI Design Hub · 十一大跨框架交互原语实验室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='currentColor'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='currentColor' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='currentColor' opacity='0.58'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
        1. UI-Design-Hub DTCG Semantic Tokens (PRO-02 Light & Dark Scope)
@@ -670,6 +670,140 @@
       scale: none;
     }
 
+    /* --- primitives/craft/dialog-sheet.css --- */
+    /* 遮罩与面板层级相同，由 DOM 顺序决定上下。阴影不写入：flat 表面禁用，由宿主按表面自行添加。 */
+    [data-craft-dialog-backdrop] {
+      position: fixed;
+      inset: 0;
+      z-index: var(--base-z-modal);
+      background: var(--overlay);
+      transition:
+        opacity var(--base-duration-enter) var(--base-ease-out),
+        display var(--base-duration-enter) allow-discrete;
+    }
+
+    /* 展开后不保留位移：面板带位移时，其内嵌套弹窗的 fixed 定位会以面板而非视口为基准。 */
+    [data-craft-dialog-sheet] {
+      position: fixed;
+      z-index: var(--base-z-modal);
+      box-sizing: border-box;
+      overflow: auto;
+      overscroll-behavior: contain;
+      overflow-wrap: anywhere;
+      padding: calc(var(--density-unit) * 6);
+      color: var(--foreground);
+      background: var(--background);
+      border: 0 solid var(--border);
+      transition:
+        opacity var(--base-duration-enter) var(--base-ease-out),
+        translate var(--base-duration-enter) var(--base-ease-out),
+        display var(--base-duration-enter) allow-discrete;
+    }
+
+    [data-craft-dialog-sheet][data-placement="center"] {
+      inset: 0;
+      width: min(100% - var(--density-unit) * 8, var(--density-unit) * 128);
+      height: fit-content;
+      max-height: calc(100% - var(--density-unit) * 16);
+      margin: auto;
+      border-width: var(--surface-border-width);
+      border-radius: var(--radius);
+    }
+
+    [data-craft-dialog-sheet][data-placement="right"] {
+      inset: 0 0 0 auto;
+      width: min(100% - var(--density-unit) * 12, var(--density-unit) * 96);
+      border-left-width: var(--surface-border-width);
+    }
+
+    [data-craft-dialog-sheet][data-placement="left"] {
+      inset: 0 auto 0 0;
+      width: min(100% - var(--density-unit) * 12, var(--density-unit) * 96);
+      border-right-width: var(--surface-border-width);
+    }
+
+    [data-craft-dialog-sheet][data-placement="bottom"] {
+      inset: auto 0 0;
+      max-height: calc(100% - var(--density-unit) * 16);
+      padding-bottom: max(var(--density-unit) * 6, env(safe-area-inset-bottom));
+      border-top-width: var(--surface-border-width);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    /* 收起动画期间不拦截页面操作。 */
+    [data-craft-dialog-backdrop][data-state="closed"],
+    [data-craft-dialog-sheet][data-state="closed"] {
+      pointer-events: none;
+    }
+
+    /* 宿主设置 display 时，收起状态仍须隐藏。 */
+    [data-craft-dialog-backdrop][data-state="closed"][hidden],
+    [data-craft-dialog-sheet][data-state="closed"][hidden] {
+      display: none;
+    }
+
+    [data-craft-dialog-backdrop][data-state="closed"],
+    [data-craft-dialog-sheet][data-placement="center"][data-state="closed"] {
+      opacity: 0;
+    }
+
+    [data-craft-dialog-sheet][data-placement="center"][data-state="closed"] {
+      translate: 0 calc(var(--density-unit) * 2);
+    }
+
+    [data-craft-dialog-sheet][data-placement="right"][data-state="closed"] {
+      translate: 100% 0;
+    }
+
+    [data-craft-dialog-sheet][data-placement="left"][data-state="closed"] {
+      translate: -100% 0;
+    }
+
+    [data-craft-dialog-sheet][data-placement="bottom"][data-state="closed"] {
+      translate: 0 100%;
+    }
+
+    /* 仅在面板兜底聚焦时出现。内部控件的焦点样式由宿主决定。 */
+    [data-craft-dialog-sheet]:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / -2);
+    }
+
+    [data-craft-dialog-trigger]:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / 2);
+    }
+
+    /* 零优先级，不覆盖宿主自己的圆角。 */
+    :where([data-craft-dialog-trigger]:focus-visible) {
+      border-radius: var(--radius);
+    }
+
+    @starting-style {
+      [data-craft-dialog-backdrop][data-state="open"],
+      [data-craft-dialog-sheet][data-placement="center"][data-state="open"] { opacity: 0; }
+      [data-craft-dialog-sheet][data-placement="center"][data-state="open"] { translate: 0 calc(var(--density-unit) * 2); }
+      [data-craft-dialog-sheet][data-placement="right"][data-state="open"] { translate: 100% 0; }
+      [data-craft-dialog-sheet][data-placement="left"][data-state="open"] { translate: -100% 0; }
+      [data-craft-dialog-sheet][data-placement="bottom"][data-state="open"] { translate: 0 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-craft-dialog-backdrop][data-state],
+      [data-craft-dialog-sheet][data-placement][data-state] {
+        transition: none;
+        animation: none;
+        translate: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] [data-craft-dialog-backdrop][data-state],
+    :root[data-reduced-motion="true"] [data-craft-dialog-sheet][data-placement][data-state] {
+      transition: none;
+      animation: none;
+      translate: none;
+    }
+
     /* ==========================================================================
        3. Reset & Semantic Base Styles (Zero Hardcoded Colors / Fonts)
        ========================================================================== */
@@ -955,6 +1089,7 @@
 
     .intro-copy p {
       max-width: 72ch;
+      overflow-wrap: anywhere;
       color: var(--muted-foreground);
     }
 
@@ -3457,6 +3592,101 @@
       color: var(--accent-foreground);
     }
 
+    /* 8.12. Primitive 11: dialog-sheet */
+    .dialog-placements {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    @media (max-width: 640px) {
+      .dialog-placements { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .dialog-placements label {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      padding: calc(var(--density-unit) * 3);
+      background: var(--card);
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .dialog-placements label:has(:checked),
+    .nav-anchor[aria-current="location"] {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--accent);
+    }
+
+    #sec-dialog-sheet input { accent-color: var(--primary); }
+    .dialog-placements input { margin: 0; }
+    .dialog-placements code { display: block; }
+    .dialog-placements label:focus-within { outline: var(--surface-border-width) solid var(--ring); }
+
+    /* 缩略图只描述面板在视口中的位置，真正的定位由原语样式负责。 */
+    .dialog-placements i {
+      grid-column: 1 / -1;
+      position: relative;
+      height: calc(var(--density-unit) * 15);
+      background: var(--surface-sunken);
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .dialog-placements i::before {
+      content: "";
+      position: absolute;
+      inset: 20% 25%;
+      background: var(--muted-foreground);
+      border-radius: var(--radius);
+    }
+    .dialog-placements input:checked ~ i::before { background: var(--primary); }
+    .dialog-placements [value="right"] ~ i::before { inset: 0 0 0 60%; }
+    .dialog-placements [value="left"] ~ i::before { inset: 0 60% 0 0; }
+    .dialog-placements [value="bottom"] ~ i::before { inset: 55% 0 0; }
+
+    .dialog-config,
+    .dialog-content {
+      display: grid;
+      gap: calc(var(--density-unit) * 4);
+      overflow-wrap: anywhere;
+    }
+
+    .dialog-content {
+      max-width: calc(var(--density-unit) * 180);
+      margin-inline: auto;
+    }
+
+    .dialog-content h3 { font-size: calc(var(--density-text-base) * 1.35); }
+    .dialog-content strong,
+    #dialogLocks { color: var(--primary); }
+
+    .dialog-readout {
+      display: grid;
+      gap: calc(var(--density-unit) * 2);
+      padding: calc(var(--density-unit) * 3);
+      border-inline-start: var(--density-unit) solid var(--primary);
+      background: var(--card);
+      font-family: var(--typo-mono);
+      overflow-wrap: anywhere;
+    }
+
+    #dialogEventLogList li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      overflow-wrap: anywhere;
+    }
+
+    .log-source[data-source="dialog-sheet"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
     /* ==========================================================================
        9. Snippet Box (Copyable Integration Code per Primitive)
        ========================================================================== */
@@ -3842,8 +4072,8 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-title">UI Design Hub · 十大跨框架交互原语实验室</div>
-            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list</div>
+            <div class="brand-title">UI Design Hub · 十一大跨框架交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list / dialog-sheet</div>
           </div>
         </div>
 
@@ -3858,6 +4088,7 @@
           <a class="nav-anchor" href="#sec-popover">08 popover</a>
           <a class="nav-anchor" href="#sec-combobox">09 combobox</a>
           <a class="nav-anchor" href="#sec-sortable-list">10 sortable-list</a>
+          <a class="nav-anchor" href="#sec-dialog-sheet">11 dialog-sheet</a>
         </nav>
 
         <div class="toolbar-controls">
@@ -3883,11 +4114,11 @@
         <!-- Intro Strip -->
         <section class="intro-strip" aria-label="实验室概览">
           <div class="intro-copy">
-            <h1>十大跨框架交互原语实验室</h1>
-            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip,popover,combobox,sortable-list}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区、Tooltip 四方向提示与 ARIA 描述关系、Popover 嵌套浮层与逐层还焦、Combobox 关键词过滤、键盘选项导航与中文输入保护，以及 Sortable List 指针与键盘重排。</p>
+            <h1>十一大跨框架交互原语实验室</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip,popover,combobox,sortable-list,dialog-sheet}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区、Tooltip 四方向提示与 ARIA 描述关系、Popover 嵌套浮层与逐层还焦、Combobox 关键词过滤、键盘选项导航与中文输入保护、Sortable List 指针与键盘重排，以及 Dialog &amp; Sheet 四方向布局、嵌套滚动锁与逐层还焦。</p>
           </div>
           <div class="spec-badges">
-            <span class="spec-pill" data-tone="ok">10 大交互原语</span>
+            <span class="spec-pill" data-tone="ok">11 大交互原语</span>
             <span class="spec-pill" data-tone="ok">0 外部依赖</span>
             <span class="spec-pill">100% 语义变量</span>
             <span class="spec-pill">A11y 键盘闭环</span>
@@ -5638,6 +5869,90 @@ const sortable = attachSortableList(document.getElementById('sortableList'), {
             </div>
           </div>
         </section>
+
+        <!-- Primitive 11: dialog-sheet -->
+        <section class="module-card" id="sec-dialog-sheet" aria-labelledby="heading-dialog-sheet">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-dialog-sheet">原语 11：dialog-sheet 对话框与抽屉</h2>
+                <span class="module-file">primitives/craft/dialog-sheet.{mjs,css}</span>
+              </div>
+              <p class="module-desc">打开面板，再打开二次弹窗。逐层关闭，观察滚动锁从 2 降到 1、再归零，焦点依次回到两个触发按钮。</p>
+            </div>
+            <div class="module-meter" id="dialogLiveMeter" data-live="false">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="dialogState"></span>
+            </div>
+          </div>
+          <div class="module-body">
+            <div class="dialog-config" id="dialogConfig">
+              <h3 id="dialogPlacementTitle">Dialog &amp; Sheet 沙盒 · 选择外层位置</h3>
+              <div class="dialog-placements" role="radiogroup" aria-labelledby="dialogPlacementTitle">
+                <label><input type="radio" name="dialogPlacement" value="center" checked /><span>居中对话框<code>center</code></span><i aria-hidden="true"></i></label>
+                <label><input type="radio" name="dialogPlacement" value="right" /><span>右抽屉<code>right</code></span><i aria-hidden="true"></i></label>
+                <label><input type="radio" name="dialogPlacement" value="left" /><span>左抽屉<code>left</code></span><i aria-hidden="true"></i></label>
+                <label><input type="radio" name="dialogPlacement" value="bottom" /><span>底部抽屉<code>bottom</code></span><i aria-hidden="true"></i></label>
+              </div>
+              <div class="btn-row">
+                <label class="radio-option"><input type="checkbox" id="dialogCloseOnEscape" checked />按 Esc 关闭 · closeOnEscape</label>
+                <label class="radio-option"><input type="checkbox" id="dialogCloseOnBackdrop" checked />点击遮罩关闭 · closeOnBackdrop</label>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="dialogOpenBtn">打开面板</button>
+                <p class="stage-hint">两层共用关闭规则。用 <kbd>Tab</kbd> 或 <kbd>Shift</kbd> + <kbd>Tab</kbd> 测试焦点闭环。</p>
+              </div>
+            </div>
+            <div class="tooltip-inspector" id="dialogInspector">
+              <div class="tooltip-inspector-head">
+                <h3 class="tooltip-inspector-title">实时 ARIA 与滚动锁</h3>
+                <strong class="num" id="dialogLocks"></strong>
+              </div>
+              <div class="tooltip-table-wrap">
+                <table class="tooltip-aria-table" aria-label="两层触发器与面板的实时属性">
+                  <thead><tr><th>层级</th><th>aria-expanded</th><th>aria-controls</th><th>aria-haspopup</th><th>role</th><th>aria-modal</th><th>data-placement</th><th>data-state</th></tr></thead>
+                  <tbody id="dialogAriaRows"></tbody>
+                </table>
+              </div>
+              <div class="tooltip-event-wrap">
+                <p id="dialogFocus"></p>
+                <p id="dialogReturn" role="status" aria-atomic="true">还焦 · 等待关闭</p>
+                <div class="stage-label">
+                  <h3>开关事件 · onOpenChange</h3>
+                  <span class="spec-pill num" id="dialogEventCountPill">最近事件 0 / 12</span>
+                  <button type="button" class="btn btn-sm" id="dialogClearLogBtn">清空交互记录</button>
+                </div>
+                <ol class="tooltip-event-list" id="dialogEventLogList" aria-label="最近 12 条开关事件，最新在前"></ol>
+              </div>
+            </div>
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/dialog-sheet.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-dialog-sheet"><span>复制接入代码</span></button>
+              </div>
+              <pre class="snippet-pre" id="snippet-dialog-sheet"><code>import '@ui-hub/primitives/craft/dialog-sheet.css'
+import { attachDialogSheet } from '@ui-hub/primitives/craft/dialog-sheet.mjs'
+
+// 用带 aria-labelledby 的普通容器，内层触发器放在外层面板中。
+// 内层面板排在外层之后，遮罩由原语自动创建。
+const byId = id =&gt; document.getElementById(id)
+const options = { modal: true, closeOnEscape: true, closeOnBackdrop: true }
+const outer = attachDialogSheet(byId('dialogPanel'), {
+  ...options, trigger: byId('dialogOpenBtn'),
+  placement: 'right', // center | right | left | bottom
+  onOpenChange(open) { console.log('outer', open) },
+})
+const inner = attachDialogSheet(byId('dialogNestedPanel'), {
+  ...options, trigger: byId('dialogNestedBtn'), placement: 'center',
+  onOpenChange(open) { console.log('inner', open) },
+})
+byId('dialogCloseBtn').onclick = () =&gt; outer.close()
+byId('dialogBackBtn').onclick = () =&gt; inner.close()
+byId('dialogCloseAllBtn').onclick = () =&gt; outer.close()
+// 卸载时依次调用 inner.destroy()、outer.destroy()。</code></pre>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -5676,6 +5991,7 @@ const sortable = attachSortableList(document.getElementById('sortableList'), {
           <button type="button" class="filter-chip" data-log-filter="popover" aria-pressed="false">popover</button>
           <button type="button" class="filter-chip" data-log-filter="combobox" aria-pressed="false">combobox</button>
           <button type="button" class="filter-chip" data-log-filter="sortable-list" aria-pressed="false">sortable-list</button>
+          <button type="button" class="filter-chip" data-log-filter="dialog-sheet" aria-pressed="false">dialog-sheet</button>
         </div>
 
         <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
@@ -5733,6 +6049,43 @@ const sortable = attachSortableList(document.getElementById('sortableList'), {
           <button type="button" class="btn btn-secondary" id="modalCancelBtn">取消</button>
           <button type="button" class="btn btn-primary" id="modalConfirmBtn">确认并还焦</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- dialog-sheet：两层均在工作台外，遮罩和面板按 DOM 顺序叠放。 -->
+  <div id="dialogBackdrop" hidden></div>
+  <div id="dialogPanel" aria-labelledby="dialogTitle" aria-describedby="dialogHelp" hidden>
+    <div class="dialog-content">
+      <strong class="num" id="dialogPosition"></strong>
+      <h3 id="dialogTitle">外层面板</h3>
+      <p id="dialogHelp">在两个按钮间按 Tab 来回切换。打开二次弹窗后，试着滚动背景页面。</p>
+      <div class="dialog-readout">
+        <p id="dialogOuterStatus"></p>
+        <p id="dialogOuterFocus"></p>
+        <p id="dialogOuterReturn" role="status"></p>
+      </div>
+      <p class="stage-hint" id="dialogOuterRules"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="dialogNestedBtn" data-autofocus>打开二次弹窗</button>
+        <button type="button" class="btn" id="dialogCloseBtn">关闭面板</button>
+      </div>
+    </div>
+  </div>
+  <div id="dialogNestedBackdrop" hidden></div>
+  <div id="dialogNestedPanel" aria-labelledby="dialogNestedTitle" aria-describedby="dialogNestedHelp" hidden>
+    <div class="dialog-content">
+      <strong class="num">02 · center</strong>
+      <h3 id="dialogNestedTitle">二次弹窗</h3>
+      <p id="dialogNestedHelp">返回外层只释放一把滚动锁。选择「全部关闭」可观察内层和外层依次还焦。</p>
+      <div class="dialog-readout">
+        <p id="dialogInnerStatus"></p>
+        <p id="dialogInnerFocus"></p>
+      </div>
+      <p class="stage-hint" id="dialogInnerRules"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="dialogBackBtn" data-autofocus>返回外层</button>
+        <button type="button" class="btn" id="dialogCloseAllBtn">全部关闭</button>
       </div>
     </div>
   </div>
@@ -7557,6 +7910,362 @@ const sortable = attachSortableList(document.getElementById('sortableList'), {
         return attachSortableList;
       })();
 
+      /** primitives/craft/dialog-sheet.mjs */
+      let readDialogLockCount;
+      const attachDialogSheet = (() => {
+        const HIDDEN = '[hidden], [inert], [aria-hidden="true"]'
+        const LAYOUT = { visibilityProperty: true, checkVisibilityCSS: true }
+        const TRIGGER_ATTRS = ['aria-expanded', 'aria-controls', 'aria-haspopup', 'data-craft-dialog-trigger']
+        const PANEL_ATTRS = [
+          'id', 'role', 'aria-modal', 'aria-hidden', 'hidden', 'tabindex',
+          'data-state', 'data-placement', 'data-craft-dialog-sheet',
+        ]
+        const BACKDROP_ATTRS = ['hidden', 'data-state', 'data-craft-dialog-backdrop']
+        const PLACEMENTS = new Set(['center', 'right', 'left', 'bottom'])
+
+        // 已打开的面板，后打开的在末尾。Escape 与焦点归还只由最上层处理。
+        const layers = []
+        // 面板 → 当前实例的 destroy，重复挂载时由后者接管。
+        const owners = new WeakMap()
+        // 文档 → { count, restore }，多层弹窗共用一次滚动锁，全部关闭后才恢复。
+        const locks = new WeakMap()
+        let uid = 0
+
+        const isElement = value => value?.nodeType === 1
+        const shown = el => !el.closest(HIDDEN) && el.checkVisibility?.(LAYOUT) !== false
+        const disabled = el => Boolean(el.disabled) || el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true'
+        // Safari 确认候选词的 keydown 在 compositionend 之后派发，isComposing 已为 false，只能靠 229 识别。
+        const composing = event => event.isComposing || event.keyCode === 229
+
+        /** 记录宿主属性，返回还原函数。 */
+        function snapshot(el, names) {
+          const values = names.map(name => [name, el.getAttribute(name)])
+          return () => {
+            for (const [name, value] of values) write(el, name, value)
+          }
+        }
+
+        // value 为 null 时移除属性。值未变时不写入，避免无谓的样式失效与 MutationObserver 通知。
+        function write(el, name, value) {
+          if (el.getAttribute(name) === value) return
+          if (value === null) el.removeAttribute(name)
+          else el.setAttribute(name, value)
+        }
+
+        function ensureId(panel) {
+          const current = panel.getAttribute('id')
+          if (current && !/\s/.test(current)) return current
+          let id
+          do id = 'craft-dialog-' + ++uid
+          while (panel.ownerDocument.getElementById(id))
+          panel.setAttribute('id', id)
+          return id
+        }
+
+        function queryAll(doc, selector) {
+          try {
+            return [...doc.querySelectorAll(selector)]
+          } catch {
+            return []
+          }
+        }
+
+        /** 覆盖一条内联样式，返回还原函数。期间宿主改写过的值不再还原。 */
+        function pin(el, name, value) {
+          const previous = el.style.getPropertyValue(name)
+          const priority = el.style.getPropertyPriority(name)
+          el.style.setProperty(name, value, 'important')
+          return () => {
+            if (el.style.getPropertyValue(name) !== value) return
+            if (previous) el.style.setProperty(name, previous, priority)
+            else el.style.removeProperty(name)
+          }
+        }
+
+        // html 的 overflow 为 visible 时，视口滚动由 body 的取值决定，此时只锁 body。
+        // 若连 html 一并锁定，body 会变成独立的滚动容器，页面内的 sticky 元素随之跳位。
+        function freeze(doc) {
+          const { documentElement: root, body, defaultView: view } = doc
+          const overflow = el => view.getComputedStyle(el).overflowY
+          const targets = overflow(root) === 'visible' ? [body]
+            : /auto|scroll/.test(overflow(body)) ? [root, body] : [root]
+          // 经典滚动条消失会让页面横移，保留其占位。
+          const gutter = view.innerWidth > root.clientWidth && view.getComputedStyle(root).scrollbarGutter === 'auto'
+          return [
+            ...targets.flatMap(el => ['overflow-x', 'overflow-y'].map(name => pin(el, name, 'hidden'))),
+            ...(gutter ? [pin(root, 'scrollbar-gutter', 'stable')] : []),
+          ]
+        }
+
+        function lockScroll(doc) {
+          const lock = locks.get(doc) ?? { count: 0, restore: [] }
+          locks.set(doc, lock)
+          if (!lock.count++) lock.restore = freeze(doc)
+          return () => {
+            if (!--lock.count) for (const restore of lock.restore) restore()
+          }
+        }
+
+        /**
+         * 模态对话框与侧 / 底抽屉。placement 为 center / right / left / bottom，默认 center。
+         * modal 默认 true：显示遮罩、锁定页面滚动、Tab 在面板内循环。传 false 时三者均不启用，页面仍可操作。
+         * trigger 为元素、选择器或元素集合，点击切换开合。也可不传，只用句柄控制。
+         * 打开时依次尝试聚焦 [data-autofocus]、首个可聚焦项、面板自身，关闭时还焦触发器或打开前的焦点元素。
+         * 非模态面板仅在焦点位于面板内或按 Escape 关闭时还焦。
+         * closeOnEscape 与 closeOnBackdrop 默认 true。Escape 每次只关最上层，该层禁用时也不会改关下层。
+         * backdrop 可传宿主自备的遮罩，允许包裹面板。缺省时在面板之前自建，销毁时移除。
+         * 触发器或面板位于另一面板内的视为嵌套，外层关闭时一并关闭。层叠跟随 DOM 顺序，后打开的面板应排在后面。
+         * onOpenChange(open) 在状态真正改变后触发，用户操作与 API 调用一致。defaultOpen 不触发。
+         * 面板须为普通元素而非原生 <dialog>，未接入文档时不能打开。可访问名称（aria-label / aria-labelledby）由宿主提供。
+         * 增删触发器、重写面板属性或移除了焦点所在内容后调用 sync()。
+         * 对同一面板重复挂载时，旧实例先行销毁。destroy() 解除滚动锁、归还焦点并还原宿主属性，不触发回调。
+         */
+        function attachDialogSheet(panelEl, options = {}) {
+          if (!isElement(panelEl)) {
+            return { open() {}, close() {}, toggle() {}, isOpen: () => false, sync() {}, destroy() {} }
+          }
+          owners.get(panelEl)?.()
+
+          const {
+            placement, modal = true, trigger, backdrop: hostBackdrop, defaultOpen = false,
+            closeOnEscape = true, closeOnBackdrop = true, onOpenChange,
+          } = options ?? {}
+          const panel = panelEl
+          const doc = panel.ownerDocument
+          const ownBackdrop = !isElement(hostBackdrop) || panel.contains(hostBackdrop)
+          const backdrop = !modal ? null : ownBackdrop ? doc.createElement('div') : hostBackdrop
+          const restorePanel = snapshot(panel, PANEL_ATTRS)
+          const restoreBackdrop = backdrop && snapshot(backdrop, BACKDROP_ATTRS)
+          const role = panel.getAttribute('role') === 'alertdialog' ? 'alertdialog' : 'dialog'
+          // 触发器 → 解绑函数，仅含当前已绑定的触发器。
+          const bound = new Map()
+          // returns 为还焦候选，按优先级排列。
+          const layer = { doc, panel, modal, bound, returns: [], close: () => set(false), recapture }
+          let expanded = false
+          let destroyed = false
+          let trap = null
+          let unlock = null
+          let pressedInside = false
+          // 每次状态改变递增。宿主代码可能在焦点或回调中再次操作，过期的流程据此中止。
+          let revision = 0
+
+          const inside = () => panel.contains(panel.getRootNode().activeElement)
+          const above = () => layers.slice(layers.indexOf(layer) + 1)
+
+          // 焦点可能位于宿主组件的 Shadow DOM 内。
+          function active() {
+            let el = doc.activeElement
+            while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement
+            return el
+          }
+
+          function resolveTriggers() {
+            const found = typeof trigger === 'string' ? queryAll(doc, trigger)
+              : isElement(trigger) ? [trigger]
+                : typeof trigger?.[Symbol.iterator] === 'function' ? [...trigger] : []
+            return new Set(found.filter(el => isElement(el) && !panel.contains(el) && !el.contains(panel)))
+          }
+
+          function bind(el) {
+            const restore = snapshot(el, TRIGGER_ATTRS)
+            const click = () => {
+              if (!disabled(el)) set(!expanded, { opener: el })
+            }
+            // 原生按钮由浏览器把按键转成 click，这里只补齐非原生触发器。
+            const activate = event => {
+              if (event.target !== el || event.defaultPrevented || composing(event)
+                || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+              const native = event.key === 'Enter' ? 'button, input, summary, a[href]'
+                : event.key === ' ' ? 'button, input, summary' : null
+              if (!native || el.matches(native)) return
+              event.preventDefault()
+              if (!event.repeat) el.click()
+            }
+            el.addEventListener('click', click)
+            el.addEventListener('keydown', activate)
+            bound.set(el, () => {
+              el.removeEventListener('click', click)
+              el.removeEventListener('keydown', activate)
+              restore()
+              bound.delete(el)
+            })
+          }
+
+          // 按当前状态重写全部属性，可重复执行。
+          function render() {
+            const state = expanded ? 'open' : 'closed'
+            const triggers = resolveTriggers()
+            for (const [el, unbind] of [...bound]) if (!triggers.has(el)) unbind()
+            for (const el of triggers) if (!bound.has(el)) bind(el)
+            const id = ensureId(panel)
+            for (const el of triggers) {
+              write(el, 'aria-haspopup', 'dialog')
+              write(el, 'aria-controls', id)
+              write(el, 'aria-expanded', String(expanded))
+              write(el, 'data-craft-dialog-trigger', '')
+            }
+            // 紧邻面板之前：层级相同，靠 DOM 顺序保证面板在遮罩之上、嵌套面板的遮罩在外层面板之上。
+            if (backdrop && ownBackdrop && panel.parentNode && panel.previousElementSibling !== backdrop) panel.before(backdrop)
+            for (const el of backdrop ? [backdrop, panel] : [panel]) {
+              write(el, 'data-state', state)
+              write(el, 'hidden', expanded ? null : '')
+            }
+            if (backdrop) write(backdrop, 'data-craft-dialog-backdrop', '')
+            write(panel, 'role', role)
+            write(panel, 'aria-modal', String(Boolean(modal)))
+            write(panel, 'aria-hidden', null)
+            write(panel, 'data-placement', PLACEMENTS.has(placement) ? placement : 'center')
+            write(panel, 'data-craft-dialog-sheet', '')
+            // 点击面板空白处时焦点留在面板，不掉到 body。
+            if (panel.getAttribute('tabindex') === null) write(panel, 'tabindex', '-1')
+          }
+
+          function capture() {
+            trap?.detach()
+            trap = null
+            const initialFocus = [...panel.querySelectorAll('[data-autofocus]')].find(el => shown(el) && !disabled(el))
+            const handle = attachFocusTrap(panel, { initialFocus, returnFocus: false })
+            // 移入焦点会执行宿主代码，其中可能已关闭或重新打开。非模态只移入焦点，不限制 Tab。
+            if (modal && expanded && !trap) trap = handle
+            else handle.detach()
+          }
+
+          function remember(...candidates) {
+            layer.returns = candidates.filter(el => isElement(el) && el !== doc.body && !panel.contains(el))
+          }
+
+          function recapture() {
+            remember(...bound.keys(), active(), ...layer.returns)
+            capture()
+          }
+
+          function enter(opener) {
+            const from = active()
+            expanded = true
+            render()
+            // Safari 点击按钮不会使其获得焦点，由触发器打开时以触发器为准。
+            if (opener) remember(opener, from)
+            else remember(from, ...bound.keys())
+            // 内层可能先于外层打开（框架先挂载子组件），外层须插到其下方，并把焦点交还内层。
+            const inner = layers.filter(other => panel.contains(other.panel))
+            layers.splice(inner.length ? layers.indexOf(inner[0]) : layers.length, 0, layer)
+            if (modal) unlock = lockScroll(doc)
+            capture()
+            for (const other of inner) if (expanded && layers.includes(other)) other.recapture()
+          }
+
+          function leave() {
+            const upper = above()
+            layers.splice(layers.indexOf(layer), 1)
+            // 上层的还焦目标随本面板一起隐藏时，改为沿用本层的目标。
+            for (const other of upper) {
+              if (other.returns.some(el => panel.contains(el))) other.returns.push(...layer.returns)
+            }
+            trap?.detach()
+            trap = null
+            unlock?.()
+            unlock = null
+          }
+
+          function giveBack(always = modal) {
+            if (!always && !inside()) return
+            if (above().some(other => other.modal && other.doc === doc)) return
+            for (const el of layer.returns) {
+              if (!el.isConnected || !shown(el)) continue
+              el.focus({ preventScroll: true })
+              if (active() === el) return
+            }
+          }
+
+          function set(next, { opener, refocus } = {}) {
+            if (destroyed || next === expanded || (next && !panel.isConnected)) return
+            const turn = ++revision
+            if (next) enter(opener)
+            else {
+              const nested = above().filter(other => [other.panel, ...other.bound.keys()].some(el => panel.contains(el)))
+              for (const other of nested.reverse()) other.close()
+              if (turn !== revision) return
+              // 先移焦再隐藏，避免焦点掉到 body。
+              giveBack(refocus)
+              if (turn !== revision) return
+              expanded = false
+              leave()
+              render()
+            }
+            if (turn === revision) onOpenChange?.(next)
+          }
+
+          // 面板先于外层容器（如焦点陷阱）处理，document 兜底焦点在别处的情况。长按不连续关闭多层。
+          function escape(event) {
+            if (!expanded || !closeOnEscape || event.key !== 'Escape' || event.repeat
+              || event.defaultPrevented || composing(event)) return
+            // 未销毁就被移除或隐藏的面板不参与，避免吞掉按键。
+            if (layers.findLast(other => other.doc === doc && other.panel.isConnected && shown(other.panel)) !== layer) return
+            event.preventDefault()
+            set(false, { refocus: true })
+          }
+
+          // 遮罩包裹面板时，从面板内拖选文字到遮罩上松开，click 的目标也是遮罩。
+          function backdropDown(event) {
+            pressedInside = event.target !== backdrop
+          }
+
+          function backdropClick(event) {
+            const dragged = pressedInside
+            pressedInside = false
+            if (closeOnBackdrop && !dragged && event.target === backdrop) set(false)
+          }
+
+          function sync() {
+            if (destroyed) return
+            render()
+            if (!trap || layers.findLast(other => other.doc === doc && other.modal) !== layer) return
+            const focused = active()
+            if (!focused || focused === doc.body) capture()
+          }
+
+          const listeners = [
+            [panel, 'keydown', escape], [doc, 'keydown', escape],
+            ...(backdrop ? [[backdrop, 'pointerdown', backdropDown], [backdrop, 'click', backdropClick]] : []),
+          ]
+
+          function destroy() {
+            if (destroyed) return
+            destroyed = true
+            revision++
+            if (expanded) {
+              giveBack()
+              expanded = false
+              leave()
+            }
+            for (const [el, ...args] of listeners) el.removeEventListener(...args)
+            for (const unbind of [...bound.values()]) unbind()
+            owners.delete(panel)
+            if (backdrop && ownBackdrop) backdrop.remove()
+            else restoreBackdrop?.()
+            restorePanel()
+          }
+
+          owners.set(panel, destroy)
+          for (const [el, ...args] of listeners) el.addEventListener(...args)
+          if (defaultOpen && panel.isConnected) enter()
+          else render()
+
+          return {
+            open() { set(true) },
+            close() { set(false) },
+            toggle() { set(!expanded) },
+            isOpen: () => expanded,
+            sync,
+            destroy,
+          }
+        }
+
+        // 仅供实验室读取真实引用计数，不暴露锁对象或改变原语接口。
+        readDialogLockCount = doc => locks.get(doc)?.count ?? 0;
+        return attachDialogSheet;
+      })();
+
       /* ========================================================================
          2. Laboratory Event Logger, Telemetry & Clipboard Utilities
          ======================================================================== */
@@ -7673,6 +8382,25 @@ const sortable = attachSortableList(document.getElementById('sortableList'), {
          3. Top Toolbar: Light/Dark Mode & Reduced Motion Simulator
          ======================================================================== */
       const root = document.documentElement;
+      const anchors = document.querySelectorAll('.nav-anchor');
+      function syncNavigation() {
+        for (const link of anchors) {
+          if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      window.addEventListener('hashchange', syncNavigation);
+      syncNavigation();
+
+      // 十一项导航在窄屏会换行，按实际吸顶高度为锚点留出空间。
+      const toolbar = document.querySelector('.topbar');
+      function alignSections() {
+        const offset = toolbar.offsetHeight + 'px';
+        for (const card of document.querySelectorAll('.module-card')) card.style.scrollMarginTop = offset;
+      }
+      alignSections();
+      new ResizeObserver(alignSections).observe(toolbar);
+
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeToggleLabel = document.getElementById('themeToggleLabel');
       const motionToggleBtn = document.getElementById('motionToggleBtn');
@@ -8946,7 +9674,7 @@ const sortable = attachSortableList(document.getElementById('sortableList'), {
         ],
         success: [
           { title: '不变量校验全部通过', description: 'verify-invariants.mjs · 0 errors / 0 warnings' },
-          { title: '十大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
+          { title: '十一大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
           { title: '主题对比度核验通过', description: '浅色与深色模式均满足 WCAG AA 标准' },
         ],
         warning: [
@@ -10079,6 +10807,143 @@ const sortable = attachSortableList(document.getElementById('sortableList'), {
       }
       mountSortableLab();
 
+      /* 6.12. Wire Primitive 11: dialog-sheet */
+      function mountDialogSheetLab() {
+        const byId = id => document.getElementById(id);
+        const config = byId('dialogConfig');
+        const events = byId('dialogEventLogList');
+        const outer = {
+          name: '外层', trigger: byId('dialogOpenBtn'), panel: byId('dialogPanel'),
+          backdrop: byId('dialogBackdrop'), prefix: 'dialogOuter',
+        };
+        const inner = {
+          name: '内层', trigger: byId('dialogNestedBtn'), panel: byId('dialogNestedPanel'),
+          backdrop: byId('dialogNestedBackdrop'), prefix: 'dialogInner',
+        };
+        const levels = [outer, inner];
+        const state = level => level.panel.getAttribute('data-state');
+        const placement = level => level.panel.getAttribute('data-placement');
+        const top = () => levels.findLast(level => level.api.isOpen());
+        const locks = () => '滚动锁 ' + readDialogLockCount(document);
+        let loops = 0;
+
+        function inspectFocus() {
+          const level = top();
+          const focus = document.activeElement;
+          const target = !level ? '未打开' : level.panel.contains(focus)
+            ? focus === level.panel ? '面板' : focus.textContent.trim()
+            : '面板外';
+          const text = '焦点 · ' + target + ' · Tab 回绕 ' + loops + ' 次';
+          byId('dialogFocus').textContent = text;
+          if (level) byId(level.prefix + 'Focus').textContent = text;
+        }
+
+        function inspect() {
+          const level = top();
+          const overflow = el => document.defaultView.getComputedStyle(el).overflowY;
+          const scroll = locks() + ' · overflow-y · html ' + overflow(document.documentElement)
+            + ' / body ' + overflow(document.body);
+          byId('dialogLocks').textContent = scroll;
+          byId('dialogLiveMeter').dataset.live = String(Boolean(level));
+          byId('dialogState').textContent = placement(outer) + ' · ' + (level ? level.name + '打开' : '已关闭');
+          const rows = byId('dialogAriaRows');
+          rows.replaceChildren();
+          for (const item of levels) {
+            const { panel, trigger } = item;
+            const row = document.createElement('tr');
+            const expanded = trigger.getAttribute('aria-expanded');
+            const modal = panel.getAttribute('aria-modal');
+            for (const value of [item.name, expanded, trigger.getAttribute('aria-controls'),
+              trigger.getAttribute('aria-haspopup'), panel.getAttribute('role'), modal, placement(item), state(item)]) {
+              const cell = document.createElement('td');
+              cell.textContent = value;
+              row.append(cell);
+            }
+            rows.append(row);
+            byId(item.prefix + 'Status').textContent = scroll + ' · aria-expanded=' + expanded + ' · aria-modal=' + modal;
+          }
+          inspectFocus();
+        }
+
+        function countEvents() {
+          byId('dialogEventCountPill').textContent = '最近事件 ' + events.childElementCount + ' / 12';
+        }
+
+        function changed(level, open) {
+          if (open && level === outer) {
+            loops = 0;
+            byId('dialogOuterReturn').textContent = '';
+            byId('dialogReturn').textContent = '还焦 · 等待关闭';
+          }
+          let message = level.name + ' · ' + placement(level) + ' · onOpenChange(' + open + ') · ' + locks();
+          if (!open) {
+            const returned = document.activeElement === level.trigger;
+            const result = level.name + (returned ? '已还焦' : '未还焦') + ' · ' + level.trigger.textContent;
+            byId('dialogReturn').textContent = result;
+            if (level === inner) byId('dialogOuterReturn').textContent = result;
+            message += ' · ' + result;
+          }
+          inspect();
+          const row = document.createElement('li');
+          row.className = 'tooltip-event-row';
+          const detail = document.createElement('span');
+          detail.textContent = message;
+          const time = document.createElement('span');
+          time.textContent = formatTime(new Date());
+          row.append(detail, time);
+          events.prepend(row);
+          if (events.childElementCount > 12) events.lastElementChild.remove();
+          countEvents();
+          pushLog('dialog-sheet', message);
+        }
+
+        function bind() {
+          const direction = [...config.querySelectorAll('[name="dialogPlacement"]')].find(input => input.checked);
+          const closeOnEscape = byId('dialogCloseOnEscape').checked;
+          const closeOnBackdrop = byId('dialogCloseOnBackdrop').checked;
+          for (const level of levels) {
+            // 同一面板重新挂载时，原语先销毁旧实例，避免重复绑定。
+            level.api = attachDialogSheet(level.panel, {
+              trigger: level.trigger, backdrop: level.backdrop, modal: true,
+              placement: level === outer ? direction.value : 'center',
+              closeOnEscape, closeOnBackdrop,
+              onOpenChange: open => changed(level, open),
+            });
+            byId(level.prefix + 'Rules').textContent = 'Esc 关闭' + (closeOnEscape ? '已开启' : '已关闭')
+              + ' · 点击遮罩关闭' + (closeOnBackdrop ? '已开启' : '已关闭');
+          }
+          byId('dialogPosition').textContent = '01 · ' + placement(outer);
+          inspect();
+        }
+
+        config.addEventListener('change', bind);
+        byId('dialogCloseBtn').addEventListener('click', () => outer.api.close());
+        byId('dialogBackBtn').addEventListener('click', () => inner.api.close());
+        byId('dialogCloseAllBtn').addEventListener('click', () => outer.api.close());
+        byId('dialogClearLogBtn').addEventListener('click', () => {
+          events.replaceChildren();
+          countEvents();
+        });
+        bind();
+        for (const level of levels) {
+          level.panel.addEventListener('focusin', inspectFocus);
+          level.panel.addEventListener('focusout', () => queueMicrotask(inspectFocus));
+          // 遮罩不抢走面板内的键盘焦点，关闭仍由原语的 click 判定。
+          level.backdrop.addEventListener('mousedown', event => event.preventDefault());
+        }
+        // 焦点陷阱在面板内处理边界，冒泡到文档时再核对实际落点。
+        document.addEventListener('keydown', event => {
+          if (event.key !== 'Tab' || !event.defaultPrevented) return;
+          const level = top();
+          if (!level?.panel.contains(event.target) || document.activeElement === event.target) return;
+          if (level.panel.contains(document.activeElement)) {
+            loops++;
+            inspectFocus();
+          }
+        });
+      }
+      mountDialogSheetLab();
+
       /* ========================================================================
          7. Copy Snippets & Log Panel Controls
          ======================================================================== */
@@ -10131,7 +10996,7 @@ const sortable = attachSortableList(document.getElementById('sortableList'), {
       renderTooltipEventLogs();
       refreshTooltipInspector();
       updateActiveElementTelemetry();
-      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list 十个跨框架原语');
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list / dialog-sheet 十一个跨框架原语');
     })();
   </script>
 </body>
