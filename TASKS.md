@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十三批 70 任务（`TASK-001` ~ `TASK-093`）已全部 VERIFIED（507 Node + 2,065 Vitest = 2,572/2,572 全绿，20 套正式预设 + 7 原语 + 156 项已上架组件/区块 + 大库高能筛选器 + 24 项 Wave 6 就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十四批 76 任务（`TASK-001` ~ `TASK-099`）已全部 VERIFIED（556 Node + 2,306 Vitest = 2,862/2,862 全绿，20 套正式预设 + 8 原语 + 156 项已上架 + Wave 6 全部 32 项与审查台就绪 + Wave 7 首批 24 项就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -632,3 +632,37 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ Medium` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-093@d47395e` → `b614538`，+1,189 行，`wave6-classic-core.test.ts` 全绿，`verify-invariants` 0/0）
 - **Changed Files:** showroom/src/components-kit/wave6-classic-core/*, showroom/tests/wave6-classic-core.test.ts
+
+---
+
+## P2+ Wave 6 收口与审查台、Wave 7 三包落地与第八原语（Codex 3 路 + Claude 3 路零冲突并行批次）
+
+### [TASK-094] [ARCH/HARD] Wave 6 经典数据、表格与布局尾包（+8 款，凑齐 Wave 6 32 款）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-094@73f0034` → `2555210`，+826 行，`wave6-classic-data.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave6-classic-data/*, showroom/tests/wave6-classic-data.test.ts
+
+### [TASK-095] [ARCH/HARD] Wave 6 32 项零依赖 Preview-First 视觉审查工作室（`design/p2-wave6-components-review.html`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-095@5562aed` → `9a6bf5a`，+2,583 行，含 2,320 行零依赖 32 项六预设审查台 + 263 行契约单测 16/16 PASS，`verify-invariants` 0/0）
+- **Changed Files:** design/p2-wave6-components-review.html, tests/p2-wave6-review.test.mjs
+
+### [TASK-096] [ARCH/HARD] Wave 7 当下热门动效与 AI 交互组件包（+8 款，含 2 ★ Showpiece）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-096@a3a8f86` → `701c466`，+2,082 行，`wave7-popular.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave7-popular/*, showroom/tests/wave7-popular.test.ts
+
+### [TASK-097] [ARCH/HARD] Wave 7 高频业务整页区块包（+8 款，零 `<main>` 红线）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-097@c202b6d` → `f7d856a`，+3,159 行，111 项单测全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave7-blocks/*, showroom/tests/wave7-blocks.test.ts
+
+### [TASK-098] [ARCH/HARD] Wave 7 经典交互与布局组件包（+8 款）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-098@4b1cb7a` → `5402418`，+1,003 行，`wave7-classic-ui.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave7-classic-ui/*, showroom/tests/wave7-classic-ui.test.ts
+
+### [TASK-099] [ARCH/HARD] 第 8 个跨框架交互原语 `primitives/craft/popover`（锚点弹出层/点击外部关闭/Escape 还焦）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-099@8994b07` → `9c067a9`，+853/-1 行，`popover.test.mjs` + `craft-primitives.test.mjs` 全绿，`hub.mjs doctor` 8 module pairs PASS，`verify-invariants` 0/0）
+- **Changed Files:** primitives/craft/popover.mjs, primitives/craft/popover.css, primitives/craft/index.mjs, tests/popover.test.mjs, tests/craft-primitives.test.mjs
