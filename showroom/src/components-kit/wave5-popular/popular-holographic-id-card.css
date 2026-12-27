@@ -1,0 +1,56 @@
+/* 透视在舞台上；倾斜层与翻面层各自旋转，两面叠在同一格，高度取较高的一面 */
+.phi-stage { perspective: calc(var(--density-unit) * 220); }
+.phi-tilt,
+.phi-flip { transform-style: preserve-3d; }
+/* 倾角、色带、水纹与高光都由脚本写入，同一段过渡让它们一起滞后、一起回正 */
+.phi-move { transition: transform calc(var(--base-duration-enter) * 1.5) var(--base-ease-out); }
+.phi-flip {
+  display: grid;
+  transition: transform 640ms var(--base-ease-out);
+}
+.phi-flip[data-side="back"] { transform: rotateY(180deg); }
+.phi-face {
+  position: relative;
+  grid-area: 1 / 1;
+  min-height: calc(var(--density-unit) * 52);
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.phi-back { transform: rotateY(180deg); }
+
+/* 箔片只占右半张卡，斜边与色带同向，左侧文字始终落在实色上 */
+.phi-window {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 52%;
+  background-color: var(--primary-foreground);
+  clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%);
+}
+.phi-strips {
+  position: absolute;
+  inset: -20%;
+  opacity: 0.75;
+}
+.phi-strip {
+  position: absolute;
+  inset-block: -20%;
+  width: 20%;
+  filter: blur(calc(var(--density-unit) * 3));
+  rotate: 16deg;
+}
+.phi-glint {
+  position: absolute;
+  inset-block: -20%;
+  left: 42%;
+  width: 16%;
+  background-color: var(--primary-foreground);
+  filter: blur(calc(var(--density-unit) * 2));
+  opacity: 0.7;
+}
+
+/* 静止终态：箔片保留居中的色带与高光，不跟随指针；翻面直接换到另一面 */
+@media (prefers-reduced-motion: reduce) {
+  .phi-move { transition: none; transform: none !important; }
+  .phi-flip { transition: none; }
+}

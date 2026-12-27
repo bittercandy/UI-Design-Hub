@@ -1,0 +1,17 @@
+/* 画框与图层的变形由脚本直接写入，这里的过渡让它们略微滞后于指针，离开时平滑回正 */
+.ppg-frame {
+  transition:
+    transform var(--base-duration-enter) var(--base-ease-out),
+    opacity var(--base-duration-enter) var(--base-ease-out);
+}
+.ppg-layer { transition: transform var(--base-duration-enter) var(--base-ease-out); }
+
+/* 键盘聚焦：当前作品略微放大，其余画面退暗；标题始终保持原有对比度 */
+.ppg-tile:focus-visible .ppg-frame { transform: scale(1.03); }
+.ppg-grid:has(.ppg-tile:focus-visible) .ppg-tile:not(:focus-visible) .ppg-frame { opacity: 0.45; }
+
+/* 静止终态：画面完整平放，聚焦高亮只靠描边与退暗 */
+@media (prefers-reduced-motion: reduce) {
+  .ppg-frame { transition: none; transform: none !important; }
+  .ppg-layer { transition: none; transform: none !important; }
+}

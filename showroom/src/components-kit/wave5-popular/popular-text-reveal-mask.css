@@ -1,0 +1,8 @@
+.ptm-word { display: block; }
+/* 播放时每帧都有新位置，不需要过渡；拖动滑块或按方向键时用过渡补平跳变 */
+.ptm-line[data-playing="false"] .ptm-word { transition: transform var(--base-duration-enter) var(--base-ease-out); }
+
+/* 静止终态：重播直接给出完整标题，拖动滑块时各词立即到位 */
+@media (prefers-reduced-motion: reduce) {
+  .ptm-line[data-playing="false"] .ptm-word { transition: none; }
+}

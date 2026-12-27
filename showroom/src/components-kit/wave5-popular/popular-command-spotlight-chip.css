@@ -1,0 +1,61 @@
+/* 执行中：一盏灯从胶囊左侧照到右侧，底边同步走完一条进度线；时长与脚本的 RUN_MS 一致 */
+.pch-lamp {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0.35;
+  animation: pch-sweep 1600ms ease-in-out both;
+}
+.pch-lamp::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--density-unit) * 12);
+  height: calc(var(--density-unit) * 12);
+  border-radius: 50%;
+  background-color: var(--primary);
+  filter: blur(calc(var(--density-unit) * 2.5));
+  translate: -50% -50%;
+}
+.pch-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: calc(var(--density-unit) / 2);
+  background-color: var(--primary);
+  transform-origin: 0 50%;
+  animation: pch-fill 1600ms linear both;
+}
+/* 指令填入时输入框描边亮一下，说明文字来自刚点的胶囊；平时透明 */
+.pch-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: pch-flash 700ms var(--base-ease-out);
+}
+.pch-result { animation: pch-settle var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes pch-sweep {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(60%); }
+}
+@keyframes pch-fill {
+  from { transform: scaleX(0); }
+}
+@keyframes pch-flash {
+  from { opacity: 1; }
+}
+@keyframes pch-settle {
+  from { opacity: 0; translate: 0 var(--density-unit); }
+}
+
+/* 静止终态：灯停在胶囊正中、进度线直接画满，执行与完成由图标和状态文字区分 */
+@media (prefers-reduced-motion: reduce) {
+  .pch-lamp { animation: none; }
+  .pch-bar { animation: none; }
+  .pch-flash { animation: none; }
+  .pch-result { animation: none; }
+}

@@ -1,0 +1,31 @@
+.par-chevron {
+  transform: rotate(-90deg);
+  transition: transform var(--base-duration-enter) var(--base-ease-out);
+}
+.par-chevron[data-open="true"] { transform: rotate(0deg); }
+/* 收起时元素不渲染，每次展开都会重新播放一次 */
+.par-panel { animation: par-open var(--base-duration-enter) var(--base-ease-out); }
+/* 荧光笔底色由强调色按低比例混合，文字沿用卡片前景色 */
+.par-mark {
+  padding-inline: var(--density-unit);
+  background-color: color-mix(in oklab, var(--warning) 22%, var(--card));
+  color: var(--card-foreground);
+  border-radius: calc(var(--radius) / 4);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: par-mark calc(var(--base-duration-enter) * 2) var(--base-ease-out);
+}
+
+@keyframes par-open {
+  from { opacity: 0; translate: 0 calc(var(--density-unit) * -1); }
+}
+@keyframes par-mark {
+  from { opacity: 0.3; }
+}
+
+/* 静止终态：箭头直接指向目标方向，内容与底色立即出现 */
+@media (prefers-reduced-motion: reduce) {
+  .par-chevron { transition: none; }
+  .par-panel { animation: none; }
+  .par-mark { animation: none; }
+}
