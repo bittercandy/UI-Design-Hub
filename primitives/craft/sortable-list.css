@@ -1,0 +1,72 @@
+/* 零优先级，宿主可自行决定列表布局。 */
+:where([data-craft-sortable]) {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--density-unit) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where([data-craft-sortable="horizontal"]) {
+  flex-direction: row;
+}
+
+[data-sortable-grabbed] {
+  padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 3);
+  overflow-wrap: anywhere;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: calc(var(--density-unit) / 4) solid var(--border);
+  border-radius: var(--radius);
+  cursor: grab;
+  transition: background-color var(--base-duration-hover) var(--base-ease-out),
+    scale var(--base-duration-hover) var(--base-ease-out);
+}
+
+/* 沿排序方向的触摸用于拖拽，另一方向仍可滚动。整屏列表需要触摸滚动时，宿主可改回 auto 并放弃触摸拖拽。 */
+:where([data-craft-sortable="vertical"] [data-sortable-grabbed]) { touch-action: pan-x; }
+:where([data-craft-sortable="horizontal"] [data-sortable-grabbed]) { touch-action: pan-y; }
+
+/* 虚线边框在强制配色与减弱动态下仍能区分抓起态。 */
+[data-sortable-grabbed="true"] {
+  position: relative;
+  z-index: 1;
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border-color: var(--primary);
+  border-style: dashed;
+  scale: 1.02;
+  cursor: grabbing;
+}
+
+[data-sortable-grabbed]:is(:disabled, [disabled], [aria-disabled="true"]) {
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+  touch-action: auto;
+}
+
+[data-sortable-grabbed]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / 2);
+}
+
+/* 视觉隐藏但保留播报。 */
+[data-sortable-live] {
+  position: absolute;
+  inline-size: calc(var(--density-unit) / 4);
+  block-size: calc(var(--density-unit) / 4);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sortable-grabbed] {
+    transition: none;
+  }
+
+  [data-sortable-grabbed="true"] {
+    scale: none;
+  }
+}
