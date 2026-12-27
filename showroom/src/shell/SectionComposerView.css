@@ -79,8 +79,23 @@
 
   /* 预览 */
   .composer-canvas { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface-sunken); }
+  .composer-view-tools { display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--density-unit)); }
+  .composer-viewports { display: inline-flex; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+  .composer-viewport {
+    display: inline-flex; align-items: center; justify-content: center; gap: .375rem;
+    min-height: var(--density-control-md); padding: 0 calc(2.5 * var(--density-unit)); border-block: 2px solid transparent;
+    color: var(--muted-foreground); font-size: calc(var(--density-text-base) / var(--typo-scale-ratio));
+  }
+  .composer-viewport + .composer-viewport { border-left: 1px solid var(--border); }
+  .composer-viewport:hover { background: var(--accent); color: var(--accent-foreground); }
+  .composer-viewport[aria-pressed="true"] {
+    background: var(--accent); color: var(--accent-foreground); font-weight: var(--typo-weight-strong); border-bottom-color: var(--primary);
+  }
+  .composer-viewport:focus-visible { outline-offset: -2px; }
   .composer-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; margin: 0 calc(3 * var(--density-unit)) calc(3 * var(--density-unit)); }
-  .composer-page { height: 100%; margin-inline: auto; overflow: hidden; background: var(--background); outline: 1px solid var(--border); outline-offset: -1px; }
+  /* 画框按所选宽度居中；描边叠在 iframe 之上，既不被页面盖住，也不占用标注的宽度 */
+  .composer-page { position: relative; height: 100%; margin-inline: auto; overflow: hidden; background: var(--background); border-radius: var(--radius); }
+  .composer-page::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border); border-radius: inherit; pointer-events: none; }
   .composer-page iframe { display: block; max-width: none; border: 0; transform-origin: 0 0; }
   .composer-scale {
     position: absolute; right: calc(2 * var(--density-unit)); bottom: calc(2 * var(--density-unit)); pointer-events: none;
@@ -104,9 +119,11 @@
     .composer-bench[data-pane="library"] > :not([data-pane="library"]),
     .composer-bench[data-pane="queue"] > :not([data-pane="queue"]),
     .composer-bench[data-pane="preview"] > :not([data-pane="preview"]) { display: none; }
-    .composer-row, .composer-pick, .composer-icon { min-height: var(--base-touch-min); }
+    .composer-row, .composer-pick, .composer-icon, .composer-viewport { min-height: var(--base-touch-min); }
     .composer-icon { width: var(--base-touch-min); }
     .composer-command { flex-basis: 100%; }
+    .composer-view-tools { width: 100%; }
+    .composer-share { flex: 1; }
     .composer-bar > .gallery-control:not(:only-child, [aria-label]) { flex: 1 1 40%; }
     .composer-preset { flex: 1 1 7rem; min-width: 0; }
     /* 数量已显示在面板切换条上；操作反馈换到工具条末行 */
@@ -114,6 +131,6 @@
     .composer-status { order: 1; flex-basis: 100%; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .composer :is(.composer-row, .composer-item, .composer-icon) { transition: background-color var(--base-duration-hover) var(--base-ease-out); }
+    .composer :is(.composer-row, .composer-item, .composer-icon, .composer-viewport) { transition: background-color var(--base-duration-hover) var(--base-ease-out); }
   }
 }

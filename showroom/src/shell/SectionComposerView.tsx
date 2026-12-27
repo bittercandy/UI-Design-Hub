@@ -2,17 +2,18 @@
 // 拼装、序列化与导出都走 lib/composer；预览直接渲染导出用的整页 HTML，所见即所得。
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import {
-  ArrowDown, ArrowUp, Check, Copy, Download, FileDown, Moon, PanelLeft, Plus, RotateCcw, Search, Sun, Terminal, Trash2, Undo2
+  ArrowDown, ArrowUp, Check, Copy, Download, FileDown, Link, Monitor, Moon, PanelLeft, Plus, RotateCcw, Search, Smartphone, Sun,
+  Tablet, Terminal, Trash2, Undo2
 } from 'lucide-react'
 import { useSelection, type Selection } from '../components/ExportDrawer'
 import { useReducedMotion } from '../craft/kit'
 import { catalog, findPreset, isCustom, lookOf } from '../lib/catalog'
 import {
   addSection, applyTemplate, buildComposerCliCommand, clearSections, COMPOSER_BLOCKS, COMPOSER_TEMPLATES, createComposerState,
-  generateComposedStarterHtml, MAX_SECTIONS, moveSection, parseComposerState, removeSection,
-  type ComposerSection, type ComposerState
+  deserializeComposerUrl, generateComposedStarterHtml, MAX_SECTIONS, moveSection, parseComposerState, removeSection, serializeComposerUrl,
+  type ComposerSection, type ComposerState, type ComposerUrlFields, type ComposerUrlState, type ComposerViewport
 } from '../lib/composer'
-import type { AppState } from '../lib/url'
+import type { AppState, Viewport } from '../lib/url'
 import { Segmented } from './controls'
 import { useSize } from './Preview'
 import { copyText, download, useIsMobile, useStored, type Actions } from './state'
@@ -72,12 +73,21 @@ const templateOf = (id: unknown) => COMPOSER_TEMPLATES.find(item => item.id === 
 const blockIdsOf = (sections: readonly ComposerSection[]) => sections.map(section => section.blockId)
 const sameBlocks = (sections: readonly ComposerSection[], ids: readonly string[]) => blockIdsOf(sections).join() === ids.join()
 
-/** 从本地存储恢复；首次打开或数据损坏时套用第一套模板，用户主动清空的画布保持为空 */
-export function restoreHistory(stored: unknown): ComposerHistory {
+/**
+ * 从本地存储恢复；首次打开或数据损坏时套用第一套模板，用户主动清空的画布保持为空。
+ * linked 是分享链接里的区块，优先于本地草稿；草稿会放进撤销记录，打开别人的链接不会弄丢自己的拼装。
+ */
+export function restoreHistory(stored: unknown, linked: readonly string[] | null = null): ComposerHistory {
   const saved = stored && typeof stored === 'object' ? stored as { template?: unknown; blocks?: unknown } : {}
   const template = templateOf(saved.template)
   const { sections } = parseComposerState({ blocks: Array.isArray(saved.blocks) ? saved.blocks : template.blockIds })
-  return { past: [], present: { template: template.id, sections } }
+  const draft = { template: template.id, sections }
+  if (!linked || sameBlocks(sections, linked)) return { past: [], present: draft }
+  const source = COMPOSER_TEMPLATES.find(item => item.blockIds.join() === linked.join()) ?? template
+  return {
+    past: Array.isArray(saved.blocks) ? [draft] : [],
+    present: { template: source.id, sections: parseComposerState({ blocks: linked }).sections }
+  }
 }
 
 /** 无效操作（到顶、到底、未知 ID、已达上限）原样返回，不占用撤销步数 */
@@ -112,10 +122,40 @@ export function syncSelection(selection: Pick<Selection, 'ids' | 'toggle'>, bloc
   for (const id of [...current, ...wanted]) selection.toggle(id)
 }
 
+// ———————————————————————————————— 链接恢复与同步 ————————————————————————————————
+
+const NO_LINK: ComposerUrlFields = { preset: null, blockIds: null, viewport: null }
+let linkUsed = false
+
+/**
+ * 读取本次文档加载时的链接。主应用同步地址时会去掉 blocks，且可能早于本视图懒加载完成，
+ * 所以取导航记录里的原始地址，取不到再读当前地址。链接只在首次挂载时生效，之后站内往返以本地草稿为准。
+ */
+function readLink(): ComposerUrlFields {
+  if (linkUsed || typeof location === 'undefined') return NO_LINK
+  const entry = performance.getEntriesByType('navigation')[0]
+  const search = entry ? new URL(entry.name, location.href).search : location.search
+  return new URLSearchParams(search).get('view') === 'composer' ? deserializeComposerUrl(search) : NO_LINK
+}
+
+/** 当前拼装对应的查询串。悬停预览会临时换掉 preset 属性，因此以主应用写在地址里的预设为准 */
+function composerQuery(state: ComposerUrlState) {
+  return '?' + serializeComposerUrl({ ...state, preset: deserializeComposerUrl(location.search).preset ?? state.preset }, location.search)
+}
+
+/** 只替换当前历史记录；地址没有变化时不写入，避免触发浏览器的频率限制 */
+export function syncComposerUrl(state: ComposerUrlState) {
+  const next = composerQuery(state)
+  if (next !== location.search) history.replaceState(null, '', next)
+}
+
+export const composerShareLink = (state: ComposerUrlState) => new URL(composerQuery(state), location.origin + location.pathname).href
+
 // ———————————————————————————————— 整页预览 ————————————————————————————————
 
-// 桌面取 1280：刚好容纳整页 76rem 的内容宽度，缩放后仍看得清字
-const PREVIEW_WIDTHS = [{ id: 1280, label: '桌面' }, { id: 768, label: '平板' }, { id: 390, label: '手机' }]
+const PREVIEW_WIDTHS: readonly { id: Viewport; label: string; icon: typeof Monitor }[] = [
+  { id: 1440, label: '桌面', icon: Monitor }, { id: 768, label: '平板', icon: Tablet }, { id: 390, label: '手机', icon: Smartphone }
+]
 
 /**
  * 整页 HTML 放在禁用脚本的 iframe 里：样式与外壳互不影响，媒体查询按真实视口宽度生效。
@@ -154,7 +194,7 @@ function PagePreview({ html, viewport, label, reveal }: {
 
   const scale = size.w ? Math.min(1, size.w / viewport) : 1
   return <div ref={box} className="composer-stage">
-    <div className="composer-page" style={{ width: viewport * scale }}>
+    <div className="composer-page" data-viewport={viewport} style={{ width: viewport * scale }}>
       <iframe ref={frame} title={label} srcDoc={initial} sandbox="allow-same-origin"
         onLoad={() => { loaded.current = true; apply() }}
         style={{ width: viewport, height: size.h / scale, transform: `scale(${scale})` }} />
@@ -167,7 +207,7 @@ function PagePreview({ html, viewport, label, reveal }: {
 
 interface ComposerProps {
   state: AppState
-  actions: Pick<Actions, 'selectPreset' | 'toggleMode' | 'setLook'>
+  actions: Pick<Actions, 'patch' | 'selectPreset' | 'toggleMode' | 'setLook'>
   onOpenMenu: () => void
   onExport: () => void
 }
@@ -175,24 +215,25 @@ type Pane = 'library' | 'queue' | 'preview'
 
 export default function SectionComposerView({ state, actions, onOpenMenu, onExport }: ComposerProps) {
   const [stored, setStored] = useStored<unknown>(COMPOSER_KEY, null)
-  const [history, dispatch] = useReducer(composerReducer, stored, restoreHistory)
+  const [link] = useState(readLink)
+  const [history, dispatch] = useReducer(composerReducer, stored, saved => restoreHistory(saved, link.blockIds))
   const { template, sections } = history.present
   useEffect(() => { setStored({ template, blocks: blockIdsOf(sections) }) }, [template, sections, setStored])
 
   const selection = useSelection()
   const [query, setQuery] = useState('')
   const [scene, setScene] = useState('')
-  const [viewport, setViewport] = useState(useIsMobile() ? 390 : 1280)
+  const mobile = useIsMobile()
   const [pane, setPane] = useState<Pane>('library')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [reveal, setReveal] = useState<{ index: number } | null>(null)
-  const [status, setStatus] = useState('')
-  const [copied, setCopied] = useState<'cli' | 'html' | null>(null)
+  const [status, setStatus] = useState(history.past.length ? '已打开链接里的拼装，撤销可找回你的草稿' : '')
+  const [copied, setCopied] = useState<'cli' | 'html' | 'link' | null>(null)
   const search = useRef<HTMLInputElement>(null)
   const queue = useRef<HTMLElement>(null)
 
   const preset = findPreset(state.look.base) ?? catalog.presets[0]
-  const { mode } = state
+  const { mode, vp: viewport } = state
   const blockIds = blockIdsOf(sections)
   const empty = !sections.length
   const full = sections.length >= MAX_SECTIONS
@@ -210,6 +251,19 @@ export default function SectionComposerView({ state, actions, onOpenMenu, onExpo
     const timer = setTimeout(() => setCopied(null), 2000)
     return () => clearTimeout(timer)
   }, [copied])
+
+  // 手机上打开时默认看手机宽度；链接写明了宽度则照链接显示
+  useEffect(() => {
+    if (mobile && !link.viewport) actions.patch({ vp: 390 })
+    linkUsed = true
+  }, [])
+  // 主应用每次同步都会重写整条地址并去掉 blocks，且它的 effect 晚于本视图执行；排到微任务里再补写
+  const shared: ComposerUrlState = { preset: preset.id, blockIds, viewport: String(viewport) as ComposerViewport }
+  useEffect(() => {
+    let live = true
+    queueMicrotask(() => { if (live) syncComposerUrl(shared) })
+    return () => { live = false }
+  })
 
   /** 执行一次画布操作，并定位到受影响的区块 */
   function run(action: ComposerAction, message: string, focusOn?: (next: readonly ComposerSection[]) => ComposerSection | undefined) {
@@ -248,6 +302,11 @@ export default function SectionComposerView({ state, actions, onOpenMenu, onExpo
     setCopied(ok ? kind : null)
     setStatus(ok ? (kind === 'cli' ? '已复制导出命令' : '已复制整页 HTML')
       : kind === 'cli' ? '复制失败，请选中下方命令手动复制' : '复制失败，请改用下载 HTML')
+  }
+  async function copyLink() {
+    const ok = await copyText(composerShareLink(shared)).catch(() => false)
+    setCopied(ok ? 'link' : null)
+    setStatus(ok ? '已复制分享链接' : '复制失败，请从浏览器地址栏复制链接')
   }
   function exportSelection() {
     syncSelection(selection, blockIds)
@@ -383,7 +442,17 @@ export default function SectionComposerView({ state, actions, onOpenMenu, onExpo
       <section className="composer-canvas" data-pane="preview" aria-label="整页预览">
         <div className="composer-head">
           <h2>整页预览</h2>
-          <Segmented label="预览宽度" size="sm" value={viewport} onChange={setViewport} options={PREVIEW_WIDTHS} />
+          <div className="composer-view-tools">
+            <div role="group" aria-label="预览宽度" className="composer-viewports">
+              {PREVIEW_WIDTHS.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="composer-viewport"
+                aria-pressed={viewport === id} aria-label={`${label} ${id}px`} title={`${label} ${id}px`} onClick={() => actions.patch({ vp: id })}>
+                <Icon className="size-4" aria-hidden /><span className="sr-num">{id}</span>
+              </button>)}
+            </div>
+            <button type="button" className="gallery-control composer-share" onClick={copyLink} title="链接包含预设、区块顺序和预览宽度">
+              {copied === 'link' ? <Check className="size-4" aria-hidden /> : <Link className="size-4" aria-hidden />}{copied === 'link' ? '已复制' : '复制分享链接'}
+            </button>
+          </div>
         </div>
         <PagePreview html={html} viewport={viewport} reveal={reveal}
           label={`整页预览：${preset.id} ${preset.name}，${mode === 'dark' ? '深色' : '浅色'}，${sections.length} 个区块`} />
