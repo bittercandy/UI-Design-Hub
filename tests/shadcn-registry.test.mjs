@@ -2,10 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
-  copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
+  copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
   rmSync, symlinkSync, writeFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { loadHub, themeVars } from '../scripts/hub.mjs'
 import { buildRegistryArtifacts, checkRegistryArtifacts } from '../scripts/build-shadcn-registry.mjs'
 
 const root = resolve(import.meta.dirname, '..')
@@ -25,7 +26,10 @@ function temp(t) {
 function fixture(t) {
   const dir = temp(t)
   for (const folder of ['scripts', 'registry', 'presets']) mkdirSync(join(dir, folder))
-  copyFileSync(join(root, script), join(dir, script))
+  for (const file of [script, 'scripts/hub.mjs', 'scripts/starter-html.mjs',
+    'registry/token-registry.json', 'registry/compat-rules.json', 'tokens']) {
+    cpSync(join(root, file), join(dir, file), { recursive: true })
+  }
   const items = [
     { ...source.find(row => row.kind === 'block'), id: 'z-block' },
     { ...source.find(row => row.kind === 'component'), id: 'a-ui' },
@@ -37,8 +41,8 @@ function fixture(t) {
   return { dir, items, save, outDir: join(dir, 'dist/r') }
 }
 
-function cli(cwd, args, status = 0) {
-  const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' })
+function cli(cwd, args, status = 0, entry = script) {
+  const result = spawnSync(process.execPath, [entry, ...args], { cwd, encoding: 'utf8' })
   assert.equal(result.status, status, `${args.join(' ')}: ${result.stderr || result.stdout.slice(0, 300)}`)
   return args.includes('--json') ? JSON.parse(result.stdout) : result.stdout
 }
@@ -51,10 +55,12 @@ test('索引、每个独立端点与源注册表逐项一致，保留 HTML、分
   assert.equal(index.name, 'ui-design-hub')
   assert.equal(index.homepage, 'https://ui.zzxgrid.com')
   assert.equal(result.itemCount, source.length)
-  assert.equal(result.fileCount, source.length + 2)
+  assert.equal(result.fileCount, source.length + result.presetCount + 3)
   const ids = source.map(row => row.id).sort()
   assert.deepEqual(index.items.map(item => item.name), ids)
-  assert.deepEqual(readdirSync(outDir).sort(), [...ids, 'registry', 'presets'].map(id => id + '.json').sort())
+  const themes = json(join(outDir, 'presets.json')).presets.map(p => 'theme-' + p.id.toLowerCase())
+  const names = [...ids, ...themes, 'index', 'registry', 'presets']
+  assert.deepEqual(readdirSync(outDir).sort(), names.map(id => id + '.json').sort())
   const types = { component: 'registry:ui', block: 'registry:block' }
   assert.deepEqual(new Set(index.items.map(item => item.type)), new Set(Object.values(types)))
   for (const [i, row] of source.toSorted(byId).entries()) {
@@ -158,7 +164,7 @@ test('检查同时识别缺失、损坏和残留端点，不修复或清理文�
 
 test('非法 ID、穿越、重复和索引重名在写入前失败，CLI 退出 2', t => {
   const { dir, items, save, outDir } = fixture(t)
-  for (const id of ['../escape', '..\\escape', 'x/y', '%2f', 'Bad', 'a_b', '', 123, 'presets', 'registry', items[0].id]) {
+  for (const id of ['../escape', '..\\escape', 'x/y', '%2f', 'Bad', 'a_b', '', 123, 'presets', 'registry', 'index', items[0].id]) {
     save([items[0], { ...items[1], id }])
     assert.throws(() => buildRegistryArtifacts({ root: dir }), /id/i)
   }
@@ -191,4 +197,87 @@ test('输出文件不能通过符号链接改写目录外文件', t => {
   assert.throws(() => buildRegistryArtifacts({ root: dir }), /Unsafe output/)
   assert.deepEqual(readdirSync(outDir), ['z-block.json'])
   assert.equal(readFileSync(target, 'utf8'), 'safe')
+})
+
+const hubCli = (cwd, args, status) => cli(cwd, ['registry', ...args], status, 'scripts/hub.mjs')
+
+test('hub registry 子进程生成全部静态端点，索引、双模式 Token 和字节摘要与实物一致', t => {
+  const out = temp(t)
+  const result = hubCli(root, ['--out', out, '--json'])
+  const hub = loadHub()
+  const { presets } = hub.catalog
+  const baseUrl = 'https://ui.zzxgrid.com/r'
+  const files = readdirSync(out)
+  const index = json(join(out, 'index.json'))
+  assert.equal(index.homepage, 'https://ui.zzxgrid.com')
+  assert.equal(index.baseUrl, baseUrl)
+  assert.equal(index.items.length, source.length + presets.length)
+  assert.equal(files.length, index.items.length + 3)
+  let totalBytes = 0
+  for (const file of files) {
+    const bytes = readFileSync(join(out, file))
+    totalBytes += bytes.length
+    assert.doesNotThrow(() => JSON.parse(bytes), file)
+  }
+  assert.deepEqual(result, {
+    ok: true, outDir: out, baseUrl, itemCount: source.length, presetCount: presets.length,
+    fileCount: files.length, totalBytes,
+  })
+
+  const catalog = new Map(index.items.map(item => [item.name, item]))
+  function endpoint(name, type, title) {
+    assert.deepEqual(catalog.get(name), { name, type, title, url: `${baseUrl}/${name}.json` })
+    const item = json(join(out, name + '.json'))
+    assert.equal(item.$schema, 'https://ui.shadcn.com/schema/registry-item.json')
+    assert.equal(item.name, name)
+    assert.equal(item.type, type)
+    assert.equal(item.meta.url, catalog.get(name).url)
+    return item
+  }
+  for (const row of source) {
+    const item = endpoint(row.id, row.kind === 'block' ? 'registry:block' : 'registry:ui', row.name)
+    assert.equal(item.files[0].content, row.snippet)
+  }
+  for (const p of presets) {
+    const theme = endpoint('theme-' + p.id.toLowerCase(), 'registry:theme', p.name)
+    assert.equal(theme.meta.preset, p.id)
+    for (const mode of ['light', 'dark']) {
+      const vars = Object.fromEntries(Object.entries(theme.cssVars[mode]).map(([k, v]) => ['--' + k, v]))
+      assert.deepEqual(vars, themeVars(hub, p.dims, mode))
+    }
+  }
+})
+
+test('hub registry 默认写入 Pages 目录，--preset 仅筛选主题，非法预设不落盘', t => {
+  const { dir, items } = fixture(t)
+  const out = join(dir, 'showroom/dist/r')
+  assert.match(hubCli(dir, ['--preset', 'UNKNOWN-99', '--json'], 2).error, /Unknown preset/)
+  assert.equal(existsSync(out), false)
+  assert.equal(hubCli(dir, ['--json']).outDir, out)
+
+  const target = temp(t)
+  const args = ['--out', target, '--preset', 'GOV-01', '--base-url', 'https://example.org/custom/r/', '--json']
+  const report = hubCli(root, args)
+  assert.equal(report.presetCount, 1)
+  assert.equal(report.itemCount, source.length)
+  assert.equal(report.fileCount, source.length + 4)
+  assert.equal(json(join(out, 'index.json')).items.length, items.length + 1)
+  const index = json(join(target, 'index.json'))
+  assert.equal(index.homepage, 'https://example.org')
+  assert.equal(index.baseUrl, 'https://example.org/custom/r')
+  assert.ok(index.items.every(item => item.url === index.baseUrl + '/' + item.name + '.json'))
+  assert.deepEqual(index.items.filter(item => item.type === 'registry:theme').map(item => item.name), ['theme-gov-01'])
+  assert.deepEqual(json(join(target, 'presets.json')).presets.map(p => p.id), ['GOV-01'])
+  assert.equal(hubCli(root, [...args, '--check']).ok, true)
+})
+
+test('hub --help 与 npm 脚本公开 registry，Pages 在 Showroom 构建成功后才生成端点', () => {
+  const help = cli(root, ['--help'], 0, 'scripts/hub.mjs')
+  assert.match(help, /registry \[--out <dir>\] \[--base-url <url>\] \[--preset <id>\] \[--json\]/)
+  const { scripts } = json(join(root, 'package.json'))
+  assert.equal(scripts.registry, 'node scripts/hub.mjs registry')
+  assert.deepEqual(scripts['build:pages'].split(/\s*&&\s*/), [
+    'node scripts/hub.mjs build', 'npm --prefix showroom install', 'npm --prefix showroom run build',
+    'node scripts/hub.mjs registry --out showroom/dist/r',
+  ])
 })

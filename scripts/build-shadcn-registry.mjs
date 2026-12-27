@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// node scripts/build-shadcn-registry.mjs [--out dist/r] [--base-url URL] [--check] [--json]
+// node scripts/build-shadcn-registry.mjs [--out dist/r] [--base-url URL] [--preset ID] [--check] [--json]
 // 0 成功，1 静态端点与源数据不一致，2 参数、输入数据或运行错误。
 import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { loadHubFrom, themeVars } from './hub.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
+const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json'
 const DEFAULT_URL = 'https://ui.zzxgrid.com/r'
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
 const nonempty = value => typeof value === 'string' && value.trim().length > 0
@@ -27,7 +29,7 @@ function sortedById(rows, pattern, source) {
 function registryItem(row, baseUrl) {
   const { id, name, kind, category, tier, a11y, tokensUsed, compatiblePresets, snippet } = row
   const block = kind === 'block'
-  if (['registry', 'presets'].includes(id)) throw new Error(`Reserved item id: ${id}`)
+  if (['index', 'registry', 'presets'].includes(id)) throw new Error(`Reserved item id: ${id}`)
   if (!(block || kind === 'component') || block !== (category === 'page-block') ||
       ![name, category, tier, a11y?.keyboard, a11y?.reducedMotion, snippet].every(nonempty) ||
       ![tokensUsed, compatiblePresets].every(list => Array.isArray(list) && list.length && list.every(nonempty))) {
@@ -53,8 +55,20 @@ function registryItem(row, baseUrl) {
   return { summary, file }
 }
 
+function themeItem(hub, preset, baseUrl) {
+  const name = 'theme-' + preset.id.toLowerCase()
+  // shadcn 的 cssVars 键不带 --，值中的 var(--...) 引用保持原样。
+  const vars = mode => Object.fromEntries(Object.entries(themeVars(hub, preset.dims, mode))
+    .map(([key, value]) => [key.slice(2), value]))
+  const summary = {
+    name, type: 'registry:theme', title: preset.name,
+    meta: { preset: preset.id, defaultMode: preset.defaultMode, url: `${baseUrl}/${name}.json` },
+  }
+  return { summary, cssVars: { light: vars('light'), dark: vars('dark') } }
+}
+
 // 先完整校验并序列化，再接触输出目录。构建与只读检查共享同一份字节生成逻辑。
-function compile({ root = ROOT, outDir = 'dist/r', baseUrl = DEFAULT_URL } = {}) {
+function compile({ root = ROOT, outDir = 'dist/r', baseUrl = DEFAULT_URL, preset } = {}) {
   if (!nonempty(outDir) || outDir.split(/[\\/]/).includes('..')) throw new Error('Invalid --out')
   if (!nonempty(baseUrl) || !/^https?:\/\/[^/]/i.test(baseUrl) || /[?#\\\s]/.test(baseUrl)) {
     throw new Error('Invalid --base-url: expected an HTTP(S) URL without query or fragment')
@@ -66,29 +80,45 @@ function compile({ root = ROOT, outDir = 'dist/r', baseUrl = DEFAULT_URL } = {})
 
   const registry = readJson(join(root, 'registry/components-registry.json'))
   const rows = sortedById(registry.items, /^[a-z0-9-]+$/, 'item')
-  const presetDir = join(root, 'presets')
-  const presets = sortedById(readdirSync(presetDir)
-    .filter(name => name.endsWith('.preset.json'))
-    .map(name => readJson(join(presetDir, name))), /^[A-Z][A-Z0-9]+-[0-9]{2}$/, 'preset')
+  const hub = loadHubFrom(root)
+  const allPresets = sortedById(hub.catalog.presets, /^[A-Z][A-Z0-9]+-[0-9]{2}$/, 'preset')
+  const presets = preset === undefined ? allPresets : allPresets.filter(p => p.id === preset)
+  if (preset !== undefined && !presets.length) throw new Error('Unknown preset ' + preset)
 
   const files = new Map()
-  const add = (filename, data) => files.set(filename, Buffer.from(JSON.stringify(data, null, 2) + '\n'))
+  let totalBytes = 0
+  function add(filename, data) {
+    if (files.has(filename)) throw new Error('Duplicate registry filename: ' + filename)
+    const bytes = Buffer.from(JSON.stringify(data, null, 2) + '\n')
+    files.set(filename, bytes)
+    totalBytes += bytes.length
+  }
   const items = rows.map(row => {
     const { summary, file } = registryItem(row, baseUrl)
     add(`${row.id}.json`, {
-      $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+      $schema: ITEM_SCHEMA,
       ...summary,
       files: [file],
     })
     return summary
   })
+  const themes = presets.map(p => {
+    const { summary, cssVars } = themeItem(hub, p, baseUrl)
+    add(summary.name + '.json', { $schema: ITEM_SCHEMA, ...summary, cssVars })
+    return summary
+  })
   const identity = { name: 'ui-design-hub', homepage: url.origin }
+  // Pages 目录仅保留发现端点所需的字段，旧版两个索引维持原契约。
+  add('index.json', {
+    ...identity, baseUrl,
+    items: [...items, ...themes].map(({ name, type, title, meta }) => ({ name, type, title, url: meta.url })),
+  })
   add('presets.json', { ...identity, presets })
   add('registry.json', { $schema: 'https://ui.shadcn.com/schema/registry.json', ...identity, items })
 
   const dir = stat(outDir)
   if (dir && !dir.isDirectory()) throw new Error(`Invalid --out directory: ${outDir}`)
-  return { files, report: { outDir, baseUrl, itemCount: items.length, presetCount: presets.length, fileCount: files.size } }
+  return { files, report: { outDir, baseUrl, itemCount: items.length, presetCount: presets.length, fileCount: files.size, totalBytes } }
 }
 
 export function buildRegistryArtifacts(options) {
@@ -121,7 +151,7 @@ export function checkRegistryArtifacts(options) {
   return { ok: missing.length + changed.length + unexpected.length === 0, ...report, missing, changed, unexpected }
 }
 
-function main(args) {
+export function runRegistryCli(args, defaultOutDir) {
   try {
     const { values, tokens } = parseArgs({
       args,
@@ -129,13 +159,14 @@ function main(args) {
       options: {
         out: { type: 'string' },
         'base-url': { type: 'string' },
+        preset: { type: 'string' },
         check: { type: 'boolean' },
         json: { type: 'boolean' },
       },
     })
     if (tokens.length !== Object.keys(values).length) throw new Error('Duplicate or invalid arguments')
     const run = values.check ? checkRegistryArtifacts : buildRegistryArtifacts
-    const result = run({ outDir: values.out, baseUrl: values['base-url'] })
+    const result = run({ outDir: values.out ?? defaultOutDir, baseUrl: values['base-url'], preset: values.preset })
     if (values.json) {
       console.log(JSON.stringify(result, null, 2))
     } else {
@@ -155,4 +186,4 @@ function main(args) {
   }
 }
 
-if (import.meta.main) process.exitCode = main(process.argv.slice(2))
+if (import.meta.main) process.exitCode = runRegistryCli(process.argv.slice(2))
