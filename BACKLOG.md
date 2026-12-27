@@ -60,5 +60,6 @@
 - [x] [M3+ / TASK-063] 新增 `scripts/doctor.mjs` 与 `hub.mjs doctor [--json]` 全库健康一键体检子命令 + 19 项单测
 - [x] [M3+ / TASK-064] 升级 `SignatureView.tsx`（4D 标签条 + CLI Starter 一键复制 + `[` / `]` 快切）
 - [x] [P2+ / TASK-065..070] 组件与区块库 Wave 2 大扩编（+32 款高频经典基础/经典数据/热门动效与AI/整页业务区块独立包 + 32 项零依赖视觉审查工作室 `p2-wave2-components-review.html` + 七大原语实验室 `tooltip` 升级）
-- [ ] [P2+ / Batch 10] 原子接线上架：将 Wave 2 全部 32 款正式并入 `registry/components-registry.json` 与 `components-kit/index.ts`（Showroom 实装 28 → 60 款）
-- [ ] [P2+ / Wave 3] 继续扩充经典与当下热门 UI 组件与整页业务区块（60 → 92+ 款，持续满足“越多越好”选品需求）
+- [x] [P2+ / TASK-071] 原子接线上架：Wave 2 全部 32 款正式并入 `registry/components-registry.json` 与 `components-kit/index.ts`（Showroom 实装 28 → 60 款）
+- [x] [P2+ / TASK-072..076] 组件与区块库 Wave 3 大扩编（+32 款经典表单/经典数据反馈/热门动效与AI/高频整页区块独立包 + 4,921 行 32 项零依赖视觉审查台 `p2-wave3-components-review.html`）
+- [ ] [P2+ / Batch 11] 原子接线上架：将 Wave 3 全部 32 款正式并入 `registry/components-registry.json` 与 `components-kit/index.ts`（Showroom 实装 60 → 92 款）与 Wave 4 扩编

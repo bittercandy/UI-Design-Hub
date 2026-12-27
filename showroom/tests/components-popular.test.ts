@@ -16,7 +16,7 @@ const relative = 'showroom/src/components-kit/popular'
 const dir = join(root, relative)
 const files = readdirSync(dir)
 const read = (file: string) => readFileSync(join(dir, file), 'utf8')
-const expected = registry.items.filter(item => item.category === 'popular-motion')
+const expected = registry.items.filter(item => item.category === 'popular-motion' && item.id in popularMotionComponents)
 const ids = expected.map(item => item.id)
 const render = (id: string) => renderToStaticMarkup(createElement(popularMotionComponents[id].Demo))
 

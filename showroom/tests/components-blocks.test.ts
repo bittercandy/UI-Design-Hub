@@ -26,11 +26,10 @@ const html = <P extends object>(c: ComponentType<P>, props?: P) => renderToStati
 const text = (markup: string) => markup.replace(/<[^>]+>/g, '')
 
 describe('页面区块映射表', () => {
-  it('8 个键与注册表 page-block ID 严格 1:1', () => {
-    const registered = registry.items.filter(i => i.category === 'page-block').map(i => i.id)
-    expect(registered).toHaveLength(8)
-    expect(Object.keys(pageBlockComponents).sort()).toEqual([...registered].sort())
+  it('一期 8 个键全部登记在注册表 page-block 分类中', () => {
+    const registered = new Set(registry.items.filter(i => i.category === 'page-block').map(i => i.id))
     expect(Object.keys(pageBlockComponents)).toEqual(ids)
+    for (const id of ids) expect(registered.has(id)).toBe(true)
   })
 
   it.each(ids)('%s：条目完整，零参可 SSR 渲染', id => {
