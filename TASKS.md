@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十六批 88 任务（`TASK-001` ~ `TASK-111`）已全部 VERIFIED（670 Node + 2,609 Vitest = 3,279/3,279 全绿，20 套正式预设 + 9 原语 + 本地 Design System MCP Server + 220 项已上架 + Wave 8 全部 32 项与审查台就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十七批 94 任务（`TASK-001` ~ `TASK-117`）已全部 VERIFIED（740 Node + 2,648 Vitest = 3,388/3,388 全绿，20 套正式预设 + 10 原语 + 本地 MCP Server + shadcn Registry v2 构建器 + 2026 现代 CSS 实验室 + Section Composer 引擎与 64 区块审查台 + 252 项已上架 + 0 体积告警分包 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -734,3 +734,37 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-111@adb67c8` → `1998f51`，+976/-2 行，`aria-activedescendant` + IME 组合保护 + `pointerdown` 选型 + `sync()` + `combobox.test.mjs` 全绿，`hub.mjs doctor` 9 module pairs PASS，`verify-invariants` 0/0）
 - **Changed Files:** primitives/craft/combobox.mjs, primitives/craft/combobox.css, primitives/craft/index.mjs, tests/combobox.test.mjs, tests/craft-primitives.test.mjs
+
+---
+
+## P2+ Wave 8 原子上架（220→252）与前端深水区突破（Claude 3 路 + Codex 3 路零冲突并行批次）
+
+### [TASK-112] [ARCH/HARD] Wave 8 原子接线上架（Showroom 与 CLI 注册表 220 → 252 款）+ `kit-wave8` 分包验证
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-112@c35160d` → `d7ea8e3`，+492/-30 行，`hub.mjs doctor` PASS 4/4 / 252 registry items，124 经典 + 64 热门动效 + 64 业务区块，`kit-wave8` 424.35 kB / 0 构建告警）
+- **Changed Files:** registry/components-registry.json, showroom/src/components-kit/index.ts, showroom/vite.config.ts, tests/components-registry.test.mjs, showroom/tests/{components-gallery,overlays-selfcheck}.test.ts
+
+### [TASK-113] [ARCH/HARD] 升级 `design/primitives-playground.html` 为九大跨框架交互原语实验室（接入 `combobox`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-113@a77c8aa` → `d109dfa`，+1,129/-18 行，含单选/多选/分组/异步模拟/IME 保护/ARIA 监视器与 `primitives-playground.test.mjs` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
+
+### [TASK-114] [ARCH/HARD] shadcn Registry v2 静态协议构建器（`scripts/build-shadcn-registry.mjs`）与单测
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-114@f794aab` → `f69ad0a`，+352 行，输出 `r/index.json` + 全量 `r/<id>.json` 标准 `registry-item` 契约 + `shadcn-registry.test.mjs` 全绿）
+- **Changed Files:** scripts/build-shadcn-registry.mjs, tests/shadcn-registry.test.mjs
+
+### [TASK-115] [ARCH/HARD] 2026 现代原生 CSS 交互实验室（`design/modern-css-2026-lab.html`）与单测
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-115@9362d92` → `97c1a0c`，+1,755 行，覆盖 Popover API / Anchor Positioning / Scroll-Driven Animations / Container Queries / `@starting-style` / View Transitions / `light-dark()` + `modern-css-2026-lab.test.mjs` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** design/modern-css-2026-lab.html, tests/modern-css-2026-lab.test.mjs
+
+### [TASK-116] [ARCH/HARD] 第 10 个跨框架交互原语 `primitives/craft/sortable-list`（拖拽 + 键盘无障碍重排）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-116@eb6bed6` → `c0b9480`，+1,241/-2 行，支持 Pointer 拖拽与键盘 Space/Arrow/Escape/live-region 播报、`sortable-list.test.mjs` 全绿，`hub.mjs doctor` 10 module pairs PASS，`verify-invariants` 0/0）
+- **Changed Files:** primitives/craft/sortable-list.mjs, primitives/craft/sortable-list.css, primitives/craft/index.mjs, tests/sortable-list.test.mjs, tests/craft-primitives.test.mjs
+
+### [TASK-117] [ARCH/HARD] 区块拼装工作台纯逻辑引擎（`composer.ts`）与 Preview-First 原型（`section-composer-review.html`）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-117@ecf7aa9` → `5430ac2`，+2,806 行；宿主机将 `TASK-112` 并行上架的 8 个 Wave-8 区块同步补齐至 64 区块模板，`composer.test.ts` 39/39 PASS，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/lib/composer.ts, showroom/tests/composer.test.ts, design/section-composer-review.html
