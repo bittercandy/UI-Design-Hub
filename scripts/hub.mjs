@@ -11,6 +11,7 @@ const stringify = data => JSON.stringify(data, null, 2) + '\n'
 const hash = data => createHash('sha256').update(data).digest('hex')
 const axes = ['palette', 'surface', 'density', 'typography']
 const modes = ['light', 'dark']
+const designLineLimit = 250
 const pick = (tree, path) => path.split('.').reduce((o, key) => o?.[key], tree)
 
 function check(ok, message) {
@@ -243,34 +244,62 @@ function compatibility(vars, palette) {
 
 function selectItems(options, preset) {
   const ids = {}
-  const lines = []
-  if (options.components === undefined && options.blocks === undefined) return { ids, lines }
+  const groups = []
+  if (options.components === undefined && options.blocks === undefined) return { ids, groups }
 
   const { items } = json('registry/components-registry.json')
   const byId = new Map(items.map(item => [item.id, item]))
   for (const [flag, kind, title] of [['components', 'component', '组件'], ['blocks', 'block', '页面区块']]) {
     if (options[flag] === undefined) continue
     ids[flag] = [...new Set(options[flag].split(',').map(id => id.trim()))]
-    lines.push('', '## 选用' + title)
-    for (const id of ids[flag]) {
+    const entries = ids[flag].map(id => {
       check(id, `Empty ID in --${flag}`)
       const item = byId.get(id)
       check(item?.kind === kind, `Unknown ${kind} in --${flag}: ${id}`)
       check(item.compatiblePresets.includes(preset), `${id} is incompatible with ${preset}`)
       const star = item.tier === 'showpiece' ? ' ★' : ''
-      lines.push(`- \`${id}\` ${item.name}${star}`)
-    }
+      return `\`${id}\` ${item.name}${star}`
+    })
+    groups.push({ title, entries })
   }
-  return { ids, lines }
+  return { ids, groups }
 }
 
-function renderDesign(catalog, preset, dims, mode, vars, digest, version, lines) {
+function renderSelections(groups, availableLines) {
+  // Reserve a blank line and a heading per group. Pack only lists that would overflow.
+  const budget = availableLines - 2 * groups.length
+  check(budget >= groups.length, 'DESIGN.md exceeds 250 lines')
+  let perLine = 1
+  while (groups.reduce((n, group) => n + Math.ceil(group.entries.length / perLine), 0) > budget) perLine++
+  const lines = []
+  for (const { title, entries } of groups) {
+    lines.push('', '## 选用' + title)
+    for (let i = 0; i < entries.length; i += perLine) {
+      lines.push('- ' + entries.slice(i, i + perLine).join('、'))
+    }
+  }
+  return lines.join('\n') + '\n'
+}
+
+function renderDesign(catalog, preset, dims, mode, vars, digest, version, groups) {
   const metadata = axes.map(k => catalog.dimensions[k].find(entry => entry.id === dims[k]))
   const custom = mode !== preset.defaultMode || axes.some(k => dims[k] !== preset.dims[k])
+  const { presets, preflightPrompt } = json('registry/taste-contracts.json')
+  const taste = presets[preset.id]
+  check(taste, 'Missing taste contract for ' + preset.id)
+  check(preflightPrompt.length === 4, 'Expected four taste preflight prompts')
+  const { densityRhythm, typeAndContrastAnchors } = taste
   const fields = {
     preset: preset.id, version, hash: digest, mode, dims: axes.map(k => dims[k]).join(' × '),
     name: custom ? metadata.map(item => item.name).join(' · ') : preset.name,
-    scenes: preset.scenes.join('、'),
+    tasteNote: custom ? '> 以下为原预设的审美基准。自定义参数以本次导出的 tokens.css 为准。\n' : '',
+    suitableScenes: taste.suitableScenes.join('；'),
+    unsuitableScenes: taste.unsuitableScenes.join('；'),
+    density: densityRhythm.level, whitespace: densityRhythm.whitespace, focus: densityRhythm.singleScreenFocus,
+    l1: typeAndContrastAnchors.l1Scale, bodyScale: typeAndContrastAnchors.bodyScale,
+    contrast: typeAndContrastAnchors.minContrastAA, maxShowpiece: typeAndContrastAnchors.maxShowpiecePerPage,
+    antiPatterns: taste.antiPatterns.map(rule => '- ' + rule).join('\n'),
+    preflight: preflightPrompt.map(prompt => '- [ ] ' + prompt).join('\n'),
     positive: custom ? metadata[0].description : preset.keywords.positive.join('、'),
     negative: custom ? '装饰渐变、低对比、无意义动效' : preset.keywords.negative.join('、'),
     memory: custom ? metadata.slice(1).map(item => item.description).join('，') : preset.memoryPoint,
@@ -282,8 +311,9 @@ function renderDesign(catalog, preset, dims, mode, vars, digest, version, lines)
     check(Object.hasOwn(fields, key), 'Unknown template field ' + key)
     return fields[key]
   })
-  const result = lines.length ? template + lines.join('\n') + '\n' : template
-  check(result.trimEnd().split('\n').length <= 250, 'DESIGN.md exceeds 250 lines')
+  const remaining = designLineLimit - template.trimEnd().split('\n').length
+  const result = groups.length ? template + renderSelections(groups, remaining) : template
+  check(result.trimEnd().split('\n').length <= designLineLimit, 'DESIGN.md exceeds 250 lines')
   return result
 }
 
@@ -299,7 +329,7 @@ export function exportTheme({ catalog, sets, validate }, options) {
   const dims = Object.fromEntries(axes.map(k => [k, options[k] ?? preset.dims[k]]))
   const mode = options.mode ?? preset.defaultMode
   validate(dims, mode)
-  const { ids, lines } = selectItems(options, preset.id)
+  const { ids, groups } = selectItems(options, preset.id)
   const palette = sets.palette[dims.palette]
   const common = [sets.base, sets.surface[dims.surface], sets.density[dims.density], sets.typography[dims.typography]]
   const values = m => themeVars({ sets }, dims, m)
@@ -316,7 +346,7 @@ export function exportTheme({ catalog, sets, validate }, options) {
     'tokens.css': css,
     'theme.css': read('templates/theme.css'),
     'tokens.json': stringify({ meta, primitive, semantic: { ...semantic, light, dark }, component }),
-    'DESIGN.md': renderDesign(catalog, preset, dims, mode, vars, hash(css), hubVersion, lines)
+    'DESIGN.md': renderDesign(catalog, preset, dims, mode, vars, hash(css), hubVersion, groups)
   }
   if (options.starter) {
     files['starter.html'] = renderStarterHtml({ preset, mode, tokensCss: css, hubMeta: meta })
