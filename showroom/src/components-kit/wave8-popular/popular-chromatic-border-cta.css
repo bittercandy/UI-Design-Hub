@@ -1,0 +1,68 @@
+/* 六块纯色扇面拼成色轮，模糊后彼此融合；按钮中间被面板盖住，只在切角棱边露出流光。
+   切角跟随预设圆角：直角预设就是直角，圆角越大切得越深 */
+.pce-button {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+}
+.pce-edge {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 4px;
+  clip-path: polygon(min(var(--radius), 14px) 0, calc(100% - min(var(--radius), 14px)) 0, 100% min(var(--radius), 14px), 100% calc(100% - min(var(--radius), 14px)), calc(100% - min(var(--radius), 14px)) 100%, min(var(--radius), 14px) 100%, 0 calc(100% - min(var(--radius), 14px)), 0 min(var(--radius), 14px));
+}
+/* 内层切角略小，棱边在斜面处才与直边一样宽 */
+.pce-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--base-touch-min) * 1.2);
+  background-color: var(--foreground);
+  color: var(--background);
+  clip-path: polygon(max(0px, min(var(--radius), 14px) - 2.3px) 0, calc(100% - max(0px, min(var(--radius), 14px) - 2.3px)) 0, 100% max(0px, min(var(--radius), 14px) - 2.3px), 100% calc(100% - max(0px, min(var(--radius), 14px) - 2.3px)), calc(100% - max(0px, min(var(--radius), 14px) - 2.3px)) 100%, max(0px, min(var(--radius), 14px) - 2.3px) 100%, 0 calc(100% - max(0px, min(var(--radius), 14px) - 2.3px)), 0 max(0px, min(var(--radius), 14px) - 2.3px));
+}
+.pce-halo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  filter: blur(calc(var(--density-unit) * 4));
+  opacity: 0.25;
+  transition: opacity 420ms var(--base-ease-out);
+}
+.pce-button[data-lit="true"] > .pce-halo { opacity: 0.7; }
+.pce-wheel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  filter: blur(calc(var(--density-unit) * 2));
+}
+/* 完成后六色收拢成一种颜色 */
+.pce-settled {
+  position: absolute;
+  inset: 0;
+  background-color: var(--success);
+  opacity: 0;
+  transition: opacity 520ms var(--base-ease-out);
+}
+.pce-button[data-phase="done"] .pce-settled { opacity: 1; }
+.pce-label { animation: pce-in var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes pce-in {
+  from { opacity: 0; transform: translateY(40%); }
+}
+
+/* 静止终态：色轮停在原位，棱边仍是六色；文字与完成色直接替换 */
+@media (prefers-reduced-motion: reduce) {
+  .pce-halo { transition: none; }
+  .pce-wheel { transform: none !important; }
+  .pce-settled { transition: none; }
+  .pce-label { animation: none; }
+}

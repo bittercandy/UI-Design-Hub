@@ -1,0 +1,52 @@
+/* 上下各留出一条停靠位，工具坞换边时不会盖住铺位图 */
+.pft-stage {
+  position: relative;
+  padding-block: calc(var(--base-touch-min) + var(--density-unit) * 11);
+}
+.pft-dock {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.pft-dock[data-side="bottom"] { bottom: calc(var(--density-unit) * 4); }
+.pft-dock[data-side="top"] { top: calc(var(--density-unit) * 4); }
+.pft-grip { touch-action: none; }
+/* 按钮的点击范围不变，只有里面的图标块放大，朝铺位图一侧探出 */
+.pft-tile {
+  transform-origin: 50% 100%;
+  transition: scale 160ms var(--base-ease-out);
+}
+.pft-dock[data-side="top"] .pft-tile { transform-origin: 50% 0; }
+/* 焦点环画在图标块上，跟着一起放大，不会被盖住 */
+.pft-tool:focus-visible > .pft-tile {
+  scale: 1.14;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.pft-tool:hover, .pft-tool:focus-visible { z-index: 1; }
+.pft-tool:active > .pft-tile { scale: 0.94; }
+.pft-hint {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: pft-hint 160ms var(--base-ease-out);
+}
+.pft-dock[data-side="bottom"] .pft-hint { bottom: calc(100% + var(--density-unit) * 4); }
+.pft-dock[data-side="top"] .pft-hint { top: calc(100% + var(--density-unit) * 4); }
+.pft-berth { transition: opacity 240ms var(--base-ease-out); }
+
+@keyframes pft-hint {
+  from { opacity: 0; transform: scale(0.9); }
+}
+
+/* 静止终态：不缩放、不滑行，换边直接到位（脚本不播放滑行） */
+@media (prefers-reduced-motion: reduce) {
+  .pft-tile { transition: none; scale: none !important; }
+  .pft-tool:focus-visible > .pft-tile { scale: none; }
+  .pft-tool:active > .pft-tile { scale: none; }
+  .pft-hint { animation: none; }
+  .pft-berth { transition: none; }
+}

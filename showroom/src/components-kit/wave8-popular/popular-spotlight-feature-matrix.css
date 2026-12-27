@@ -1,0 +1,86 @@
+/* 表头列与三个车型列各占四分之一，射灯因此只按列号平移，不必测量 */
+.psf-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: calc(var(--density-unit) * 13);
+}
+.psf-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.psf-rail {
+  position: absolute;
+  top: calc(var(--density-unit) * 3);
+  left: 25%;
+  right: 0;
+  height: 3px;
+}
+.psf-slot {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--density-unit) * 3);
+  bottom: 0;
+  left: 25%;
+  width: 25%;
+  transition: transform 520ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+/* 灯头与光束是一个整体，绕吊点转动 */
+.psf-aim {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  transition: transform 460ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.psf-stage[data-probe="true"] .psf-aim { transition: transform 120ms linear; }
+.psf-lamp {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--density-unit) * 9);
+  margin-left: calc(var(--density-unit) * -4.5);
+}
+.psf-beam {
+  position: absolute;
+  top: calc(var(--density-unit) * 8);
+  bottom: -20%;
+  inset-inline: -22%;
+  background-color: var(--primary);
+  clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
+  opacity: 0.16;
+}
+.psf-core {
+  inset-inline: 2%;
+  opacity: 0.12;
+}
+.psf-pool {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--density-unit) * -14);
+  left: calc(var(--density-unit) * -14);
+  width: calc(var(--density-unit) * 28);
+  height: calc(var(--density-unit) * 28);
+  border-radius: 50%;
+  background-color: var(--primary);
+  filter: blur(calc(var(--density-unit) * 4));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--base-duration-enter) var(--base-ease-out);
+}
+.psf-stage[data-probe="true"] > .psf-pool { opacity: 0.22; }
+.psf-note { min-height: 4.5em; }
+.psf-text { animation: psf-in var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes psf-in {
+  from { opacity: 0; transform: translateY(calc(var(--density-unit) * 2)); }
+}
+
+/* 静止终态：灯直接照在当前列，不转头、不留光斑 */
+@media (prefers-reduced-motion: reduce) {
+  .psf-slot { transition: none; }
+  .psf-aim { transition: none; transform: none !important; }
+  .psf-stage[data-probe="true"] .psf-aim { transition: none; }
+  .psf-pool { display: none; transition: none; }
+  .psf-text { animation: none; }
+}

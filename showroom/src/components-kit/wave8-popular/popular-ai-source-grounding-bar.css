@@ -1,0 +1,32 @@
+/* 角标按 24px 最小目标尺寸绘制，不随紧凑密度缩小 */
+.pgs-cite {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-inline: 2px;
+  vertical-align: 1px;
+}
+.pgs-segment { transition: transform var(--base-duration-enter) var(--base-ease-out); }
+.pgs-segment[aria-expanded="true"] { transform: translateY(calc(var(--density-unit) * 1.5)); }
+.pgs-panel {
+  min-height: calc(var(--density-unit) * 58);
+  transform-origin: top;
+}
+.pgs-source { animation: pgs-open 280ms var(--base-ease-out); }
+.pgs-icon { animation: pgs-pop 360ms cubic-bezier(0.3, 1.7, 0.5, 1); }
+
+@keyframes pgs-open {
+  from { opacity: 0; transform: translateY(calc(var(--density-unit) * -3)); }
+}
+@keyframes pgs-pop {
+  from { transform: scale(0.4) rotate(-30deg); }
+}
+
+/* 静止终态：出处直接出现，核验段不下沉 */
+@media (prefers-reduced-motion: reduce) {
+  .pgs-segment { transition: none; }
+  .pgs-segment[aria-expanded="true"] { transform: none; }
+  .pgs-source { animation: none; }
+  .pgs-icon { animation: none; }
+}
