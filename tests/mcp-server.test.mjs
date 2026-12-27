@@ -18,7 +18,7 @@ const registry = JSON.parse(readFileSync(join(repo, 'registry/components-registr
 const presetIds = readdirSync(join(repo, 'presets')).filter(f => f.endsWith('.preset.json')).map(f => f.split('.')[0]).sort()
 const blockIds = registry.filter(item => item.kind === 'block').map(item => item.id)
 const toolNames = ['list_presets', 'get_preset_tokens', 'search_components', 'list_primitives', 'verify_invariants',
-  'compose_page', 'get_shadcn_item', 'export_tokens_format']
+  'compose_page', 'get_shadcn_item', 'export_tokens_format', 'check_preset_fit', 'get_preflight_brief']
 const resourceUris = ['hub://presets', 'hub://registry/components', 'hub://primitives', 'hub://composer/templates',
   'hub://primitives/catalog', 'hub://taste/contracts']
 const temps = () => readdirSync(tmpdir()).filter(name => /^hub-mcp-(?!test-)/.test(name)).sort()
@@ -65,7 +65,8 @@ test('initialize negotiates a supported version and declares tools and resources
     assert.equal(result.protocolVersion, version)
     assert.deepEqual(result.capabilities, { tools: {}, resources: {} })
     assert.equal(result.serverInfo.name, 'ui-design-hub')
-    assert.ok(result.serverInfo.version)
+    assert.equal(result.serverInfo.version, '2.3.0')
+    assert.match(result.instructions, /check_preset_fit.*get_preflight_brief/)
     assert.match(result.instructions, /一套预设.*已有区块和原语.*禁止裸造.*4 行定调.*tasteContract/)
   }
   const { result } = handle(request('initialize', { ...init, protocolVersion: '1999-01-01' }))
@@ -101,10 +102,16 @@ test('batches answer requests only', () => {
   assert.equal(handle([batch[1]]), null)
 })
 
-test('tools/list exposes the eight read-only tools with closed input schemas', () => {
+test('tools/list exposes the ten read-only tools with closed input schemas', () => {
   const { tools } = handle(request('tools/list')).result
-  assert.equal(tools.length, 8)
+  assert.equal(tools.length, 10)
   assert.deepEqual(tools.map(tool => tool.name), toolNames)
+  const fit = tools.find(tool => tool.name === 'check_preset_fit').inputSchema
+  assert.deepEqual(fit.required, ['scenario'])
+  assert.deepEqual(fit.properties.mode.enum, ['light', 'dark'])
+  const { type, minimum, maximum, default: count } = fit.properties.limit
+  assert.deepEqual([type, minimum, maximum, count], ['integer', 1, 5, 3])
+  assert.deepEqual(tools.find(tool => tool.name === 'get_preflight_brief').inputSchema.required, ['preset'])
   for (const { description, inputSchema, annotations } of tools) {
     assert.ok(description)
     assert.equal(inputSchema.type, 'object')
@@ -173,6 +180,100 @@ test('get_preset_tokens summarises the contract and defaults to the preset mode'
   assert.deepEqual(fails('UNKNOWN_PRESET', 'get_preset_tokens', { preset: 'NOPE-99' }).available.sort(), presetIds)
   fails('INVALID_ARGUMENT', 'get_preset_tokens', {})
   fails('INVALID_ARGUMENT', 'get_preset_tokens', { preset: 'PRO-02', mode: 'sepia' })
+})
+
+test('check_preset_fit ranks Chinese scenes, explains exclusions and returns the same contract as tokens', () => {
+  const scenario = '政务内网后台审批流'
+  const result = ok('check_preset_fit', { scenario })
+  assert.equal(result.scenario, scenario)
+  const [first] = result.recommended
+  assert.equal(first.id, 'GOV-01')
+  const tokens = ok('get_preset_tokens', { preset: first.id })
+  assert.deepEqual([first.name, first.mode], [tokens.name, tokens.mode])
+  assert.deepEqual(first.tasteContract, tokens.tasteContract)
+  assert.deepEqual(first.densityRhythm, tokens.tasteContract.densityRhythm)
+  assert.ok(first.reasons.some(reason => reason.includes('审批')))
+  assert.ok(result.recommended.every((item, i, list) => item.score > 0 && (!i || item.score <= list[i - 1].score)))
+  const warning = result.avoid.find(item => item.id === 'CRE-09')
+  assert.ok(warning.reasons.some(reason => reason.includes('政务')))
+  assert.deepEqual(Object.keys(warning).sort(), ['id', 'name', 'reasons'])
+  assert.ok(result.avoid.every(item => !result.recommended.some(r => r.id === item.id)))
+  assert.deepEqual(ok('check_preset_fit', { scenario, limit: 1 }).avoid, result.avoid)
+})
+
+test('check_preset_fit recognises English scene words, filters both lists by default mode and respects limit', () => {
+  const presets = ok('list_presets').presets
+  for (const [scenario, id] of [['SaaS ANALYTICS dashboard', 'PRO-15'], ['portfolio', 'CRE-09'],
+    ['government approval', 'GOV-01'], ['logs and alerts', 'DATA-12'], ['financial reconciliation', 'FIN-17']]) {
+    const { recommended } = ok('check_preset_fit', { scenario, limit: 1 })
+    assert.deepEqual(recommended.map(r => r.id), [id], scenario)
+  }
+  const scenario = 'admin dashboard'
+  const all = ok('check_preset_fit', { scenario, limit: 5 })
+  for (const mode of ['dark', 'light']) {
+    const result = ok('check_preset_fit', { scenario, mode })
+    assert.ok(result.recommended.length && result.avoid.length)
+    const inMode = item => presets.find(p => p.id === item.id).defaultMode === mode
+    assert.deepEqual(result.recommended, all.recommended.filter(inMode).slice(0, 3))
+    assert.deepEqual(result.avoid, all.avoid.filter(inMode))
+    assert.ok(result.recommended.every(r => r.mode === mode))
+  }
+  const editors = ok('check_preset_fit', { scenario: 'editor', limit: 5 }).recommended
+  assert.equal(editors.length, 5)
+  assert.ok(editors.every(r => r.tasteContract.intent === 'editor' && r.reasons.some(reason => reason.includes('editor'))))
+  assert.deepEqual(ok('check_preset_fit', { scenario: 'EDITOR editor' }).recommended, editors.slice(0, 3))
+  assert.deepEqual(ok('check_preset_fit', { scenario: 'zzzzzzz' }), { scenario: 'zzzzzzz', recommended: [], avoid: [] })
+})
+
+test('every published scene ranks its own preset first or warns against it as specified', () => {
+  const { presets } = JSON.parse(readFileSync(join(repo, 'registry/taste-contracts.json'), 'utf8'))
+  for (const id of presetIds) {
+    for (const scenario of presets[id].suitableScenes) {
+      const { recommended } = ok('check_preset_fit', { scenario, limit: 1 })
+      assert.equal(recommended[0]?.id, id, scenario)
+    }
+    for (const reason of presets[id].unsuitableScenes) {
+      const { avoid } = ok('check_preset_fit', { scenario: reason.split('，')[0] })
+      assert.ok(avoid.some(item => item.id === id && item.reasons.includes(reason)), id + ' ' + reason)
+    }
+  }
+})
+
+test('get_preflight_brief emits four pasteable lines grounded in each default theme and its contract', () => {
+  for (const preset of presetIds) {
+    const { tokens, mode, tasteContract } = ok('get_preset_tokens', { preset })
+    const brief = ok('get_preflight_brief', { preset })
+    assert.equal(brief.preset, preset)
+    assert.equal(brief.mode, mode)
+    assert.equal(brief.lines.length, 4)
+    assert.deepEqual(brief.markdown.split('\n'), brief.lines)
+    brief.lines.forEach((line, i) => assert.ok(line.startsWith((i + 1) + '. ')))
+    const [color, scale, focus, cut] = brief.lines
+    const accent = preset === 'READ-04' ? '--brand' : '--primary'
+    for (const key of ['--background', accent]) {
+      assert.ok(color.includes('var(' + key + ')') && color.includes(tokens[key]), preset)
+    }
+    const { densityRhythm, typeAndContrastAnchors, antiPatterns } = tasteContract
+    for (const value of [typeAndContrastAnchors.l1Scale, tokens['--density-text-base'], tokens['--density-leading'],
+      tokens['--density-unit'], densityRhythm.level, densityRhythm.whitespace]) assert.ok(scale.includes(value), preset + ' ' + value)
+    assert.ok(focus.includes(densityRhythm.singleScreenFocus))
+    assert.ok(antiPatterns.filter(rule => cut.includes(rule)).length >= 2)
+  }
+  const brief = ok('get_preflight_brief', { preset: 'PRO-02', pageGoal: '  核对发布\r\n状态\u2028和版本  ' })
+  assert.match(brief.lines[2], /核对发布 状态 和版本/)
+  assert.deepEqual(brief.markdown.split(/[\r\n\u2028\u2029]/u), brief.lines)
+})
+
+test('fit and brief reject bad arguments and report unknown presets like get_preset_tokens', () => {
+  for (const args of [{}, { scenario: '  ' }, { scenario: 42 }, { scenario: 'ops', mode: 'both' },
+    { scenario: 'ops', extra: true }, ...[0, 6, 1.5, '2', null].map(limit => ({ scenario: 'ops', limit }))]) {
+    fails('INVALID_ARGUMENT', 'check_preset_fit', args)
+  }
+  for (const args of [{}, { preset: 12 }, { preset: 'PRO-02', pageGoal: false }, { preset: 'PRO-02', mode: 'dark' }]) {
+    fails('INVALID_ARGUMENT', 'get_preflight_brief', args)
+  }
+  const unknown = { preset: 'NOPE-99' }
+  assert.deepEqual(fails('UNKNOWN_PRESET', 'get_preflight_brief', unknown), fails('UNKNOWN_PRESET', 'get_preset_tokens', unknown))
 })
 
 test('search_components combines filters and reports the untruncated total', () => {
@@ -336,6 +437,8 @@ test('missing taste file leaves tools usable and invalid JSON is not treated as 
   assert.equal(JSON.parse(resource().result.contents[0].text).available, false)
   assert.ok(ok('list_presets', {}, handler).presets.every(p => p.tasteSummary === null))
   assert.equal(ok('get_preset_tokens', { preset: 'PRO-02' }, handler).tasteContract, null)
+  fails('MISSING_TASTE_CONTRACT', 'check_preset_fit', { scenario: 'ops' }, handler)
+  fails('MISSING_TASTE_CONTRACT', 'get_preflight_brief', { preset: 'PRO-02' }, handler)
   assert.ok(templates(handler).every(t => t.tasteContract === null))
   assert.equal(ok('compose_page', { template: 'docs-changelog' }, handler).tasteContract, null)
   writeFileSync(path, '{')
@@ -650,7 +753,7 @@ for (const args of [['scripts/hub.mjs', 'mcp'], ['scripts/mcp-server.mjs']]) {
   })
 }
 
-test('all eight tools and six resources work end to end over stdio', () => {
+test('all ten tools and six resources work end to end over stdio', () => {
   const calls = [
     ['list_presets', { query: 'PRO-02' }, data => assert.equal(data.total, 1)],
     ['get_preset_tokens', { preset: 'PRO-02' }, data => assert.ok(data.tokens['--primary'])],
@@ -659,7 +762,9 @@ test('all eight tools and six resources work end to end over stdio', () => {
     ['verify_invariants', { code: '<p className="text-foreground">正文</p>', preset: 'PRO-02' }, data => assert.equal(data.ok, true)],
     ['compose_page', { template: 'admin-overview', title: '石墨总览' }, data => assert.match(data.html, /<title>石墨总览<\/title>/)],
     ['get_shadcn_item', { id: 'block-hero-cta' }, data => assert.equal(data.name, 'block-hero-cta')],
-    ['export_tokens_format', { preset: 'PRO-02', format: 'tailwind-v4' }, data => assert.equal(data.filename, 'PRO-02.tailwind-v4.css')]
+    ['export_tokens_format', { preset: 'PRO-02', format: 'tailwind-v4' }, data => assert.equal(data.filename, 'PRO-02.tailwind-v4.css')],
+    ['check_preset_fit', { scenario: 'DevOps console' }, data => assert.equal(data.recommended[0].id, 'PRO-02')],
+    ['get_preflight_brief', { preset: 'PRO-02' }, data => assert.equal(data.markdown.split('\n').length, 4)]
   ]
   const invalid = [
     ['get_preset_tokens', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET'],
@@ -672,7 +777,9 @@ test('all eight tools and six resources work end to end over stdio', () => {
     ['get_shadcn_item', { id: 'nope' }, 'UNKNOWN_ITEM'],
     ['get_shadcn_item', { id: 'button-group', baseUrl: 'file:///etc' }, 'INVALID_ARGUMENT'],
     ['export_tokens_format', { preset: 'NOPE-99', format: 'scss' }, 'UNKNOWN_PRESET'],
-    ['export_tokens_format', { preset: 'PRO-02', format: 'less' }, 'INVALID_ARGUMENT']
+    ['export_tokens_format', { preset: 'PRO-02', format: 'less' }, 'INVALID_ARGUMENT'],
+    ['check_preset_fit', { scenario: '审批', limit: 6 }, 'INVALID_ARGUMENT'],
+    ['get_preflight_brief', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET']
   ]
   assert.deepEqual(calls.map(([name]) => name), toolNames)
   const messages = [

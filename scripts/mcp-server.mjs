@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 零依赖的本地 Design System MCP Server v2.1（stdio，JSON-RPC 2.0）。
+// 零依赖的本地 Design System MCP Server v2.3（stdio，JSON-RPC 2.0）。
 //
 // 启动：node scripts/hub.mjs mcp   或   node scripts/mcp-server.mjs
 // 客户端配置示例：{ "command": "node", "args": ["<hub>/scripts/hub.mjs", "mcp"] }
@@ -143,6 +143,25 @@ const TOOLS = [
       format: string('目标格式', { enum: Object.keys(TOKEN_FORMATS) }),
       mode: string('导出的明暗模式，both 同时包含两种', { enum: ['light', 'dark', 'both'], default: 'both' })
     }, ['preset', 'format'])
+  },
+  {
+    name: 'check_preset_fit',
+    title: '按场景推荐预设',
+    description: '根据中英文场景匹配审美契约，按得分返回推荐预设和理由。命中不适用场景的预设单列在 avoid，未命中时不补位。',
+    inputSchema: input({
+      scenario: string('页面场景或关键词，例如政务审批、SaaS analytics dashboard'),
+      mode: string('仅考虑默认模式匹配的预设', { enum: ['light', 'dark'] }),
+      limit: { type: 'integer', description: '最多推荐几套预设', minimum: 1, maximum: 5, default: 3 }
+    }, ['scenario'])
+  },
+  {
+    name: 'get_preflight_brief',
+    title: '生成四行开工定调',
+    description: '用预设默认模式的语义 Token 和审美契约生成四行定调，返回 lines 和可粘贴进任务卡的 markdown。',
+    inputSchema: input({
+      preset: string('预设 ID，例如 PRO-02'),
+      pageGoal: string('本页要完成的任务，例如核对生产环境发布状态')
+    }, ['preset'])
   }
 ].map(tool => ({ ...tool, annotations }))
 
@@ -322,6 +341,107 @@ function getPresetTokens(root, { preset: id, mode: requested }) {
     },
     tokens
   }
+}
+
+// 只扩展查询词，不绑定预设 ID。具体场景、权重命中和避坑理由均取自当前仓库。
+const sceneAliases = {
+  government: '政务', gov: '政务', public: '公共', approval: '审批', approvals: '审批', archive: '档案',
+  admin: '后台', backend: '后台', operations: 'ops', console: '控制', deployment: '发布', developer: '开发',
+  inventory: '库存', spreadsheet: '表格', crud: '增删', table: '表格', form: '表单',
+  reading: '阅读', reader: '阅读', writing: '写作', article: '长文', notes: '笔记', knowledge: '知识',
+  night: '夜间 暗光', desktop: '桌面', file: '文件', files: '文件', productivity: '待办', todo: '待办',
+  portfolio: '作品', exhibition: '展览', marketing: '宣传 官网', landing: '落地', brand: '品牌',
+  blog: '博客', magazine: '杂志', editorial: '期刊', website: '官网',
+  dashboard: '看板 指标 运营 面板', analytics: '分析', report: '报表', reports: '报表',
+  monitoring: '监控', realtime: '实时', logs: '日志', log: '日志', alerts: '告警', alert: '告警',
+  accessibility: '障碍', accessible: '障碍', kiosk: '终端', mobile: '手机',
+  finance: '财务 银行 总账', financial: '财务 银行 总账', banking: '银行', reconciliation: '对账 勾对',
+  ecommerce: '电商 零售', shop: '店铺', retail: '零售', product: '商品', store: '店铺',
+  education: '课程', learning: '研习', course: '课程', medical: '医疗 门诊', healthcare: '医疗 门诊',
+  政府: '政务', 运维: 'ops', 编辑: 'editor', 展示: 'showcase', 仪表: '看板', 电商: '零售',
+  金融: '银行', 财务: '总账', 对账: '勾对', 医疗: '门诊', 教育: '课程'
+}
+
+// 中文取相邻双字以支持无空格的句子，英文整词匹配（避免 ops 误中 DevOps）。
+function sceneWords(text) {
+  const words = new Set()
+  for (const [word] of text.normalize('NFKC').toLowerCase().matchAll(/\p{Script=Han}+|[a-z0-9]+/gu)) {
+    if (/^[a-z0-9]/.test(word)) words.add(word)
+    else for (const pair of pairs(word)) {
+      if (!/[的与和]/.test(pair)) words.add(pair)
+    }
+  }
+  return words
+}
+
+function checkPresetFit(root, { scenario, mode, limit = 3 }) {
+  if (!scenario.trim()) throw new ToolError('INVALID_ARGUMENT', '参数 scenario 不能为空')
+  const { catalog } = loadHubFrom(root)
+  const taste = readTasteContracts(root)
+  if (!taste) throw new ToolError('MISSING_TASTE_CONTRACT', '缺少 registry/taste-contracts.json')
+  const query = scenario.trim().toLowerCase()
+  const words = sceneWords(query.replace(/e-commerce/g, 'ecommerce'))
+  for (const word of [...words]) {
+    if (Object.hasOwn(sceneAliases, word)) {
+      for (const alias of sceneAliases[word].split(' ')) words.add(alias)
+    }
+  }
+  for (const generic of ['页面', '系统', '需要', '管理', '用户', '数据', '使用', '一个', '面向']) words.delete(generic)
+
+  const recommended = [], avoid = []
+  for (const { id, name, defaultMode, status, scenes } of catalog.presets) {
+    if (status !== 'approved' || (mode && defaultMode !== mode)) continue
+    const tasteContract = presetTaste(taste, id)
+    if (!tasteContract) continue
+    const { intent, suitableScenes, unsuitableScenes, densityRhythm } = tasteContract
+    const reasons = []
+    const matched = new Set()
+    let score = 0
+    // 每个词只按最强证据加分，避免同一场景在预设和契约中重复计分。
+    function reward(text, weight, label) {
+      const hits = sceneWords(text).intersection(words).difference(matched)
+      if (!hits.size) return
+      for (const hit of hits) matched.add(hit)
+      score += weight * hits.size
+      reasons.push(label + text)
+    }
+    for (const scene of suitableScenes) reward(scene, 4, '适用场景：')
+    reward(intent, 2, '设计意图：')
+    for (const scene of scenes) reward(scene, 1, '预设场景：')
+    reward(name, 1, '预设名称：')
+
+    // 只匹配逗号前的场景，忽略后面的原因和替代 ID。正反场景共享的词
+    // （如“在线课程”与“课程招生”中的“课程”）不足以单独触发警告。
+    const warnings = unsuitableScenes.filter(scene => {
+      const subject = scene.split(/[，,]/, 1)[0]
+      const hits = sceneWords(subject).intersection(words)
+      return hits.difference(matched).size > 0 || query.includes(subject.toLowerCase())
+    })
+    score -= 6 * warnings.length
+    if (warnings.length) avoid.push({ id, name, score, reasons: warnings })
+    else if (score > 0) recommended.push({ id, name, mode: defaultMode, score, reasons, densityRhythm, tasteContract })
+  }
+  recommended.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+  avoid.sort((a, b) => a.score - b.score || a.id.localeCompare(b.id))
+  return { scenario, recommended: recommended.slice(0, limit), avoid: avoid.map(({ id, name, reasons }) => ({ id, name, reasons })) }
+}
+
+function getPreflightBrief(root, { preset, pageGoal = '' }) {
+  const { mode, tokens, tasteContract } = getPresetTokens(root, { preset })
+  if (!tasteContract) throw new ToolError('MISSING_TASTE_CONTRACT', '缺少预设审美契约 ' + preset)
+  const { densityRhythm, typeAndContrastAnchors, antiPatterns } = tasteContract
+  const { level, whitespace, singleScreenFocus } = densityRhythm
+  const accent = tokens['--brand'] === tokens['--primary'] ? '--primary' : '--brand'
+  // 大屏契约要求远看的标签与坐标轴至少使用 text-base。
+  const caption = preset === 'DATA-11' ? 'text-base' : 'text-sm'
+  const goal = pageGoal.trim()
+  const lines = [
+    `1. 主背景用 \`var(--background)\`（${tokens['--background']}），唯一强调色用 \`var(${accent})\`（${tokens[accent]}），只标首要操作或当前焦点。`,
+    `2. 字号层级与留白：L1 ${typeAndContrastAnchors.l1Scale}，L2 text-xl，正文 text-base（${tokens['--density-text-base']} / ${tokens['--density-leading']}），辅助 ${caption}。密度 ${level}，留白 ${whitespace}，间距基准 ${tokens['--density-unit']}。`,
+    `3. 单屏唯一视觉重心：${goal ? '围绕「' + goal + '」，' : ''}${singleScreenFocus}`,
+    `4. 砍掉的装饰与反模式：${antiPatterns.slice(0, 2).join(' ')}`
+  ].map(line => line.replace(/\s+/gu, ' ').trim())
+  return { preset, mode, lines, markdown: lines.join('\n') }
 }
 
 function exportTokensFormat(root, { preset: id, format, mode = 'both' }) {
@@ -658,7 +778,9 @@ const HANDLERS = {
   verify_invariants: verifyInvariants,
   compose_page: composePage,
   get_shadcn_item: getShadcnItem,
-  export_tokens_format: exportTokensFormat
+  export_tokens_format: exportTokensFormat,
+  check_preset_fit: checkPresetFit,
+  get_preflight_brief: getPreflightBrief
 }
 
 const READERS = {
@@ -696,14 +818,14 @@ function readResource(root, { uri }) {
 
 function initialize(root, { protocolVersion }) {
   if (typeof protocolVersion !== 'string') throw new RpcError(INVALID_PARAMS, 'Invalid params: protocolVersion must be a string')
-  const { name, version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  const { name } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   return {
     protocolVersion: PROTOCOL_VERSIONS.includes(protocolVersion) ? protocolVersion : PROTOCOL_VERSIONS[0],
     capabilities: { tools: {}, resources: {} },
-    serverInfo: { name, title: 'UI Design Hub', version },
-    instructions: '编写界面前先用 list_presets 选定一套预设，再用 get_preset_tokens 读取语义 Token 与硬约束；'
+    serverInfo: { name, title: 'UI Design Hub', version: '2.3.0' },
+    instructions: '编写界面前先用 check_preset_fit 按场景推荐或用 list_presets 浏览，选定一套预设，再用 get_preset_tokens 读取语义 Token 与硬约束；'
       + '用 search_components 和 list_primitives 选择已有区块和原语，禁止裸造。'
-      + '先按 preflightPrompt 输出 4 行定调，严格遵守返回的 tasteContract，再用 compose_page 拼装整页。'
+      + '用 get_preflight_brief 生成 4 行定调，严格遵守返回的 tasteContract，再用 compose_page 拼装整页。'
       + '用 get_shadcn_item 取得 shadcn 安装条目，用 export_tokens_format 导出其他工具链所需的 Token 文件；交付前用 verify_invariants 校验代码。'
   }
 }
