@@ -6,6 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, syml
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
+import { buildRegistryArtifacts } from '../scripts/build-shadcn-registry.mjs'
 import { exportTheme, loadHub } from '../scripts/hub.mjs'
 import { PROTOCOL_VERSIONS, createDecoder, createMcpHandler } from '../scripts/mcp-server.mjs'
 import { MAX_ITEMS } from '../scripts/verify-invariants.mjs'
@@ -14,6 +15,11 @@ const repo = resolve(import.meta.dirname, '..')
 const handle = createMcpHandler({ root: repo })
 const registry = JSON.parse(readFileSync(join(repo, 'registry/components-registry.json'), 'utf8')).items
 const presetIds = readdirSync(join(repo, 'presets')).filter(f => f.endsWith('.preset.json')).map(f => f.split('.')[0]).sort()
+const blockIds = registry.filter(item => item.kind === 'block').map(item => item.id)
+const toolNames = ['list_presets', 'get_preset_tokens', 'search_components', 'list_primitives', 'verify_invariants',
+  'compose_page', 'get_shadcn_item']
+const resourceUris = ['hub://presets', 'hub://registry/components', 'hub://primitives', 'hub://composer/templates']
+const temps = () => readdirSync(tmpdir()).filter(name => /^hub-mcp-(?!test-)/.test(name)).sort()
 const request = (method, params, id = 1) => ({ jsonrpc: '2.0', id, method, params })
 const init = { protocolVersion: PROTOCOL_VERSIONS[0], capabilities: {}, clientInfo: { name: 'test', version: '1' } }
 
@@ -42,7 +48,7 @@ function fixture(t) {
   const base = mkdtempSync(join(tmpdir(), 'hub-mcp-test-'))
   t.after(() => rmSync(base, { recursive: true, force: true }))
   const root = join(base, 'hub')
-  for (const path of ['package.json', 'presets', 'primitives', 'registry', 'templates', 'tokens']) {
+  for (const path of ['package.json', 'presets', 'primitives', 'registry', 'templates', 'tokens', 'showroom/src/lib/composer.ts']) {
     cpSync(join(repo, path), join(root, path), { recursive: true })
   }
   return { base, root, handler: createMcpHandler({ root }) }
@@ -92,10 +98,9 @@ test('batches answer requests only', () => {
   assert.equal(handle([batch[1]]), null)
 })
 
-test('tools/list exposes the five read-only tools with closed input schemas', () => {
+test('tools/list exposes the seven read-only tools with closed input schemas', () => {
   const { tools } = handle(request('tools/list')).result
-  assert.deepEqual(tools.map(tool => tool.name),
-    ['list_presets', 'get_preset_tokens', 'search_components', 'list_primitives', 'verify_invariants'])
+  assert.deepEqual(tools.map(tool => tool.name), toolNames)
   for (const { description, inputSchema, annotations } of tools) {
     assert.ok(description)
     assert.equal(inputSchema.type, 'object')
@@ -106,8 +111,8 @@ test('tools/list exposes the five read-only tools with closed input schemas', ()
 
 test('resources/list entries are all readable and mirror the repository', () => {
   const { resources } = handle(request('resources/list')).result
-  assert.deepEqual(resources.map(r => r.uri), ['hub://presets', 'hub://registry/components', 'hub://primitives'])
-  const [presets, components, primitives] = resources.map(({ uri, mimeType }) => {
+  assert.deepEqual(resources.map(r => r.uri), resourceUris)
+  const [presets, components, primitives, composer] = resources.map(({ uri, mimeType }) => {
     const { contents } = handle(request('resources/read', { uri })).result
     assert.equal(contents.length, 1)
     assert.deepEqual([contents[0].uri, contents[0].mimeType], [uri, mimeType])
@@ -116,6 +121,8 @@ test('resources/list entries are all readable and mirror the repository', () => 
   assert.deepEqual(presets.presets.map(p => p.id).sort(), presetIds)
   assert.deepEqual(components.items, registry)
   assert.deepEqual(primitives, ok('list_primitives'))
+  assert.equal(composer.total, 4)
+  assert.deepEqual(composer.templates.map(t => t.id), ['saas-website', 'ai-landing', 'admin-overview', 'docs-changelog'])
 })
 
 // ———————————————————————————— 工具 ————————————————————————————
@@ -278,7 +285,6 @@ test('verify_invariants rejects traversal, absolute and symlink escapes', t => {
 })
 
 test('verify_invariants checks a virtual snippet, with the preset surface when given', () => {
-  const temps = () => readdirSync(tmpdir()).filter(name => /^hub-mcp-(?!test-)/.test(name)).sort()
   const before = temps()
   const code = '<div className="bg-card shadow-md">内容</div>'
   assert.equal(ok('verify_invariants', { code }).ok, true)
@@ -303,6 +309,156 @@ test('verify_invariants rejects ambiguous argument combinations', () => {
     fails('INVALID_ARGUMENT', 'verify_invariants', args)
   }
   fails('UNKNOWN_PRESET', 'verify_invariants', { code: '', preset: 'NOPE-99' })
+})
+
+// ———————————————————————————— compose_page 与 get_shadcn_item ————————————————————————————
+
+const templates = (handler = handle) =>
+  JSON.parse(handler(request('resources/read', { uri: 'hub://composer/templates' })).result.contents[0].text).templates
+
+test('composer templates mirror composer.ts and only reference real presets and blocks', () => {
+  const source = readFileSync(join(repo, 'showroom/src/lib/composer.ts'), 'utf8')
+  for (const { id, name, scenario, recommendedPreset, blocks } of templates()) {
+    for (const text of [`id: '${id}'`, `name: '${name}'`, `description: '${scenario}'`]) assert.ok(source.includes(text), text)
+    assert.ok(source.includes(`blockIds: [${blocks.map(block => `'${block}'`).join(', ')}]`), id)
+    assert.ok(presetIds.includes(recommendedPreset), id)
+    for (const block of blocks) {
+      assert.ok(registry.find(item => item.id === block && item.kind === 'block').compatiblePresets.includes(recommendedPreset))
+    }
+  }
+})
+
+test('compose_page renders every template by ID or name with its recommended preset', () => {
+  const hub = loadHub()
+  for (const { id, name, recommendedPreset, blocks } of templates()) {
+    const page = ok('compose_page', { template: id })
+    assert.deepEqual(ok('compose_page', { template: name }), page)
+    const { defaultMode } = hub.catalog.presets.find(p => p.id === recommendedPreset)
+    assert.deepEqual([page.template, page.preset, page.mode, page.blockCount], [id, recommendedPreset, defaultMode, blocks.length])
+    assert.deepEqual(page.blocks.map(block => block.id), blocks)
+    assert.equal(page.cliCommand,
+      `node scripts/hub.mjs export --preset ${recommendedPreset} --mode ${defaultMode} --blocks ${blocks.join(',')} --to ./design`)
+    assert.deepEqual([...page.html.matchAll(/ data-block="([^"]+)">/g)].map(match => match[1]), blocks)
+    for (const tag of ['<main>', '<h1', '<title>']) assert.equal(page.html.split(tag).length, 2, `${id} ${tag}`)
+    assert.doesNotMatch(page.html, /<script|<link|@import|\ssrc=/)
+  }
+})
+
+test('compose_page embeds the exported tokens for every preset and mode', () => {
+  const hub = loadHub()
+  for (const preset of presetIds) {
+    for (const mode of ['light', 'dark']) {
+      const { html, ...page } = ok('compose_page', { preset, mode, blocks: ['block-hero-cta'] })
+      assert.deepEqual([page.preset, page.mode, page.template], [preset, mode, null])
+      const css = exportTheme(hub, { preset, mode })['tokens.css'].replaceAll('<', '\\3c ')
+      assert.ok(html.includes(`<style>${css}</style>`), `${preset}.${mode}`)
+      assert.ok(html.includes(`<html lang="zh-CN" class="${mode}" data-mode="${mode}" data-preset="${preset}">`))
+    }
+  }
+})
+
+test('compose_page keeps order and repeats, and its command really runs', t => {
+  const { base } = fixture(t)
+  const blocks = ['block-faq-help-center', 'block-hero-cta', 'block-hero-cta']
+  const page = ok('compose_page', { preset: 'READ-05', blocks })
+  assert.equal(page.mode, 'dark')
+  assert.equal(page.blockCount, 3)
+  assert.deepEqual(page.blocks.map(block => [block.section, block.id]), blocks.map((id, i) => [`section-${i + 1}`, id]))
+  const ids = [...page.html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1])
+  assert.equal(new Set(ids).size, ids.length, 'element IDs must stay unique')
+
+  const [node, script, ...args] = page.cliCommand.split(' ')
+  assert.equal(node, 'node')
+  const result = spawnSync(process.execPath, [join(repo, script), ...args], { cwd: base, encoding: 'utf8' })
+  assert.deepEqual([result.status, result.stderr], [0, ''])
+  const lock = JSON.parse(readFileSync(join(base, 'design/hub-lock.json'), 'utf8'))
+  assert.deepEqual([lock.preset, lock.defaultMode, lock.blocks], ['READ-05', 'dark', [...new Set(blocks)]])
+  // 任一已登记区块都能单独成页。
+  for (const id of blockIds) assert.equal(ok('compose_page', { blocks: [id] }).blockCount, 1, id)
+})
+
+test('compose_page escapes the title and never treats it as a replacement pattern', () => {
+  const title = `</title><script>alert("1")</script> $& $1 '石墨'`
+  const escaped = '&lt;/title&gt;&lt;script&gt;alert(&quot;1&quot;)&lt;/script&gt; $&amp; $1 &#39;石墨&#39;'
+  // block-faq-help-center 没有一级标题，页面会用标题补一个隐藏的 <h1>。
+  const { html } = ok('compose_page', { blocks: ['block-faq-help-center'], title: `  ${title} ` })
+  assert.ok(html.includes(`<title>${escaped}</title>`))
+  assert.ok(html.includes(`<h1 class="sr-only">${escaped}</h1>`))
+  assert.ok(!html.includes('<script'))
+})
+
+test('compose_page rejects unknown IDs and ambiguous arguments', t => {
+  assert.deepEqual(fails('UNKNOWN_PRESET', 'compose_page', { preset: 'NOPE-99', template: 'saas-website' }).available.sort(), presetIds)
+  const template = fails('UNKNOWN_TEMPLATE', 'compose_page', { template: 'saas-site' })
+  assert.equal(template.suggestions[0].id, 'saas-website')
+  assert.equal(template.available.length, 4)
+  const block = fails('UNKNOWN_BLOCK', 'compose_page', { blocks: ['block-hero-cta', 'block-hero-ctas'] })
+  assert.equal(block.suggestions[0].id, 'block-hero-cta')
+  assert.match(block.message, /block-hero-ctas/)
+  for (const id of ['button-group', '', '__proto__', 'constructor', '../../package.json', 'block-hero-cta; rm -rf /', 'x'.repeat(1e5)]) {
+    fails('UNKNOWN_BLOCK', 'compose_page', { blocks: [id] })
+  }
+  for (const id of ['', '__proto__', '../saas-website']) fails('UNKNOWN_TEMPLATE', 'compose_page', { template: id })
+  for (const args of [{}, { preset: 'PRO-02' }, { template: 'saas-website', blocks: ['block-hero-cta'] }, { blocks: [] },
+    { blocks: 'block-hero-cta' }, { blocks: [1] }, { blocks: null }, { template: 1 }, { template: 'saas-website', mode: 'sepia' },
+    { template: 'saas-website', title: ' ' }, { template: 'saas-website', title: 1 }, { template: 'saas-website', nope: 1 }]) {
+    fails('INVALID_ARGUMENT', 'compose_page', args)
+  }
+  // schema 声明的上限与拼装引擎的 MAX_SECTIONS 一致。
+  const { maxItems } = handle(request('tools/list')).result.tools.find(tool => tool.name === 'compose_page').inputSchema.properties.blocks
+  assert.match(readFileSync(join(repo, 'showroom/src/lib/composer.ts'), 'utf8'), new RegExp(`MAX_SECTIONS = ${maxItems}\\b`))
+  assert.equal(ok('compose_page', { blocks: Array(maxItems).fill('block-hero-cta') }).blockCount, maxItems)
+  fails('INVALID_ARGUMENT', 'compose_page', { blocks: Array(maxItems + 1).fill('block-hero-cta') })
+
+  const { root, handler } = fixture(t)
+  const path = join(root, 'registry/components-registry.json')
+  const data = JSON.parse(readFileSync(path, 'utf8'))
+  data.items.find(item => item.id === 'block-hero-cta').compatiblePresets = ['GOV-01']
+  writeFileSync(path, JSON.stringify(data))
+  assert.deepEqual(fails('INCOMPATIBLE_BLOCK', 'compose_page', { preset: 'PRO-02', blocks: ['block-hero-cta'] }, handler).compatiblePresets, ['GOV-01'])
+  rmSync(join(root, 'showroom'), { recursive: true })
+  fails('INTERNAL', 'compose_page', { template: 'saas-website' }, handler)
+  assert.deepEqual(handler(request('ping')).result, {})
+})
+
+test('get_shadcn_item equals the static endpoint for components and blocks', t => {
+  const { base } = fixture(t)
+  const before = temps()
+  const samples = ['button-group', 'block-hero-cta', registry.find(item => item.tier === 'showpiece').id]
+  for (const baseUrl of [undefined, 'http://localhost:3000/r/']) {
+    const outDir = join(base, baseUrl ? 'local' : 'official')
+    buildRegistryArtifacts({ root: repo, outDir, baseUrl })
+    for (const id of samples) {
+      const item = ok('get_shadcn_item', { id, ...baseUrl && { baseUrl } })
+      assert.deepEqual(item, JSON.parse(readFileSync(join(outDir, id + '.json'), 'utf8')))
+      assert.equal(item.$schema, 'https://ui.shadcn.com/schema/registry-item.json')
+      assert.equal(item.type, id.startsWith('block-') ? 'registry:block' : 'registry:ui')
+      assert.equal(item.files[0].content, registry.find(entry => entry.id === id).snippet)
+      if (baseUrl) assert.equal(item.meta.url, `http://localhost:3000/r/${id}.json`)
+    }
+  }
+  assert.deepEqual(temps(), before, 'temporary builds must be removed')
+})
+
+test('get_shadcn_item suggests close IDs and rejects unsafe input', () => {
+  const before = temps()
+  const error = fails('UNKNOWN_ITEM', 'get_shadcn_item', { id: 'buton-group' })
+  assert.deepEqual(error.suggestions[0], { id: 'button-group', name: registry.find(item => item.id === 'button-group').name })
+  assert.ok(error.suggestions.length <= 5)
+  assert.match(error.message, /button-group/)
+  assert.deepEqual(fails('UNKNOWN_ITEM', 'get_shadcn_item', { id: '../../../etc/passwd' }).suggestions, [])
+  // registry / presets 是静态目录里的索引文件，不是条目。
+  for (const id of ['', 'registry', 'presets', '__proto__', '../registry', 'button-group.json', 'button-group\0', '/etc/passwd']) {
+    fails('UNKNOWN_ITEM', 'get_shadcn_item', { id })
+  }
+  for (const baseUrl of ['', 'ui.example.com', 'javascript:alert(1)', 'file:///etc', 'http://[', 'https://user:pass@example.com',
+    'https://example.com/r?x=1', 'https://example.com/#r', 'https://example.com/a b']) {
+    fails('INVALID_ARGUMENT', 'get_shadcn_item', { id: 'button-group', baseUrl })
+  }
+  for (const args of [{}, { id: 1 }, { id: null }, { id: 'button-group', baseUrl: 1 }, { id: 'button-group', outDir: '/tmp' }]) {
+    fails('INVALID_ARGUMENT', 'get_shadcn_item', args)
+  }
+  assert.deepEqual(temps(), before, 'temporary builds must be removed after failures')
 })
 
 // ———————————————————————————— 分帧与子进程 ————————————————————————————
@@ -375,6 +531,66 @@ for (const args of [['scripts/hub.mjs', 'mcp'], ['scripts/mcp-server.mjs']]) {
     checkSession(responses)
   })
 }
+
+test('all seven tools and four resources work end to end over stdio', () => {
+  const calls = [
+    ['list_presets', { query: 'PRO-02' }, data => assert.equal(data.total, 1)],
+    ['get_preset_tokens', { preset: 'PRO-02' }, data => assert.ok(data.tokens['--primary'])],
+    ['search_components', { query: 'button-group' }, data => assert.equal(data.items[0].id, 'button-group')],
+    ['list_primitives', { name: 'popover' }, data => assert.equal(data.total, 1)],
+    ['verify_invariants', { code: '<p className="text-foreground">正文</p>', preset: 'PRO-02' }, data => assert.equal(data.ok, true)],
+    ['compose_page', { template: 'admin-overview', title: '石墨总览' }, data => assert.match(data.html, /<title>石墨总览<\/title>/)],
+    ['get_shadcn_item', { id: 'block-hero-cta' }, data => assert.equal(data.name, 'block-hero-cta')]
+  ]
+  const invalid = [
+    ['get_preset_tokens', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET'],
+    ['search_components', { limit: 0 }, 'INVALID_ARGUMENT'],
+    ['list_primitives', { name: '../../package' }, 'UNKNOWN_PRIMITIVE'],
+    ['verify_invariants', { target: '../..' }, 'PATH_NOT_ALLOWED'],
+    ['compose_page', { blocks: ['nope'] }, 'UNKNOWN_BLOCK'],
+    ['compose_page', { template: 'nope' }, 'UNKNOWN_TEMPLATE'],
+    ['compose_page', {}, 'INVALID_ARGUMENT'],
+    ['get_shadcn_item', { id: 'nope' }, 'UNKNOWN_ITEM'],
+    ['get_shadcn_item', { id: 'button-group', baseUrl: 'file:///etc' }, 'INVALID_ARGUMENT']
+  ]
+  assert.deepEqual(calls.map(([name]) => name), toolNames)
+  const messages = [
+    request('initialize', init), { jsonrpc: '2.0', method: 'notifications/initialized' },
+    request('tools/list', {}), request('resources/list', {}),
+    ...[...calls, ...invalid].map(([name, args]) => request('tools/call', { name, arguments: args })),
+    ...resourceUris.map(uri => request('resources/read', { uri })),
+    request('resources/read', { uri: 'hub://composer/../presets' })
+  ].map((message, i) => 'id' in message ? { ...message, id: i } : message)
+  const child = spawnSync(process.execPath, [join(repo, 'scripts/mcp-server.mjs')], {
+    cwd: tmpdir(), input: messages.map(message => JSON.stringify(message) + '\n').join(''), encoding: 'utf8', timeout: 20_000, maxBuffer: 2 ** 26
+  })
+  assert.ifError(child.error)
+  assert.deepEqual([child.status, child.stderr], [0, ''])
+  const responses = child.stdout.trimEnd().split('\n').map(line => JSON.parse(line))
+  assert.ok(responses.every(response => response.jsonrpc === '2.0'))
+  assert.deepEqual(responses.map(response => response.id), messages.filter(message => 'id' in message).map(message => message.id))
+
+  const [, tools, resources, ...rest] = responses
+  assert.deepEqual(tools.result.tools.map(tool => tool.name), toolNames)
+  assert.deepEqual(resources.result.resources.map(resource => resource.uri), resourceUris)
+  for (const [name, , check] of calls) {
+    const { result } = rest.shift()
+    assert.equal(result.isError, false, name)
+    assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent)
+    check(result.structuredContent)
+  }
+  for (const [name, args, code] of invalid) {
+    const { result } = rest.shift()
+    assert.deepEqual([result.isError, result.structuredContent.error.code], [true, code], `${name} ${JSON.stringify(args)}`)
+  }
+  for (const uri of resourceUris) {
+    const [content] = rest.shift().result.contents
+    assert.equal(content.uri, uri)
+    assert.ok(Object.keys(JSON.parse(content.text)).length)
+  }
+  assert.equal(rest.shift().error.code, -32002)
+  assert.equal(rest.length, 0)
+})
 
 test('an interactive client gets each reply while stdin stays open', { timeout: 20_000 }, async t => {
   const child = spawn(process.execPath, [join(repo, 'scripts/hub.mjs'), 'mcp'], { stdio: ['pipe', 'pipe', 'inherit'] })
