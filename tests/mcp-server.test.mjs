@@ -10,6 +10,7 @@ import { buildRegistryArtifacts } from '../scripts/build-shadcn-registry.mjs'
 import { exportTokens } from '../scripts/export-tokens-formats.mjs'
 import { exportTheme, loadHub } from '../scripts/hub.mjs'
 import { PROTOCOL_VERSIONS, createDecoder, createMcpHandler } from '../scripts/mcp-server.mjs'
+import { auditFiles } from '../scripts/taste-audit.mjs'
 import { MAX_ITEMS } from '../scripts/verify-invariants.mjs'
 
 const repo = resolve(import.meta.dirname, '..')
@@ -18,7 +19,7 @@ const registry = JSON.parse(readFileSync(join(repo, 'registry/components-registr
 const presetIds = readdirSync(join(repo, 'presets')).filter(f => f.endsWith('.preset.json')).map(f => f.split('.')[0]).sort()
 const blockIds = registry.filter(item => item.kind === 'block').map(item => item.id)
 const toolNames = ['list_presets', 'get_preset_tokens', 'search_components', 'list_primitives', 'verify_invariants',
-  'compose_page', 'get_shadcn_item', 'export_tokens_format', 'check_preset_fit', 'get_preflight_brief']
+  'compose_page', 'get_shadcn_item', 'export_tokens_format', 'check_preset_fit', 'get_preflight_brief', 'audit_taste']
 const resourceUris = ['hub://presets', 'hub://registry/components', 'hub://primitives', 'hub://composer/templates',
   'hub://primitives/catalog', 'hub://taste/contracts']
 const temps = () => readdirSync(tmpdir()).filter(name => /^hub-mcp-(?!test-)/.test(name)).sort()
@@ -65,8 +66,8 @@ test('initialize negotiates a supported version and declares tools and resources
     assert.equal(result.protocolVersion, version)
     assert.deepEqual(result.capabilities, { tools: {}, resources: {} })
     assert.equal(result.serverInfo.name, 'ui-design-hub')
-    assert.equal(result.serverInfo.version, '2.3.0')
-    assert.match(result.instructions, /check_preset_fit.*get_preflight_brief/)
+    assert.equal(result.serverInfo.version, '2.4.0')
+    assert.match(result.instructions, /check_preset_fit.*get_preflight_brief.*compose_page.*audit_taste.*verify_invariants/)
     assert.match(result.instructions, /一套预设.*已有区块和原语.*禁止裸造.*4 行定调.*tasteContract/)
   }
   const { result } = handle(request('initialize', { ...init, protocolVersion: '1999-01-01' }))
@@ -102,9 +103,9 @@ test('batches answer requests only', () => {
   assert.equal(handle([batch[1]]), null)
 })
 
-test('tools/list exposes the ten read-only tools with closed input schemas', () => {
+test('tools/list exposes the eleven read-only tools with closed input schemas', () => {
   const { tools } = handle(request('tools/list')).result
-  assert.equal(tools.length, 10)
+  assert.equal(tools.length, 11)
   assert.deepEqual(tools.map(tool => tool.name), toolNames)
   const fit = tools.find(tool => tool.name === 'check_preset_fit').inputSchema
   assert.deepEqual(fit.required, ['scenario'])
@@ -112,6 +113,12 @@ test('tools/list exposes the ten read-only tools with closed input schemas', () 
   const { type, minimum, maximum, default: count } = fit.properties.limit
   assert.deepEqual([type, minimum, maximum, count], ['integer', 1, 5, 3])
   assert.deepEqual(tools.find(tool => tool.name === 'get_preflight_brief').inputSchema.required, ['preset'])
+  const audit = tools.find(tool => tool.name === 'audit_taste').inputSchema
+  assert.deepEqual(audit.oneOf, [{ required: ['snippet'] }, { required: ['files'] }])
+  assert.deepEqual(audit.not, { required: ['files', 'filename'] })
+  assert.equal(audit.properties.filename.default, 'snippet.tsx')
+  assert.equal(audit.properties.strict.default, false)
+  assert.equal(audit.properties.files.minItems, 1)
   for (const { description, inputSchema, annotations } of tools) {
     assert.ok(description)
     assert.equal(inputSchema.type, 'object')
@@ -424,6 +431,79 @@ test('verify_invariants rejects ambiguous argument combinations', () => {
   fails('UNKNOWN_PRESET', 'verify_invariants', { code: '', preset: 'NOPE-99' })
 })
 
+// ———————————————————————————— audit_taste ————————————————————————————
+
+test('audit_taste scans virtual snippets and preserves auditFiles diagnostics and preset summary', () => {
+  const clean = ok('audit_taste', { snippet: '<p>运行状态</p>' })
+  assert.deepEqual(clean, { passed: true, score: 100, preset: null,
+    summary: { filesScanned: 1, errors: 0, warnings: 0 }, issues: [] })
+  const snippet = '<Card>\n  <Card>TBD</Card>\n</Card>'
+  const preset = 'PRO-02'
+  const result = ok('audit_taste', { snippet, preset })
+  const expected = auditFiles([{ file: 'snippet.tsx', source: snippet }], { preset })
+  const presetGuidance = ok('list_presets', { query: preset }).presets[0].tasteSummary
+  assert.deepEqual(result, { passed: false, ...expected, presetGuidance })
+  assert.deepEqual(result.summary, { filesScanned: 1, errors: 1, warnings: 1 })
+  assert.equal(result.issues[0].line, 2)
+  assert.equal(result.preset.id, preset)
+  assert.ok(result.presetGuidance.intent)
+})
+
+test('audit_taste uses the virtual extension and strict only changes the warning verdict', () => {
+  const args = { snippet: '.TBD { animation: spin 1s infinite }', filename: 'style.css' }
+  const normal = ok('audit_taste', args)
+  assert.deepEqual(normal.summary, { filesScanned: 1, errors: 0, warnings: 1 })
+  assert.equal(normal.issues[0].file, 'style.css')
+  assert.equal(normal.score, 95)
+  assert.equal(normal.passed, true)
+  assert.deepEqual(ok('audit_taste', { ...args, strict: true }), { ...normal, passed: false })
+})
+
+test('audit_taste reads distinct repository files with relative diagnostic paths', t => {
+  const { root, handler } = fixture(t)
+  const sources = [
+    { file: 'page.jsx', source: '<Card><Card /></Card>' },
+    { file: 'style.css', source: '@keyframes spin {}' },
+    { file: 'index.html', source: '<p>运行状态</p>' }
+  ]
+  for (const { file, source } of sources) writeFileSync(join(root, file), source)
+  const files = [...sources.map(entry => entry.file), './page.jsx']
+  const { presetGuidance, ...report } = ok('audit_taste', { files, preset: 'GOV-01' }, handler)
+  assert.ok(presetGuidance.singleScreenFocus)
+  assert.deepEqual(report, { passed: false, ...auditFiles(sources, { preset: 'GOV-01' }) })
+  assert.deepEqual(report.summary, { filesScanned: 3, errors: 1, warnings: 1 })
+})
+
+test('audit_taste rejects traversal, all absolute paths and file or directory symlink escapes', t => {
+  const { root, base, handler } = fixture(t)
+  writeFileSync(join(root, 'ok.css'), '')
+  mkdirSync(join(base, 'outside'))
+  const secret = join(base, 'outside/secret.css')
+  writeFileSync(secret, '.card .card {}')
+  symlinkSync(secret, join(root, 'secret.css'))
+  symlinkSync(join(base, 'outside'), join(root, 'link'))
+  for (const file of ['../outside/secret.css', '..\\outside\\secret.css', 'sub/../ok.css', '.[ADJACENT_PATCH]./ok.css',
+    secret, join(root, 'ok.css'), 'C:\\src\\page.tsx', 'secret.css', 'link/secret.css', '', 'a\0b']) {
+    fails('PATH_NOT_ALLOWED', 'audit_taste', { files: ['ok.css', file] }, handler)
+  }
+  fails('PATH_NOT_FOUND', 'audit_taste', { files: ['missing.css'] }, handler)
+  mkdirSync(join(root, 'directory.css'))
+  fails('INVALID_ARGUMENT', 'audit_taste', { files: ['directory.css'] }, handler)
+})
+
+test('audit_taste rejects ambiguous inputs, unsupported files and unknown presets', () => {
+  const files = ['tests/fixtures/verify/cases/css-color.css']
+  for (const args of [{}, { snippet: '', files }, { snippet: '', files, filename: 'a.css' }, { files, filename: 'a.css' },
+    { files: [] }, { files: [1] }, { files: ['package.json'] }, { snippet: null }, { snippet: '', strict: 'true' },
+    { snippet: '', filename: 'a.txt' }, { snippet: '', extra: true }]) {
+    fails('INVALID_ARGUMENT', 'audit_taste', args)
+  }
+  fails('PATH_NOT_ALLOWED', 'audit_taste', { snippet: '', filename: '../page.tsx' })
+  for (const args of [{ snippet: '' }, { files }]) {
+    fails('UNKNOWN_PRESET', 'audit_taste', { ...args, preset: 'NOPE-99' })
+  }
+})
+
 // ———————————————————————————— compose_page 与 get_shadcn_item ————————————————————————————
 
 const templates = (handler = handle) =>
@@ -439,6 +519,7 @@ test('missing taste file leaves tools usable and invalid JSON is not treated as 
   assert.equal(ok('get_preset_tokens', { preset: 'PRO-02' }, handler).tasteContract, null)
   fails('MISSING_TASTE_CONTRACT', 'check_preset_fit', { scenario: 'ops' }, handler)
   fails('MISSING_TASTE_CONTRACT', 'get_preflight_brief', { preset: 'PRO-02' }, handler)
+  fails('MISSING_TASTE_CONTRACT', 'audit_taste', { snippet: '', preset: 'PRO-02' }, handler)
   assert.ok(templates(handler).every(t => t.tasteContract === null))
   assert.equal(ok('compose_page', { template: 'docs-changelog' }, handler).tasteContract, null)
   writeFileSync(path, '{')
@@ -753,7 +834,7 @@ for (const args of [['scripts/hub.mjs', 'mcp'], ['scripts/mcp-server.mjs']]) {
   })
 }
 
-test('all ten tools and six resources work end to end over stdio', () => {
+test('all eleven tools and six resources work end to end over stdio', () => {
   const calls = [
     ['list_presets', { query: 'PRO-02' }, data => assert.equal(data.total, 1)],
     ['get_preset_tokens', { preset: 'PRO-02' }, data => assert.ok(data.tokens['--primary'])],
@@ -764,7 +845,9 @@ test('all ten tools and six resources work end to end over stdio', () => {
     ['get_shadcn_item', { id: 'block-hero-cta' }, data => assert.equal(data.name, 'block-hero-cta')],
     ['export_tokens_format', { preset: 'PRO-02', format: 'tailwind-v4' }, data => assert.equal(data.filename, 'PRO-02.tailwind-v4.css')],
     ['check_preset_fit', { scenario: 'DevOps console' }, data => assert.equal(data.recommended[0].id, 'PRO-02')],
-    ['get_preflight_brief', { preset: 'PRO-02' }, data => assert.equal(data.markdown.split('\n').length, 4)]
+    ['get_preflight_brief', { preset: 'PRO-02' }, data => assert.equal(data.markdown.split('\n').length, 4)],
+    ['audit_taste', { snippet: '<Card><Card /></Card>', preset: 'PRO-02' },
+      data => assert.deepEqual([data.passed, data.score, data.preset.id], [false, 85, 'PRO-02'])]
   ]
   const invalid = [
     ['get_preset_tokens', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET'],
@@ -779,7 +862,9 @@ test('all ten tools and six resources work end to end over stdio', () => {
     ['export_tokens_format', { preset: 'NOPE-99', format: 'scss' }, 'UNKNOWN_PRESET'],
     ['export_tokens_format', { preset: 'PRO-02', format: 'less' }, 'INVALID_ARGUMENT'],
     ['check_preset_fit', { scenario: '审批', limit: 6 }, 'INVALID_ARGUMENT'],
-    ['get_preflight_brief', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET']
+    ['get_preflight_brief', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET'],
+    ['audit_taste', { files: ['../page.tsx'] }, 'PATH_NOT_ALLOWED'],
+    ['audit_taste', { snippet: '', files: ['page.tsx'] }, 'INVALID_ARGUMENT']
   ]
   assert.deepEqual(calls.map(([name]) => name), toolNames)
   const messages = [
@@ -820,7 +905,7 @@ test('all ten tools and six resources work end to end over stdio', () => {
   assert.equal(rest.length, 0)
 })
 
-test('an interactive client gets each reply while stdin stays open', { timeout: 20_000 }, async t => {
+test('an interactive stdio client can recover from errors, compose a page and run both checks', { timeout: 20_000 }, async t => {
   const child = spawn(process.execPath, [join(repo, 'scripts/hub.mjs'), 'mcp'], { stdio: ['pipe', 'pipe', 'inherit'] })
   t.after(() => child.kill())
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
@@ -832,6 +917,22 @@ test('an interactive client gets each reply while stdin stays open', { timeout: 
   const reply = await ask('tools/call', { name: 'verify_invariants', arguments: { target: '../..' } }, 'b')
   assert.deepEqual([reply.id, reply.result.structuredContent.error.code], ['b', 'PATH_NOT_ALLOWED'])
   assert.deepEqual((await ask('ping', {}, 'c')).result, {})
+  const invoke = async (name, args) => {
+    const { result } = await ask('tools/call', { name, arguments: args }, name)
+    assert.equal(result.isError, false, result.content[0].text)
+    return result.structuredContent
+  }
+  const { recommended } = await invoke('check_preset_fit', { scenario: 'DevOps console' })
+  const { preset, lines: brief } = await invoke('get_preflight_brief', { preset: recommended[0].id })
+  assert.equal(brief.length, 4)
+  const { html } = await invoke('compose_page', { preset, template: 'admin-overview' })
+  const filename = 'page.html'
+  const audit = await invoke('audit_taste', { preset, filename, snippet: html })
+  assert.equal(audit.passed, true)
+  assert.equal(audit.preset.id, preset)
+  const verification = await invoke('verify_invariants', { preset, filename, code: html })
+  assert.equal(verification.summary.filesScanned, 1)
+  assert.equal(verification.ok, verification.summary.errors === 0)
   const exited = once(child, 'exit')
   child.stdin.end()
   assert.deepEqual(await exited, [0, null])
