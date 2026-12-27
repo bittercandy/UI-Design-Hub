@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { verify, scanSource, BUILTIN_REGISTRY } from '../scripts/verify-invariants.mjs'
 
@@ -20,11 +20,11 @@ function extractBlocks(source, tag) {
 const styles = extractBlocks(html, 'style').join('\n')
 const scripts = extractBlocks(html, 'script').join('\n')
 
-test('1. 实验室单文件存在且为有效 HTML5 八大原语文档', () => {
+test('1. 实验室单文件存在且为有效 HTML5 九大原语文档', () => {
   assert.ok(existsSync(PLAYGROUND_PATH), 'design/primitives-playground.html 必须存在')
   assert.match(html, /^<!doctype html>/i)
   assert.match(html, /<html\s+lang="zh-CN">/i)
-  assert.match(html, /<title>[^<]*八大跨框架交互原语实验室[^<]*<\/title>/)
+  assert.match(html, /<title>[^<]*九大跨框架交互原语实验室[^<]*<\/title>/)
 })
 
 test('2. 零外部 http/https 链接依赖', () => {
@@ -43,8 +43,8 @@ test('3. 零外部 CDN 样式表、脚本或字体引入', () => {
   assert.doesNotMatch(styles, /@font-face\b/i)
 })
 
-test('4. 涵盖全部 8 个跨框架交互原语标识与内联函数实现', () => {
-  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip', 'popover']) {
+test('4. 涵盖全部 9 个跨框架交互原语标识与内联函数实现', () => {
+  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip', 'popover', 'combobox']) {
     assert.ok(html.includes(name), `页面应包含原语标识: ${name}`)
     assert.ok(html.includes(`primitives/craft/${name}.{mjs,css}`), `页面应标明原语源码路径: ${name}`)
   }
@@ -58,12 +58,13 @@ test('4. 涵盖全部 8 个跨框架交互原语标识与内联函数实现', ()
     'function createToastQueue',
     'function attachTooltip',
     'function attachPopover',
+    'function attachCombobox',
   ]) {
     assert.ok(scripts.includes(fn), `内联脚本应包含原语实现: ${fn}`)
   }
 })
 
-test('5. 涵盖全部 8 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip / popover 对齐', () => {
+test('5. 涵盖全部 9 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox 对齐', () => {
   const selectors = [
     '[data-craft-press]',
     '[data-craft-press][data-pressed="true"]',
@@ -91,6 +92,10 @@ test('5. 涵盖全部 8 个原语样式契约并与 roving-tabindex / disclosure
     '[data-popover-placement="bottom"]',
     '[data-popover-placement="left"]',
     '[data-popover-placement="right"]',
+    '[data-craft-combobox]:focus-visible',
+    '[data-combobox-state]',
+    '[data-combobox-state="closed"][hidden]',
+    '[data-combobox-active="true"]',
   ]
   for (const sel of selectors) {
     assert.ok(styles.includes(sel), `样式表应包含原语契约选择器: ${sel}`)
@@ -100,18 +105,19 @@ test('5. 涵盖全部 8 个原语样式契约并与 roving-tabindex / disclosure
   assert.match(styles, /\[data-roving-active="true"\]:focus-visible\s*\{[\s\S]*?outline:\s*calc\(var\(--density-unit\)\s*\/\s*2\)\s+solid\s+var\(--ring\)/)
 })
 
-test('6. 涵盖 8 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
-  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip', 'sec-popover']) {
+test('6. 涵盖 9 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
+  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip', 'sec-popover', 'sec-combobox']) {
     assert.ok(html.includes(`href="#${id}"`), `顶部导航应包含锚点 #${id}`)
     assert.ok(html.includes(`id="${id}"`), `主体应包含分区 id="${id}"`)
   }
-  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip', 'snippet-popover']) {
+  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip', 'snippet-popover', 'snippet-combobox']) {
     assert.ok(html.includes(`id="${snippet}"`), `应包含可复制代码片段 #${snippet}`)
     assert.ok(html.includes(`data-copy-target="${snippet}"`), `应包含对应复制按钮 ${snippet}`)
   }
   assert.ok(html.includes('data-log-filter="roving-tabindex"'), '右侧日志面板应支持 roving-tabindex 筛选')
   assert.ok(html.includes('data-log-filter="disclosure"'), '右侧日志面板应支持 disclosure 筛选')
   assert.ok(html.includes('data-log-filter="toast-queue"'), '右侧日志面板应支持 toast-queue 筛选')
+  assert.ok(html.includes('data-log-filter="combobox"'), '右侧日志面板应支持 combobox 筛选')
   assert.ok(html.includes('data-log-filter="popover"'), '右侧日志面板应支持 popover 筛选')
   assert.ok(html.includes('data-log-filter="tooltip"'), '右侧日志面板应支持 tooltip 筛选')
 })
@@ -169,7 +175,7 @@ test('10. 涵盖实时 DOM 焦点与键盘事件追踪条（最近 12 条 Key / 
 
 test('11. 包含 prefers-reduced-motion 降级声明与深浅色主题切换支持', () => {
   const reducedMatches = styles.match(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/g) ?? []
-  assert.ok(reducedMatches.length >= 9, `应为 8 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
+  assert.ok(reducedMatches.length >= 10, `应为 9 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
   assert.ok(styles.includes(':root.dark'), '应支持 :root.dark 深色语义 Token 切换')
   assert.ok(html.includes('id="themeToggleBtn"'), '应保留深浅色切换按钮')
   assert.ok(html.includes('id="motionToggleBtn"'), '应保留模拟减弱动态切换按钮')
@@ -1732,4 +1738,377 @@ test('60. 实际挂载 popover 舞台，六行属性、栈深、确认与取消�
   byId('popoverClearLogBtn').click()
   assert.equal(events.childElementCount, 0)
   assert.equal(byId('popoverEventCountPill').textContent, '最近事件 0 / 12')
+})
+
+// 第 9 原语 combobox：对内联实现和页面实际接线分别施加事件。
+const comboboxSection = html.match(/<section\b[^>]*id="sec-combobox"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? ''
+const comboboxSource = scripts.match(/\/\*\* primitives\/craft\/combobox\.mjs \*\/[\s\S]*?return attachCombobox;\s*\}\)\(\);/)?.[0]
+const presetRows = [...comboboxSection.matchAll(/<li id="preset-([^"]+)" data-value="([^"]+)">([^<]+)<\/li>/g)]
+
+function comboboxEnv() {
+  const { doc, MockEl } = createMockDisclosureEnv()
+  class LabEvent {
+    defaultPrevented = false
+    constructor(type, options) { this.type = type; Object.assign(this, options) }
+    preventDefault() { this.defaultPrevented = true }
+  }
+  class Element extends MockEl {
+    value = ''
+    textContent = ''
+    dataset = {}
+    get hidden() { return this.hasAttribute('hidden') }
+    set hidden(hide) { if (hide) this.setAttribute('hidden', ''); else this.removeAttribute('hidden') }
+    get childElementCount() { return this.children.length }
+    get lastElementChild() { return this.children.at(-1) }
+    replaceChildren(...nodes) { this.children = []; this.append(...nodes) }
+    prepend(node) { node.parentElement = this; this.children.unshift(node) }
+    remove() {
+      this.parentElement.children = this.parentElement.children.filter(el => el !== this)
+      this.parentElement = null
+    }
+    scrollIntoView(options) { this.scrolled = options.block }
+    fire(type, props = {}) {
+      const event = new LabEvent(type, props)
+      this.dispatchEvent(event)
+      return event
+    }
+    focus() {
+      const last = doc.activeElement
+      if (last === this) return
+      super.focus()
+      last?.fire('blur', { relatedTarget: this })
+      this.fire('focus')
+    }
+  }
+  doc.defaultView = { Event: LabEvent }
+  doc.createElement = tag => new Element(tag)
+  // 列表使用委托监听，外部关闭在 document 捕获阶段先执行。
+  function pointer(target, type = 'pointerdown', props = {}) {
+    const path = []
+    for (let el = target; el; el = el.parentElement) path.push(el)
+    const event = new LabEvent(type, { target, composedPath: () => [...path, doc], ...props })
+    for (const capture of [true, false]) {
+      if (!capture) for (const el of path) el.dispatchEvent(event)
+      for (const listener of doc.listeners) {
+        if (listener.type === type && listener.capture === capture) listener.handler(event)
+      }
+    }
+    return event
+  }
+  return { doc, pointer, LabEvent, el: doc.createElement }
+}
+
+function comboFixture(clearOnEscape = false) {
+  const { doc, el, pointer } = comboboxEnv()
+  const attach = new Function(comboboxSource + '\nreturn attachCombobox;')()
+  const input = el('input')
+  const list = el('ul')
+  input.setAttribute('role', 'searchbox')
+  input.setAttribute('aria-controls', 'old')
+  input.setAttribute('aria-activedescendant', 'previous')
+  list.setAttribute('aria-hidden', 'true')
+  const items = ['one', 'two', 'three', 'four'].map(value => {
+    const option = el('li')
+    option.setAttribute('data-value', value)
+    return option
+  })
+  items[0].setAttribute('tabindex', '0')
+  items[1].setAttribute('aria-disabled', 'true')
+  items[2].hidden = true
+  list.append(...items)
+  const snapshot = () => [input, list, ...items].map(item => Object.fromEntries(item.attrs))
+  const before = snapshot()
+  const choices = []
+  const api = attach(input, list, {
+    clearOnEscape,
+    onSelect: (option, value) => choices.push([option, value, api.isOpen()]),
+  })
+  input.focus()
+  const key = (key, props) => input.fire('keydown', { key, ...props })
+  function check(open, active = null) {
+    assert.equal(api.isOpen(), open)
+    assert.equal(input.getAttribute('aria-expanded'), String(open))
+    assert.equal(list.hidden, !open)
+    assert.equal(list.getAttribute('data-combobox-state'), open ? 'open' : 'closed')
+    assert.equal(api.getActiveOption(), active)
+    assert.equal(input.getAttribute('aria-activedescendant'), active?.getAttribute('id') ?? null)
+    for (const option of list.children) {
+      assert.equal(option.getAttribute('aria-selected'), String(option === active))
+      assert.equal(option.getAttribute('data-combobox-active'), String(option === active))
+    }
+  }
+  return { doc, el, pointer, input, list, items, api, choices, key, check, before, snapshot }
+}
+
+test('61. combobox CSS 与内联 JS 对齐真实源码，同时支持系统和手动减弱动态', () => {
+  const css = readFileSync(join(ROOT, 'primitives/craft/combobox.css'), 'utf8')
+  const js = readFileSync(join(ROOT, 'primitives/craft/combobox.mjs'), 'utf8')
+  assert.ok(styles.replace(/^ {4}/gm, '').includes(css.trimEnd()))
+  assert.ok(comboboxSource.replace(/^ {8}/gm, '').includes(js.replace('export function', 'function').trimEnd()))
+  assert.match(styles, /:root\[data-reduced-motion="true"\]\s*\[data-combobox-state\]\s*\{\s*transition:\s*none;/)
+})
+
+test('62. combobox 舞台具备名称、动态控件、IME 校验、监视器、接入示例与 20 套正式预设', () => {
+  assert.match(html, /<h1>九大跨框架交互原语实验室<\/h1>/)
+  assert.match(comboboxSection, /<label for="comboboxInput">/)
+  assert.match(comboboxSection, /<ul id="comboboxListbox" aria-label="[^"]+" hidden>/)
+  for (const id of ['Stage', 'Input', 'SyncStage', 'AddBtn', 'RemoveBtn', 'ClearOnEscape', 'Disabled',
+    'ImeStage', 'ImeBtn', 'ImeStatus', 'Inspector', 'Expanded', 'Controls', 'ActiveDescendant',
+    'State', 'Selected', 'EventCountPill', 'EventLogList', 'ClearLogBtn']) {
+    assert.ok(comboboxSection.includes('id="combobox' + id + '"'), id)
+  }
+  assert.match(comboboxSection, /id="snippet-combobox"[\s\S]*?import \{ attachCombobox \}[\s\S]*?attachCombobox\(input, listbox,/)
+  const dir = join(ROOT, 'presets')
+  const presets = readdirSync(dir).filter(file => file.endsWith('.preset.json'))
+    .map(file => JSON.parse(readFileSync(join(dir, file), 'utf8')))
+    .filter(preset => preset.status === 'approved')
+  assert.equal(presetRows.length, 20)
+  assert.deepEqual(presetRows.map(([, id, value, text]) => [id, value, text]).sort(),
+    presets.map(({ id, name }) => [id, id, id + ' ' + name]).sort())
+})
+
+test('63. 内联 attachCombobox 建立 ARIA 关联与唯一 ID，方向键循环并跳过禁用和隐藏项', () => {
+  const { input, list, items, key, check, doc } = comboFixture()
+  check(false)
+  assert.equal(input.getAttribute('role'), 'combobox')
+  assert.equal(input.getAttribute('aria-autocomplete'), 'list')
+  assert.equal(list.getAttribute('role'), 'listbox')
+  assert.ok(list.getAttribute('id'))
+  assert.equal(input.getAttribute('aria-controls'), list.getAttribute('id'))
+  assert.equal(new Set(items.map(el => el.getAttribute('id'))).size, 4)
+  for (const [name, index] of [['ArrowUp', 3], ['ArrowDown', 0], ['ArrowDown', 3],
+    ['ArrowUp', 0], ['Home', 0], ['End', 3], ['Home', 0]]) {
+    assert.equal(key(name).defaultPrevented, true)
+    check(true, items[index])
+    assert.equal(items[index].scrolled, 'nearest')
+    assert.equal(doc.activeElement, input)
+  }
+})
+
+test('64. 内联 attachCombobox 的 isComposing 和 229 均保护候选导航、回车与取消', () => {
+  const { key, check, items, choices } = comboFixture(true)
+  key('ArrowDown')
+  for (const flags of [{ isComposing: true }, { isComposing: false, keyCode: 229 }]) {
+    for (const name of ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'Escape']) {
+      assert.equal(key(name, flags).defaultPrevented, false)
+      check(true, items[0])
+    }
+  }
+  assert.deepEqual(choices, [])
+})
+
+test('65. 内联 attachCombobox Enter 先收起再回调，收起时不拦截原生编辑与提交', () => {
+  const { key, check, items, choices, input } = comboFixture()
+  input.value = '保留编辑值'
+  key('ArrowUp')
+  assert.equal(key('Enter').defaultPrevented, true)
+  check(false)
+  assert.deepEqual(choices, [[items[3], 'four', false]])
+  for (const name of ['Home', 'End', 'Enter', 'Escape']) assert.equal(key(name).defaultPrevented, false)
+  assert.equal(input.value, '保留编辑值')
+})
+
+test('66. 内联 attachCombobox 开启 clearOnEscape 后首次收起、二次清空且只派发一次 input', () => {
+  const { input, key, check } = comboFixture(true)
+  input.value = '清单'
+  const edits = []
+  input.addEventListener('input', event => edits.push([event.bubbles, input.value]))
+  key('ArrowDown')
+  assert.equal(key('Escape').defaultPrevented, true)
+  check(false)
+  assert.equal(input.value, '清单')
+  assert.equal(key('Escape').defaultPrevented, true)
+  assert.equal(key('Escape').defaultPrevented, false)
+  assert.deepEqual(edits, [[true, '']])
+  check(false)
+})
+
+test('67. 内联 attachCombobox 鼠标 pointerdown 点选保焦，触摸等待 click，禁用项和外部按下不误选', () => {
+  const { doc, el, pointer, api, check, choices, input, items } = comboFixture()
+  api.open()
+  pointer(items[1])
+  pointer(items[2])
+  check(true)
+  assert.equal(pointer(items[0], 'mousedown').defaultPrevented, true)
+  pointer(items[0])
+  check(false)
+  assert.equal(doc.activeElement, input)
+  api.open()
+  pointer(items[0], 'click', { detail: 1 })
+  pointer(items[3], 'pointerdown', { pointerType: 'touch' })
+  check(true)
+  pointer(items[3], 'click', { detail: 1 })
+  check(false)
+  api.open()
+  pointer(el('button'))
+  check(false)
+  assert.deepEqual(choices, [[items[0], 'one', false], [items[3], 'four', false]])
+})
+
+test('68. 内联 attachCombobox sync() 保留可用高亮，移除时恢复快照，空结果不拦截 Enter', () => {
+  const { key, check, api, list, el, items } = comboFixture()
+  key('ArrowDown')
+  const extra = el('li')
+  extra.setAttribute('data-value', 'new')
+  list.append(extra)
+  api.sync()
+  check(true, items[0])
+  key('End')
+  check(true, extra)
+  extra.remove()
+  api.sync()
+  check(true)
+  assert.deepEqual(Object.fromEntries(extra.attrs), { 'data-value': 'new' })
+  key('Home')
+  items[0].setAttribute('disabled', '')
+  items[3].hidden = true
+  api.sync()
+  key('ArrowDown')
+  check(true)
+  assert.equal(key('Enter').defaultPrevented, false)
+})
+
+test('69. 内联 attachCombobox destroy() 幂等还原全部属性，清理监听并拒绝后续操作', () => {
+  const { api, key, input, list, doc, before, snapshot, choices } = comboFixture()
+  key('ArrowDown')
+  api.destroy()
+  api.destroy()
+  api.open()
+  api.sync()
+  key('ArrowUp')
+  assert.equal(api.isOpen(), false)
+  assert.equal(api.getActiveOption(), null)
+  assert.deepEqual(snapshot(), before)
+  assert.deepEqual(choices, [])
+  for (const target of [input, list, doc]) assert.equal(target.listeners.length, 0)
+})
+
+function mountComboStage() {
+  const { doc, el, pointer, LabEvent } = comboboxEnv()
+  for (const [, tag, attrs] of comboboxSection.matchAll(/<(\w+)\b([^>]*\bid="(?:combobox|preset-)[^"]+"[^>]*)>/g)) {
+    const node = el(tag)
+    for (const [, key, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) node.setAttribute(key, value)
+    node.hidden = attrs.includes(' hidden')
+    node.disabled = attrs.includes(' disabled')
+    node.checked = attrs.includes(' checked')
+  }
+  const get = name => doc.getElementById('combobox' + name)
+  const input = get('Input')
+  const list = get('Listbox')
+  for (const [, id, , label] of presetRows) {
+    const option = doc.getElementById('preset-' + id)
+    option.textContent = label
+    list.append(option)
+  }
+  list.append(get('Empty'))
+  const log = []
+  const lab = scripts.match(/function mountComboboxLab\(\) \{[\s\S]*?\n      mountComboboxLab\(\);/)?.[0]
+  assert.ok(lab)
+  new Function('document', 'KeyboardEvent', 'formatTime', 'pushLog', comboboxSource + '\n' + lab)(
+    doc, LabEvent, () => '12:00:00', (source, message) => log.push({ source, message })
+  )
+  const key = (key, props) => input.fire('keydown', { key, ...props })
+  const type = (value, props) => {
+    input.focus()
+    input.value = value
+    input.fire('input', props)
+  }
+  const use = name => {
+    const control = get(name)
+    assert.equal(control.disabled, false)
+    pointer(control)
+    control.focus()
+    if (control.tag === 'input') {
+      control.checked = !control.checked
+      control.fire('change')
+    } else control.click()
+  }
+  return { doc, pointer, get, input, list, key, type, use, log }
+}
+
+test('70. combobox 舞台按编号过滤、禁用切换、指针选中、重挂与双 Escape 实时同步监视器', () => {
+  const { doc, pointer, get, input, key, type, use } = mountComboStage()
+  assert.equal(get('Controls').textContent, 'comboboxListbox')
+  assert.equal(get('State').textContent, 'closed')
+  type('pro')
+  assert.equal(get('Count').textContent, '3 / 20 匹配 · 3 可选')
+  use('Disabled')
+  assert.equal(get('Count').textContent, '3 / 20 匹配 · 2 可选')
+  assert.equal(get('Expanded').textContent, 'true')
+  for (const id of ['PRO-03', 'PRO-15', 'PRO-03']) {
+    key('ArrowDown')
+    assert.equal(get('ActiveDescendant').textContent, 'preset-' + id)
+    assert.equal(get('Selected').textContent, '未选择')
+  }
+  pointer(doc.getElementById('preset-PRO-15'))
+  assert.equal(get('ActiveDescendant').textContent, '—')
+  assert.equal(get('State').textContent, 'closed')
+  assert.equal(get('Selected').textContent, 'PRO-15')
+  assert.equal(get('Focus').textContent, '焦点在输入框')
+  assert.equal(doc.activeElement, input)
+  assert.equal(input.value, 'PRO-15 分析报表')
+  use('ClearOnEscape')
+  key('Escape')
+  assert.equal(input.value, 'PRO-15 分析报表')
+  key('Escape')
+  assert.equal(input.value, '')
+  assert.equal(get('Selected').textContent, '未选择')
+  assert.equal(get('Expanded').textContent, 'false')
+  assert.equal(get('State').textContent, 'closed')
+  key('ArrowUp')
+  assert.equal(get('ActiveDescendant').textContent, 'preset-MED-20')
+  pointer(get('Inspector'))
+  assert.equal(get('State').textContent, 'closed')
+})
+
+test('71. combobox 舞台无匹配、动态增删与 sync() 更新选项、选中值和可用计数', () => {
+  const { input, get, list, key, type, use } = mountComboStage()
+  type('纸上草稿')
+  assert.equal(get('Empty').hidden, false)
+  assert.equal(key('Enter').defaultPrevented, false)
+  use('AddBtn')
+  const extra = list.lastElementChild
+  assert.equal(get('Empty').hidden, true)
+  assert.equal(get('Count').textContent, '1 / 21 匹配 · 1 可选')
+  key('Home')
+  assert.ok(extra.getAttribute('id'))
+  assert.equal(get('ActiveDescendant').textContent, extra.getAttribute('id'))
+  key('Enter')
+  assert.equal(get('Selected').textContent, 'CUSTOM-1')
+  assert.equal(input.value, 'CUSTOM-1 纸上草稿')
+  use('RemoveBtn')
+  assert.equal(extra.getAttribute('id'), null)
+  assert.equal(get('Selected').textContent, '未选择')
+  assert.equal(get('RemoveBtn').disabled, true)
+  assert.equal(get('Count').textContent, '20 / 20 匹配 · 20 可选')
+  assert.equal(input.value, '')
+})
+
+test('72. combobox 舞台真实组合事件暂停过滤，模拟回车不提交，侧栏与最近 12 条事件一致', () => {
+  const { input, get, key, type, use, log } = mountComboStage()
+  type('READ')
+  key('ArrowDown')
+  input.fire('compositionstart')
+  type('ye', { isComposing: true })
+  assert.equal(get('Count').textContent, '3 / 20 匹配 · 3 可选')
+  assert.equal(key('Enter', { isComposing: true }).defaultPrevented, false)
+  assert.equal(get('ActiveDescendant').textContent, 'preset-READ-04')
+  input.value = '夜'
+  input.fire('compositionend')
+  assert.equal(get('Count').textContent, '2 / 20 匹配 · 2 可选')
+  assert.equal(get('ActiveDescendant').textContent, '—')
+  use('ImeBtn')
+  assert.match(get('ImeStatus').textContent, /校验通过/)
+  assert.equal(get('ActiveDescendant').textContent, 'preset-READ-05')
+  assert.equal(get('Selected').textContent, '未选择')
+  for (let i = 0; i < 13; i++) key('ArrowDown')
+  key('Enter')
+  assert.equal(get('Selected').textContent, 'EDU-19')
+  const events = get('EventLogList')
+  assert.ok(log.length > 12 && log.every(entry => entry.source === 'combobox'))
+  assert.equal(get('EventCountPill').textContent, '最近事件 12 / 12')
+  assert.deepEqual(events.children.map(row => row.children[0].textContent), log.slice(-12).reverse().map(entry => entry.message))
+  use('ClearLogBtn')
+  assert.equal(events.childElementCount, 0)
+  assert.equal(get('EventCountPill').textContent, '最近事件 0 / 12')
 })

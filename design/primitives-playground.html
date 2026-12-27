@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Design Hub · 八大跨框架交互原语实验室</title>
+  <title>UI Design Hub · 九大跨框架交互原语实验室</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
@@ -510,6 +510,84 @@
     }
 
     :root[data-reduced-motion="true"] [data-popover-state] {
+      transition: none;
+    }
+
+    /* --- primitives/craft/combobox.css --- */
+    /* 输入框与列表共用紧贴输入框的相对定位容器，列表至少与容器同宽。 */
+    [data-combobox-state] {
+      position: absolute;
+      z-index: var(--base-z-dropdown);
+      top: calc(100% + var(--density-unit));
+      inset-inline-start: 0;
+      box-sizing: border-box;
+      min-width: 100%;
+      max-height: calc(var(--density-unit) * 64);
+      margin: 0;
+      padding: var(--density-unit);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-padding: var(--density-unit);
+      list-style: none;
+      color: var(--popover-foreground);
+      background: var(--popover);
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+      transition: opacity var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    /* 宿主为列表设置 display 时，收起状态仍须隐藏。 */
+    [data-combobox-state="closed"][hidden] {
+      display: none;
+    }
+
+    [data-combobox-active] {
+      padding: calc(var(--density-unit) * 1.5) calc(var(--density-unit) * 2);
+      overflow-wrap: anywhere;
+      cursor: default;
+      border-radius: var(--radius);
+    }
+
+    [data-combobox-active]:hover {
+      background: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    /* 描边区分键盘高亮与指针悬停，Enter 只作用于带描边的一项。 */
+    [data-combobox-active="true"] {
+      background: var(--accent);
+      color: var(--accent-foreground);
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / -2);
+    }
+
+    [data-combobox-active]:is(:disabled, [disabled], [aria-disabled="true"]) {
+      background: none;
+      color: var(--muted-foreground);
+      cursor: not-allowed;
+    }
+
+    [data-craft-combobox]:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / 2);
+    }
+
+    /* 零优先级，不覆盖宿主自己的圆角。 */
+    :where([data-craft-combobox]:focus-visible) {
+      border-radius: var(--radius);
+    }
+
+    @starting-style {
+      [data-combobox-state="open"] { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-combobox-state] {
+        transition: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] [data-combobox-state] {
       transition: none;
     }
 
@@ -3143,6 +3221,67 @@
       color: var(--chart-8);
     }
 
+    /* 8.10. Primitive 9: combobox */
+    .combobox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: calc(var(--density-unit) * 4);
+    }
+
+    .combobox-stage, .combobox-readings {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: calc(var(--density-unit) * 3);
+      padding: calc(var(--density-unit) * 4);
+    }
+
+    .combobox-stage {
+      background: var(--surface-sunken);
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .combobox-stage .stage-label { margin: 0; }
+    .combobox-anchor { position: relative; }
+    /* 展开列表与键盘提示共用同一块空间，外部按下收起时不移动指针下的按钮。 */
+    #comboboxListbox { width: 100%; max-height: calc(var(--density-unit) * 48); }
+    .combobox-anchor:has([aria-expanded="true"]) + .combobox-guide { visibility: hidden; }
+    #comboboxListbox [aria-disabled="true"]::after { content: " · 已禁用"; }
+
+    .combobox-guide {
+      min-height: calc(var(--density-unit) * 48);
+      display: grid;
+      align-content: start;
+      gap: calc(var(--density-unit) * 3);
+    }
+
+    .combobox-guide p { margin: 0; }
+    .combobox-readings { margin: 0; }
+    .combobox-readings div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--density-unit);
+      justify-content: space-between;
+      font-family: var(--typo-mono);
+      overflow-wrap: anywhere;
+    }
+
+    .combobox-readings dt { color: var(--muted-foreground); }
+    .combobox-readings dd { margin: 0; font-weight: var(--typo-weight-strong); }
+    #comboboxSelected { color: var(--primary); }
+    #comboboxEventLogList li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      overflow-wrap: anywhere;
+    }
+
+    .log-source[data-source="combobox"] {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
     /* ==========================================================================
        9. Snippet Box (Copyable Integration Code per Primitive)
        ========================================================================== */
@@ -3528,8 +3667,8 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-title">UI Design Hub · 八大跨框架交互原语实验室</div>
-            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover</div>
+            <div class="brand-title">UI Design Hub · 九大跨框架交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox</div>
           </div>
         </div>
 
@@ -3542,6 +3681,7 @@
           <a class="nav-anchor" href="#sec-toast">06 toast-queue</a>
           <a class="nav-anchor" href="#sec-tooltip">07 tooltip</a>
           <a class="nav-anchor" href="#sec-popover">08 popover</a>
+          <a class="nav-anchor" href="#sec-combobox">09 combobox</a>
         </nav>
 
         <div class="toolbar-controls">
@@ -3567,11 +3707,11 @@
         <!-- Intro Strip -->
         <section class="intro-strip" aria-label="实验室概览">
           <div class="intro-copy">
-            <h1>八大跨框架交互原语手感与无障碍标定台</h1>
-            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip,popover}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区、Tooltip 四方向提示与 ARIA 描述关系，以及 Popover 嵌套浮层与逐层还焦。</p>
+            <h1>九大跨框架交互原语实验室</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip,popover,combobox}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区、Tooltip 四方向提示与 ARIA 描述关系、Popover 嵌套浮层与逐层还焦，以及 Combobox 关键词过滤、键盘选项导航与中文输入保护。</p>
           </div>
           <div class="spec-badges">
-            <span class="spec-pill" data-tone="ok">8 大交互原语</span>
+            <span class="spec-pill" data-tone="ok">9 大交互原语</span>
             <span class="spec-pill" data-tone="ok">0 外部依赖</span>
             <span class="spec-pill">100% 语义变量</span>
             <span class="spec-pill">A11y 键盘闭环</span>
@@ -5125,6 +5265,129 @@ applyButton.addEventListener('click', () =&gt; settings.close()) // 同步关闭
             </div>
           </div>
         </section>
+
+        <!-- Primitive 9: combobox -->
+        <section class="module-card" id="sec-combobox" aria-labelledby="heading-combobox">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-combobox">原语 9：combobox 预设联想选择</h2>
+                <span class="module-file">primitives/craft/combobox.{mjs,css}</span>
+              </div>
+              <p class="module-desc">输入 <code>PRO</code>，再勾选「模拟禁用项」。用 <kbd>↑</kbd> <kbd>↓</kbd> 在清单表格与分析报表之间循环，按 <kbd>Enter</kbd> 确认。</p>
+            </div>
+            <div class="module-meter" id="comboboxLiveMeter" data-live="false">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="comboboxCount" role="status"></span>
+            </div>
+          </div>
+          <div class="module-body">
+            <div class="combobox-grid">
+              <div class="combobox-stage" id="comboboxStage">
+                <div class="stage-label">
+                  <h3><label for="comboboxInput">搜索 Hub 预设</label></h3>
+                  <span class="stage-hint">20 套预设 · 支持自定义项</span>
+                </div>
+                <div class="btn-row">
+                  <label class="radio-option"><input type="checkbox" id="comboboxClearOnEscape" />clearOnEscape</label>
+                  <label class="radio-option"><input type="checkbox" id="comboboxDisabled" />模拟禁用项 · PRO-02</label>
+                </div>
+                <div class="btn-row" id="comboboxSyncStage">
+                  <button type="button" class="btn btn-sm" id="comboboxAddBtn">新增自定义项 + sync()</button>
+                  <button type="button" class="btn btn-sm" id="comboboxRemoveBtn" disabled>删除末项 + sync()</button>
+                </div>
+                <div class="stage-hint">新增时以当前关键词命名，留空则自动编号。</div>
+                <div class="combobox-anchor">
+                  <input class="text-input" id="comboboxInput" type="text" autocomplete="off" aria-describedby="comboboxHelp" placeholder="输入编号或名称，如 READ、夜" />
+                  <ul id="comboboxListbox" aria-label="匹配的 Hub 预设" hidden>
+                    <li id="preset-GOV-01" data-value="GOV-01">GOV-01 政务端稳</li>
+                    <li id="preset-PRO-02" data-value="PRO-02">PRO-02 石墨控制台</li>
+                    <li id="preset-PRO-03" data-value="PRO-03">PRO-03 清单表格</li>
+                    <li id="preset-READ-04" data-value="READ-04">READ-04 宣纸书房</li>
+                    <li id="preset-READ-05" data-value="READ-05">READ-05 夜读</li>
+                    <li id="preset-READ-06" data-value="READ-06">READ-06 苔痕笔记</li>
+                    <li id="preset-DESK-07" data-value="DESK-07">DESK-07 原生桌面</li>
+                    <li id="preset-DESK-08" data-value="DESK-08">DESK-08 私人效率</li>
+                    <li id="preset-CRE-09" data-value="CRE-09">CRE-09 硬核野兽派</li>
+                    <li id="preset-CRE-10" data-value="CRE-10">CRE-10 陶土杂志</li>
+                    <li id="preset-DATA-11" data-value="DATA-11">DATA-11 深海指挥舱</li>
+                    <li id="preset-DATA-12" data-value="DATA-12">DATA-12 终端值守</li>
+                    <li id="preset-A11Y-13" data-value="A11Y-13">A11Y-13 高对比无障碍</li>
+                    <li id="preset-MOB-14" data-value="MOB-14">MOB-14 轻办事</li>
+                    <li id="preset-PRO-15" data-value="PRO-15">PRO-15 分析报表</li>
+                    <li id="preset-EDIT-16" data-value="EDIT-16">EDIT-16 黑白刊眉</li>
+                    <li id="preset-FIN-17" data-value="FIN-17">FIN-17 深蓝对账簿</li>
+                    <li id="preset-SHOP-18" data-value="SHOP-18">SHOP-18 砂色橱窗</li>
+                    <li id="preset-EDU-19" data-value="EDU-19">EDU-19 夜课书签</li>
+                    <li id="preset-MED-20" data-value="MED-20">MED-20 石墨诊次笺</li>
+                    <li role="presentation" id="comboboxEmpty" class="stage-hint" hidden>没有匹配项，试试其他关键词或新增自定义项。</li>
+                  </ul>
+                </div>
+                <div class="combobox-guide stage-hint" id="comboboxHelp">
+                  <p><kbd>↓</kbd> <kbd>↑</kbd> 循环移动，跳过隐藏和禁用项。<kbd>Home</kbd> / <kbd>End</kbd> 跳到首尾。</p>
+                  <p><kbd>Enter</kbd> 确认高亮项。鼠标按下选项时立即选中，焦点留在输入框。</p>
+                  <p><kbd>Escape</kbd> 收起列表。开启 clearOnEscape 后，再按一次清空输入。</p>
+                </div>
+              </div>
+              <div class="tooltip-inspector" id="comboboxInspector">
+                <div class="tooltip-inspector-head">
+                  <h3 class="tooltip-inspector-title">实时 ARIA 监视器</h3>
+                  <span class="spec-pill" id="comboboxFocus">输入框外</span>
+                </div>
+                <dl class="combobox-readings">
+                  <div><dt>aria-expanded</dt><dd id="comboboxExpanded"></dd></div>
+                  <div><dt>aria-controls</dt><dd id="comboboxControls"></dd></div>
+                  <div><dt>aria-activedescendant</dt><dd id="comboboxActiveDescendant"></dd></div>
+                  <div><dt>data-combobox-state</dt><dd id="comboboxState"></dd></div>
+                  <div><dt>当前选中值</dt><dd id="comboboxSelected"></dd></div>
+                </dl>
+                <div class="tooltip-inspector-head" id="comboboxImeStage">
+                  <h3 class="tooltip-inspector-title">中文 IME 组合输入</h3>
+                  <button type="button" class="btn btn-sm" id="comboboxImeBtn">模拟 IME 回车</button>
+                  <p class="stage-hint">用拼音输入「夜」。组词时暂停过滤，回车只确认候选词。也可模拟组合态 Enter，检查列表和高亮是否保留。</p>
+                  <span id="comboboxImeStatus" role="status">等待组合输入</span>
+                </div>
+              </div>
+            </div>
+            <div class="tooltip-inspector">
+              <div class="tooltip-event-wrap">
+                <div class="stage-label">
+                  <span class="spec-pill num" id="comboboxEventCountPill">最近事件 0 / 12</span>
+                  <button type="button" class="btn btn-sm" id="comboboxClearLogBtn">清空交互记录</button>
+                </div>
+                <ol class="tooltip-event-list" id="comboboxEventLogList" aria-label="最近 12 条组合框事件，最新在前"></ol>
+              </div>
+            </div>
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/combobox.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-combobox"><span>复制接入代码</span></button>
+              </div>
+              <pre class="snippet-pre" id="snippet-combobox"><code>import '@ui-hub/primitives/craft/combobox.css'
+import { attachCombobox } from '@ui-hub/primitives/craft/combobox.mjs'
+
+// 为 input 和 ul 提供可访问名称，共用相对定位容器。选项用 li[data-value]。
+const box = attachCombobox(input, listbox, {
+  clearOnEscape: true,
+  onSelect(option, value) {
+    input.value = option.textContent
+    console.log(value)
+  },
+})
+function filter() {
+  const query = input.value.trim().toLowerCase()
+  for (const item of listbox.querySelectorAll('[data-value]')) {
+    item.hidden = !item.textContent.toLowerCase().includes(query)
+  }
+  if (query || box.isOpen()) box.open()
+  else box.sync() // Escape 清空后保持收起
+}
+input.addEventListener('input', event =&gt; { if (!event.isComposing) filter() })
+input.addEventListener('compositionend', filter)
+// 增删或禁用选项后调用 box.sync()，卸载时调用 box.destroy() 并解绑宿主事件。</code></pre>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -5161,6 +5424,7 @@ applyButton.addEventListener('click', () =&gt; settings.close()) // 同步关闭
           <button type="button" class="filter-chip" data-log-filter="toast-queue" aria-pressed="false">toast</button>
           <button type="button" class="filter-chip" data-log-filter="tooltip" aria-pressed="false">tooltip</button>
           <button type="button" class="filter-chip" data-log-filter="popover" aria-pressed="false">popover</button>
+          <button type="button" class="filter-chip" data-log-filter="combobox" aria-pressed="false">combobox</button>
         </div>
 
         <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
@@ -6366,6 +6630,276 @@ applyButton.addEventListener('click', () =&gt; settings.close()) // 同步关闭
         }
 
         return attachPopover;
+      })();
+
+      /** primitives/craft/combobox.mjs */
+      const attachCombobox = (() => {
+        const OPTIONS = '[role="option"], [data-value], li:not([role])'
+        const HIDDEN = '[hidden], [inert], [aria-hidden="true"]'
+        const LAYOUT = { visibilityProperty: true, checkVisibilityCSS: true }
+        const INPUT_ATTRS = ['role', 'aria-autocomplete', 'aria-controls', 'aria-expanded', 'aria-activedescendant', 'data-craft-combobox']
+        const LISTBOX_ATTRS = ['id', 'role', 'hidden', 'aria-hidden', 'tabindex', 'data-combobox-state']
+        const OPTION_ATTRS = ['id', 'role', 'tabindex', 'aria-selected', 'data-combobox-active']
+
+        // 输入框或列表 → 当前实例的 destroy，重复挂载时由后者接管。
+        const owners = new WeakMap()
+        let uid = 0
+
+        const isElement = value => value?.nodeType === 1
+        const disabled = el => Boolean(el.disabled) || el.getAttribute('disabled') !== null
+          || el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true'
+        // Safari 确认候选词的 keydown 在 compositionend 之后派发，isComposing 已为 false，只能靠 229 识别。
+        const composing = event => event.isComposing || event.keyCode === 229
+        const valueOf = option => option.getAttribute('data-value') ?? option.getAttribute('value') ?? option.textContent.trim()
+
+        /** 记录宿主属性，返回还原函数。 */
+        function snapshot(el, names) {
+          const values = names.map(name => [name, el.getAttribute(name)])
+          return () => {
+            for (const [name, value] of values) {
+              if (value === null) el.removeAttribute(name)
+              else el.setAttribute(name, value)
+            }
+          }
+        }
+
+        // 列表与选项都靠 id 关联，缺失、含空白或与其他节点重复的 id 均须替换。
+        function ensureId(el) {
+          const root = el.getRootNode()
+          const find = id => root.getElementById?.(id)
+          const current = el.getAttribute('id')
+          if (current && !/\s/.test(current) && (find(current) ?? el) === el) return
+          let id
+          do id = 'craft-combobox-' + ++uid
+          while (find(id) || el.ownerDocument.getElementById(id))
+          el.setAttribute('id', id)
+        }
+
+        // 绕过框架在实例上改写的 value，受控输入框才能从随后的 input 事件感知变化。
+        function clear(input) {
+          const native = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value')?.set
+          if (native) native.call(input, '')
+          else input.value = ''
+          const { Event } = input.ownerDocument.defaultView ?? globalThis
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+
+        /**
+         * 可输入的联想下拉框。焦点始终留在输入框，高亮由 aria-activedescendant 表达，aria-selected 跟随高亮。
+         * 配套 CSS 以包裹输入框的定位容器为基准。可访问名称由宿主提供。
+         * 过滤由宿主负责：输入后隐藏或增删选项，再调用 open() 或 sync()。高亮项仍可用则保留，否则清除。
+         * selector 缺省时识别 role="option"、带 data-value 的元素与无 role 的 li，分组标题等非选项须自带 role。
+         * onSelect(option, value) 在列表收起后触发，value 依次取 data-value、value 属性与文本。
+         * 不改写输入框文字，由宿主在 onSelect 中填入。
+         * clearOnEscape 开启时，列表已收起后再按 Escape 清空输入框并派发 input 事件。
+         * 对同一输入框或列表重复挂载时，旧实例先行销毁。destroy() 还原宿主属性，不触发回调。
+         */
+        function attachCombobox(input, listbox, options = {}) {
+          if (!isElement(input) || !isElement(listbox) || input.contains(listbox) || listbox.contains(input)) {
+            return { open() {}, close() {}, isOpen: () => false, getActiveOption: () => null, sync() {}, destroy() {} }
+          }
+          for (const el of [input, listbox]) owners.get(el)?.()
+
+          const { selector = OPTIONS, clearOnEscape = false, onSelect } = options ?? {}
+          const doc = input.ownerDocument
+          const restoreInput = snapshot(input, INPUT_ATTRS)
+          const restoreListbox = snapshot(listbox, LISTBOX_ATTRS)
+          // 选项 → 还原函数，仅含当前已绑定的选项。
+          const bound = new Map()
+          let items = []
+          let active = null
+          let expanded = false
+          let pressed = false
+          let destroyed = false
+
+          // 收起时列表自身带 hidden，只看列表内部的隐藏标记；CSS 隐藏仅在列表可见时才能判断。
+          function available(option) {
+            if (!listbox.contains(option) || disabled(option)) return false
+            const hidden = option.closest(HIDDEN)
+            if (hidden && hidden !== listbox && listbox.contains(hidden)) return false
+            return option.checkVisibility?.(LAYOUT) !== false || listbox.checkVisibility(LAYOUT) === false
+          }
+
+          function mark(option, on) {
+            option.setAttribute('aria-selected', String(on))
+            option.setAttribute('data-combobox-active', String(on))
+          }
+
+          function activate(next) {
+            if (active) mark(active, false)
+            active = next
+            if (!next) return input.removeAttribute('aria-activedescendant')
+            mark(next, true)
+            input.setAttribute('aria-activedescendant', next.getAttribute('id'))
+          }
+
+          function sync() {
+            if (destroyed) return
+            // 选项内部可能另有匹配节点，只取最外层。
+            items = [...listbox.querySelectorAll(selector)].filter(item => {
+              const outer = item.parentElement.closest(selector)
+              return !outer || outer === listbox || !listbox.contains(outer)
+            })
+            const present = new Set(items)
+            for (const [item, restore] of bound) {
+              if (present.has(item)) continue
+              if (item === active) activate(null)
+              restore()
+              bound.delete(item)
+            }
+            for (const item of items) {
+              if (!bound.has(item)) bound.set(item, snapshot(item, OPTION_ATTRS))
+              ensureId(item)
+              item.setAttribute('role', 'option')
+              item.setAttribute('tabindex', '-1')
+              mark(item, false)
+            }
+            activate(active && available(active) ? active : null)
+          }
+
+          // from 为起点索引，沿 step 方向循环查找，最多一圈。
+          function seek(from, step) {
+            const { length } = items
+            for (let n = 1; n <= length; n++) {
+              const option = items[(from + step * n + length * 2) % length]
+              if (!available(option)) continue
+              activate(option)
+              option.scrollIntoView?.({ block: 'nearest' })
+              return true
+            }
+            activate(null)
+            return false
+          }
+
+          function render(next) {
+            expanded = next
+            input.setAttribute('aria-expanded', String(next))
+            listbox.setAttribute('data-combobox-state', next ? 'open' : 'closed')
+            if (next) listbox.removeAttribute('hidden')
+            else listbox.setAttribute('hidden', '')
+          }
+
+          function open() {
+            if (destroyed || disabled(input)) return
+            if (!expanded) render(true)
+            sync()
+          }
+
+          function close() {
+            if (destroyed || !expanded) return
+            // 辅助技术可能把焦点移到选项上，先移焦再隐藏，避免焦点掉到 body。
+            if (listbox.contains(listbox.getRootNode().activeElement)) input.focus({ preventScroll: true })
+            // 移焦会执行宿主代码，其中可能已经收起或销毁。
+            if (destroyed || !expanded) return
+            activate(null)
+            render(false)
+          }
+
+          // 先收起再通知，宿主可在回调内重新打开或销毁。
+          function choose(option) {
+            const value = valueOf(option)
+            close()
+            onSelect?.(option, value)
+          }
+
+          function keydown(event) {
+            if (event.defaultPrevented || composing(event) || event.altKey || event.ctrlKey || event.metaKey
+              || event.shiftKey || disabled(input)) return
+            const { key } = event
+            if (key === 'ArrowDown' || key === 'ArrowUp') {
+              event.preventDefault()
+              if (!expanded) open()
+              const step = key === 'ArrowDown' ? 1 : -1
+              const from = items.indexOf(active)
+              seek(from < 0 && step < 0 ? items.length : from, step)
+            } else if (key === 'Escape') {
+              if (expanded) {
+                event.preventDefault()
+                close()
+              } else if (clearOnEscape && input.value && !input.readOnly) {
+                event.preventDefault()
+                clear(input)
+              }
+            } else if (!expanded) {
+              // 收起时 Home / End / Enter 保留移动光标与提交表单的原生行为。
+            } else if (key === 'Home' || key === 'End') {
+              if (key === 'Home' ? seek(-1, 1) : seek(items.length, -1)) event.preventDefault()
+            } else if (key === 'Enter' && active) {
+              event.preventDefault()
+              if (available(active)) choose(active)
+            }
+          }
+
+          function pick(event) {
+            const option = event.composedPath().find(node => bound.has(node))
+            if (!expanded || !option || !available(option)) return false
+            choose(option)
+            return true
+          }
+
+          // 鼠标按下即选中。触摸须等 click，否则手指按住选项滚动列表会误选。
+          function pointerdown(event) {
+            pressed = !event.button && event.pointerType !== 'touch' && pick(event)
+          }
+
+          // 同时承接辅助技术直接派发的 click。回调内重新打开列表时，同一次按压不重复选中。
+          function click(event) {
+            if (!pressed || !event.detail) pick(event)
+            pressed = false
+          }
+
+          // 按在选项、标题或留白上都不让输入框失焦。
+          function hold(event) {
+            event.preventDefault()
+          }
+
+          function blur(event) {
+            if (!listbox.contains(event.relatedTarget)) close()
+          }
+
+          function outside(event) {
+            const path = event.composedPath()
+            if (!path.includes(input) && !path.includes(listbox)) close()
+          }
+
+          const listeners = [
+            [input, 'keydown', keydown], [input, 'blur', blur],
+            [listbox, 'pointerdown', pointerdown], [listbox, 'mousedown', hold], [listbox, 'click', click],
+            [doc, 'pointerdown', outside, true],
+          ]
+
+          function destroy() {
+            if (destroyed) return
+            destroyed = true
+            expanded = false
+            active = null
+            items = []
+            for (const [el, ...args] of listeners) el.removeEventListener(...args)
+            for (const el of [input, listbox]) owners.delete(el)
+            for (const restore of bound.values()) restore()
+            bound.clear()
+            restoreInput()
+            restoreListbox()
+          }
+
+          ensureId(listbox)
+          listbox.setAttribute('role', 'listbox')
+          // 可滚动容器默认会成为 Tab 停靠点，焦点应直接离开组件。
+          listbox.setAttribute('tabindex', '-1')
+          listbox.removeAttribute('aria-hidden')
+          input.setAttribute('role', 'combobox')
+          input.setAttribute('aria-autocomplete', 'list')
+          input.setAttribute('aria-controls', listbox.getAttribute('id'))
+          input.setAttribute('data-craft-combobox', '')
+          render(false)
+          sync()
+          for (const el of [input, listbox]) owners.set(el, destroy)
+          for (const [el, ...args] of listeners) el.addEventListener(...args)
+
+          return { open, close, isOpen: () => expanded, getActiveOption: () => active, sync, destroy }
+        }
+
+        return attachCombobox;
       })();
 
       /* ========================================================================
@@ -7757,7 +8291,7 @@ applyButton.addEventListener('click', () =&gt; settings.close()) // 同步关闭
         ],
         success: [
           { title: '不变量校验全部通过', description: 'verify-invariants.mjs · 0 errors / 0 warnings' },
-          { title: '八大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
+          { title: '九大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
           { title: '主题对比度核验通过', description: '浅色与深色模式均满足 WCAG AA 标准' },
         ],
         warning: [
@@ -8567,6 +9101,204 @@ applyButton.addEventListener('click', () =&gt; settings.close()) // 同步关闭
       }
       mountPopoverLab();
 
+      /* 6.10. Wire Primitive 9: combobox */
+      function mountComboboxLab() {
+        const byId = id => document.getElementById(id);
+        const input = byId('comboboxInput');
+        const list = byId('comboboxListbox');
+        const clear = byId('comboboxClearOnEscape');
+        const disable = byId('comboboxDisabled');
+        const imeStatus = byId('comboboxImeStatus');
+        const events = byId('comboboxEventLogList');
+        const custom = [];
+        let api;
+        let selected = null;
+        let composing = false;
+
+        function inspect() {
+          byId('comboboxExpanded').textContent = input.getAttribute('aria-expanded');
+          byId('comboboxControls').textContent = input.getAttribute('aria-controls');
+          byId('comboboxActiveDescendant').textContent = input.getAttribute('aria-activedescendant') ?? '—';
+          byId('comboboxState').textContent = list.getAttribute('data-combobox-state');
+          byId('comboboxSelected').textContent = selected?.getAttribute('data-value') ?? '未选择';
+          byId('comboboxFocus').textContent = document.activeElement === input ? '焦点在输入框' : '输入框外';
+          byId('comboboxLiveMeter').dataset.live = String(api.isOpen());
+        }
+
+        function countEvents() {
+          byId('comboboxEventCountPill').textContent = '最近事件 ' + events.childElementCount + ' / 12';
+        }
+
+        function record(action) {
+          inspect();
+          const active = api.getActiveOption();
+          const message = action + (active ? ' · 高亮 ' + active.getAttribute('data-value') : '');
+          const row = document.createElement('li');
+          row.className = 'tooltip-event-row';
+          const detail = document.createElement('span');
+          detail.textContent = message;
+          const time = document.createElement('span');
+          time.className = 'num';
+          time.textContent = formatTime(new Date());
+          row.append(detail, time);
+          events.prepend(row);
+          if (events.childElementCount > 12) events.lastElementChild.remove();
+          countEvents();
+          pushLog('combobox', message);
+        }
+
+        // 已提交的标签不是新的搜索词。重新展开时可直接切换到其他预设。
+        function filter() {
+          const query = selected ? '' : input.value.trim().toLowerCase();
+          const options = list.querySelectorAll('[data-value]');
+          let matches = 0;
+          let enabled = 0;
+          for (const option of options) {
+            option.hidden = !option.textContent.toLowerCase().includes(query);
+            if (option.hidden) continue;
+            matches++;
+            if (option.getAttribute('aria-disabled') !== 'true') enabled++;
+          }
+          byId('comboboxEmpty').hidden = matches > 0;
+          byId('comboboxCount').textContent = matches + ' / ' + options.length + ' 匹配 · ' + enabled + ' 可选';
+          api.sync();
+        }
+
+        function onKey(event) {
+          const key = event.key;
+          if (event.isComposing || event.keyCode === 229) {
+            imeStatus.textContent = 'IME · ' + key + ' 交给输入法';
+            record(imeStatus.textContent);
+          } else if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'Escape'].includes(key)) {
+            record(key + ' · ' + list.getAttribute('data-combobox-state'));
+          }
+        }
+
+        function onBlur() {
+          if (byId('comboboxLiveMeter').dataset.live === 'true' && !api.isOpen()) record('失焦收起');
+          else inspect();
+        }
+
+        function bind() {
+          // clearOnEscape 在挂载时读取。重新挂载后仍让监视器在原语处理完按键后读取属性。
+          input.removeEventListener('keydown', onKey);
+          input.removeEventListener('blur', onBlur);
+          api = attachCombobox(input, list, {
+            clearOnEscape: clear.checked,
+            onSelect(option, value) {
+              selected = option;
+              input.value = option.textContent;
+              filter();
+              record('选中 ' + value);
+            },
+          });
+          input.addEventListener('keydown', onKey);
+          input.addEventListener('blur', onBlur);
+        }
+
+        function edit() {
+          selected = null;
+          filter();
+          // clearOnEscape 派发 input 时列表已收起，不重新打开它。
+          if (input.value && !api.isOpen()) api.open();
+          record(input.value ? '过滤 · ' + input.value : '清空输入');
+        }
+
+        input.addEventListener('focus', inspect);
+        input.addEventListener('click', () => {
+          if (composing || api.isOpen()) return;
+          api.open();
+          record('点击展开');
+        });
+        input.addEventListener('compositionstart', () => {
+          composing = true;
+          imeStatus.textContent = '组词中 · 暂停过滤';
+          record('compositionstart');
+        });
+        input.addEventListener('input', event => {
+          if (!composing && !event.isComposing) edit();
+        });
+        input.addEventListener('compositionend', () => {
+          composing = false;
+          imeStatus.textContent = '组词结束 · 已恢复过滤';
+          edit();
+          record('compositionend');
+        });
+        // 原语在 document 捕获阶段处理外部按下，此处在冒泡阶段读取关闭结果。
+        document.addEventListener('pointerdown', () => {
+          if (byId('comboboxLiveMeter').dataset.live === 'true' && !api.isOpen()) record('外部按下收起');
+        });
+
+        function syncOptions(action) {
+          filter();
+          input.focus();
+          api.open();
+          byId('comboboxRemoveBtn').disabled = !custom.length;
+          record(action + ' · sync()');
+        }
+
+        byId('comboboxAddBtn').addEventListener('click', () => {
+          const option = document.createElement('li');
+          const id = 'CUSTOM-' + (custom.length + 1);
+          option.setAttribute('data-value', id);
+          option.textContent = id + ' ' + (input.value.trim() || '自定义预设');
+          custom.push(option);
+          list.append(option);
+          syncOptions('新增 ' + id);
+        });
+        byId('comboboxRemoveBtn').addEventListener('click', () => {
+          const option = custom.pop();
+          if (!option) return;
+          if (selected === option) {
+            selected = null;
+            input.value = '';
+          }
+          option.remove();
+          syncOptions('删除 ' + option.getAttribute('data-value'));
+        });
+        function setDisabled() {
+          const option = byId('preset-PRO-02');
+          option.setAttribute('aria-disabled', String(disable.checked));
+          if (disable.checked && selected === option) {
+            selected = null;
+            input.value = '';
+          }
+        }
+        disable.addEventListener('change', () => {
+          setDisabled();
+          syncOptions(disable.checked ? '禁用 PRO-02' : '启用 PRO-02');
+        });
+        clear.addEventListener('change', () => {
+          bind();
+          syncOptions('clearOnEscape=' + clear.checked);
+        });
+        byId('comboboxImeBtn').addEventListener('click', () => {
+          input.focus();
+          api.open();
+          if (!api.getActiveOption()) input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true }));
+          const before = api.getActiveOption();
+          if (!before) {
+            imeStatus.textContent = '请先输入能匹配可用预设的关键词';
+          } else {
+            const enter = new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, cancelable: true });
+            input.dispatchEvent(enter);
+            imeStatus.textContent = !enter.defaultPrevented && api.isOpen() && api.getActiveOption() === before
+              ? '校验通过 · 组合态 Enter 保留高亮，未选中'
+              : '校验失败 · 组合态 Enter 被处理';
+          }
+          record(imeStatus.textContent);
+        });
+        byId('comboboxClearLogBtn').addEventListener('click', () => {
+          events.replaceChildren();
+          countEvents();
+        });
+        bind();
+        setDisabled();
+        filter();
+        inspect();
+      }
+      mountComboboxLab();
+
       /* ========================================================================
          7. Copy Snippets & Log Panel Controls
          ======================================================================== */
@@ -8619,7 +9351,7 @@ applyButton.addEventListener('click', () =&gt; settings.close()) // 同步关闭
       renderTooltipEventLogs();
       refreshTooltipInspector();
       updateActiveElementTelemetry();
-      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover 八个跨框架原语');
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox 九个跨框架原语');
     })();
   </script>
 </body>
