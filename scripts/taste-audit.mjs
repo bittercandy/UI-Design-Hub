@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node scripts/taste-audit.mjs (--files a.tsx,b.css | --dir src) [--preset GOV-01] [--json] [--strict]
+// v2 · node scripts/taste-audit.mjs (--files a.tsx,b.css | --dir src) [--preset GOV-01] [--json | --markdown] [--strict]
 // 退出码 0 通过，1 审计未通过，2 输入无效。仅扫描静态源码，不执行被审计的代码。
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join, resolve } from 'node:path'
@@ -16,6 +16,11 @@ const rules = {
   motion: ['AP-04', 'AP-08', 'warning', '@keyframes 缺少 prefers-reduced-motion 降级'],
   copy: ['AP-05', 'AP-07', 'warning', '残留占位文案'],
   border: ['AP-05', 'AP-03', 'warning', '至少 3 处粗描边'],
+  emoji: ['AP-06', 'AP-06', 'warning', '使用 Emoji 充当 UI 图标'],
+  center: ['AP-06', 'AP-05', 'warning', '同一文件至少 6 处 text-center，缺少对齐层级'],
+  color: ['AP-07', 'AP-01', 'error', '硬编码色值绕过语义 Token', '改用预设语义色，如 var(--foreground) 或 var(--primary)。'],
+  shadow: ['AP-07', 'AP-01', 'error', '硬编码 box-shadow 绕过语义 Token', '改用预设阴影 Token，如 var(--surface-shadow-md)，扁平页面用 none。'],
+  showpiece: ['AP-08', 'AP-08', 'error', 'Showpiece 超出每页允许上限 ', '移除超额动效，改用静态组件。'],
 }
 
 function presetSummary(id) {
@@ -59,12 +64,99 @@ const voidTag = /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|
 const tags = /<(\/?)([A-Za-z][\w.:-]*)(?=[\s/>])(?:[^<>"'{}]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*>/g
 const blank = text => text.replace(/[^\r\n]/g, ' ')
 
-function scanMarkup(text, report) {
+// v2 只读取类名、属性中的静态字面量，不把 JSX 变量（如 className={shimmer}）当样式。
+const attributes = /\s([\w:-]+)\s*=\s*("[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|[^\s>]+)/g
+const literals = /"([^"]*)"|'([^']*)'|`([^`]*)`/g
+const emoji = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u
+const labelTag = /^(?:h[1-6]|heading|title|button|label|badge|card(?:title|label|header|badge)?)$/i
+const marker = /(?:^|-)(?:spotlight|shimmer|marquee|floating-dock)(?:-|$)/i
+const hasEffect = name => marker.test(name.replace(/([a-z])([A-Z])/g, '$1-$2'))
+
+// CSS 仅扫描声明值。保留偏移，跳过片段链接、字符串内容和语义变量（含回退值）。
+const literalColor = /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})(?![\w-])|(?<![\w-])rgba?\(\s*[\d.+-]/i
+function checkValue(prop, value, start, report) {
+  const visible = value.replace(/\b(?:url|var)\((?:[^()]|\([^()]*\))*\)|"[^"]*"|'[^']*'/gi, blank)
+  const color = literalColor.exec(visible)
+  // 至少有偏移量与模糊半径三个长度，避免把单个关键字或短描边当成长阴影。
+  const shadow = /^box-?shadow$/i.test(prop) &&
+    /(?:^|\s)(?:-?(?:\d*\.)?\d+(?:[a-z]+)?\s+){2}-?(?:\d*\.)?\d+(?:[a-z]+)?(?=\s|,|$)/i.exec(visible)
+  if (shadow) report('shadow', start + shadow.index)
+  else if (color) report('color', start + color.index)
+}
+
+function scanDeclarations(css, base, report) {
+  for (const m of css.matchAll(/(?:^|[;{}])\s*([\w-]+)\s*:\s*([^;{}]+)(?=[;}]|$)/g)) {
+    if (m[1].toLowerCase() === 'content') continue
+    checkValue(m[1], m[2], base + m.index + m[0].length - m[2].length, report)
+  }
+}
+
+// JSX 的内联样式和单独声明的样式对象共用一套属性判定，排除路由、文案等非样式字段。
+function scanStyleProps(text, report) {
+  const props = /[{,]\s*['"]?([\w-]+)['"]?\s*:\s*(["'`])([^"'`]*)\2/g
+  for (const m of text.matchAll(props)) {
+    if (!/^(?:[\w-]*color|background(?:Image)?|border(?:Top|Right|Bottom|Left)?|outline|fill|stroke|(?:box|text)-?shadow|filter|--[\w-]+)$/i.test(m[1])) continue
+    checkValue(m[1], m[3], m.index + m[0].length - m[3].length - 1, report)
+  }
+}
+
+function inspectTag(tag, preset, report) {
+  const [raw, , name] = tag
+  let centered = false
+  let label = labelTag.test(name.split('.').at(-1))
+  let showpiece = hasEffect(name.split('.').at(-1))
+  for (const attr of raw.matchAll(attributes)) {
+    const key = attr[1].toLowerCase()
+    const value = attr[2]
+    const offset = tag.index + attr.index + attr[0].length - value.length
+    if (key === 'style' && /^\{\s*\{/.test(value)) continue // 交给 scanStyleProps
+    const quoted = /^['"{]/.test(value)
+    const parts = quoted ? value.matchAll(literals) : [value]
+    for (const part of parts) {
+      const literal = quoted ? part[1] ?? part[2] ?? part[3] : value
+      const start = quoted ? offset + part.index + 1 : offset
+      if (key === 'class' || key === 'classname') {
+        for (const token of literal.split(/\s+/)) {
+          const utility = token.split(':').at(-1)
+          centered ||= utility === 'text-center'
+          label ||= /^(?:card(?:-title|-label|-header|-badge)?|btn|button|badge|label|heading)$/.test(utility)
+          showpiece ||= hasEffect(utility)
+        }
+        if (preset) {
+          // 仅检查任意值类，避免把 [&_#abc]:text-left 中的 ID 当色值。
+          for (const m of literal.matchAll(/-\[([^\]]+)\]/g)) checkValue(key, m[1], start + m.index + 2, report)
+        }
+      } else if (key === 'role') label ||= /^(heading|button)$/.test(literal)
+      else if (key === 'data-tier') showpiece ||= literal === 'showpiece'
+      else if (/^data-(?:effect|component|animation)$/.test(key)) showpiece ||= hasEffect(literal)
+      else if (preset && key === 'style') scanDeclarations(literal, start, report)
+      else if (preset && /^(?:color|bgcolor|fill|stroke|stop-color|box-shadow|boxshadow)$/.test(key)) {
+        checkValue(key, literal, start, report)
+      } else if (/^(?:title|label|icon)$/.test(key) && labelTag.test(name)) {
+        const match = emoji.exec(literal)
+        if (match) report('emoji', start + match.index)
+      }
+    }
+  }
+  return { centered, label, showpiece }
+}
+
+function scanMarkup(text, report, preset) {
   const stack = []
+  let centers = 0
+  let showpieces = 0
+  let cursor = 0
+  function scanLabel(end) {
+    if (!stack.at(-1)?.label) return
+    const match = emoji.exec(text.slice(cursor, end))
+    if (match) report('emoji', cursor + match.index)
+  }
   let cards = 0
   let primary = 0
   let borders = 0
   for (const tag of text.matchAll(tags)) {
+    scanLabel(tag.index)
+    cursor = tag.index + tag[0].length
     const [raw, closing, name] = tag
     if (closing) {
       const index = stack.findLastIndex(item => item.name === name)
@@ -74,6 +166,11 @@ function scanMarkup(text, report) {
       continue
     }
 
+    // 同一个元素上的组件名、类名和 data-tier 只计一次，整页只在首次超额时报告。
+    const { centered, label, showpiece } = inspectTag(tag, preset, report)
+    if (centered && ++centers === 6) report('center', tag.index)
+    if (preset && showpiece && ++showpieces === preset.maxShowpiecePerPage + 1) report('showpiece', tag.index)
+
     const attr = /\sclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}|([^\s>]+))/i.exec(raw)
     const classes = attr?.slice(1).find(value => value !== undefined) ?? ''
     const tokens = classes.split(/[\s'"`{},()]+/).map(token => token.split(':').at(-1))
@@ -82,7 +179,8 @@ function scanMarkup(text, report) {
        tokens.some(t => /^shadow(?:-|$)/.test(t) && t !== 'shadow-none'))
     if (card && cards) report('card', tag.index)
     if (!voidTag.test(name) && !raw.endsWith('/>')) {
-      stack.push({ name, card })
+      const inline = /^(?:span|i|b|em|strong|small)$/i.test(name)
+      stack.push({ name, card, label: label || (inline && stack.at(-1)?.label) })
       if (card) cards++
     }
 
@@ -97,6 +195,7 @@ function scanMarkup(text, report) {
       report('gradient', tag.index)
     }
   }
+  scanLabel(text.length)
 }
 
 function scanStyles(text, report) {
@@ -116,17 +215,28 @@ function scanStyles(text, report) {
 }
 
 /** 纯函数。返回单个源文件的诊断，行号从 1 开始。 */
-export function auditSource(source, file = 'inline.tsx') {
+export function auditSource(source, file = 'inline.tsx', { preset } = {}) {
+  return scanSource(source, file, presetSummary(preset))
+}
+
+function scanSource(source, file, preset) {
   const css = extname(file).toLowerCase() === '.css'
   let text = source.replace(/\/\*[\s\S]*?\*\//g, blank)
   if (!css) {
     text = text.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, blank)
-    if (/\.[jt]sx$/i.test(file)) text = text.replace(/(?<!\S)\/\/.*$/gm, blank)
+    if (/\.[jt]sx$/i.test(file)) text = text.replace(/(?<=^|[\s;,)}])\/\/.*$/gm, blank)
   }
 
   const hits = []
   const report = (key, offset) => hits.push({ key, offset })
-  if (!css) scanMarkup(text, report)
+  if (!css) scanMarkup(text, report, preset)
+  if (preset && css) scanDeclarations(text, 0, report)
+  if (preset && !css) {
+    if (/\.[jt]sx$/i.test(file)) scanStyleProps(text, report)
+    for (const m of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
+      scanDeclarations(m[1], m.index + m[0].indexOf('>') + 1, report)
+    }
+  }
   scanStyles(text, report)
   // 只检查文案，避免把 placeholder 属性名、::placeholder 或组件名当成占位词。
   const copy = css ? /(?:content\s*:\s*["'])(?:lorem\s+ipsum|tbd|placeholder|示例文本)/gi
@@ -137,8 +247,9 @@ export function auditSource(source, file = 'inline.tsx') {
   let cursor = 0
   return hits.sort((a, b) => a.offset - b.offset).map(({ key, offset }) => {
     while (cursor < offset) if (source[cursor++] === '\n') line++
-    const [ruleId, contractId, severity, message] = rules[key]
-    return { file, line, ruleId, contractId, severity, message, suggestion: guidance.get(contractId) }
+    const [ruleId, contractId, severity, title, suggestion = guidance.get(contractId)] = rules[key]
+    const message = key === 'showpiece' ? title + preset.maxShowpiecePerPage : title
+    return { file, line, ruleId, contractId, severity, message, suggestion }
   })
 }
 
@@ -148,7 +259,7 @@ export function auditFiles(files, { preset } = {}) {
   const issues = []
   let filesScanned = 0
   for (const { file, source } of files) {
-    for (const issue of auditSource(source, file)) issues.push(issue)
+    for (const issue of scanSource(source, file, hint)) issues.push(issue)
     filesScanned++
   }
   const errors = issues.filter(issue => issue.severity === 'error').length
@@ -199,17 +310,45 @@ function formatReport({ score, preset, summary, issues }) {
   return lines.join('\n')
 }
 
+function formatMarkdown({ score, preset, summary, issues }) {
+  const lines = [
+    '## 审美审计报告',
+    '',
+    '**健康分 ' + score + '/100** · ' + summary.filesScanned + ' 个文件 · error ' + summary.errors + ' · warning ' + summary.warnings,
+  ]
+  if (preset) {
+    const { level, whitespace, singleScreenFocus } = preset.densityRhythm
+    lines.push('', '### 预设契约 · ' + preset.id, '',
+      '密度 ' + level + ' · 留白 ' + whitespace + ' · 每页 Showpiece 上限 ' + preset.maxShowpiecePerPage,
+      '', singleScreenFocus, '', ...preset.antiPatterns.map(rule => '- ' + rule))
+  }
+  const escapeCell = text => text.replace(/[\r\n]+/g, ' ').replace(/[\\|`*_[\]<>]/g, '\\$&')
+  for (const severity of ['error', 'warning']) {
+    const group = issues.filter(issue => issue.severity === severity)
+    if (!group.length) continue
+    lines.push('', '### ' + severity + ' (' + group.length + ')', '',
+      '| 位置 | 规则 | 问题 | 修复建议 |', '| --- | --- | --- | --- |')
+    for (const { file, line, ruleId, message, suggestion } of group) {
+      const cells = [file + ':' + line, ruleId, message, suggestion]
+      lines.push('| ' + cells.map(escapeCell).join(' | ') + ' |')
+    }
+  }
+  if (!issues.length) lines.push('', '未发现违规。')
+  return lines.join('\n')
+}
+
 function main(args) {
   try {
     const { values, tokens } = parseArgs({ args, tokens: true, options: {
       files: { type: 'string' }, dir: { type: 'string' }, preset: { type: 'string' },
-      json: { type: 'boolean' }, strict: { type: 'boolean' },
+      json: { type: 'boolean' }, markdown: { type: 'boolean' }, strict: { type: 'boolean' },
     } })
     if (tokens.filter(token => token.kind === 'option').length !== Object.keys(values).length) {
       throw new Error('请勿重复传入同一参数')
     }
+    if (values.json && values.markdown) throw new Error('--json 与 --markdown 互斥')
     const result = auditFiles(readSources(values), values)
-    console.log(values.json ? JSON.stringify(result) : formatReport(result))
+    console.log(values.json ? JSON.stringify(result) : values.markdown ? formatMarkdown(result) : formatReport(result))
     const { errors, warnings } = result.summary
     return errors || (values.strict && warnings) ? 1 : 0
   } catch (error) {
