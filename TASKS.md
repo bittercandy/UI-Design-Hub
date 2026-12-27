@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十批 53 任务（`TASK-001` ~ `TASK-076`）已全部 VERIFIED（479 Node + 1,401 Vitest = 1,880/1,880 全绿，20 套正式预设 + 7 原语 + 60 项已上架组件/区块 + 32 项 Wave 3 就绪 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十一批 59 任务（`TASK-001` ~ `TASK-082`）已全部 VERIFIED（494 Node + 1,609 Vitest = 2,103/2,103 全绿，20 套正式预设 + 7 原语 + 92 项已上架组件/区块 + 32 项 Wave 4 就绪 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -535,3 +535,37 @@
 - **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-076@e5bd5be` → `b6ab25c`，+5,158 行，含 4,921 行单文件 32 项全交互审查台 + 237 行契约单测，`verify-invariants` 0/0）
 - **Changed Files:** design/p2-wave3-components-review.html, tests/p2-wave3-review.test.mjs
+
+---
+
+## P2+ Wave 3 原子上架（60→92）与 Wave 4 大扩编（+32 款 + 视觉审查台）（三 Agent · 6 路零冲突并行批次）
+
+### [TASK-077] [ARCH/HARD] Wave 3 原子接线上架（Showroom 与 CLI 注册表 60 → 92 款）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-077@9d6d475` → `d0ab1ac`，+485/-27 行，`hub.mjs doctor` PASS 4/4 / 92 registry items，44 经典 + 24 热门动效 + 24 业务区块）
+- **Changed Files:** registry/components-registry.json, showroom/src/components-kit/index.ts, tests/components-registry.test.mjs, showroom/tests/{components-gallery,overlays-selfcheck}.test.ts
+
+### [TASK-078] [ARCH/HARD] Wave 4 经典应用与效率组件包（+8 款：FilterBar / CarouselSlider / CollapsibleSidebar / StatusBadgeMatrix / CopyCodeBlock / CurrencyInput / KeyboardShortcutBar / InlineEditableField）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-078@78b0cb7` → `48cc62d`，+808 行，`wave4-classic-app.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave4-classic-app/*, showroom/tests/wave4-classic-app.test.ts
+
+### [TASK-079] [ARCH/HARD] Wave 4 经典数据可视化与表格控件包（+8 款：SparklineBar / SegmentedProgress / ComparisonMeter / AuditLogList / PivotSummaryTable / StepTimelineHorizontal / TagCloudFilter / JsonTreeInspector）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-079@6fa67da` → `825876b`，+804 行，`wave4-classic-viz.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave4-classic-viz/*, showroom/tests/wave4-classic-viz.test.ts
+
+### [TASK-080] [ARCH/HARD] Wave 4 当下热门动效、空间交互与 AI 组件包（+8 款：AuroraBanner / FlipWordsHero / SpotlightPricingCard ★ / ElasticTabs / AiPromptEnhancer / ExpandableBentoTile ★ / LivePulseFeed / AiModelSelector）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-080@2620401` → `0d849fa`，+1,802 行，`wave4-popular.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave4-popular/*, showroom/tests/wave4-popular.test.ts
+
+### [TASK-081] [ARCH/HARD] Wave 4 高频业务整页区块包（+8 款：SaasIntegrationsHub / AnalyticsFunnelReport / ProjectRoadmapBoard / CustomerSupportInbox / FileManagerBrowser / CalendarScheduleWeek / ProfileAccountSecurity / AiWorkflowBuilder）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-081@680d2b5` → `515612f`，+4,780 行，`wave4-blocks.test.ts` 全绿，零 `<main>` 红线达标，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave4-blocks/*, showroom/tests/wave4-blocks.test.ts
+
+### [TASK-082] [ARCH/HARD] Wave 4 32 项零依赖 Preview-First 视觉审查工作室（`design/p2-wave4-components-review.html`）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-082@a48eb84` → `0df5195`，+5,557 行，含 5,319 行单文件 32 项全交互审查台 + 238 行契约单测，`verify-invariants` 0/0）
+- **Changed Files:** design/p2-wave4-components-review.html, tests/p2-wave4-review.test.mjs
