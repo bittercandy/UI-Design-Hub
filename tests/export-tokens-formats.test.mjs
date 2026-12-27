@@ -12,6 +12,7 @@ import {
 
 const root = resolve(import.meta.dirname, '..')
 const script = join(root, 'scripts/export-tokens-formats.mjs')
+const hubScript = join(root, 'scripts/hub.mjs')
 const read = path => readFileSync(path, 'utf8')
 const registry = JSON.parse(read(join(root, 'registry/token-registry.json'))).tokens
 const hub = loadHub()
@@ -28,8 +29,8 @@ function temp(t) {
   return dir
 }
 
-function cli(args, cwd = root, status = 0) {
-  const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' })
+function cli(args, cwd = root, status = 0, entry = script) {
+  const result = spawnSync(process.execPath, [entry, ...args], { cwd, encoding: 'utf8' })
   assert.equal(result.status, status, result.stderr || result.stdout.slice(0, 200))
   if (status === 0) assert.equal(result.stderr, '')
   return result
@@ -297,3 +298,43 @@ for (const [kind, link] of [['软链', symlinkSync], ['硬链', linkSync]]) {
     assert.equal(readdirSync(dir).length, 3)
   })
 }
+
+test('hub --help 与 npm 脚本公开 tokens 入口', () => {
+  const { stdout } = cli(['--help'], root, 0, hubScript)
+  assert.match(stdout, /\btokens --preset <ID> --format <style-dictionary\|figma-variables\|tailwind-v4\|scss\|all>/)
+  assert.equal(JSON.parse(read(join(root, 'package.json'))).scripts.tokens, 'node scripts/hub.mjs tokens')
+})
+
+test('hub tokens 转发单模式，stdout 与独立 CLI 逐字节一致且不落盘', t => {
+  const dir = temp(t)
+  const args = ['--preset', 'PRO-02', '--format', 'tailwind-v4', '--mode', 'dark']
+  const { stdout } = cli(['tokens', ...args], dir, 0, hubScript)
+  assert.equal(stdout, cli(args, dir).stdout)
+  assert.deepEqual(readdirSync(dir), [])
+})
+
+test('hub tokens --format all --out ./tokens --json 按调用目录写出四种双模式产物', t => {
+  const dir = temp(t)
+  const args = ['tokens', '--preset', 'PRO-02', '--format', 'all', '--out', './tokens', '--json']
+  const report = JSON.parse(cli(args, dir, 0, hubScript).stdout)
+  const out = join(dir, 'tokens')
+  const names = ['PRO-02.style-dictionary.json', 'PRO-02.figma-variables.json', 'PRO-02.tailwind-v4.css', 'PRO-02.scss']
+  assert.deepEqual(report, {
+    ok: true, preset: 'PRO-02', format: 'all', mode: 'both', files: names.map(name => join(out, name)),
+  })
+  assert.deepEqual(readdirSync(out).sort(), names.toSorted())
+  const expected = exportTokens({ preset: 'PRO-02' }, hub)
+  report.files.forEach((file, i) => assert.equal(read(file), serialize(expected[formats[i]])))
+})
+
+test('hub tokens 非法参数保留退出码 2 和文本或 JSON 诊断，不创建输出目录', t => {
+  const dir = temp(t)
+  const invalid = [...options, 'css', '--out', 'tokens']
+  for (const args of [invalid, [...invalid, '--json']]) {
+    const direct = cli(args, dir, 2)
+    const result = cli(['tokens', ...args], dir, 2, hubScript)
+    assert.equal(result.stdout, direct.stdout)
+    assert.equal(result.stderr, direct.stderr)
+  }
+  assert.deepEqual(readdirSync(dir), [])
+})
