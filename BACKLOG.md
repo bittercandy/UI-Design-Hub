@@ -69,4 +69,5 @@
 - [x] [P2+ / TASK-089 & TASK-090] Wave 5 原子上架（124 → 156 款 + `kit-wave5` 分包 0 告警）+ Showroom 156 款大库高能筛选器升级（仅看精选 ★ / 仅看已选 / 排序 / 清空与空态重置）
 - [x] [P2+ / TASK-091..093] Wave 6 首批三包落地（+8 经典交互、+8 热门动效 AI、+8 高频业务区块，共 +24 款独立包与单测全绿）
 - [x] [P2+ / TASK-094..099] 补齐 Wave 6 尾包（+8 经典数据）与 32 项零依赖视觉审查台（`p2-wave6-components-review.html`）+ Wave 7 首批三包（+24 款：`wave7-popular` / `wave7-blocks` / `wave7-classic-ui`）+ 第 8 跨框架原语 `popover`
-- [ ] [P2+ / Batch 15] Wave 6 原子上架（156 → 188 款 + `kit-wave6` 分包）+ 补齐 Wave 7 尾包（+8）与视觉审查台 + 升级 `primitives-playground.html` 至八大原语（`popover`）
+- [x] [P2+ / TASK-100..105] Wave 6 原子上架（156 → 188 款 + `kit-wave6` 分包 0 告警）+ 补齐 Wave 7 尾包（+8）与 32 项零依赖视觉审查台（`p2-wave7-components-review.html`）+ 升级 `primitives-playground.html` 至八大原语（`popover`）+ 启动 Wave 8 首批两包（`wave8-popular` +8、`wave8-blocks` +8）
+- [ ] [P2+ / Batch 16] Wave 7 原子上架（188 → 220 款 + `kit-wave7` 分包）+ 补齐 Wave 8 经典两包（+16）与 32 项视觉审查台 + 探索前端工程进阶（本地 Design System MCP Server / 9–12 原语 / 区块拼装工作台）

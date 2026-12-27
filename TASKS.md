@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十四批 76 任务（`TASK-001` ~ `TASK-099`）已全部 VERIFIED（556 Node + 2,306 Vitest = 2,862/2,862 全绿，20 套正式预设 + 8 原语 + 156 项已上架 + Wave 6 全部 32 项与审查台就绪 + Wave 7 首批 24 项就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十五批 82 任务（`TASK-001` ~ `TASK-105`）已全部 VERIFIED（586 Node + 2,552 Vitest = 3,138/3,138 全绿，20 套正式预设 + 8 原语与八大原语实验室 + 188 项已上架 + Wave 7 全部 32 项与审查台就绪 + Wave 8 首批 16 项就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -666,3 +666,37 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-099@8994b07` → `9c067a9`，+853/-1 行，`popover.test.mjs` + `craft-primitives.test.mjs` 全绿，`hub.mjs doctor` 8 module pairs PASS，`verify-invariants` 0/0）
 - **Changed Files:** primitives/craft/popover.mjs, primitives/craft/popover.css, primitives/craft/index.mjs, tests/popover.test.mjs, tests/craft-primitives.test.mjs
+
+---
+
+## P2+ Wave 6 原子上架（156→188）、Wave 7 补齐与审查台、八大原语实验室与 Wave 8 启动（Claude 3 路 + Codex 3 路零冲突并行批次）
+
+### [TASK-100] [ARCH/HARD] Wave 6 原子接线上架（Showroom 与 CLI 注册表 156 → 188 款）+ `kit-wave6` 分包验证
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-100@a6397eb` → `fd97d85`，+488/-30 行，`hub.mjs doctor` PASS 4/4 / 188 registry items，92 经典 + 48 热门动效 + 48 业务区块，`kit-wave6` 424.91 kB / 0 构建告警）
+- **Changed Files:** registry/components-registry.json, showroom/src/components-kit/index.ts, showroom/vite.config.ts, tests/components-registry.test.mjs, showroom/tests/{components-gallery,overlays-selfcheck}.test.ts
+
+### [TASK-101] [ARCH/HARD] Wave 7 经典数据、表格与分析控件尾包（+8 款，凑齐 Wave 7 32 款）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-101@16fcf05` → `fad5cc1`，+966 行，`wave7-classic-data.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave7-classic-data/*, showroom/tests/wave7-classic-data.test.ts
+
+### [TASK-102] [ARCH/HARD] Wave 7 32 项零依赖 Preview-First 视觉审查工作室（`design/p2-wave7-components-review.html`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-102@08af443` → `ad3c28e`，+3,149 行，含 2,544 行零依赖 32 项六预设审查台 + 605 行契约单测全绿，`verify-invariants` 0/0）
+- **Changed Files:** design/p2-wave7-components-review.html, tests/p2-wave7-review.test.mjs
+
+### [TASK-103] [ARCH/HARD] 升级 `design/primitives-playground.html` 为八大跨框架交互原语实验室（接入 `popover`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-103@9d907a1` → `c9c784b`，+888/-17 行，含四方向定位/嵌套父子浮层/Escape 逐层还焦/ARIA 监视器与专项单测全绿，`verify-invariants` 0/0）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
+
+### [TASK-104] [ARCH/HARD] Wave 8 热门动效与 AI 交互组件包（+8 款，含 2 ★ Showpiece）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-104@e174614` → `6d900e2`，+2,381 行，`wave8-popular.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave8-popular/*, showroom/tests/wave8-popular.test.ts
+
+### [TASK-105] [ARCH/HARD] Wave 8 高频业务整页区块包（+8 款，零 `<main>` 红线）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-105@6f126a6` → `1d3913f`，+3,004 行，`wave8-blocks.test.ts` 全绿，零 `<main>` 红线达标，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave8-blocks/*, showroom/tests/wave8-blocks.test.ts
