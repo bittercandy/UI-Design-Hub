@@ -1736,6 +1736,454 @@
       "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.surface-sunken", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.brand", "semantic.color.brand-foreground", "semantic.typo.family.mono"],
       "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
       "snippet": "<section aria-label=\"AI 工作流节点编排台\" style=\"background:var(--background);color:var(--foreground)\"><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">模拟运行</button><div style=\"background:var(--card);color:var(--card-foreground)\"><span style=\"background:var(--brand);color:var(--brand-foreground)\">触发器</span> 工单事件触发器</div><div style=\"background:var(--surface-sunken)\"><code style=\"font-family:var(--typo-mono)\">gemini-2.5-pro · T=0.2</code></div></section>"
+    },
+    {
+      "id": "classic-image-compare-slider",
+      "name": "前后对比滑块",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "方向键微调原图占比，Home 和 End 到两端，回车归中。",
+        "reducedMotion": "减少动态效果时关闭过渡，保留焦点轮廓及文字反馈。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.primary"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"color:var(--foreground)\"><label>原图占比<input type=\"range\" min=\"0\" max=\"100\" value=\"50\" style=\"accent-color:var(--primary)\"></label><output>原图 50% · 调色后 50%</output><button type=\"button\">归中</button></div>"
+    },
+    {
+      "id": "classic-audio-mini-player",
+      "name": "迷你音频播放器",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "空格播放或暂停，方向键调整进度，Tab 到倍速和静音按钮后回车切换。",
+        "reducedMotion": "减少动态效果时关闭过渡，保留焦点轮廓及文字反馈。"
+      },
+      "tokensUsed": ["semantic.color.primary", "semantic.color.primary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"group\" aria-label=\"潮汐试听\"><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">播放</button><input type=\"range\" aria-label=\"播放进度\" max=\"12\" value=\"0\"><output>0:00 / 0:12</output><button type=\"button\">1×</button><button type=\"button\" aria-pressed=\"false\">静音</button></div>"
+    },
+    {
+      "id": "classic-credit-card-input",
+      "name": "银行卡分段输入",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 切换卡号、脱敏、有效期与 CVC，输入时自动分组并提示格式错误。",
+        "reducedMotion": "减少动态效果时关闭过渡，保留焦点轮廓及文字反馈。"
+      },
+      "tokensUsed": ["semantic.color.input", "semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<fieldset style=\"border-color:var(--input);color:var(--foreground)\"><legend>演示卡片</legend><label>银行卡号<input inputmode=\"numeric\" autocomplete=\"off\"></label><button type=\"button\">隐藏卡号</button><label>有效期<input placeholder=\"MM/YY\" inputmode=\"numeric\"></label><label>CVC<input type=\"password\" inputmode=\"numeric\" maxlength=\"4\"></label><span role=\"status\"></span></fieldset>"
+    },
+    {
+      "id": "classic-password-strength-meter",
+      "name": "密码强度计",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "输入时播报四档强度，Tab 到显隐按钮，按空格切换可见性。",
+        "reducedMotion": "减少动态效果时关闭过渡，保留焦点轮廓及文字反馈。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<label>新密码<input type=\"password\" autocomplete=\"new-password\"></label><button type=\"button\">显示密码</button><meter aria-label=\"密码强度\" min=\"0\" max=\"4\" value=\"2\"></meter><output style=\"color:var(--foreground)\">一般</output><ul><li>至少 8 个字符</li><li>大小写字母</li><li>包含数字</li><li>包含符号</li></ul>"
+    },
+    {
+      "id": "classic-phone-country-input",
+      "name": "国际区号电话输入",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "按名称或区号过滤，Tab 到下拉框用方向键选择，输入本地号码检查格式。",
+        "reducedMotion": "减少动态效果时关闭过渡，保留焦点轮廓及文字反馈。"
+      },
+      "tokensUsed": ["semantic.color.input", "semantic.color.background"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<label>搜索区号<input type=\"search\"></label><label>国家或地区<select><option>中国大陆 +86</option><option>新加坡 +65</option></select></label><label>本地号码<input type=\"tel\" style=\"border-color:var(--input);background:var(--background)\"></label><span role=\"status\"></span>"
+    },
+    {
+      "id": "classic-rich-text-toolbar",
+      "name": "轻量富文本工具栏",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "选中文字后用 Shift+Tab 返回工具栏，回车应用格式或切换预览。",
+        "reducedMotion": "减少动态效果时关闭过渡，保留焦点轮廓及文字反馈。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"group\" aria-label=\"文本格式\" style=\"color:var(--foreground)\"><button type=\"button\">标题</button><button type=\"button\">加粗</button><button type=\"button\">列表</button><button type=\"button\">引用</button><button type=\"button\">链接</button><button type=\"button\">预览</button></div><textarea aria-label=\"编辑正文\"></textarea><output>0 字</output>"
+    },
+    {
+      "id": "classic-mention-textarea",
+      "name": "成员提及与标签联想",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "输入 @ 或 # 后用上下键选择，回车插入，Esc 收起候选列表。",
+        "reducedMotion": "减少动态效果时关闭过渡，保留焦点轮廓及文字反馈。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.input"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<textarea aria-label=\"留言\" aria-autocomplete=\"list\" placeholder=\"@ 提及成员，# 添加标签\" style=\"color:var(--foreground);border-color:var(--input)\"></textarea><output>已提及 0 人</output>"
+    },
+    {
+      "id": "classic-verification-banner",
+      "name": "账号验证与风险提示",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "方向键切换模拟状态，回车重发，横幅内按 Esc 或关闭按钮后焦点回到触发器。",
+        "reducedMotion": "减少动态效果时关闭过渡，保留焦点轮廓及文字反馈。"
+      },
+      "tokensUsed": ["semantic.color.muted", "semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"background:var(--muted);color:var(--foreground)\"><strong role=\"status\">请验证邮箱</strong><button type=\"button\">重新发送</button><button type=\"button\" aria-label=\"关闭提示\">×</button></div>"
+    },
+    {
+      "id": "classic-org-chart-tree",
+      "name": "组织架构树",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 聚焦团队或展开按钮，Enter 或空格选中团队、展开或收起下属团队。",
+        "reducedMotion": "减少动态效果时禁用颜色过渡，直接呈现状态与焦点。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<details open style=\"color:var(--foreground)\"><summary>平台部 · 14 人</summary><ul><li>基础设施 · 8 人</li><li>稳定性 · 5 人</li></ul></details>"
+    },
+    {
+      "id": "classic-gantt-mini-bar",
+      "name": "轻量甘特排期条",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 聚焦周、月和任务条，Enter 或空格切换粒度或播报任务详情。",
+        "reducedMotion": "减少动态效果时禁用颜色过渡，直接呈现状态与焦点。"
+      },
+      "tokensUsed": ["semantic.color.chart-1"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"img\" aria-label=\"迁移，第二周至第三周\" style=\"display:grid;grid-template-columns:repeat(4,1fr)\"><span style=\"grid-column:2/4;height:1em;background:var(--chart-1)\"></span></div>"
+    },
+    {
+      "id": "classic-cron-schedule-picker",
+      "name": "Cron 定时任务生成器",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 选择周期与时间字段，空格切换模式，方向键调整时刻并听取下次运行时间。",
+        "reducedMotion": "减少动态效果时禁用颜色过渡，直接呈现状态与焦点。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"color:var(--foreground)\"><code>30 9 * * 1</code> <output>每周一 09:30 · 北京时间</output></div>"
+    },
+    {
+      "id": "classic-permission-matrix",
+      "name": "角色权限矩阵",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 聚焦行、列或单项复选框，空格切换授权，半选表示部分授权。",
+        "reducedMotion": "减少动态效果时禁用颜色过渡，直接呈现状态与焦点。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<table style=\"color:var(--foreground)\"><thead><tr><th>角色</th><th>监控</th></tr></thead><tbody><tr><th scope=\"row\">值班员</th><td><input type=\"checkbox\" aria-label=\"值班员监控权限\" checked></td></tr></tbody></table>"
+    },
+    {
+      "id": "classic-diff-stat-pill",
+      "name": "Git 变更统计与文件树",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 聚焦状态和目录，Enter 或空格筛选变更、展开或收起文件夹。",
+        "reducedMotion": "减少动态效果时禁用颜色过渡，直接呈现状态与焦点。"
+      },
+      "tokensUsed": ["semantic.color.success", "semantic.color.success-foreground", "semantic.color.destructive", "semantic.color.destructive-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<details open><summary>src/</summary>worker.ts <span style=\"background:var(--success);color:var(--success-foreground)\">+48</span> <span style=\"background:var(--destructive);color:var(--destructive-foreground)\">−12</span></details>"
+    },
+    {
+      "id": "classic-keyboard-macro-recorder",
+      "name": "快捷键绑定录入器",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到录制按钮，Enter 开始，按修饰键与字母或数字，Esc 或移出焦点取消。",
+        "reducedMotion": "减少动态效果时禁用颜色过渡，直接呈现状态与焦点。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"color:var(--foreground)\">重新运行任务 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></div>"
+    },
+    {
+      "id": "classic-multi-currency-switcher",
+      "name": "多币种汇率换算条",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 聚焦币种、金额或小数位，方向键选择币种，输入金额后用空格调整精度。",
+        "reducedMotion": "减少动态效果时禁用颜色过渡，直接呈现状态与焦点。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"color:var(--foreground)\"><label>基准币种 <select><option>USD</option></select></label> 100 USD ≈ <output>720.00 CNY</output></div>"
+    },
+    {
+      "id": "classic-sla-uptime-strip",
+      "name": "90 天 SLA 可用率条",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 进入健康条，左右方向键逐日查看事件，Home 和 End 跳到首日和末日。",
+        "reducedMotion": "减少动态效果时禁用颜色过渡，直接呈现状态与焦点。"
+      },
+      "tokensUsed": ["semantic.color.success", "semantic.color.warning"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"img\" aria-label=\"三天服务状态，正常、降级、正常\" style=\"display:flex;gap:1px\"><i style=\"width:1em;height:2em;background:var(--success)\"></i><i style=\"width:1em;background:var(--warning)\"></i><i style=\"width:1em;background:var(--success)\"></i></div>"
+    },
+    {
+      "id": "popular-parallax-tilt-gallery",
+      "name": "视差微倾作品画廊",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "每幅作品都是带 aria-pressed 的原生按钮；键盘聚焦时该画框放大描边、其余画面退暗，选中后播报作品说明。",
+        "reducedMotion": "取消倾斜、视差与放大，画面平放；聚焦仍以描边和退暗区分。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.ring", "semantic.color.secondary", "semantic.color.primary", "semantic.color.border", "semantic.surface.radius", "semantic.color.muted-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<button type=\"button\" aria-pressed=\"true\" style=\"color:var(--foreground);outline-color:var(--ring)\"><span aria-hidden=\"true\" style=\"background:var(--secondary);color:var(--primary);border-color:var(--border);border-radius:var(--radius)\"></span>夜班</button><p style=\"color:var(--muted-foreground)\">北礁灯塔，凌晨三点</p>"
+    },
+    {
+      "id": "popular-command-spotlight-chip",
+      "name": "快捷 AI 指令胶囊条",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "胶囊为原生按钮，按下即填入指令并执行，输入框回车可执行自写指令；执行中可停止，进度与结果由状态区播报。",
+        "reducedMotion": "扫光停在胶囊正中、进度线直接画满，执行与完成由图标和文字区分。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.primary", "semantic.color.input", "semantic.color.muted-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"group\" aria-label=\"快捷指令\" style=\"background:var(--card);color:var(--card-foreground);border-color:var(--border)\"><button type=\"button\" style=\"border-color:var(--primary)\">提炼要点</button><button type=\"button\" style=\"border-color:var(--input)\">查错别字</button></div><p role=\"status\" style=\"color:var(--muted-foreground)\">正在提炼要点…</p>"
+    },
+    {
+      "id": "popular-holographic-id-card",
+      "name": "全息光泽读者证",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "showpiece",
+      "a11y": {
+        "keyboard": "翻面为原生按钮并播报另一面内容；背对读者的一面设为 inert，读屏与 Tab 都不会进入。箔片对读屏隐藏。",
+        "reducedMotion": "箔片停在居中的静态色带，不随指针折射；翻面直接换到另一面。"
+      },
+      "tokensUsed": ["semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.border", "semantic.surface.radius", "semantic.surface.shadow.lg", "semantic.color.chart-1", "semantic.color.chart-2", "semantic.color.chart-3"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<article aria-label=\"读者证，正面\" style=\"background:var(--primary);color:var(--primary-foreground);border-color:var(--border);border-radius:var(--radius);box-shadow:var(--surface-shadow-lg)\"><span aria-hidden=\"true\" style=\"background:var(--chart-1)\"></span><span aria-hidden=\"true\" style=\"background:var(--chart-2)\"></span><span aria-hidden=\"true\" style=\"background:var(--chart-3)\"></span><p>沈渡</p></article><button type=\"button\">看背面权益</button>"
+    },
+    {
+      "id": "popular-text-reveal-mask",
+      "name": "逐词遮罩显现标题卡",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "进度为原生滑块，方向键逐格调整并朗读已显现词数；重播可随时停下。读屏始终读到完整标题。",
+        "reducedMotion": "重播直接给出完整标题，拖动滑块时各词立即到位。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.muted-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<article style=\"background:var(--card);color:var(--card-foreground);border-color:var(--border)\"><h4>海不说话</h4><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">重播</button><label style=\"color:var(--muted-foreground)\">进度<input type=\"range\" min=\"0\" max=\"100\" value=\"100\"></label></article>"
+    },
+    {
+      "id": "popular-ai-reasoning-accordion",
+      "name": "AI 深度思考折叠流",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "整体与每一步都是带 aria-expanded 的原生按钮；把握程度以文字加百分比表达，标出结论使用 mark 元素与 aria-pressed。",
+        "reducedMotion": "箭头直接换向，步骤内容与高亮底色立即出现。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.muted-foreground", "semantic.color.success", "semantic.color.warning", "semantic.color.primary", "semantic.color.primary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"思考过程\" style=\"background:var(--card);color:var(--card-foreground);border-color:var(--border)\"><button type=\"button\" aria-expanded=\"true\" style=\"color:var(--muted-foreground)\">想了 8.5 秒</button><p>查潮汐表 <span style=\"border-color:var(--success)\">很有把握 98%</span></p><p>估算路上时间 <span style=\"border-color:var(--warning)\">建议核实 64%</span></p><button type=\"button\" aria-pressed=\"true\" style=\"background:var(--primary);color:var(--primary-foreground)\">标出结论</button></section>"
+    },
+    {
+      "id": "popular-liquid-glass-pill-nav",
+      "name": "液态磨砂胶囊导航",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "showpiece",
+      "a11y": {
+        "keyboard": "整条导航占一个 Tab 位，左右方向键循环漫游，Home 与 End 到首尾，Enter 或空格切换；当前页用 aria-current 标记，徽标朗读未读条数。",
+        "reducedMotion": "液滴直接落在当前页，页面内容直接替换，磨砂底与徽标不变。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.surface.shadow.lg", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.destructive", "semantic.color.destructive-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<nav aria-label=\"主导航\" style=\"background:var(--card);color:var(--card-foreground);box-shadow:var(--surface-shadow-lg)\"><button type=\"button\" aria-current=\"page\" style=\"background:var(--primary);color:var(--primary-foreground)\">首页</button><button type=\"button\" tabindex=\"-1\">消息<span style=\"background:var(--destructive);color:var(--destructive-foreground)\">3</span></button></nav>"
+    },
+    {
+      "id": "popular-confetti-milestone-badge",
+      "name": "里程碑达成庆祝徽章",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "记录与再次庆祝是同一个原生按钮，达成结果由状态文字播报；粒子与刻度盘对读屏隐藏。",
+        "reducedMotion": "粒子不飞散，直接停在散开位置成为一张静帧，并附文字说明。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.success", "semantic.color.warning", "semantic.color.info", "semantic.color.muted-foreground", "semantic.color.primary", "semantic.color.primary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"background:var(--card);color:var(--card-foreground);border-color:var(--border)\"><span aria-hidden=\"true\" style=\"background:var(--success)\"></span><span aria-hidden=\"true\" style=\"background:var(--warning)\"></span><span aria-hidden=\"true\" style=\"background:var(--info)\"></span><p role=\"status\" style=\"color:var(--muted-foreground)\">已获得“满月观潮人”徽章</p><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">再庆祝一次</button></div>"
+    },
+    {
+      "id": "popular-ai-canvas-toolbar",
+      "name": "AI 协同画布工具栏",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "遵循 toolbar 模式，左右方向键移动；焦点在组件内时按 V、C、G、Z 切换工具，画布内容均为原生按钮，操作提示由状态文字播报。",
+        "reducedMotion": "缩放与换版直接到位，生成中以静止的半透明底色和文字表示。"
+      },
+      "tokensUsed": ["semantic.color.popover", "semantic.color.popover-foreground", "semantic.color.border", "semantic.surface.shadow.lg", "semantic.color.primary", "semantic.color.primary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"toolbar\" aria-label=\"画布工具\" style=\"background:var(--popover);color:var(--popover-foreground);border-color:var(--border);box-shadow:var(--surface-shadow-lg)\"><button type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"V\" style=\"background:var(--primary);color:var(--primary-foreground)\">选择</button><button type=\"button\" aria-pressed=\"false\" aria-keyshortcuts=\"C\" tabindex=\"-1\">批注</button></div>"
+    },
+    {
+      "id": "block-developer-docs-hub",
+      "name": "开发者文档中心",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "章节目录为原生按钮并以 aria-current 标记当前页，示例语言与响应状态码为原生单选组支持方向键切换，代码区可聚焦滚动，参数错误与输入框关联。",
+        "reducedMotion": "章节、示例代码与响应内容直接替换，颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.surface-sunken", "semantic.color.secondary", "semantic.color.secondary-foreground", "semantic.color.success", "semantic.color.success-foreground", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.typo.family.mono"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"开发者文档中心\" style=\"background:var(--background);color:var(--foreground)\"><nav aria-label=\"文档章节\"><button type=\"button\" aria-current=\"page\" style=\"background:var(--secondary);color:var(--secondary-foreground)\">发送消息</button></nav><article><h3>发送消息</h3><p><span style=\"background:var(--success);color:var(--success-foreground)\">POST</span> <code style=\"font-family:var(--typo-mono)\">/v1/messages</code></p><pre style=\"background:var(--surface-sunken)\">curl -X POST</pre></article><aside aria-label=\"试运行\" style=\"background:var(--card);color:var(--card-foreground)\"><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">发送测试请求</button></aside></section>"
+    },
+    {
+      "id": "block-ecommerce-cart-drawer-page",
+      "name": "购物车与优惠券结算",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "勾选框、数量增减、移除与优惠码均为原生控件，到达库存上下限以 aria-disabled 说明；移除商品后焦点移到“撤销”，优惠码错误以 alert 播报。",
+        "reducedMotion": "金额与包邮进度立即更新，进度条宽度过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.surface-sunken", "semantic.color.muted", "semantic.color.border", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.typo.family.numeric"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"购物车与优惠券结算\" style=\"background:var(--background);color:var(--foreground)\"><ul style=\"border-top:1px solid var(--border)\"><li><span style=\"background:var(--surface-sunken)\">细口手冲壶</span> <button type=\"button\">增加一件</button></li></ul><aside aria-label=\"结算\" style=\"background:var(--card);color:var(--card-foreground)\"><div role=\"progressbar\" aria-label=\"包邮进度\" aria-valuenow=\"88\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"background:var(--muted)\"></div><label>优惠码 <input type=\"text\"></label><p style=\"font-family:var(--typo-numeric)\">¥277.00</p><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">提交订单</button></aside></section>"
+    },
+    {
+      "id": "block-social-community-feed",
+      "name": "社区动态流",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "热门与最新、话题筛选为原生单选组，点赞与收藏以 aria-pressed 表达状态，评论按钮带 aria-expanded 并关联展开区，发帖与评论支持键盘提交。",
+        "reducedMotion": "点赞、排序与评论展开均直接更新，不播放弹跳或滚动动画。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.muted-foreground", "semantic.color.surface-sunken", "semantic.color.secondary", "semantic.color.secondary-foreground", "semantic.color.brand", "semantic.color.primary", "semantic.color.primary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"社区动态流\" style=\"background:var(--background);color:var(--foreground)\"><form><label>动态内容 <textarea></textarea></label><button type=\"submit\" style=\"background:var(--primary);color:var(--primary-foreground)\">发布</button></form><article><span style=\"background:var(--secondary);color:var(--secondary-foreground)\">郑</span><p>南岸芦苇荡来了一小群震旦鸦雀。</p><p style=\"background:var(--surface-sunken);border-left:4px solid var(--brand)\">震旦鸦雀，7 只</p><button type=\"button\" aria-pressed=\"false\" style=\"color:var(--muted-foreground)\">赞 46</button></article></section>"
+    },
+    {
+      "id": "block-course-learning-player",
+      "name": "在线课程学习工作台",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "讲义、笔记、问答遵循 tabs 模式，支持左右方向键与 Home / End；播放进度为原生滑块并播报时间，目录按钮以 aria-current 标记当前小节。",
+        "reducedMotion": "字幕按播放位置直接替换，进度条宽度过渡在减少动态效果时关闭，不自动播放。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.surface-sunken", "semantic.color.border", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.success", "semantic.color.success-foreground", "semantic.typo.family.heading"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"在线课程学习工作台\" style=\"background:var(--background);color:var(--foreground)\"><div style=\"background:var(--foreground);color:var(--background)\"><p style=\"font-family:var(--typo-heading)\">先量温度。20 度，是所有时间表的起点。</p><button type=\"button\">播放</button></div><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">完成打卡</button><nav aria-label=\"课程目录\" style=\"background:var(--surface-sunken);border-left:1px solid var(--border)\"><span style=\"background:var(--success);color:var(--success-foreground)\">已完成</span> 怎样算足够黑</nav></section>"
+    },
+    {
+      "id": "block-deployment-pipeline-console",
+      "name": "发布流水线控制台",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "阶段、级别与关键词筛选均为原生控件；回滚需输入稳定版本号确认，打开时焦点进入输入框，Esc 或取消后回到“回滚”按钮。",
+        "reducedMotion": "阶段状态与流量占比立即更新，流量条宽度过渡在减少动态效果时关闭，运行中状态不使用循环动画。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.muted", "semantic.color.info", "semantic.color.info-foreground", "semantic.color.success", "semantic.color.success-foreground", "semantic.color.primary", "semantic.color.destructive", "semantic.color.destructive-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"发布流水线控制台\" style=\"background:var(--background);color:var(--foreground)\"><ol><li><span style=\"background:var(--success);color:var(--success-foreground)\">构建已完成</span></li><li><span style=\"background:var(--info);color:var(--info-foreground)\">灰度进行中</span></li></ol><div role=\"meter\" aria-label=\"新版本流量占比\" aria-valuenow=\"10\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"background:var(--muted)\"><div style=\"width:10%;height:12px;background:var(--primary)\"></div></div><form style=\"background:var(--card);color:var(--card-foreground)\"><label>输入稳定版本号确认 <input type=\"text\"></label><button type=\"submit\" style=\"background:var(--destructive);color:var(--destructive-foreground)\">确认回滚</button></form></section>"
+    },
+    {
+      "id": "block-crm-deal-detail-panel",
+      "name": "CRM 商机详情",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "五个阶段为原生按钮并以 aria-current 标记当前阶段，跟进方式为单选组支持方向键，表单可用键盘提交，错误以 alert 播报并关联输入框。",
+        "reducedMotion": "阶段推进、折算金额与时间线新增均直接更新，颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.secondary", "semantic.color.secondary-foreground", "semantic.color.border", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.typo.family.numeric"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"CRM 商机详情\" style=\"background:var(--background);color:var(--foreground)\"><p style=\"font-family:var(--typo-numeric)\">128 万元</p><ol><li><button type=\"button\" style=\"background:var(--secondary);color:var(--secondary-foreground)\">需求调研</button></li><li><button type=\"button\" aria-current=\"step\" style=\"background:var(--primary);color:var(--primary-foreground)\">方案报价</button></li></ol><form style=\"background:var(--card);color:var(--card-foreground);border-color:var(--border)\"><label>沟通结果 <textarea></textarea></label><button type=\"submit\">保存记录</button></form></section>"
+    },
+    {
+      "id": "block-data-import-mapper",
+      "name": "数据导入字段映射",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "文件选择为原生单选组，每个源列对应一个带可访问名称的下拉框，预览表格可聚焦横向滚动并含行列表头作用域，导入错误以 alert 播报。",
+        "reducedMotion": "映射连线、错误统计与预览表格立即更新，颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.surface-sunken", "semantic.color.input", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.destructive"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"数据导入字段映射\" style=\"background:var(--background);color:var(--foreground)\"><label>客户名称导入到 <select style=\"background:var(--background);border-color:var(--input)\"><option>客户名称，必填</option></select></label><table style=\"background:var(--card);color:var(--card-foreground)\"><tr><th scope=\"row\">3</th><td>1390000553 <span style=\"color:var(--destructive)\">应为 11 位手机号</span></td></tr></table><aside aria-label=\"检查结果\" style=\"background:var(--surface-sunken)\">2 / 6 行可以导入 <button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">导入客户</button></aside></section>"
+    },
+    {
+      "id": "block-ai-eval-benchmark-board",
+      "name": "AI 模型评测对比看板",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "选型偏好为原生单选组，成本与延迟上限为原生滑块，表头排序按钮带 aria-sort，散点可逐个聚焦并读出总分、成本与延迟。",
+        "reducedMotion": "推荐结果、散点与表格立即重绘，提示框直接显隐，不播放位移动画。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.muted-foreground", "semantic.color.border", "semantic.color.secondary", "semantic.color.secondary-foreground", "semantic.color.primary", "semantic.typo.family.numeric"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"AI 模型评测对比看板\" style=\"background:var(--background);color:var(--foreground)\"><label>成本上限 <input type=\"range\" min=\"1\" max=\"55\" value=\"30\" style=\"accent-color:var(--primary)\"></label><table style=\"border-top:1px solid var(--border)\"><tr><th scope=\"col\">模型</th><th scope=\"col\" aria-sort=\"descending\"><button type=\"button\">总分</button></th></tr><tr style=\"background:var(--secondary);color:var(--secondary-foreground)\"><th scope=\"row\">Ember</th><td style=\"font-family:var(--typo-numeric)\">81.8</td></tr><tr style=\"color:var(--muted-foreground)\"><th scope=\"row\">Aster</th><td>超出上限</td></tr></table></section>"
     }
   ]
 }

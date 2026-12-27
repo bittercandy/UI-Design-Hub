@@ -14,7 +14,8 @@ const { items } = registry
 const hub = loadHub()
 const byCategory = category => items.filter(item => item.category === category).map(item => item.id)
 const stars = ['spotlight-card', 'shimmer-button', 'popular-border-beam', 'popular-dynamic-island',
-  'popular-glow-bento-grid', 'popular-dock-command-bar', 'popular-spotlight-pricing-card', 'popular-expandable-bento-tile']
+  'popular-glow-bento-grid', 'popular-dock-command-bar', 'popular-spotlight-pricing-card', 'popular-expandable-bento-tile',
+  'popular-holographic-id-card', 'popular-liquid-glass-pill-nav']
 
 // Evaluate the v1 schema directly, without installing a validator. Fail on new keywords.
 function matches(value, rule) {
@@ -64,7 +65,7 @@ test('schema rejects missing fields, mismatched kinds, invalid IDs and incomplet
   ]) assert.equal(accepts({ ...valid, ...patch }), false, JSON.stringify(patch))
 })
 
-test('registry has exactly 60 classic and 32 motion components plus 32 blocks with globally unique IDs', () => {
+test('registry has exactly 76 classic and 40 motion components plus 40 blocks with globally unique IDs', () => {
   const planned = {
     'classic-core': 'button-group input-field select-combobox dialog-drawer command-palette tabs-segmented data-table toast-alert badge-status tooltip-popover accordion-collapsible pagination-stepper ' +
       'classic-drawer classic-popover classic-combobox classic-date-picker classic-dropdown-menu classic-breadcrumb classic-stepper classic-segmented-control ' +
@@ -72,26 +73,30 @@ test('registry has exactly 60 classic and 32 motion components plus 32 blocks wi
       'classic-otp-input classic-tag-input classic-color-swatch-picker classic-number-stepper classic-split-button classic-toggle-group classic-transfer-list classic-context-menu ' +
       'classic-empty-state classic-skeleton-pack classic-metric-stat-card classic-description-list classic-notification-center classic-resizable-split classic-calendar-heatmap classic-code-diff-viewer ' +
       'classic-filter-bar classic-carousel-slider classic-collapsible-sidebar classic-status-badge-matrix classic-copy-code-block classic-currency-input classic-keyboard-shortcut-bar classic-inline-editable-field ' +
-      'classic-sparkline-bar classic-segmented-progress classic-comparison-meter classic-audit-log-list classic-pivot-summary-table classic-step-timeline-horizontal classic-tag-cloud-filter classic-json-tree-inspector',
+      'classic-sparkline-bar classic-segmented-progress classic-comparison-meter classic-audit-log-list classic-pivot-summary-table classic-step-timeline-horizontal classic-tag-cloud-filter classic-json-tree-inspector ' +
+      'classic-image-compare-slider classic-audio-mini-player classic-credit-card-input classic-password-strength-meter classic-phone-country-input classic-rich-text-toolbar classic-mention-textarea classic-verification-banner ' +
+      'classic-org-chart-tree classic-gantt-mini-bar classic-cron-schedule-picker classic-permission-matrix classic-diff-stat-pill classic-keyboard-macro-recorder classic-multi-currency-switcher classic-sla-uptime-strip',
     'popular-motion': 'bento-card spotlight-card shimmer-button number-ticker infinite-marquee floating-dock animated-tabs ai-thinking-skeleton ' +
       'popular-animated-beam popular-border-beam popular-magnetic-button popular-tilt-card popular-word-rotate popular-dynamic-island popular-sortable-stack popular-ai-citation-diff ' +
       'popular-meteor-card popular-typewriter-stream popular-glow-bento-grid popular-morphing-dialog popular-stacked-cards popular-text-shimmer popular-dock-command-bar popular-agent-tool-trace ' +
-      'popular-aurora-banner popular-flip-words-hero popular-spotlight-pricing-card popular-elastic-tabs popular-ai-prompt-enhancer popular-expandable-bento-tile popular-live-pulse-feed popular-ai-model-selector',
+      'popular-aurora-banner popular-flip-words-hero popular-spotlight-pricing-card popular-elastic-tabs popular-ai-prompt-enhancer popular-expandable-bento-tile popular-live-pulse-feed popular-ai-model-selector ' +
+      'popular-parallax-tilt-gallery popular-command-spotlight-chip popular-holographic-id-card popular-text-reveal-mask popular-ai-reasoning-accordion popular-liquid-glass-pill-nav popular-confetti-milestone-badge popular-ai-canvas-toolbar',
     'page-block': 'block-hero-cta block-feature-bento block-pricing-tiers block-auth-card block-app-shell block-dashboard-kpi block-empty-error block-ai-composer ' +
       'block-settings-split block-checkout-summary block-onboarding-wizard block-changelog-timeline block-faq-help-center block-testimonial-wall block-kanban-board block-ai-chat-workspace ' +
       'block-bento-hero-showcase block-pricing-comparison-matrix block-team-members-rbac block-api-keys-audit block-billing-invoices block-product-detail-gallery block-blog-editorial-reader block-command-dashboard-grid ' +
-      'block-saas-integrations-hub block-analytics-funnel-report block-project-roadmap-board block-customer-support-inbox block-file-manager-browser block-calendar-schedule-week block-profile-account-security block-ai-workflow-builder'
+      'block-saas-integrations-hub block-analytics-funnel-report block-project-roadmap-board block-customer-support-inbox block-file-manager-browser block-calendar-schedule-week block-profile-account-security block-ai-workflow-builder ' +
+      'block-developer-docs-hub block-ecommerce-cart-drawer-page block-social-community-feed block-course-learning-player block-deployment-pipeline-console block-crm-deal-detail-panel block-data-import-mapper block-ai-eval-benchmark-board'
   }
-  assert.equal(items.length, 124)
-  assert.equal(new Set(items.map(item => item.id)).size, 124)
+  assert.equal(items.length, 156)
+  assert.equal(new Set(items.map(item => item.id)).size, 156)
   for (const [category, ids] of Object.entries(planned)) {
     assert.deepEqual(byCategory(category).sort(), ids.split(' ').sort())
   }
-  assert.equal(items.filter(item => item.kind === 'component').length, 92)
-  assert.equal(items.filter(item => item.kind === 'block').length, 32)
+  assert.equal(items.filter(item => item.kind === 'component').length, 116)
+  assert.equal(items.filter(item => item.kind === 'block').length, 40)
 })
 
-test('only the eight planned motion components carry the showpiece tier', () => {
+test('only the ten planned motion components carry the showpiece tier', () => {
   for (const item of items) assert.equal(item.tier, stars.includes(item.id) ? 'showpiece' : 'standard', item.id)
 })
 
