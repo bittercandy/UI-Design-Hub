@@ -1,0 +1,50 @@
+.pfp-stage { perspective: 1100px; }
+/* 先退后半个厚度再旋转，朝前的一面正好落在屏幕平面上，文字不会被放大发虚 */
+.pfp-rotor {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transform: translateZ(-6px);
+  transition: transform 800ms cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.pfp-rotor[data-flipped="true"] { transform: translateZ(-6px) rotateY(180deg); }
+/* 两面占同一格，高度取较高的一面 */
+.pfp-face {
+  grid-area: 1 / 1;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.pfp-front { transform: translateZ(6px); }
+.pfp-back { transform: rotateY(180deg) translateZ(6px); }
+.pfp-edge {
+  position: absolute;
+  inset: 1px;
+}
+.pfp-dial {
+  display: block;
+  width: 78%;
+  margin-inline: auto;
+}
+.pfp-needle {
+  transform-origin: 100px 100px;
+  animation: pfp-settle 1800ms ease-out;
+}
+
+@keyframes pfp-settle {
+  0% { transform: rotate(-110deg); }
+  35% { transform: rotate(38deg); }
+  58% { transform: rotate(-16deg); }
+  78% { transform: rotate(6deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* 直切：不建立旋转，两面原地互换显隐，指针停在终点 */
+@media (prefers-reduced-motion: reduce) {
+  .pfp-rotor { transition: none; transform: none; }
+  .pfp-rotor[data-flipped="true"] { transform: none; }
+  .pfp-front { transform: none; }
+  .pfp-back { transform: none; }
+  .pfp-face[data-shown="false"] { visibility: hidden; }
+  .pfp-edge { display: none; }
+  .pfp-needle { animation: none; }
+}

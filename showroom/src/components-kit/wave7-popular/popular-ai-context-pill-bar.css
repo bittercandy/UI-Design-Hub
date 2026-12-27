@@ -1,0 +1,24 @@
+.pcp-pill { animation: pcp-pop 260ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.pcp-part {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transition: transform calc(var(--base-duration-enter) * 2) var(--base-ease-out);
+}
+/* 固定预览区高度，切换资料时下方不跳动 */
+.pcp-preview { min-height: 7em; }
+.pcp-peek { animation: pcp-peek var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes pcp-pop {
+  from { opacity: 0; transform: scale(0.8); }
+}
+@keyframes pcp-peek {
+  from { opacity: 0; transform: translateY(calc(var(--density-unit) * 1)); }
+}
+
+/* 静止终态：胶囊直接出现，占比条一步到位 */
+@media (prefers-reduced-motion: reduce) {
+  .pcp-pill { animation: none; }
+  .pcp-part { transition: none; }
+  .pcp-peek { animation: none; }
+}

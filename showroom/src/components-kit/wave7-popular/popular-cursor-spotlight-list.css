@@ -1,0 +1,42 @@
+.pcl-column { flex: 1 1 calc(var(--density-unit) * 64); min-width: 0; }
+.pcl-plate {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  transition: transform 420ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+/* 光圈与圈内地图用同一段过渡反向平移，途中画面也不会错位 */
+.pcl-lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  pointer-events: none;
+  transition: transform 520ms var(--base-ease-out);
+}
+/* 宽度为光圈的 1 / 0.46，正好等于整张地图 */
+.pcl-inner {
+  width: calc(100% / 0.46);
+  transition: transform 520ms var(--base-ease-out);
+}
+/* 跟随指针时收紧，只留一点拖尾 */
+.pcl-lens[data-probe="true"] { transition: transform 140ms linear; }
+.pcl-lens[data-probe="true"] > .pcl-inner { transition: transform 140ms linear; }
+.pcl-detail { min-height: 6em; }
+.pcl-text { animation: pcl-in var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes pcl-in {
+  from { opacity: 0; transform: translateY(calc(var(--density-unit) * 2)); }
+}
+
+/* 静止终态：底板与光圈直接落在当前条目，说明文字直接替换 */
+@media (prefers-reduced-motion: reduce) {
+  .pcl-plate { transition: none; }
+  .pcl-lens { transition: none; }
+  .pcl-inner { transition: none; }
+  .pcl-lens[data-probe="true"] { transition: none; }
+  .pcl-lens[data-probe="true"] > .pcl-inner { transition: none; }
+  .pcl-text { animation: none; }
+}

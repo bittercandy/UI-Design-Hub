@@ -1,0 +1,35 @@
+.pmp-pill {
+  height: calc(var(--base-touch-min) * 1.25);
+  white-space: nowrap;
+}
+/* 底板拆成两个圆头和一段中板，颜色相同、互相搭接，看上去是一整块 */
+.pmp-skin {
+  position: absolute;
+  inset-block: 0;
+}
+.pmp-cap {
+  left: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.pmp-end {
+  left: auto;
+  right: 0;
+}
+.pmp-middle { inset-inline: calc(var(--base-touch-min) * 0.625); }
+/* 底板先动，文字随后浮现，变宽途中文字不会露在底板外 */
+.pmp-content { animation: pmp-in 260ms 120ms var(--base-ease-out) backwards; }
+.pmp-icon { animation: pmp-pop 420ms 120ms cubic-bezier(0.3, 1.7, 0.5, 1) backwards; }
+
+@keyframes pmp-in {
+  from { opacity: 0; }
+}
+@keyframes pmp-pop {
+  from { transform: scale(0.3) rotate(-40deg); }
+}
+
+/* 静止终态：脚本不播放底板变形，图标与文字直接替换 */
+@media (prefers-reduced-motion: reduce) {
+  .pmp-content { animation: none; }
+  .pmp-icon { animation: none; }
+}

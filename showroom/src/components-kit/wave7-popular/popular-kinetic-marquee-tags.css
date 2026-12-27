@@ -1,0 +1,39 @@
+/* 位移由脚本逐帧写入轨道；clip 不产生滚动容器，键盘聚焦时浏览器不会私自滚动轨道 */
+.pkm-rail { overflow: clip; }
+.pkm-track { display: flex; }
+.pkm-list {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  gap: calc(var(--density-unit) * 2);
+  min-width: 100%;
+  padding-inline-end: calc(var(--density-unit) * 2);
+}
+.pkm-tag {
+  white-space: nowrap;
+  transition: scale var(--base-duration-press) var(--base-ease-out);
+}
+.pkm-tag:active { scale: 0.95; }
+.pkm-toggle { display: inline-flex; }
+/* 预留全部路线的高度，筛选时下方内容不跳动 */
+.pkm-results { min-height: calc(var(--density-unit) * 60); }
+.pkm-trails {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18em), 1fr));
+  column-gap: calc(var(--density-unit) * 6);
+}
+.pkm-trail { animation: pkm-in var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes pkm-in {
+  from { opacity: 0; transform: translateY(calc(var(--density-unit) * 2)); }
+}
+
+/* 静帧：去掉副本并换行，全部标签一次可见，筛选照常可用 */
+@media (prefers-reduced-motion: reduce) {
+  .pkm-track { transform: none !important; }
+  .pkm-list { flex-wrap: wrap; flex-shrink: 1; justify-content: flex-start; }
+  .pkm-list[aria-hidden="true"] { display: none; }
+  .pkm-tag { transition: none; }
+  .pkm-toggle { display: none; }
+  .pkm-trail { animation: none; }
+}
