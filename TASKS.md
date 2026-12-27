@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十九批 106 任务（`TASK-001` ~ `TASK-129`）已全部 VERIFIED（918 Node + 2,744 Vitest = 3,662/3,662 全绿，20 套正式预设 + 12 原语 + 十一大原语实验室 + Showroom 跨生态 Token 导出抽屉 + `hub.mjs tokens` + MCP Server v2.1（8 工具/5 资源）+ `hub.mjs doctor` 6/6 全生态体检 PASS + 252 项已上架 + 0 体积告警）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 二十批 108 任务（`TASK-001` ~ `TASK-131`）已全部 VERIFIED（926 Node + 2,744 Vitest = 3,670/3,670 全绿，20 套正式预设 + 20/20 审美契约 `taste-contracts.json` + 12 原语 + MCP Server v2.2（8 工具/6 资源，自动内嵌审美契约）+ `hub.mjs doctor` 6/6 PASS + 252 项已上架 + 0 体积告警）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -836,3 +836,17 @@
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-129@f55314c` → `f044173`，+200/-17 行，`hub.mjs doctor` 实跑 `PASS (6/6)`，动态覆盖 252 shadcn 项 / 20 主题 / 4 Token 格式 / MCP 8 工具 5 资源 / 12 对原语，`doctor.test.mjs` 全绿）
 - **Changed Files:** scripts/doctor.mjs, tests/doctor.test.mjs
+
+---
+
+## 前端审美约束升级（UI-Design-Hub × agent-dev-kit 跨仓协同零冲突批次）
+
+### [TASK-130] [ARCH/HARD] 全部 20 套预设与 4 套模板审美元数据真源（`registry/taste-contracts.json`）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-130@91df7e7` → `d20890c`，+945 行；宿主机对齐 `schemaVersion: 1` 后 20/20 预设与 4 套模板全部通过 Schema、引用完整性与 `doctor 6/6` 体检）
+- **Changed Files:** registry/taste-contracts.json
+
+### [TASK-131] [ARCH/HARD] 审美契约 Schema、MCP 自动挂载（6 资源）与 `doctor` 20/20 覆盖率体检
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-131@65debdc` → `0721be4`，+479/-23 行，MCP `list_presets` / `get_preset_tokens` / `compose_page` / 模板资源自动挂载 `tasteContract`，新增第 6 只读资源，`doctor` 实跑 `PASS (6/6)` `taste 20/20`，`npm test` 926/926 全绿）
+- **Changed Files:** schemas/taste-contracts.v1.schema.json, scripts/mcp-server.mjs, scripts/doctor.mjs, tests/taste-contracts.test.mjs, tests/mcp-server.test.mjs, tests/doctor.test.mjs
