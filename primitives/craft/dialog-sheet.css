@@ -1,0 +1,125 @@
+/* 遮罩与面板层级相同，由 DOM 顺序决定上下。阴影不写入：flat 表面禁用，由宿主按表面自行添加。 */
+[data-craft-dialog-backdrop] {
+  position: fixed;
+  inset: 0;
+  z-index: var(--base-z-modal);
+  background: var(--overlay);
+  transition:
+    opacity var(--base-duration-enter) var(--base-ease-out),
+    display var(--base-duration-enter) allow-discrete;
+}
+
+/* 展开后不保留位移：面板带位移时，其内嵌套弹窗的 fixed 定位会以面板而非视口为基准。 */
+[data-craft-dialog-sheet] {
+  position: fixed;
+  z-index: var(--base-z-modal);
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: calc(var(--density-unit) * 6);
+  color: var(--foreground);
+  background: var(--background);
+  border: 0 solid var(--border);
+  transition:
+    opacity var(--base-duration-enter) var(--base-ease-out),
+    translate var(--base-duration-enter) var(--base-ease-out),
+    display var(--base-duration-enter) allow-discrete;
+}
+
+[data-craft-dialog-sheet][data-placement="center"] {
+  inset: 0;
+  width: min(100% - var(--density-unit) * 8, var(--density-unit) * 128);
+  height: fit-content;
+  max-height: calc(100% - var(--density-unit) * 16);
+  margin: auto;
+  border-width: var(--surface-border-width);
+  border-radius: var(--radius);
+}
+
+[data-craft-dialog-sheet][data-placement="right"] {
+  inset: 0 0 0 auto;
+  width: min(100% - var(--density-unit) * 12, var(--density-unit) * 96);
+  border-left-width: var(--surface-border-width);
+}
+
+[data-craft-dialog-sheet][data-placement="left"] {
+  inset: 0 auto 0 0;
+  width: min(100% - var(--density-unit) * 12, var(--density-unit) * 96);
+  border-right-width: var(--surface-border-width);
+}
+
+[data-craft-dialog-sheet][data-placement="bottom"] {
+  inset: auto 0 0;
+  max-height: calc(100% - var(--density-unit) * 16);
+  padding-bottom: max(var(--density-unit) * 6, env(safe-area-inset-bottom));
+  border-top-width: var(--surface-border-width);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* 收起动画期间不拦截页面操作。 */
+[data-craft-dialog-backdrop][data-state="closed"],
+[data-craft-dialog-sheet][data-state="closed"] {
+  pointer-events: none;
+}
+
+/* 宿主设置 display 时，收起状态仍须隐藏。 */
+[data-craft-dialog-backdrop][data-state="closed"][hidden],
+[data-craft-dialog-sheet][data-state="closed"][hidden] {
+  display: none;
+}
+
+[data-craft-dialog-backdrop][data-state="closed"],
+[data-craft-dialog-sheet][data-placement="center"][data-state="closed"] {
+  opacity: 0;
+}
+
+[data-craft-dialog-sheet][data-placement="center"][data-state="closed"] {
+  translate: 0 calc(var(--density-unit) * 2);
+}
+
+[data-craft-dialog-sheet][data-placement="right"][data-state="closed"] {
+  translate: 100% 0;
+}
+
+[data-craft-dialog-sheet][data-placement="left"][data-state="closed"] {
+  translate: -100% 0;
+}
+
+[data-craft-dialog-sheet][data-placement="bottom"][data-state="closed"] {
+  translate: 0 100%;
+}
+
+/* 仅在面板兜底聚焦时出现。内部控件的焦点样式由宿主决定。 */
+[data-craft-dialog-sheet]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / -2);
+}
+
+[data-craft-dialog-trigger]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / 2);
+}
+
+/* 零优先级，不覆盖宿主自己的圆角。 */
+:where([data-craft-dialog-trigger]:focus-visible) {
+  border-radius: var(--radius);
+}
+
+@starting-style {
+  [data-craft-dialog-backdrop][data-state="open"],
+  [data-craft-dialog-sheet][data-placement="center"][data-state="open"] { opacity: 0; }
+  [data-craft-dialog-sheet][data-placement="center"][data-state="open"] { translate: 0 calc(var(--density-unit) * 2); }
+  [data-craft-dialog-sheet][data-placement="right"][data-state="open"] { translate: 100% 0; }
+  [data-craft-dialog-sheet][data-placement="left"][data-state="open"] { translate: -100% 0; }
+  [data-craft-dialog-sheet][data-placement="bottom"][data-state="open"] { translate: 0 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-craft-dialog-backdrop][data-state],
+  [data-craft-dialog-sheet][data-placement][data-state] {
+    transition: none;
+    animation: none;
+    translate: none;
+  }
+}
