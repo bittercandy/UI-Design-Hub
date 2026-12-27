@@ -16,6 +16,8 @@ interface GalleryProps {
 }
 
 type Copied = { id: string; ok: boolean } | null
+type GallerySort = 'default' | 'selected' | 'name'
+const byName = new Intl.Collator('zh-CN')
 
 /** 以注册表 compatiblePresets 为准，与 hub.mjs export 的兼容性校验同源。 */
 export function fitsPreset(item: Pick<GalleryItem, 'compatiblePresets'>, presetId: string) {
@@ -60,13 +62,16 @@ export function CopyCommand({ item, look, mode, copied, onCopy }: {
   </button>
 }
 
-export function EmptyState({ query, category, preset, onReset }: {
+export function EmptyState({ query, category, preset, showpieceOnly, selectedOnly, onReset }: {
+  showpieceOnly?: boolean; selectedOnly?: boolean
   query: string; category: AppState['category']; preset: string; onReset: () => void
 }) {
   const active = [
     query.trim() && '关键词「' + query.trim() + '」',
     category !== 'all' && '分类「' + CATEGORY_NAMES[category] + '」',
-    preset && '仅看 ' + preset + ' 推荐'
+    preset && '仅看 ' + preset + ' 推荐',
+    showpieceOnly && '仅看精选 ★',
+    selectedOnly && '仅看已选'
   ].filter(Boolean)
   return <div className="col-span-full py-12 text-center">
     <p className="font-strong">未找到匹配的组件或区块</p>
@@ -149,21 +154,30 @@ export default function ComponentsGalleryView({ state, actions, onOpenMenu, onEx
   const selection = useSelection()
   const search = useRef<HTMLInputElement>(null)
   const [fitOnly, setFitOnly] = useState(false)
-  const [copied, setCopied] = useState<Copied>(null)
+  const [showpieceOnly, setShowpieceOnly] = useState(false)
+  const [selectedOnly, setSelectedOnly] = useState(false)
+  const [sort, setSort] = useState<GallerySort>('default')
+  const [notice, setNotice] = useState<Copied | 'cleared'>(null)
+  const copied = notice === 'cleared' ? null : notice
   const { look, mode } = state
-  const matched = filterGallery(state.category, query)
+  const selected = new Set(selection.ids)
+  const matched = filterGallery(state.category, query).filter(item =>
+    (!showpieceOnly || item.tier === 'showpiece') && (!selectedOnly || selected.has(item.id)))
   const fitting = matched.filter(item => fitsPreset(item, look.base))
   const items = fitOnly ? fitting : matched
-  const current = galleryItems.find(item => item.id === state.component && (!fitOnly || fitsPreset(item, look.base)))
+  // 两个分支都是本轮过滤生成的新数组，稳定排序保留组内注册顺序。
+  if (sort === 'selected') items.sort((a, b) => Number(selected.has(b.id)) - Number(selected.has(a.id)))
+  if (sort === 'name') items.sort((a, b) => byName.compare(a.name, b.name))
+  const current = items.find(item => item.id === state.component)
   const copiedName = galleryItems.find(item => item.id === copied?.id)?.name
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0
-  }, [state.category, query, fitOnly])
+  }, [state.category, query, fitOnly, showpieceOnly, selectedOnly, sort])
   useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(null), 2000)
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 2000)
     return () => clearTimeout(timer)
-  }, [copied])
+  }, [notice])
   function closeInspector() {
     actions.patch({ component: '' })
     trigger.current?.focus()
@@ -173,16 +187,23 @@ export default function ComponentsGalleryView({ state, actions, onOpenMenu, onEx
     if (!items.length && document.activeElement?.closest('.gallery-grid')) search.current?.focus()
     setQuery('')
     setFitOnly(false)
+    setShowpieceOnly(false)
+    setSelectedOnly(false)
+    setSort('default')
     if (state.category !== 'all') actions.patch({ category: 'all', component: '' })
+  }
+  function clearSelection() {
+    selection.clear()
+    setNotice('cleared')
   }
   async function copyCommand(item: GalleryItem) {
     let ok = false
     try { ok = await copyText(itemCommand(look, mode, item.id)) } catch { /* 失败时引导到检查器手动选取 */ }
-    setCopied({ id: item.id, ok })
+    setNotice({ id: item.id, ok })
   }
   const onShortcut = useEffectEvent((event: KeyboardEvent) => {
     const action = galleryShortcut(event, search.current)
-    if (!action || (action === 'reset' && !query && !fitOnly && state.category === 'all')) return
+    if (!action || (action === 'reset' && !query && !fitOnly && !showpieceOnly && !selectedOnly && state.category === 'all')) return
     event.preventDefault()
     if (action === 'reset') return resetFilters()
     search.current?.focus()
@@ -222,26 +243,42 @@ export default function ComponentsGalleryView({ state, actions, onOpenMenu, onEx
             {label} <span className="sr-num">{count}</span>
           </button>)}
         </div>
-        <button type="button" className="gallery-control" aria-pressed={fitOnly} onClick={() => setFitOnly(!fitOnly)}
-          title={'只显示注册表标记为兼容 ' + look.base + ' 的条目'}>
-          <BadgeCheck className="size-4" />仅看当前预设推荐 <span className="sr-num">{fitting.length}</span>
-        </button>
         <label className="gallery-control ml-auto min-w-0 max-md:w-full">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input ref={search} type="search" aria-keyshortcuts="/" aria-label="搜索组件与区块" placeholder="名称、ID 或 Token" value={query}
             className="min-w-0 flex-1" onChange={e => { setQuery(e.target.value); if (current) actions.patch({ component: '' }) }} />
           {!query && <span aria-hidden className="max-md:hidden"><Kbd>/</Kbd></span>}
-          <span className="sr-num text-muted-foreground" role="status">{items.length} 项</span>
+          <span className="sr-num whitespace-nowrap text-muted-foreground" role="status" aria-live="polite">匹配 {items.length} 项</span>
         </label>
       </div>
-      <p className="sr-only" aria-live="polite">{!copied ? '' : copied.ok ? '已复制' + copiedName + '的导出命令'
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" className="gallery-control" aria-pressed={fitOnly} onClick={() => setFitOnly(!fitOnly)}
+          title={'只显示注册表标记为兼容 ' + look.base + ' 的条目'}>
+          <BadgeCheck className="size-4" />仅看当前预设推荐 <span className="sr-num">{fitting.length}</span>
+        </button>
+        <button type="button" className="gallery-control" aria-pressed={showpieceOnly} onClick={() => setShowpieceOnly(!showpieceOnly)}>
+          仅看精选 ★
+        </button>
+        <button type="button" className="gallery-control" aria-pressed={selectedOnly} onClick={() => setSelectedOnly(!selectedOnly)}>
+          仅看已选 <span className="sr-num rounded-full bg-muted px-2 text-foreground">{selection.ids.length}</span>
+        </button>
+        <button type="button" className="gallery-control disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={!selection.ids.length} onClick={clearSelection}>清空已选</button>
+        <select aria-label="排序方式" className="gallery-control ml-auto" value={sort} onChange={e => setSort(e.target.value as GallerySort)}>
+          <option value="default">默认顺序</option>
+          <option value="selected">已选优先</option>
+          <option value="name">按名称</option>
+        </select>
+      </div>
+      <p className="sr-only" aria-live="polite">{notice === 'cleared' ? '已清空导出清单' : !copied ? '' : copied.ok ? '已复制' + copiedName + '的导出命令'
         : '复制' + copiedName + '的导出命令失败，请打开代码检查器手动选取'}</p>
     </header>
     <main className="gallery-stage" ref={list}>
       {current && <Inspector key={current.id} item={current} command={fitsPreset(current, look.base) ? itemCommand(look, mode, current.id) : ''}
         onClose={closeInspector} onExport={onExport} />}
       <div role="region" aria-label="实时交互预览区" className="gallery-grid">
-        {items.length === 0 && <EmptyState query={query} category={state.category} preset={fitOnly ? look.base : ''} onReset={resetFilters} />}
+        {items.length === 0 && <EmptyState query={query} category={state.category} preset={fitOnly ? look.base : ''}
+          showpieceOnly={showpieceOnly} selectedOnly={selectedOnly} onReset={resetFilters} />}
         {items.map(item => {
           const active = current?.id === item.id
           return <article key={item.id} className="gallery-card" data-item-id={item.id} data-active={active || undefined}
