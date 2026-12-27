@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { runInNewContext } from 'node:vm'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -21,6 +22,8 @@ import {
 const root = resolve(import.meta.dirname, '..')
 const hub = loadHub()
 const audit = buildAuditData(hub)
+const registry = JSON.parse(readFileSync(join(root, 'registry/taste-contracts.json'), 'utf8'))
+const html = readFileSync(join(root, 'design/token-audit-studio.html'), 'utf8')
 
 function makeSandbox(t) {
   mkdirSync(join(root, 'dist'), { recursive: true })
@@ -85,6 +88,7 @@ test('2. dynamically follows loadHub palettes, modes, and presets without hardco
   assert.equal(smallAudit.contrast.matrix.length, 4)
   assert.equal(smallAudit.summary.presetCount, 4)
   assert.equal(smallAudit.summary.presetPairCount, 6)
+  assert.equal(smallAudit.tasteSummary.coverage, '4/4')
   assert.equal(smallAudit.presets.distanceMatrix.length, 4)
 })
 
@@ -293,6 +297,8 @@ test('14. detects preset distance violations when two presets differ in fewer th
   const result = buildAuditData(closeHub)
   assert.equal(result.summary.ok, false)
   assert.equal(result.presets.minDistance, 1)
+  assert.equal(result.tasteSummary.coverage, '20/21')
+  assert.equal(result.presets.items.at(-1).tasteContract, null)
   assert.ok(result.presets.violations.some(v => v.b === 'TEST-99' && v.distance === 1))
   assert.equal(checkAuditData(result).ok, false)
 })
@@ -383,7 +389,6 @@ test('19. CLI handles --help and invalid options cleanly', () => {
 })
 
 test('20. token-audit-studio.html embeds valid live snapshot, SVG CVD filters, and zero external CDN links', () => {
-  const html = readFileSync(join(root, 'design/token-audit-studio.html'), 'utf8')
   assert.doesNotMatch(html, /https?:\/\//i, 'studio HTML must have zero external CDN/font URLs')
   for (const filterId of ['cvd-protanopia', 'cvd-deuteranopia', 'cvd-tritanopia', 'cvd-achromatopsia']) {
     assert.ok(html.includes(`id="${filterId}"`), `missing SVG filter ${filterId}`)
@@ -397,5 +402,123 @@ test('20. token-audit-studio.html embeds valid live snapshot, SVG CVD filters, a
   assert.equal(embedded.summary.presetCount, audit.summary.presetCount)
   assert.equal(embedded.summary.totalContrastChecks, audit.summary.totalContrastChecks)
   assert.equal(embedded.summary.ok, true)
+  assert.ok(Number.isFinite(Date.parse(embedded.generatedAt)))
+  assert.deepEqual(embedded, buildAuditData(hub, { generatedAt: embedded.generatedAt }))
 })
 
+
+test('21. tasteSummary covers all presets and preserves every global rule including AP-01..05', () => {
+  const { coverage, globalAntiPatterns } = audit.tasteSummary
+  assert.equal(coverage, '20/20')
+  assert.deepEqual(globalAntiPatterns, registry.globalAntiPatterns)
+  for (const id of ['AP-01', 'AP-02', 'AP-03', 'AP-04', 'AP-05']) {
+    assert.ok(globalAntiPatterns.find(rule => rule.id === id)?.rule.trim(), id)
+  }
+})
+
+test('22. each exported contract matches its registry entry including zero Showpiece limits', () => {
+  assert.equal(audit.presets.items.length, 20)
+  for (const { id, tasteContract } of audit.presets.items) {
+    const source = registry.presets[id]
+    assert.ok(source && tasteContract, id)
+    const { densityRhythm, intent, suitableScenes, unsuitableScenes, antiPatterns } = source
+    const { maxShowpiecePerPage } = source.typeAndContrastAnchors
+    assert.deepEqual(tasteContract, {
+      densityRhythm, intent, suitableScenes, unsuitableScenes, antiPatterns, maxShowpiecePerPage,
+    }, id)
+    assert.ok(['compact', 'comfortable', 'spacious'].includes(densityRhythm.level), id)
+    assert.ok(densityRhythm.whitespace.trim() && densityRhythm.singleScreenFocus.trim() && intent.trim(), id)
+    assert.ok(Number.isInteger(maxShowpiecePerPage) && maxShowpiecePerPage >= 0, id)
+    for (const list of [suitableScenes, unsuitableScenes, antiPatterns]) {
+      assert.ok(Array.isArray(list) && list.length && list.every(text => text.trim()), id)
+    }
+  }
+})
+
+// Exercise the real inline script without a browser or a DOM dependency.
+function mountStudio() {
+  class Element {
+    children = []
+    dataset = {}
+    style = {}
+    classList = { toggle() {} }
+    value = ''
+    set textContent(text) { this.children = [text] }
+    get textContent() { return this.children.map(child => child.textContent ?? child).join('') }
+    appendChild(child) { this.children.push(child) }
+    replaceChildren(...children) { this.children = children }
+    addEventListener(event, handler) { this['on' + event] = handler }
+    setAttribute(key, value) {
+      if (key.startsWith('data-')) this.dataset[key.slice(5)] = value
+      else this[key] = value
+    }
+    focus() {}
+  }
+  const nodes = new Map(Array.from(html.matchAll(/\bid="([^"]+)"/g), ([, id]) => [id, new Element()]))
+  const get = id => nodes.get(id)
+  get('audit-snapshot').textContent = html.match(/<script id="audit-snapshot"[^>]*>([\s\S]*?)<\/script>/)[1]
+  const document = {
+    documentElement: new Element(), getElementById: get, querySelectorAll: () => [],
+    createElement: () => new Element(), createTextNode: text => text,
+  }
+  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], { document, window: new Element() })
+  return get
+}
+
+test('23. Taste Contracts tab renders all rules, combines filters, changes details and clears empty results', () => {
+  assert.match(html, /id="tab-taste"[^>]*role="tab"[^>]*aria-controls="panel-taste"/)
+  assert.match(html, /id="panel-taste"[^>]*role="tabpanel"[^>]*aria-labelledby="tab-taste"/)
+  assert.match(html, /审美契约总览.*Taste Contracts/)
+  const get = mountStudio()
+  get('tab-distance').onkeydown({ key: 'ArrowRight', preventDefault() {} })
+  assert.equal(get('panel-taste').hidden, false)
+  assert.equal(get('tab-count-taste').textContent, '20/20')
+  const buttons = get('taste-density').children
+  const list = get('taste-presets')
+  const detail = get('taste-detail')
+  const search = get('taste-search-input')
+  assert.equal(list.children.length, 20)
+  assert.deepEqual(buttons.map(btn => btn.textContent), ['全部20', '紧凑7', '标准7', '宽松6'])
+  for (const [i, { id, tasteContract: contract }] of audit.presets.items.entries()) {
+    list.children[i].children[0].onchange()
+    assert.ok(detail.textContent.includes(id))
+    assert.ok(detail.textContent.includes('上限 ' + contract.maxShowpiecePerPage + ' 项'))
+    for (const text of [...contract.suitableScenes, ...contract.unsuitableScenes, ...contract.antiPatterns]) {
+      assert.ok(detail.textContent.includes(text), id)
+    }
+  }
+  buttons[1].onclick()
+  assert.equal(list.children.length, 7)
+  search.value = '  pro-02 '
+  search.oninput()
+  assert.equal(list.children.length, 1)
+  assert.match(detail.textContent, /PRO-02/)
+  buttons[3].onclick()
+  assert.equal(list.children.length, 0)
+  assert.match(detail.textContent, /没有匹配/)
+  for (const { id, rule } of registry.globalAntiPatterns) {
+    assert.ok(get('taste-global-patterns').textContent.includes(id + rule))
+  }
+  get('taste-reset').onclick()
+  assert.equal(search.value, '')
+  assert.equal(list.children.length, 20)
+  search.value = registry.presets['GOV-01'].antiPatterns[0]
+  search.oninput()
+  assert.match(detail.textContent, /GOV-01/)
+})
+
+test('24. legacy snapshot import clears stale contracts and restoring the snapshot repopulates the panel', () => {
+  const get = mountStudio()
+  const legacy = structuredClone(audit)
+  delete legacy.tasteSummary
+  for (const preset of legacy.presets.items) delete preset.tasteContract
+  get('json-paste-input').value = JSON.stringify(legacy)
+  get('apply-paste-btn').onclick()
+  assert.match(get('taste-detail').textContent, /未包含审美契约/)
+  assert.equal(get('taste-presets').children.length, 0)
+  assert.equal(get('tab-count-taste').textContent, '0/20')
+  assert.doesNotMatch(get('taste-global-patterns').textContent, /AP-01/)
+  get('restore-snapshot-btn').onclick()
+  assert.equal(get('taste-presets').children.length, 20)
+  assert.match(get('taste-global-patterns').textContent, /AP-01/)
+})
