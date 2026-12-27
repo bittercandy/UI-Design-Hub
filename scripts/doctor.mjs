@@ -1,4 +1,6 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { loadHub, loadHubFrom } from './hub.mjs'
 
@@ -6,6 +8,7 @@ const repo = resolve(import.meta.dirname, '..')
 const signatures = 'showroom/src/signatures'
 const components = 'registry/components-registry.json'
 const craft = 'primitives/craft'
+const require = createRequire(import.meta.url)
 
 function files(dir) {
   return readdirSync(dir, { withFileTypes: true }).filter(entry => entry.isFile())
@@ -109,7 +112,81 @@ function checkPrimitives(root, errors) {
   return `${modules.size} module pairs`
 }
 
-/** Audit a repository (defaults to this checkout) without writing or changing cwd. */
+// Load each script inside its own check so a broken import still produces a
+// synchronous, structured report. Resolve against the checkout being audited.
+function probe(root, script, errors, inspect) {
+  const path = resolve(root, 'scripts', script)
+  try {
+    if (!statSync(path, { throwIfNoEntry: false })?.isFile()) throw new Error('Missing script')
+    return inspect(require(path))
+  } catch (error) {
+    errors.push('scripts/' + script + ': ' + (error?.message ?? String(error)))
+    return ''
+  }
+}
+
+function checkRegistry(root, approved, errors) {
+  return probe(root, 'build-shadcn-registry.mjs', errors, ({ buildRegistryArtifacts, checkRegistryArtifacts }) => {
+    if (typeof buildRegistryArtifacts !== 'function') throw new Error('Missing buildRegistryArtifacts')
+    const { items } = readJson(root, components)
+    // The read-only checker runs the full compiler. Against an absent directory
+    // "missing" is exactly its in-memory output manifest, independent of dist/.
+    const result = checkRegistryArtifacts({ root, outDir: '.doctor-' + randomUUID() })
+    const manifest = new Set(result.missing)
+    if (!items.length || result.itemCount !== items.length || result.presetCount !== approved.size) {
+      throw new Error('Expected ' + items.length + ' items and ' + approved.size + ' approved themes, got ' +
+        result.itemCount + ' items and ' + result.presetCount + ' themes')
+    }
+    for (const { id } of items) {
+      if (!manifest.has(id + '.json')) errors.push('Missing registry-item: ' + id + '.json')
+    }
+    for (const id of approved) {
+      const name = 'theme-' + id.toLowerCase() + '.json'
+      if (!manifest.has(name)) errors.push('Missing registry theme: ' + name)
+    }
+    return result.itemCount + ' shadcn items, ' + result.presetCount + ' themes'
+  })
+}
+
+function checkEcosystem(root, approved, errors) {
+  const preset = approved.has('PRO-02') ? 'PRO-02' : approved.values().next().value
+  const tokens = probe(root, 'export-tokens-formats.mjs', errors, ({ exportTokens }) => {
+    const output = exportTokens({ preset, format: 'all', mode: 'both' })
+    const dictionary = output?.['style-dictionary']
+    const collection = output?.['figma-variables']?.collections?.[0]
+    const formats = {
+      'style-dictionary': ['light', 'dark'].every(mode => {
+        const group = dictionary?.[mode]
+        return group && typeof group === 'object' && !Array.isArray(group) && Object.keys(group).length
+      }),
+      'figma-variables': collection?.name === preset && Array.isArray(collection.variables) && collection.variables.length,
+      'tailwind-v4': typeof output?.['tailwind-v4'] === 'string' && /^@theme\s*\{\s*--/.test(output['tailwind-v4']),
+      scss: typeof output?.scss === 'string' && /^\$hub-[\w-]+:/.test(output.scss)
+    }
+    const invalid = Object.keys(formats).filter(key => !formats[key])
+    if (invalid.length) throw new Error('Invalid ' + preset + ' output: ' + invalid.join(', '))
+    return preset + ' (' + Object.keys(formats).length + ' token formats)'
+  })
+  const mcp = probe(root, 'mcp-server.mjs', errors, ({ createMcpHandler }) => {
+    const handle = createMcpHandler({ root })
+    function count(kind, valid) {
+      const method = kind + '/list'
+      const response = handle({ jsonrpc: '2.0', id: kind, method })
+      const list = response?.result?.[kind]
+      if (response?.error || !Array.isArray(list) || !list.length || !list.every(valid)) {
+        throw new Error(method + ': ' + (response?.error?.message ?? 'missing or invalid declarations'))
+      }
+      return list.length
+    }
+    const named = entry => typeof entry?.name === 'string' && entry.name.trim()
+    const tools = count('tools', tool => named(tool) && tool.inputSchema?.type === 'object')
+    const resources = count('resources', resource => named(resource) && typeof resource.uri === 'string' && resource.uri.trim())
+    return 'MCP ' + tools + ' tools, ' + resources + ' resources'
+  })
+  return [tokens, mcp].filter(Boolean).join(', ')
+}
+
+/** Audit a trusted repository (defaults to this checkout) without writing or changing cwd. */
 export function runDoctor({ root = repo } = {}) {
   const checks = []
   function check(id, inspect) {
@@ -129,6 +206,8 @@ export function runDoctor({ root = repo } = {}) {
   check('signatures', errors => checkSignatures(root, pages, errors))
   check('components', errors => checkComponents(root, approved, errors))
   check('primitives', errors => checkPrimitives(root, errors))
+  check('registry', errors => checkRegistry(root, approved, errors))
+  check('ecosystem', errors => checkEcosystem(root, approved, errors))
   const total = checks.length
   const passed = checks.filter(check => check.ok).length
   return { ok: passed === total, summary: { total, passed, failed: total - passed }, checks }
