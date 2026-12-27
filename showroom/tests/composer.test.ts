@@ -7,10 +7,10 @@ import { describe, expect, it } from 'vitest'
 import registry from '../src/generated/components-catalog.json'
 import { MODES, catalog, lookOf } from '../src/lib/catalog'
 import {
-  COMPOSER_BLOCKS, COMPOSER_PAGE_CSS, COMPOSER_TEMPLATES, MAX_SECTIONS,
-  addSection, applyTemplate, buildComposerCliCommand, clearSections, createComposerState, duplicateSection,
+  COMPOSER_BLOCKS, COMPOSER_PAGE_CSS, COMPOSER_TEMPLATES, COMPOSER_VIEWPORTS, MAX_SECTIONS,
+  addSection, applyTemplate, buildComposerCliCommand, clearSections, createComposerState, deserializeComposerUrl, duplicateSection,
   generateComposedStarterHtml, moveSection, parseComposerState, removeSection, serializeComposerState,
-  type ComposerState
+  serializeComposerUrl, type ComposerState, type ComposerUrlState
 } from '../src/lib/composer'
 import { exportFiles } from '../src/lib/exporters'
 
@@ -189,6 +189,55 @@ describe('序列化与脏数据容错', () => {
       expect(parseComposerState({ preset: preset.id, mode: 'sepia' }).mode).toBe(preset.defaultMode)
     }
     expect(parseComposerState({ blocks: Array(500).fill(HERO) }).sections).toHaveLength(MAX_SECTIONS)
+  })
+})
+
+describe('分享链接：预设、区块顺序与预览宽度', () => {
+  const shared: ComposerUrlState = { preset: 'EDIT-16', blockIds: [HERO, BENTO, HERO], viewport: '768' }
+
+  it.each(COMPOSER_VIEWPORTS)('%spx 往返一致，顺序与重复区块保留，可带 ? 前缀', viewport => {
+    const query = serializeComposerUrl({ ...shared, viewport })
+    expect(deserializeComposerUrl(query)).toEqual({ ...shared, viewport })
+    expect(deserializeComposerUrl('?' + query)).toEqual({ ...shared, viewport })
+  })
+  it('全部预设与全部区块都能往返', () => {
+    for (const { id } of catalog.presets) expect(deserializeComposerUrl(serializeComposerUrl({ ...shared, preset: id })).preset).toBe(id)
+    for (let index = 0; index < COMPOSER_BLOCKS.length; index += MAX_SECTIONS) {
+      const blockIds = COMPOSER_BLOCKS.slice(index, index + MAX_SECTIONS).map(block => block.id)
+      expect(deserializeComposerUrl(serializeComposerUrl({ ...shared, blockIds })).blockIds).toEqual(blockIds)
+    }
+  })
+  it('输出确定且幂等，保留主应用参数，只改写自己的四项', () => {
+    const current = '?preset=PRO-02&mode=dark&density=compact&vp=390&view=composer'
+    const query = serializeComposerUrl(shared, current)
+    expect(query).toBe(`preset=EDIT-16&mode=dark&density=compact&vp=768&view=composer&blocks=${[HERO, BENTO, HERO].join('%2C')}`)
+    expect(serializeComposerUrl(shared, current)).toBe(query)
+    expect(serializeComposerUrl(shared, query)).toBe(query)
+    expect(new URLSearchParams(serializeComposerUrl(shared)).get('view')).toBe('composer')
+  })
+  it('空画布与没有给出区块是两回事', () => {
+    expect(deserializeComposerUrl(serializeComposerUrl({ ...shared, blockIds: [] })).blockIds).toEqual([])
+    expect(deserializeComposerUrl('view=composer').blockIds).toBeNull()
+  })
+  it('丢弃未知、组件与注入的区块；全部无效时视为没有给出', () => {
+    const dirty = `${HERO},button-group,<script>,constructor,,${BENTO}`
+    expect(deserializeComposerUrl(new URLSearchParams({ blocks: dirty }).toString()).blockIds).toEqual([HERO, BENTO])
+    for (const blocks of ['nope', ',', '__proto__,constructor']) expect(deserializeComposerUrl('blocks=' + blocks).blockIds).toBeNull()
+  })
+  it('预设与视口严格匹配，近似写法一律无效', () => {
+    for (const preset of ['', 'NOPE-99', 'pro-02', 'PRO-02 ', '<img>']) {
+      expect(deserializeComposerUrl(new URLSearchParams({ preset }).toString()).preset).toBeNull()
+    }
+    for (const vp of ['', '1280', '768px', '0390', '1e3', '-1']) expect(deserializeComposerUrl('vp=' + vp).viewport).toBeNull()
+  })
+  it('任意脏串都不抛错', () => {
+    for (const text of ['', '?', '%', '%E0%A4%A', '{"blocks":1}', '&&==', 'blocks']) expect(() => deserializeComposerUrl(text)).not.toThrow()
+  })
+  it('写入时同样校验：无效预设与视口回退默认值，未知区块不写入，超长截断', () => {
+    const query = serializeComposerUrl({
+      preset: 'NOPE', blockIds: ['x', ...Array<string>(MAX_SECTIONS + 5).fill(HERO)], viewport: '1280' as ComposerUrlState['viewport']
+    })
+    expect(deserializeComposerUrl(query)).toEqual({ preset: createComposerState().preset, blockIds: Array(MAX_SECTIONS).fill(HERO), viewport: '1440' })
   })
 })
 

@@ -9,11 +9,12 @@ import { normalizeSelection, SelectionContext, toggleSelection } from '../src/co
 import { Home } from '../src/home/Home'
 import { catalog, findPreset } from '../src/lib/catalog'
 import {
-  buildComposerCliCommand, COMPOSER_BLOCKS, COMPOSER_TEMPLATES, generateComposedStarterHtml, MAX_SECTIONS
+  buildComposerCliCommand, COMPOSER_BLOCKS, COMPOSER_TEMPLATES, deserializeComposerUrl, generateComposedStarterHtml, MAX_SECTIONS,
+  serializeComposerUrl, type ComposerUrlState
 } from '../src/lib/composer'
 import { decodeState, encodeState } from '../src/lib/url'
 import SectionComposerView, {
-  COMPOSER_KEY, COMPOSER_SCENES, composerReducer, filterBlocks, restoreHistory, sceneOf, syncSelection,
+  COMPOSER_KEY, COMPOSER_SCENES, composerReducer, composerShareLink, filterBlocks, restoreHistory, sceneOf, syncComposerUrl, syncSelection,
   type ComposerAction, type ComposerHistory
 } from '../src/shell/SectionComposerView'
 import type { Actions } from '../src/shell/state'
@@ -131,6 +132,82 @@ describe('画布操作', () => {
     expect(composerReducer(full, { type: 'add', blockId: HERO })).toBe(full)
     const pristine = restoreHistory(null)
     expect(composerReducer(pristine, { type: 'reset' })).toBe(pristine)
+  })
+})
+
+describe('分享链接', () => {
+  const shared: ComposerUrlState = { preset: 'READ-04', blockIds: [SHELL, HERO], viewport: '768' }
+  /** 用链接打开页面：location 与主应用状态来自同一个地址 */
+  const open = (search: string, draft?: readonly string[]) => {
+    vi.stubGlobal('location', { search, href: 'https://hub.test/' + search, origin: 'https://hub.test', pathname: '/' })
+    return render(search.replace(/^\?/, ''), draft)
+  }
+  const pressed = (html: string) => [...html.matchAll(/<button[^>]*class="composer-viewport"[^>]*aria-pressed="true"[^>]*aria-label="([^"]+)"/g)].map(m => m[1])
+
+  it('链接里的预设、区块顺序与宽度优先于本地草稿，并提示可撤销', () => {
+    const html = open('?' + serializeComposerUrl(shared), [BENTO])
+    expect(queue(html)).toEqual([SHELL, HERO])
+    expect(command(html)).toContain('--preset READ-04')
+    expect(pressed(html)).toEqual(['平板 768px'])
+    expect(html).toContain('撤销可找回你的草稿')
+  })
+  it('链接写明空画布时显示空画布', () => {
+    expect(open('?view=composer&blocks=', [BENTO])).toContain('画布是空的')
+  })
+  it('没有区块、区块全部无效或不是拼装台链接时沿用本地草稿', () => {
+    for (const search of ['?view=composer', '?view=composer&blocks=nope&preset=NOPE&vp=1', `?view=browse&blocks=${HERO}`]) {
+      const html = open(search, [BENTO])
+      expect(queue(html)).toEqual([BENTO])
+      expect(pressed(html)).toEqual(['桌面 1440px'])
+      expect(html).not.toContain('撤销可找回你的草稿')
+    }
+  })
+  it('打开链接后撤销回到自己的草稿；没有草稿或内容相同则不留撤销步骤', () => {
+    const history = restoreHistory({ blocks: [BENTO] }, [SHELL, HERO])
+    expect(blocksOf(history)).toEqual([SHELL, HERO])
+    expect(blocksOf(play(history, { type: 'undo' }))).toEqual([BENTO])
+    expect(restoreHistory(null, [HERO]).past).toEqual([])
+    expect(restoreHistory({ blocks: [HERO] }, [HERO]).past).toEqual([])
+  })
+  it('链接内容恰好是某套模板时，重置回到该模板', () => {
+    const target = COMPOSER_TEMPLATES[2]
+    expect(restoreHistory(null, target.blockIds).present.template).toBe(target.id)
+  })
+  it('同步地址用 replaceState，保留主应用参数；没有变化时不重复写入', () => {
+    const location = { search: '?preset=READ-04&mode=dark&view=composer', origin: 'https://hub.test', pathname: '/hub/' }
+    const replaceState = vi.fn((_state: unknown, _title: string, url: string) => { location.search = url })
+    const pushState = vi.fn()
+    vi.stubGlobal('location', location)
+    vi.stubGlobal('history', { replaceState, pushState })
+    syncComposerUrl(shared)
+    syncComposerUrl(shared)
+    expect(replaceState).toHaveBeenCalledTimes(1)
+    expect(pushState).not.toHaveBeenCalled()
+    expect(decodeState(location.search)).toMatchObject({ view: 'composer', mode: 'dark', vp: 768, look: { base: 'READ-04' } })
+    expect(deserializeComposerUrl(location.search)).toEqual(shared)
+    // 悬停预览临时换掉的预设不进入地址，也不进入分享链接
+    syncComposerUrl({ ...shared, preset: 'PRO-02' })
+    expect(replaceState).toHaveBeenCalledTimes(1)
+    const link = new URL(composerShareLink({ ...shared, preset: 'PRO-02' }))
+    expect(link.origin + link.pathname).toBe('https://hub.test/hub/')
+    expect(link.search).toBe(location.search)
+  })
+})
+
+describe('预览宽度切换', () => {
+  it.each([[1440, '桌面'], [768, '平板'], [390, '手机']] as const)('%ipx：仅对应按钮按下，画框与 iframe 使用该宽度', (width, label) => {
+    const html = render('vp=' + width)
+    const group = /<div role="group" aria-label="预览宽度".*?<\/div>/.exec(html)![0]
+    expect(count(group, /<button/g)).toBe(3)
+    expect(count(group, /aria-pressed="true"/g)).toBe(1)
+    expect(group).toMatch(new RegExp(`aria-pressed="true" aria-label="${label} ${width}px"`))
+    expect(html).toMatch(new RegExp(`class="composer-page" data-viewport="${width}"`))
+    expect(html).toMatch(new RegExp(`<iframe[^>]*style="width:${width}px`))
+  })
+  it('分享按钮与状态播报区常驻', () => {
+    const html = render()
+    expect(html).toMatch(/<button[^>]*composer-share[^>]*><svg.*?<\/svg>复制分享链接<\/button>/)
+    expect(html).toMatch(/<p role="status" class="composer-status/)
   })
 })
 

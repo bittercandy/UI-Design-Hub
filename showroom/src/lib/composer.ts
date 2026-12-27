@@ -159,6 +159,52 @@ export function parseComposerState(input: unknown): ComposerState {
   return { ...base, sections: Array.isArray(blocks) ? toSections(blocks) : [] }
 }
 
+// ———————————————————————————————— 分享链接 ————————————————————————————————
+
+export const COMPOSER_VIEWPORTS = ['1440', '768', '390'] as const
+export type ComposerViewport = (typeof COMPOSER_VIEWPORTS)[number]
+
+export interface ComposerUrlState {
+  readonly preset: string
+  readonly blockIds: readonly string[]
+  readonly viewport: ComposerViewport
+}
+
+/** null 表示链接没有给出该项或取值无效，由调用方决定回退；blockIds 为空数组表示分享的就是空画布 */
+export interface ComposerUrlFields {
+  readonly preset: string | null
+  readonly blockIds: readonly string[] | null
+  readonly viewport: ComposerViewport | null
+}
+
+const knownBlockIds = (ids: readonly unknown[]) => toSections(ids).map(section => section.blockId)
+
+/**
+ * 生成拼装台地址的查询串（不含 ?）。以 current 为底，保留 mode、四维微调等主应用参数，
+ * 只改写 view / preset / blocks / vp；同样的输入得到同样的输出，重复执行结果不变。
+ * 无效预设与视口回退默认值，未知区块不写入。
+ */
+export function serializeComposerUrl({ preset, blockIds, viewport }: ComposerUrlState, current = ''): string {
+  const query = new URLSearchParams(current)
+  query.set('view', 'composer')
+  query.set('preset', createComposerState(preset).preset)
+  query.set('blocks', knownBlockIds(blockIds).join(','))
+  query.set('vp', COMPOSER_VIEWPORTS.find(item => item === viewport) ?? COMPOSER_VIEWPORTS[0])
+  return query.toString()
+}
+
+/** 严格校验、永不抛错：未知区块逐个丢弃；写了区块但全部无效时视为没有给出，避免坏链接显示成空画布 */
+export function deserializeComposerUrl(search: string): ComposerUrlFields {
+  const query = new URLSearchParams(search)
+  const raw = query.get('blocks')
+  const blockIds = raw === null ? [] : knownBlockIds(raw.split(','))
+  return {
+    preset: findPreset(query.get('preset') ?? undefined)?.id ?? null,
+    blockIds: raw === '' || blockIds.length ? blockIds : null,
+    viewport: COMPOSER_VIEWPORTS.find(item => item === query.get('vp')) ?? null
+  }
+}
+
 // ———————————————————————————————— CLI 命令 ————————————————————————————————
 
 function resolveTheme(presetId: string, mode: Mode) {
