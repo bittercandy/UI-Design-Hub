@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createElement } from 'react'
@@ -22,9 +22,9 @@ const noop = () => {}
 const actions = new Proxy({}, { get: () => vi.fn() }) as Actions
 
 describe('工作台注册表与筛选', () => {
-  it('92 项按注册表顺序绑定真实 Demo 和可复制代码', () => {
+  it('124 项按注册表顺序绑定真实 Demo 和可复制代码', () => {
     expect(synced).toEqual(registry)
-    expect(new Set(ids).size).toBe(92)
+    expect(new Set(ids).size).toBe(124)
     expect(galleryItems.map(item => item.id)).toEqual(ids)
     for (const item of galleryItems) {
       expect(item.codeSnippet.trim().length).toBeGreaterThan(30)
@@ -34,13 +34,14 @@ describe('工作台注册表与筛选', () => {
       if (item.category === 'popular-motion') expect(item.codeSnippet).toContain(item.id + '.tsx')
     }
     expect(galleryItems.filter(item => item.tier === 'showpiece').map(item => item.id))
-      .toEqual(['spotlight-card', 'shimmer-button', 'popular-border-beam', 'popular-dynamic-island', 'popular-glow-bento-grid', 'popular-dock-command-bar'])
+      .toEqual(['spotlight-card', 'shimmer-button', 'popular-border-beam', 'popular-dynamic-island', 'popular-glow-bento-grid', 'popular-dock-command-bar',
+        'popular-spotlight-pricing-card', 'popular-expandable-bento-tile'])
   })
   it('分类数量、空白、混合关键词与无匹配', () => {
-    expect(COMPONENT_FILTERS.map(filter => filter.count)).toEqual([92, 44, 24, 24])
+    expect(COMPONENT_FILTERS.map(filter => filter.count)).toEqual([124, 60, 32, 32])
     for (const { id, count } of COMPONENT_FILTERS) expect(filterGallery(id, '  ')).toHaveLength(count)
     expect(filterGallery('all', '  BUTTON   按钮组 ').map(item => item.id)).toEqual(['button-group'])
-    expect(filterGallery('popular-motion', 'SPOTLIGHT')).toHaveLength(1)
+    expect(filterGallery('popular-motion', 'SPOTLIGHT').map(item => item.id)).toEqual(['spotlight-card', 'popular-spotlight-pricing-card'])
     expect(filterGallery('classic-core', 'spotlight')).toHaveLength(0)
     expect(filterGallery('page-block', 'pricing')[0].id).toBe('block-pricing-tiers')
     expect(filterGallery('all', 'semantic.color.input').length).toBeGreaterThan(0)
@@ -69,8 +70,10 @@ describe('清单与导出', () => {
     expect(html).toContain('aria-label="移除按钮组"')
     expect(html.match(/aria-label="移除/g)).toHaveLength(2)
   })
-  for (const picked of [[], ['button-group'], ['block-app-shell'], ['block-app-shell', 'spotlight-card', 'button-group'], ids]) {
-    it('真实 CLI 与浏览器五文件逐字节一致 · ' + (picked.length === ids.length ? '全部' : picked.join(',') || '空选'), async () => {
+  // DESIGN.md 上限 250 行，两组同选最多容纳 99 项；首尾两段合起来覆盖全部 124 项。
+  const LIMIT = 99
+  for (const picked of [[], ['button-group'], ['block-app-shell'], ['block-app-shell', 'spotlight-card', 'button-group'], ids.slice(0, LIMIT), ids.slice(-LIMIT)]) {
+    it('真实 CLI 与浏览器五文件逐字节一致 · ' + (picked.length === LIMIT ? `满额 ${LIMIT} 项（${picked[0]} 起）` : picked.join(',') || '空选'), async () => {
       const dir = mkdtempSync(join(tmpdir(), 'gallery-export-'))
       try {
         const cmd = selectionCommand(look, mode, dir, picked)
@@ -84,6 +87,14 @@ describe('清单与导出', () => {
       } finally { rmSync(dir, { recursive: true, force: true }) }
     })
   }
+  it.each([LIMIT + 1, ids.length])('选 %i 项超出 250 行上限时 CLI 与浏览器一致拒绝且不写文件', async count => {
+    const dir = join(tmpdir(), 'gallery-over-limit-' + process.pid + '-' + count)
+    const picked = ids.slice(0, count)
+    const args = selectionCommand(look, mode, dir, picked).split(' ').slice(1)
+    expect(() => execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' })).toThrow('DESIGN.md exceeds 250 lines')
+    expect(existsSync(dir)).toBe(false)
+    await expect(selectionFiles(look, mode, [], picked)).rejects.toThrow('DESIGN.md 超出 250 行')
+  })
   it('保留配方并按最终 DESIGN.md 重算锁摘要', async () => {
     const files = await selectionFiles(look, mode, ['bento-grid'], ['spotlight-card'])
     const lock = JSON.parse(files['hub-lock.json'])
@@ -110,18 +121,18 @@ describe('工作台 SSR 与语义 Token', () => {
     expect(html).not.toContain('role="main"')
     expect(html.includes('aria-label="示例主内容区"')).toBe(id === 'all' || id === 'page-block')
   })
-  it('常驻双栏同步主题四维，92 项均渲染', () => {
+  it('常驻双栏同步主题四维，124 项均渲染', () => {
     const html = render('preset=READ-04&mode=dark&surface=soft&density=compact&typo=humanist')
-    expect(html).toContain('组件与区块（92）')
+    expect(html).toContain('组件与区块（124）')
     expect(html).toContain('class="lv dark"')
     for (const attr of ['data-surface="soft"', 'data-density="compact"', 'data-typo="humanist"', 'aria-label="实时交互预览区"']) expect(html).toContain(attr)
-    expect(html.match(/data-item-id="/g)).toHaveLength(92)
-    expect(html.match(/★ Showpiece/g)).toHaveLength(6)
+    expect(html.match(/data-item-id="/g)).toHaveLength(124)
+    expect(html.match(/★ Showpiece/g)).toHaveLength(8)
   })
   it('深链打开对应检查器并展示两类无障碍说明', () => {
     const html = render('category=popular-motion&component=spotlight-card')
     const item = galleryItems.find(entry => entry.id === 'spotlight-card')!
-    expect(html.match(/data-item-id="/g)).toHaveLength(24)
+    expect(html.match(/data-item-id="/g)).toHaveLength(32)
     for (const text of [item.tokensUsed[0], item.a11y.keyboard, item.a11y.reducedMotion, '复制代码', '复制语义 Token', '复制无障碍说明', 'spotlight-card.tsx']) {
       expect(html).toContain(text)
     }

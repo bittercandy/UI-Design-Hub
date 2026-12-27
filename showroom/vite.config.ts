@@ -4,14 +4,31 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+const KIT_WAVE = /[\\/]components-kit[\\/](wave\d+)-/
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { host: true },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         frame: resolve(import.meta.dirname, 'frame.html')
+      },
+      output: {
+        // 仅组件包共用的模块（如图标）会留在 components-kit，与 wave 分包互相引用；
+        // 必须按源码顺序初始化，否则 Demo 顶层常量会读到 undefined，画廊整页白屏。
+        strictExecutionOrder: true,
+        codeSplitting: {
+          groups: [{
+            // 组件包按批次分包：wave2-*、wave3-*、wave4-* 各自成块，首批留在 components-kit。
+            test: KIT_WAVE,
+            debugName: 'kit-wave',
+            name: id => 'kit-' + KIT_WAVE.exec(id)![1],
+            // 不收入 React、catalog 等公共依赖，否则首屏会被迫加载整个组件包。
+            includeDependenciesRecursively: false
+          }]
+        }
       }
     }
   },
