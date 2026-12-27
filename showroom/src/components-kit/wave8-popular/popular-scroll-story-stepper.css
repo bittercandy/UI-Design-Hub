@@ -1,0 +1,34 @@
+.pst-window { height: calc(var(--density-unit) * 44); }
+.pst-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: calc(var(--density-unit) * 72);
+}
+/* 轨道从第一站圆点中心连到最后一站圆点中心：五站等高，各留半行 */
+.pst-track {
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  left: calc(var(--density-unit) * 5 - 1.5px);
+  width: 3px;
+}
+.pst-done {
+  position: absolute;
+  inset: 0;
+  transform-origin: top;
+}
+.pst-dot { transition: transform var(--base-duration-enter) cubic-bezier(0.3, 1.6, 0.5, 1); }
+.pst-dot[data-active="true"] { transform: scale(1.5); }
+.pst-scroll {
+  position: relative;
+  overflow-y: auto;
+}
+/* 最后一站占满视口，才能滚到顶端对齐 */
+.pst-stop { min-height: 80%; }
+.pst-stop:last-child { min-height: 100%; }
+
+/* 静止终态：进度与窗景按站切换（脚本取整），圆点不做弹性缩放 */
+@media (prefers-reduced-motion: reduce) {
+  .pst-dot { transition: none; }
+  .pst-dot[data-active="true"] { transform: none; }
+}

@@ -1,0 +1,47 @@
+/* 两两一行、宽窄交错：准星在大小不同的卡片之间伸缩，磁吸才看得出来 */
+.pmc-field {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  /* 间隙要宽过两侧的吸附距离，准星才有机会收成小光标 */
+  gap: max(26px, calc(var(--density-unit) * 6));
+}
+.pmc-card { flex: 2 1 calc(var(--density-unit) * 36); }
+.pmc-wide { flex: 3 1 calc(var(--density-unit) * 44); }
+.pmc-body {
+  display: block;
+  transition: transform 220ms var(--base-ease-out);
+}
+/* 四个角各自平移，框体变大变小时线条粗细不变 */
+.pmc-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--density-unit) * 4);
+  height: calc(var(--density-unit) * 4);
+  border: 0 solid var(--primary);
+  opacity: 0;
+  pointer-events: none;
+}
+.pmc-corner[data-at="0"] { border-width: 3px 0 0 3px; }
+.pmc-corner[data-at="1"] { margin-left: calc(var(--density-unit) * -4); border-width: 3px 3px 0 0; }
+.pmc-corner[data-at="2"] { margin-top: calc(var(--density-unit) * -4); border-width: 0 0 3px 3px; }
+.pmc-corner[data-at="3"] {
+  margin-top: calc(var(--density-unit) * -4);
+  margin-left: calc(var(--density-unit) * -4);
+  border-width: 0 3px 3px 0;
+}
+/* 量好位置之前不显示，也不从左上角飞进来 */
+.pmc-field[data-ready="true"] > .pmc-corner {
+  opacity: 1;
+  transition: transform 240ms cubic-bezier(0.25, 1.25, 0.5, 1);
+}
+/* 空隙里收成小准星，贴着指针走 */
+.pmc-field[data-loose="true"] > .pmc-corner { transition: transform 90ms linear; }
+
+/* 静止终态：准星直接落在目标卡片上，卡片内容不倾向指针 */
+@media (prefers-reduced-motion: reduce) {
+  .pmc-body { transition: none; transform: none !important; }
+  .pmc-field[data-ready="true"] > .pmc-corner { transition: none; }
+  .pmc-field[data-loose="true"] > .pmc-corner { transition: none; }
+}

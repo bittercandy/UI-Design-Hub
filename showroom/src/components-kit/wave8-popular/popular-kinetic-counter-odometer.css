@@ -1,0 +1,44 @@
+/* 每位数字是一个十面滚筒：半径 = 面高 ÷ 2 ÷ tan 18°，十个面刚好围成一圈 */
+.pod-window {
+  position: relative;
+  overflow: hidden;
+  /* 窄屏大字号时允许略微收窄，不撑破卡片 */
+  flex-shrink: 1;
+  width: 1.1em;
+  min-width: 0;
+  height: 1.9em;
+  perspective: 7em;
+}
+.pod-drum {
+  position: absolute;
+  top: calc(50% - 0.7em);
+  left: 0;
+  width: 100%;
+  height: 1.4em;
+  transform-style: preserve-3d;
+}
+.pod-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* 机身上下沿压住滚筒，只露出当前一格和相邻数字的边 */
+.pod-lip {
+  position: absolute;
+  inset-inline: 0;
+  height: 0.16em;
+  background-color: var(--border);
+}
+.pod-lip:last-child { bottom: 0; }
+.pod-key { transition: transform var(--base-duration-press) var(--base-ease-out); }
+.pod-key:active { transform: translateY(2px); }
+
+/* 静止终态：脚本不逐帧滚动，数字直接到位 */
+@media (prefers-reduced-motion: reduce) {
+  .pod-key { transition: none; }
+  .pod-key:active { transform: none; }
+}

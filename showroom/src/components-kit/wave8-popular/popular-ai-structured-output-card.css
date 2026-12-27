@@ -1,0 +1,20 @@
+.pso-chevron { transition: transform var(--base-duration-enter) var(--base-ease-out); }
+[aria-expanded="true"] > .pso-chevron { transform: rotate(180deg); }
+/* 三种视图共用一个高度，切换时下方不跳动 */
+.pso-panel { min-height: calc(var(--density-unit) * 80); }
+.pso-view { animation: pso-in var(--base-duration-enter) var(--base-ease-out); }
+.pso-done { animation: pso-pop 320ms cubic-bezier(0.3, 1.7, 0.5, 1); }
+
+@keyframes pso-in {
+  from { opacity: 0; transform: translateY(calc(var(--density-unit) * 2)); }
+}
+@keyframes pso-pop {
+  from { transform: scale(0.4); }
+}
+
+/* 静止终态：视图与图标直接替换，箭头直接翻面 */
+@media (prefers-reduced-motion: reduce) {
+  .pso-chevron { transition: none; }
+  .pso-view { animation: none; }
+  .pso-done { animation: none; }
+}
