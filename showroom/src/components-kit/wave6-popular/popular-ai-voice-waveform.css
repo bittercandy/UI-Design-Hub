@@ -1,0 +1,25 @@
+/* 条高由脚本按拍写入 scaleY，过渡时长与节拍一致，相邻两拍连成平滑起伏 */
+.pvw-bar {
+  width: 1.4%;
+  height: 100%;
+  transition: transform 110ms linear;
+}
+.pvw-chunk {
+  opacity: 0;
+  visibility: hidden;
+}
+.pvw-chunk[data-shown="true"] {
+  opacity: 1;
+  visibility: visible;
+  animation: pvw-heard var(--base-duration-enter) var(--base-ease-out);
+}
+
+@keyframes pvw-heard {
+  from { opacity: 0; }
+}
+
+/* 静态条：每个阶段保留各自的波形轮廓但不再起伏，字幕照常逐段出现 */
+@media (prefers-reduced-motion: reduce) {
+  .pvw-bar { transition: none; }
+  .pvw-chunk[data-shown="true"] { animation: none; }
+}

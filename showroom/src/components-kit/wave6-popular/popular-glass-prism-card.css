@@ -1,0 +1,49 @@
+.pgp-scene { aspect-ratio: 2 / 1; }
+/* 文字区以卡片色为主，只透出少量光色；没有模糊的表面风格下对比度同样可靠 */
+.pgp-glass {
+  margin-top: calc(var(--density-unit) * -6);
+  background-color: color-mix(in oklch, var(--card) 88%, transparent);
+  border-color: color-mix(in oklch, var(--card-foreground) 24%, var(--card));
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  backdrop-filter: blur(var(--surface-blur));
+}
+/* 高光与光束都由脚本写入 transform，同一段过渡让它们一起滞后、一起回正 */
+.pgp-light { transition: transform calc(var(--base-duration-enter) * 1.5) var(--base-ease-out); }
+.pgp-beams { transform-origin: 166px 92px; }
+/* 换规格时光束从棱镜处向外射出，高光同时扫过一次 */
+.pgp-beam {
+  transform-origin: 166px 50%;
+  animation: pgp-shine 700ms var(--base-ease-out);
+}
+.pgp-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* 滤色混合只会提亮，深浅两种模式下都是高光而不是暗带 */
+  mix-blend-mode: screen;
+  animation: pgp-sweep 900ms var(--base-ease-out);
+}
+.pgp-glint {
+  position: absolute;
+  inset-block: -10%;
+  left: 42%;
+  width: 16%;
+  background-color: color-mix(in oklab, var(--card) 50%, var(--foreground));
+  filter: blur(calc(var(--density-unit) * 3));
+  opacity: 0.8;
+  rotate: 14deg;
+}
+
+@keyframes pgp-shine {
+  from { opacity: 0; transform: scaleX(0); }
+}
+@keyframes pgp-sweep {
+  from { transform: translateX(-60%); }
+}
+
+/* 静止终态：高光停在玻璃正中，光束水平铺满，换规格直接到位 */
+@media (prefers-reduced-motion: reduce) {
+  .pgp-light { transition: none; transform: none !important; }
+  .pgp-beam { animation: none; }
+  .pgp-sweep { animation: none; }
+}

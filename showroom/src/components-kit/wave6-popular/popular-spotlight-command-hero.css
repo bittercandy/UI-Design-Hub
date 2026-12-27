@@ -1,0 +1,30 @@
+.psh-chart {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+/* 两圈同心光：外圈是光晕，内圈照出海图细节；圆心由脚本写入，初始停在右上方的灯塔处 */
+.psh-light {
+  position: absolute;
+  inset: 0;
+}
+.psh-halo {
+  background-color: color-mix(in oklab, var(--primary) 7%, var(--background));
+  clip-path: circle(34% at calc(100% - var(--density-unit) * 20) calc(var(--density-unit) * 14));
+}
+.psh-core {
+  background-color: color-mix(in oklab, var(--primary) 14%, var(--background));
+  clip-path: circle(24% at calc(100% - var(--density-unit) * 20) calc(var(--density-unit) * 14));
+}
+.psh-result { animation: psh-settle var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes psh-settle {
+  from { opacity: 0; translate: 0 var(--density-unit); }
+}
+
+/* 静止终态：光圈固定照着灯塔，不追随指针；结果直接出现 */
+@media (prefers-reduced-motion: reduce) {
+  .psh-halo { clip-path: circle(34% at calc(100% - var(--density-unit) * 20) calc(var(--density-unit) * 14)) !important; }
+  .psh-core { clip-path: circle(24% at calc(100% - var(--density-unit) * 20) calc(var(--density-unit) * 14)) !important; }
+  .psh-result { animation: none; }
+}
