@@ -188,3 +188,113 @@ test('CLI 参数或文件无效返回 2，坏输入不产生部分审计报告',
   }
   assert.match(JSON.parse(run(2, '--files', 'missing.css', '--json').stdout).error, /missing\.css/)
 })
+
+test('AP-06 仅检查标题、按钮与卡片标签中的装饰 Emoji，保留原始行号', () => {
+  const source = [
+    '<h1>🚀 任务</h1>', '<button><span>✨</span>新建</button>', '<CardTitle>🔥 热门</CardTitle>',
+    '<div class="card-label">💡 提示</div>', '<Button label="⚡ 执行" />',
+    '<h3>', '  🎯 目标', '</h3>', '<Card>🎉 完成</Card>',
+  ].join('\r\n')
+  const issues = auditSource(source)
+  assert.deepEqual(issues.map(i => i.line), [1, 2, 3, 4, 5, 7, 9])
+  assert.ok(issues.every(i => i.ruleId === 'AP-06' && i.severity === 'warning' && i.suggestion.includes('图标')))
+  assert.deepEqual(auditSource('<p>🎉 用户留言</p><button aria-label="🚀"><svg /></button><h1>2026 ©</h1>'), [])
+})
+
+test('AP-06 只在同一文件第六个居中元素报警，按元素去重', () => {
+  const five = '<p class="text-center md:text-center">事项</p>\n'.repeat(5)
+  const six = five + '<h2 className={clsx(active, "text-center")}>公告</h2>\n'
+  const result = auditFiles([{ file: 'a.html', source: five }, { file: 'b.jsx', source: six + five }])
+  assert.deepEqual(result.issues.map(i => [i.file, i.line, i.ruleId, i.contractId]), [['b.jsx', 6, 'AP-06', 'AP-05']])
+  assert.match(result.issues[0].message, /text-center/)
+  assert.deepEqual(auditSource(five + '<p class="my-text-center" title="text-center">text-center</p>'), [])
+})
+
+const gov = { preset: 'GOV-01' }
+test('AP-07 仅在指定预设时检查 CSS、HTML、JSX、TSX 的裸色与长阴影，每条声明只扣一次', () => {
+  for (const [file, source, lines] of [
+    ['a.css', '.a {\n color: #AbC;\n background: #abcdef80;\n border: 1px solid rgb(10 20 30 / 50%);\n box-shadow: 0 6px 24px rgba(0,0,0,.3);\n}', [2, 3, 4, 5]],
+    ['a.html', '<style>.a { color:#1234 }</style>\n<p style="background:rgba(1,2,3,.4);box-shadow: 0 1rem 2rem black"></p>', [1, 2, 2]],
+    ['a.jsx', '<svg fill="#123456"><path stroke={"#fff"} /></svg>', [1, 1]],
+    ['a.tsx', '<div style={{\n backgroundColor: "#abc",\n boxShadow: "0 18px 32px -6px black"\n}} className="text-[#aabbcc]" />', [2, 3, 4]],
+  ]) {
+    assert.deepEqual(auditSource(source, file), [])
+    const issues = auditFiles([{ file, source }], gov).issues
+    assert.deepEqual(issues.map(i => i.line), lines, file)
+    assert.ok(issues.every(i => i.ruleId === 'AP-07' && i.severity === 'error' && i.suggestion.includes('预设')))
+    if (source.includes('shadow:') || source.includes('boxShadow')) assert.ok(issues.some(i => /box-shadow/.test(i.message)))
+  }
+})
+
+test('AP-07 放行 Token、关键字、选择器、URL 片段、内容文本与非色值', () => {
+  const css = `#abc, #abcdef:hover {
+    color: var(--fg, #fff);
+    background: url("sprite.svg#fff");
+    border-color: currentColor;
+    content: "#aabbcc";
+    box-shadow: var(--surface-shadow-md);
+    outline: transparent;
+    fill: inherit;
+    box-shadow: none;
+  }`
+  assert.deepEqual(auditSource(css, 'safe.css', gov), [])
+  assert.deepEqual(auditSource(`<a href="#abc" title="#fff">#123456</a>
+    <div style={{color: 'var(--fg)', boxShadow: shadow}} className="bg-[var(--bg)]" />
+    <svg fill="currentColor"><use href="#fff" /></svg>`, 'safe.tsx', gov), [])
+})
+
+test('AP-08 从预设读取 0/1/2 上限，同一元素的多个标记只计一次，逐页独立', () => {
+  const first = '<SpotlightCard data-tier="showpiece" className="spotlight" />'
+  const second = '<div class="animate-shimmer"></div>'
+  const third = '<FloatingDock />'
+  const source = [first, second, third, '<marquee>公告</marquee>'].join('\n')
+  assert.deepEqual(auditSource(source), [])
+  for (const [preset, limit] of [['GOV-01', 0], ['DESK-08', 1], ['CRE-09', 2]]) {
+    const allowed = source.split('\n').slice(0, limit).join('\n')
+    const { issues } = auditFiles([{ file: 'a.tsx', source: allowed }, { file: 'b.tsx', source }], { preset })
+    assert.deepEqual(issues.map(i => [i.file, i.line, i.ruleId, i.severity]), [['b.tsx', limit + 1, 'AP-08', 'error']])
+    assert.ok(issues[0].message.includes('上限 ' + limit))
+  }
+  for (const mark of ['class="spotlight"', 'className="shimmer"', 'class="marquee"', 'class="floating-dock"', 'data-tier={"showpiece"}']) {
+    assert.equal(auditSource('<div ' + mark + ' />', 'a.tsx', gov)[0]?.ruleId, 'AP-08', mark)
+  }
+})
+
+test('v2 忽略注释、脚本、变量、普通文本和动态属性', () => {
+  const source = `const spotlight = "#fff", shimmer = "marquee", textCenter = "text-center"
+    const emoji = "🔥";// <button class="spotlight">✨</button>
+    {/* <Button style={{ color: '#f00' }}>🎯</Button> */}
+    <!-- <h1 class="shimmer">🚀</h1> -->
+    <script>const html = '<div data-tier="showpiece"></div>'</script>
+    <button className={spotlight}>{emoji}</button>
+    <div data-tier={shimmer} className={clsx(shimmer, "marquees")} />
+    <p>spotlight shimmer floating-dock marquee #fff</p>`
+  assert.deepEqual(auditSource(source, 'page.tsx', gov), [])
+  assert.deepEqual(auditSource('/* .shimmer {color:#abc} */ .foo{color:var(--spotlight)}', 'a.css', gov), [])
+})
+
+test('CLI --markdown 按级别分表，与 JSON 同分、同定位、同建议，转义文件名', t => {
+  const run = fixture(t, { 'a|b.tsx': '<h1>🚀 审批</h1>\n<div data-tier="showpiece" style={{color:"#fff"}} />' })
+  const args = ['--files', 'a|b.tsx', '--preset', 'GOV-01']
+  const report = JSON.parse(run(1, ...args, '--json').stdout)
+  const { stdout } = run(1, ...args, '--markdown')
+  assert.match(stdout, /^## 审美审计报告/)
+  assert.ok(stdout.includes('健康分 ' + report.score + '/100'))
+  assert.match(stdout, /预设契约.*GOV-01[\s\S]*compact.*tight.*Showpiece 上限 0/)
+  assert.match(stdout, /### error \(2\)[\s\S]*AP-08[\s\S]*### warning \(1\)[\s\S]*AP-06/)
+  assert.equal(stdout.match(/^\| 位置 \| 规则 \| 问题 \| 修复建议 \|$/gm)?.length, 2)
+  for (const issue of report.issues) {
+    assert.ok(stdout.includes('a\\|b.tsx:' + issue.line + ' | ' + issue.ruleId + ' | ' + issue.message + ' | ' + issue.suggestion))
+  }
+})
+
+test('CLI --markdown 支持空报告与 --strict，和 --json 互斥时退出 2', t => {
+  const run = fixture(t, { 'clean.tsx': clean, 'warn.html': '<button>🎉 发布</button>' })
+  const args = ['--files', 'warn.html', '--markdown']
+  assert.equal(run(0, ...args).stdout, run(1, ...args, '--strict').stdout)
+  assert.match(run(0, '--files', 'clean.tsx', '--markdown').stdout, /100\/100[\s\S]*未发现违规/)
+  for (const flags of [['--json', '--markdown'], ['--markdown', '--json']]) {
+    const { stdout } = run(2, '--files', 'clean.tsx', ...flags)
+    assert.match(JSON.parse(stdout).error, /--json.*--markdown.*互斥/)
+  }
+})
