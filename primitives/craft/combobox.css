@@ -1,0 +1,72 @@
+/* 输入框与列表共用紧贴输入框的相对定位容器，列表至少与容器同宽。 */
+[data-combobox-state] {
+  position: absolute;
+  z-index: var(--base-z-dropdown);
+  top: calc(100% + var(--density-unit));
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  min-width: 100%;
+  max-height: calc(var(--density-unit) * 64);
+  margin: 0;
+  padding: var(--density-unit);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: var(--density-unit);
+  list-style: none;
+  color: var(--popover-foreground);
+  background: var(--popover);
+  border: var(--surface-border-width) solid var(--border);
+  border-radius: var(--radius);
+  transition: opacity var(--base-duration-hover) var(--base-ease-out);
+}
+
+/* 宿主为列表设置 display 时，收起状态仍须隐藏。 */
+[data-combobox-state="closed"][hidden] {
+  display: none;
+}
+
+[data-combobox-active] {
+  padding: calc(var(--density-unit) * 1.5) calc(var(--density-unit) * 2);
+  overflow-wrap: anywhere;
+  cursor: default;
+  border-radius: var(--radius);
+}
+
+[data-combobox-active]:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* 描边区分键盘高亮与指针悬停，Enter 只作用于带描边的一项。 */
+[data-combobox-active="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / -2);
+}
+
+[data-combobox-active]:is(:disabled, [disabled], [aria-disabled="true"]) {
+  background: none;
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+
+[data-craft-combobox]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / 2);
+}
+
+/* 零优先级，不覆盖宿主自己的圆角。 */
+:where([data-craft-combobox]:focus-visible) {
+  border-radius: var(--radius);
+}
+
+@starting-style {
+  [data-combobox-state="open"] { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-combobox-state] {
+    transition: none;
+  }
+}
