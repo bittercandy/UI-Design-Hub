@@ -1,0 +1,7 @@
+/* 列表按真实顺序重排，脚本把卡片放回旧位置后清除位移，由过渡滑到新位置 */
+.pss-card { transition: translate calc(var(--base-duration-enter) * 1.5) var(--base-ease-out); }
+.pss-card[data-moved="true"] { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pss-card { transition: none; translate: none !important; }
+}

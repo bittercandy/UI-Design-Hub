@@ -1,0 +1,17 @@
+/* 光束是盖在高亮连线上的遮罩窗口：只有窗口平移，连线本身不重绘形状。
+   播放固定轮数后停下，由按钮重播，不做无限循环 */
+.pab-mask { mask-type: alpha; }
+.pab-window { animation: pab-sweep 2400ms linear 6; }
+.pab-window[data-paused="true"] { animation-play-state: paused; }
+
+@keyframes pab-sweep {
+  from { translate: 0 0; }
+  to { translate: 130px 0; }
+}
+
+/* 静止终态：整条连线保持高亮，流向由文字说明，暂停按钮失去意义故隐藏 */
+@media (prefers-reduced-motion: reduce) {
+  .pab-window { animation: none; }
+  .pab-beams { mask: none; }
+  .pab-toggle { display: none; }
+}

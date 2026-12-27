@@ -1,0 +1,29 @@
+/* 胶囊按内容取自然尺寸，背景层从上一形态的尺寸缩放到当前尺寸；文字不参与缩放 */
+.pdi-shape {
+  position: absolute;
+  inset: 0;
+  background-color: var(--foreground);
+  border-radius: calc(var(--density-unit) * 6);
+  box-shadow: var(--surface-shadow-md);
+  transform-origin: 50% 0;
+  transition: scale calc(var(--base-duration-enter) * 1.5) var(--base-ease-out);
+}
+.pdi-content {
+  position: relative;
+  animation: pdi-show var(--base-duration-enter) var(--base-ease-out) 80ms backwards;
+}
+.pdi-progress {
+  display: block;
+  transform-origin: 0 50%;
+  transition: scale 1000ms linear;
+}
+
+@keyframes pdi-show {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdi-shape { transition: none; scale: none !important; }
+  .pdi-content { animation: none; }
+  .pdi-progress { transition: none; }
+}
