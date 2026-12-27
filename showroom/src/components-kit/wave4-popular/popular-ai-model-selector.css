@@ -1,0 +1,26 @@
+/* 能力条是一整条色块向左藏起一段，两端圆角不会随长度变形 */
+.pms-track {
+  position: relative;
+  overflow: hidden;
+  height: calc(var(--density-unit) * 2);
+  background-color: var(--muted);
+  border-radius: var(--radius);
+}
+.pms-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--primary);
+  border-radius: var(--radius);
+  transition: translate calc(var(--base-duration-enter) * 2) var(--base-ease-out);
+}
+/* 对照线标出推荐款的水平，上下探出能力条，与填充色重叠时仍看得见 */
+.pms-mark {
+  position: absolute;
+  inset-block: calc(var(--density-unit) * -1);
+  width: calc(var(--density-unit) / 2);
+  background-color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pms-fill { transition: none; }
+}

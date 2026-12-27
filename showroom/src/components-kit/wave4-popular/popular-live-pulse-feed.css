@@ -1,0 +1,35 @@
+/* 每行等高：整列从上移一行的位置落回，看起来就是新事件把旧事件往下推 */
+.plp-row { height: calc(var(--density-text-base) * 2.4 + var(--density-unit) * 6); }
+.plp-window {
+  height: calc((var(--density-text-base) * 2.4 + var(--density-unit) * 6) * 5);
+  overflow: hidden;
+}
+.plp-list[data-fresh="true"] { animation: plp-push 420ms var(--base-ease-out); }
+.plp-list[data-fresh="true"] > .plp-row:first-child { animation: plp-appear 420ms var(--base-ease-out); }
+/* 脉冲只在新事件到达时扩散两圈，不常驻闪烁 */
+.plp-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0;
+  animation: plp-pulse 900ms ease-out 2;
+}
+
+@keyframes plp-push {
+  from { translate: 0 calc(var(--density-text-base) * -2.4 - var(--density-unit) * 6); }
+}
+@keyframes plp-appear {
+  from { opacity: 0; }
+}
+@keyframes plp-pulse {
+  from { opacity: 0.5; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.2); }
+}
+
+/* 静止终态：事件直接出现在最上方，级别仍由图标和文字说明 */
+@media (prefers-reduced-motion: reduce) {
+  .plp-list[data-fresh="true"] { animation: none; }
+  .plp-list[data-fresh="true"] > .plp-row:first-child { animation: none; }
+  .plp-pulse { animation: none; }
+}

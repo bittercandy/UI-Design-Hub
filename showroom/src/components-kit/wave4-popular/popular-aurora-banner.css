@@ -1,0 +1,29 @@
+/* 极光由多条竖直的语义色光带叠成：每条都是模糊的纯色块，相邻颜色靠模糊与半透明融成渐变 */
+.pau-sky { height: calc(var(--density-unit) * 44); }
+.pau-ray {
+  position: absolute;
+  top: calc(var(--density-unit) * -10);
+  filter: blur(calc(var(--density-unit) * 7));
+  opacity: 0.4;
+  transform: skewX(-18deg);
+  transform-origin: 50% 0;
+  animation: pau-sway 8000ms ease-in-out 4 alternate;
+}
+.pau-ray:nth-child(even) { animation: pau-fold 8000ms ease-in-out 4 alternate; }
+/* 只在暂停时冻结当前姿态，继续后从原处接着流动 */
+.pau-sky[data-phase="paused"] > .pau-ray { animation-play-state: paused; }
+
+/* 只写终点且往返次数为偶数，流动结束时每条光带都平滑回到静止姿态 */
+@keyframes pau-sway {
+  to { opacity: 0.55; transform: translateX(35%) skewX(14deg) scaleY(1.15); }
+}
+@keyframes pau-fold {
+  to { opacity: 0.25; transform: translateX(-30%) skewX(8deg) scaleY(0.7); }
+}
+
+/* 静止终态：光带停在起始姿态，流动开关失去意义故隐藏 */
+@media (prefers-reduced-motion: reduce) {
+  .pau-ray { animation: none; }
+  .pau-ray:nth-child(even) { animation: none; }
+  .pau-toggle { display: none; }
+}

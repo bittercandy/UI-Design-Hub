@@ -1,0 +1,27 @@
+/* 新旧两个词贴在同一根横轴的相邻两面，绕词身后方半个行高处转动，像翻动的方柱 */
+.pfw-face {
+  display: inline-block;
+  transform-origin: 50% 50% -0.5lh;
+  backface-visibility: hidden;
+}
+.pfw-in { animation: pfw-in 560ms var(--base-ease-out); }
+/* 旧词平时就是透明的，动画关闭时不会与新词重叠 */
+.pfw-out {
+  opacity: 0;
+  animation: pfw-out 560ms var(--base-ease-out);
+}
+
+@keyframes pfw-in {
+  from { opacity: 0; transform: perspective(40rem) rotateX(-90deg); }
+}
+@keyframes pfw-out {
+  from { opacity: 1; transform: perspective(40rem) rotateX(0deg); }
+  to { opacity: 0; transform: perspective(40rem) rotateX(90deg); }
+}
+
+/* 静止终态：脚本不再自动切词，播放按钮隐藏，点选仍可直接换词 */
+@media (prefers-reduced-motion: reduce) {
+  .pfw-in { animation: none; }
+  .pfw-out { animation: none; }
+  .pfw-toggle { display: none; }
+}

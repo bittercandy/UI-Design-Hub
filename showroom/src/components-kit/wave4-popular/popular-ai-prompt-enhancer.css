@@ -1,0 +1,16 @@
+/* 新增的短语按顺序落定，阅读顺序与出现顺序一致；底色由成功色按低透明度混合而来 */
+.ppe-add {
+  background-color: color-mix(in oklch, var(--success) 12%, transparent);
+  border-radius: calc(var(--radius) / 4);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.ppe-result { animation: ppe-settle calc(var(--base-duration-enter) * 1.5) var(--base-ease-out) backwards; }
+
+@keyframes ppe-settle {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppe-result { animation: none; }
+}
