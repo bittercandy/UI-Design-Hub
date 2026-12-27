@@ -13,7 +13,7 @@ const registry = json('registry/components-registry.json')
 const { items } = registry
 const hub = loadHub()
 const byCategory = category => items.filter(item => item.category === category).map(item => item.id)
-const stars = ['spotlight-card', 'shimmer-button']
+const stars = ['spotlight-card', 'shimmer-button', 'popular-border-beam', 'popular-dynamic-island']
 
 // Evaluate the v1 schema directly, without installing a validator. Fail on new keywords.
 function matches(value, rule) {
@@ -63,22 +63,26 @@ test('schema rejects missing fields, mismatched kinds, invalid IDs and incomplet
   ]) assert.equal(accepts({ ...valid, ...patch }), false, JSON.stringify(patch))
 })
 
-test('P2 has exactly 12 classic and 8 motion components plus 8 blocks with globally unique IDs', () => {
+test('registry has exactly 28 classic and 16 motion components plus 16 blocks with globally unique IDs', () => {
   const planned = {
-    'classic-core': 'button-group input-field select-combobox dialog-drawer command-palette tabs-segmented data-table toast-alert badge-status tooltip-popover accordion-collapsible pagination-stepper',
-    'popular-motion': 'bento-card spotlight-card shimmer-button number-ticker infinite-marquee floating-dock animated-tabs ai-thinking-skeleton',
-    'page-block': 'block-hero-cta block-feature-bento block-pricing-tiers block-auth-card block-app-shell block-dashboard-kpi block-empty-error block-ai-composer'
+    'classic-core': 'button-group input-field select-combobox dialog-drawer command-palette tabs-segmented data-table toast-alert badge-status tooltip-popover accordion-collapsible pagination-stepper ' +
+      'classic-drawer classic-popover classic-combobox classic-date-picker classic-dropdown-menu classic-breadcrumb classic-stepper classic-segmented-control ' +
+      'classic-timeline classic-tree-view classic-progress-ring classic-avatar-group classic-slider-range classic-file-dropzone classic-rating-stars classic-alert-banner',
+    'popular-motion': 'bento-card spotlight-card shimmer-button number-ticker infinite-marquee floating-dock animated-tabs ai-thinking-skeleton ' +
+      'popular-animated-beam popular-border-beam popular-magnetic-button popular-tilt-card popular-word-rotate popular-dynamic-island popular-sortable-stack popular-ai-citation-diff',
+    'page-block': 'block-hero-cta block-feature-bento block-pricing-tiers block-auth-card block-app-shell block-dashboard-kpi block-empty-error block-ai-composer ' +
+      'block-settings-split block-checkout-summary block-onboarding-wizard block-changelog-timeline block-faq-help-center block-testimonial-wall block-kanban-board block-ai-chat-workspace'
   }
-  assert.equal(items.length, 28)
-  assert.equal(new Set(items.map(item => item.id)).size, 28)
+  assert.equal(items.length, 60)
+  assert.equal(new Set(items.map(item => item.id)).size, 60)
   for (const [category, ids] of Object.entries(planned)) {
     assert.deepEqual(byCategory(category).sort(), ids.split(' ').sort())
   }
-  assert.equal(items.filter(item => item.kind === 'component').length, 20)
-  assert.equal(items.filter(item => item.kind === 'block').length, 8)
+  assert.equal(items.filter(item => item.kind === 'component').length, 44)
+  assert.equal(items.filter(item => item.kind === 'block').length, 16)
 })
 
-test('only spotlight-card and shimmer-button carry the showpiece tier', () => {
+test('only the four planned motion components carry the showpiece tier', () => {
   for (const item of items) assert.equal(item.tier, stars.includes(item.id) ? 'showpiece' : 'standard', item.id)
 })
 
