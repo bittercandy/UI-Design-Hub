@@ -1,0 +1,63 @@
+/* 触发器与浮层共用紧贴触发器的相对定位容器，嵌套浮层的触发器同样需要自己的容器。 */
+[data-popover-state] {
+  position: absolute;
+  z-index: var(--base-z-dropdown);
+  width: max-content;
+  max-width: calc(var(--density-unit) * 80);
+  overflow-wrap: anywhere;
+  padding: calc(var(--density-unit) * 3);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  border: var(--surface-border-width) solid var(--border);
+  border-radius: var(--radius);
+  transition: opacity var(--base-duration-hover) var(--base-ease-out);
+}
+
+/* 宿主为浮层设置 display 时，收起状态仍须隐藏。 */
+[data-popover-state="closed"][hidden] {
+  display: none;
+}
+
+[data-popover-placement="top"] {
+  bottom: calc(100% + var(--density-unit));
+  left: 50%;
+  translate: -50% 0;
+}
+
+[data-popover-placement="bottom"] {
+  top: calc(100% + var(--density-unit));
+  left: 50%;
+  translate: -50% 0;
+}
+
+[data-popover-placement="left"] {
+  right: calc(100% + var(--density-unit));
+  top: 50%;
+  translate: 0 -50%;
+}
+
+[data-popover-placement="right"] {
+  left: calc(100% + var(--density-unit));
+  top: 50%;
+  translate: 0 -50%;
+}
+
+[data-craft-popover]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / 2);
+}
+
+/* 零优先级，不覆盖宿主自己的圆角。 */
+:where([data-craft-popover]:focus-visible) {
+  border-radius: var(--radius);
+}
+
+@starting-style {
+  [data-popover-state="open"] { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-popover-state] {
+    transition: none;
+  }
+}
