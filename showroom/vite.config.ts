@@ -21,7 +21,7 @@ export default defineConfig({
         strictExecutionOrder: true,
         codeSplitting: {
           groups: [{
-            // 组件包按批次分包：wave2-*、wave3-*、wave4-* 各自成块，首批留在 components-kit。
+            // 组件包按批次分包：wave2-* 至 wave5-* 各自成块（kit-wave2 … kit-wave5），首批留在 components-kit。
             test: KIT_WAVE,
             debugName: 'kit-wave',
             name: id => 'kit-' + KIT_WAVE.exec(id)![1],
