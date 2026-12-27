@@ -20,11 +20,11 @@ function extractBlocks(source, tag) {
 const styles = extractBlocks(html, 'style').join('\n')
 const scripts = extractBlocks(html, 'script').join('\n')
 
-test('1. 实验室单文件存在且为有效 HTML5 十大原语文档', () => {
+test('1. 实验室单文件存在且为有效 HTML5 十一大原语文档', () => {
   assert.ok(existsSync(PLAYGROUND_PATH), 'design/primitives-playground.html 必须存在')
   assert.match(html, /^<!doctype html>/i)
   assert.match(html, /<html\s+lang="zh-CN">/i)
-  assert.match(html, /<title>[^<]*十大跨框架交互原语实验室[^<]*<\/title>/)
+  assert.match(html, /<title>[^<]*十一大跨框架交互原语实验室[^<]*<\/title>/)
 })
 
 test('2. 零外部 http/https 链接依赖', () => {
@@ -43,8 +43,8 @@ test('3. 零外部 CDN 样式表、脚本或字体引入', () => {
   assert.doesNotMatch(styles, /@font-face\b/i)
 })
 
-test('4. 涵盖全部 10 个跨框架交互原语标识与内联函数实现', () => {
-  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip', 'popover', 'combobox', 'sortable-list']) {
+test('4. 涵盖全部 11 个跨框架交互原语标识与内联函数实现', () => {
+  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip', 'popover', 'combobox', 'sortable-list', 'dialog-sheet']) {
     assert.ok(html.includes(name), `页面应包含原语标识: ${name}`)
     assert.ok(html.includes(`primitives/craft/${name}.{mjs,css}`), `页面应标明原语源码路径: ${name}`)
   }
@@ -60,12 +60,13 @@ test('4. 涵盖全部 10 个跨框架交互原语标识与内联函数实现', (
     'function attachPopover',
     'function attachCombobox',
     'function attachSortableList',
+    'function attachDialogSheet',
   ]) {
     assert.ok(scripts.includes(fn), `内联脚本应包含原语实现: ${fn}`)
   }
 })
 
-test('5. 涵盖全部 10 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list 对齐', () => {
+test('5. 涵盖全部 11 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list / dialog-sheet 对齐', () => {
   const selectors = [
     '[data-craft-press]',
     '[data-craft-press][data-pressed="true"]',
@@ -101,6 +102,10 @@ test('5. 涵盖全部 10 个原语样式契约并与 roving-tabindex / disclosur
     '[data-sortable-grabbed="true"]',
     '[data-sortable-grabbed]:focus-visible',
     '[data-sortable-live]',
+    '[data-craft-dialog-backdrop]',
+    '[data-craft-dialog-sheet][data-state="closed"][hidden]',
+    '[data-craft-dialog-trigger]:focus-visible',
+    ...['center', 'right', 'left', 'bottom'].map(value => '[data-craft-dialog-sheet][data-placement="' + value + '"]'),
   ]
   for (const sel of selectors) {
     assert.ok(styles.includes(sel), `样式表应包含原语契约选择器: ${sel}`)
@@ -110,18 +115,20 @@ test('5. 涵盖全部 10 个原语样式契约并与 roving-tabindex / disclosur
   assert.match(styles, /\[data-roving-active="true"\]:focus-visible\s*\{[\s\S]*?outline:\s*calc\(var\(--density-unit\)\s*\/\s*2\)\s+solid\s+var\(--ring\)/)
 })
 
-test('6. 涵盖 10 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
-  assert.match(html, />10 大交互原语<\/span>/)
+test('6. 涵盖 11 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
+  assert.match(html, />11 大交互原语<\/span>/)
   assert.match(html, /href="#sec-sortable-list">10 sortable-list<\/a>/)
-  assert.equal(html.match(/class="nav-anchor"/g).length, 10)
-  assert.equal(html.match(/class="module-card"/g).length, 10)
-  assert.equal(html.match(/data-copy-target="snippet-/g).length, 10)
+  assert.match(html, /href="#sec-dialog-sheet">11 dialog-sheet<\/a>/)
+  assert.ok(html.includes('data-log-filter="dialog-sheet"'))
+  assert.equal(html.match(/class="nav-anchor"/g).length, 11)
+  assert.equal(html.match(/class="module-card"/g).length, 11)
+  assert.equal(html.match(/data-copy-target="snippet-/g).length, 11)
   assert.ok(html.includes('data-log-filter="sortable-list"'))
-  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip', 'sec-popover', 'sec-combobox', 'sec-sortable-list']) {
+  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip', 'sec-popover', 'sec-combobox', 'sec-sortable-list', 'sec-dialog-sheet']) {
     assert.ok(html.includes(`href="#${id}"`), `顶部导航应包含锚点 #${id}`)
     assert.ok(html.includes(`id="${id}"`), `主体应包含分区 id="${id}"`)
   }
-  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip', 'snippet-popover', 'snippet-combobox', 'snippet-sortable-list']) {
+  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip', 'snippet-popover', 'snippet-combobox', 'snippet-sortable-list', 'snippet-dialog-sheet']) {
     assert.ok(html.includes(`id="${snippet}"`), `应包含可复制代码片段 #${snippet}`)
     assert.ok(html.includes(`data-copy-target="${snippet}"`), `应包含对应复制按钮 ${snippet}`)
   }
@@ -186,7 +193,7 @@ test('10. 涵盖实时 DOM 焦点与键盘事件追踪条（最近 12 条 Key / 
 
 test('11. 包含 prefers-reduced-motion 降级声明与深浅色主题切换支持', () => {
   const reducedMatches = styles.match(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/g) ?? []
-  assert.ok(reducedMatches.length >= 11, `应为 10 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
+  assert.ok(reducedMatches.length >= 12, `应为 11 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
   assert.ok(styles.includes(':root.dark'), '应支持 :root.dark 深色语义 Token 切换')
   assert.ok(html.includes('id="themeToggleBtn"'), '应保留深浅色切换按钮')
   assert.ok(html.includes('id="motionToggleBtn"'), '应保留模拟减弱动态切换按钮')
@@ -1860,7 +1867,7 @@ test('61. combobox CSS 与内联 JS 对齐真实源码，同时支持系统和�
 })
 
 test('62. combobox 舞台具备名称、动态控件、IME 校验、监视器、接入示例与 20 套正式预设', () => {
-  assert.match(html, /<h1>十大跨框架交互原语实验室<\/h1>/)
+  assert.match(html, /<h1>十一大跨框架交互原语实验室<\/h1>/)
   assert.match(comboboxSection, /<label for="comboboxInput">/)
   assert.match(comboboxSection, /<ul id="comboboxListbox" aria-label="[^"]+" hidden>/)
   for (const id of ['Stage', 'Input', 'SyncStage', 'AddBtn', 'RemoveBtn', 'ClearOnEscape', 'Disabled',
@@ -2435,4 +2442,260 @@ test('79. 增删后 sync() 立即接入，移动后按身份移除新增项，�
   assert.equal(get('EventLogList').childElementCount, 0)
   assert.equal(get('EventCountPill').textContent, '最近事件 0 / 12')
   assert.equal(log.length, 15)
+})
+
+// 第 11 原语。直接运行页面内的焦点陷阱、dialog-sheet 源码和舞台接线。
+const dialogSection = html.match(/<section\b[^>]*id="sec-dialog-sheet"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? ''
+const dialogPanels = html.match(/<div id="dialogBackdrop"[\s\S]*?(?=  <!-- Toast Live Region -->)/)?.[0] ?? ''
+const dialogSource = scripts.match(/\/\*\* primitives\/craft\/dialog-sheet\.mjs \*\/[\s\S]*?return attachDialogSheet;\s*\}\)\(\);/)?.[0] ?? ''
+const dialogLab = scripts.match(/function mountDialogSheetLab\(\) \{[\s\S]*?\n      mountDialogSheetLab\(\);/)?.[0] ?? ''
+const focusSource = scripts.slice(scripts.indexOf('const FOCUSABLE ='), scripts.indexOf('/** primitives/craft/roving-tabindex.mjs */'))
+
+test('80. dialog-sheet 原样内联 JS 与 CSS，系统与模拟减弱动态均取消动画、过渡和位移', () => {
+  const js = readFileSync(join(ROOT, 'primitives/craft/dialog-sheet.mjs'), 'utf8')
+    .replace("import { attachFocusTrap } from './focus-trap.mjs'", '').trim().replace('export function', 'function')
+  const css = readFileSync(join(ROOT, 'primitives/craft/dialog-sheet.css'), 'utf8').trimEnd()
+  assert.ok(dialogSource.replace(/^ {8}/gm, '').includes(js))
+  assert.ok(styles.replace(/^ {4}/gm, '').includes(css))
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?transition: none;\s*animation: none;\s*translate: none;/)
+  assert.match(styles, /:root\[data-reduced-motion="true"\] \[data-craft-dialog-backdrop\]\[data-state\],\s*:root\[data-reduced-motion="true"\] \[data-craft-dialog-sheet\]\[data-placement\]\[data-state\]\s*\{\s*transition: none;\s*animation: none;\s*translate: none;/)
+  const stage = styles.match(/\/\* 8\.12\. Primitive 11: dialog-sheet \*\/([\s\S]*?)\/\* ===/)?.[1]
+  assert.ok(stage)
+  const rules = css + stage
+  assert.doesNotMatch(rules, /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch)|color)\(/i)
+  for (const [, value] of rules.matchAll(/(?:^|[;{])\s*(?:color|accent-color|background(?:-color)?|border(?:-color|-inline-start)?|outline):([^;]+)/gm)) {
+    assert.match(value, /var\(--[\w-]+\)\s*$/)
+  }
+  for (const [, token] of rules.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(styles.includes(token + ':'), token)
+  assert.doesNotMatch(html, /\p{Emoji_Presentation}|\uFE0F/u)
+  assert.doesNotMatch(dialogSection + dialogPanels, /\sstyle=|<dialog\b/i)
+})
+
+test('81. 十一项锚点切换标记唯一当前位置，沙盒具备具名双层面板与可复制的接入示例', () => {
+  const { el } = comboboxEnv()
+  const anchors = [...html.matchAll(/class="nav-anchor" href="(#[^"]+)"/g)].map(([, hash]) => Object.assign(el('a'), { hash }))
+  const nav = scripts.match(/function syncNavigation\(\) \{[\s\S]*?\n      \}/)?.[0]
+  const location = { hash: '' }
+  const sync = new Function('anchors', 'location', nav + '\nreturn syncNavigation;')(anchors, location)
+  for (const anchor of anchors) {
+    location.hash = anchor.hash
+    sync()
+    assert.deepEqual(anchors.filter(item => item.getAttribute('aria-current') === 'location').map(item => item.hash), [anchor.hash])
+  }
+  assert.match(scripts, /addEventListener\('hashchange', syncNavigation\)/)
+  assert.match(dialogSection, /role="radiogroup" aria-labelledby="dialogPlacementTitle"/)
+  assert.match(dialogSection, /id="snippet-dialog-sheet"[\s\S]*?import \{ attachDialogSheet \}[\s\S]*?outer = attachDialogSheet[\s\S]*?inner = attachDialogSheet/)
+  assert.match(dialogPanels, /id="dialogBackdrop"[\s\S]*?id="dialogPanel"[\s\S]*?id="dialogNestedBtn"[\s\S]*?id="dialogNestedBackdrop"[\s\S]*?id="dialogNestedPanel"/)
+  assert.match(dialogSection, /id="dialogReturn" role="status"/)
+})
+
+function mountDialogStage() {
+  const { doc, pointer, el } = comboboxEnv()
+  const byId = doc.getElementById
+  const log = []
+  doc.body = el('body')
+  doc.documentElement = el('html')
+  doc.activeElement = doc.body
+  // 模拟视口滚动由 body 负责、存在经典滚动条，验证最后一层关闭才还原原始优先级。
+  for (const node of [doc.documentElement, doc.body]) {
+    const props = new Map()
+    node.style = {
+      getPropertyValue: name => props.get(name)?.[0] ?? '',
+      getPropertyPriority: name => props.get(name)?.[1] ?? '',
+      setProperty: (name, value, priority = '') => props.set(name, [value, priority]),
+      removeProperty: name => props.delete(name),
+    }
+  }
+  doc.body.style.setProperty('overflow-x', 'clip', 'important')
+  doc.documentElement.clientWidth = 980
+  doc.defaultView.innerWidth = 1000
+  doc.defaultView.getComputedStyle = node => ({
+    overflowY: node.style.getPropertyValue('overflow-y') || 'visible',
+    scrollbarGutter: node.style.getPropertyValue('scrollbar-gutter') || 'auto',
+  })
+
+  // 仅解析舞台中用到的标签，保留实际嵌套、按钮顺序、属性与默认选项。
+  const stack = [doc.body]
+  for (const [, end, tag, attrs, label] of (dialogSection + dialogPanels).matchAll(/<(\/?)(\w+)\b([^>]*)>([^<]*)/g)) {
+    if (end) {
+      assert.equal(stack.pop().tag, tag)
+      continue
+    }
+    const node = el(tag)
+    for (const [, name, value] of attrs.matchAll(/([\w-]+)(?:="([^"]*)")?/g)) node.setAttribute(name, value ?? '')
+    node.checked = node.hasAttribute('checked')
+    node.value = node.getAttribute('value')
+    node.textContent = label.trim()
+    node.tabIndex = tag === 'button' || tag === 'input' ? 0 : -1
+    node.focus = () => {
+      if (node.closest('[hidden], [inert]') || node === doc.activeElement) return
+      const previous = doc.activeElement
+      doc.activeElement = node
+      pointer(previous, 'focusout')
+      pointer(node, 'focusin')
+    }
+    stack.at(-1).append(node)
+    if (tag !== 'input') stack.push(node)
+  }
+  assert.equal(stack.length, 1)
+  const readCount = new Function('document', 'pushLog', 'formatTime',
+    [focusSource, dialogSource, dialogLab, 'return readDialogLockCount;'].join('\n'))(
+    doc, (source, message) => log.push({ source, message }), () => '12:00:00')
+  const radios = byId('dialogConfig').querySelectorAll('[name="dialogPlacement"]')
+  function choose(value) {
+    for (const radio of radios) radio.checked = radio.value === value
+    pointer(radios.find(item => item.checked), 'change')
+  }
+  function toggle(id) {
+    const node = byId(id)
+    node.checked = !node.checked
+    pointer(node, 'change')
+  }
+  function click(id) {
+    const node = byId(id)
+    pointer(node, 'pointerdown')
+    pointer(node, 'click')
+  }
+  function key(key, props = {}) { return pointer(doc.activeElement, 'keydown', { key, ...props }) }
+  function checkLock(count) {
+    assert.equal(readCount(doc), count)
+    assert.equal(doc.body.style.getPropertyValue('overflow-y'), count ? 'hidden' : '')
+    assert.equal(doc.body.style.getPropertyValue('overflow-x'), count ? 'hidden' : 'clip')
+    assert.equal(doc.body.style.getPropertyPriority('overflow-x'), 'important')
+    assert.equal(doc.documentElement.style.getPropertyValue('scrollbar-gutter'), count ? 'stable' : '')
+    const reading = '滚动锁 ' + count + ' · overflow-y · html visible / body ' + (count ? 'hidden' : 'visible')
+    assert.equal(byId('dialogLocks').textContent, reading)
+    if (count) assert.ok(byId(count === 2 ? 'dialogInnerStatus' : 'dialogOuterStatus').textContent.startsWith(reading))
+  }
+  return { doc, byId, log, radios, choose, toggle, click, key, checkLock }
+}
+
+test('82. dialog-sheet 四方向重挂，面板、遮罩、触发器与实时 ARIA 表逐列一致', () => {
+  const { byId, radios, choose, click, log, checkLock } = mountDialogStage()
+  assert.deepEqual(radios.map(item => item.value), ['center', 'right', 'left', 'bottom'])
+  assert.deepEqual(radios.filter(item => item.checked).map(item => item.value), ['center'])
+  function check(index, open, placement) {
+    const prefix = index ? 'dialogNested' : 'dialog'
+    const trigger = byId(index ? 'dialogNestedBtn' : 'dialogOpenBtn')
+    const panel = byId(prefix + 'Panel')
+    const backdrop = byId(prefix + 'Backdrop')
+    assert.ok(panel.contains(byId(panel.getAttribute('aria-labelledby'))))
+    assert.ok(panel.contains(byId(panel.getAttribute('aria-describedby'))))
+    assert.equal(trigger.getAttribute('aria-controls'), prefix + 'Panel')
+    assert.equal(trigger.getAttribute('aria-expanded'), String(open))
+    assert.equal(trigger.getAttribute('aria-haspopup'), 'dialog')
+    assert.equal(panel.getAttribute('role'), 'dialog')
+    assert.equal(panel.getAttribute('aria-modal'), 'true')
+    assert.equal(panel.hasAttribute('data-craft-focus-trap'), open)
+    assert.equal(panel.getAttribute('data-placement'), placement)
+    assert.ok(backdrop.hasAttribute('data-craft-dialog-backdrop'))
+    for (const node of [panel, backdrop]) {
+      assert.equal(node.hidden, !open)
+      assert.equal(node.getAttribute('data-state'), open ? 'open' : 'closed')
+    }
+    assert.deepEqual(byId('dialogAriaRows').children[index].children.map(cell => cell.textContent), [
+      index ? '内层' : '外层', String(open), prefix + 'Panel', 'dialog', 'dialog', 'true', placement, open ? 'open' : 'closed',
+    ])
+  }
+  for (const { value } of radios) {
+    choose(value)
+    check(0, false, value)
+    click('dialogOpenBtn')
+    check(0, true, value)
+    click('dialogNestedBtn')
+    check(1, true, 'center')
+    check(0, true, value)
+    click('dialogBackBtn')
+    check(1, false, 'center')
+    click('dialogCloseBtn')
+    check(0, false, value)
+    checkLock(0)
+  }
+  assert.equal(log.length, 16)
+})
+
+test('83. 嵌套滚动锁 0 → 1 → 2 → 1 → 0，双向 Tab 回绕，Escape 一次只关一层且先还焦', () => {
+  const { doc, byId, click, key, checkLock, log } = mountDialogStage()
+  const focus = id => assert.equal(doc.activeElement.getAttribute('id'), id)
+  checkLock(0)
+  click('dialogOpenBtn')
+  checkLock(1)
+  focus('dialogNestedBtn')
+  assert.equal(key('Tab').defaultPrevented, false, '非边界交给浏览器')
+  assert.ok(key('Tab', { shiftKey: true }).defaultPrevented)
+  focus('dialogCloseBtn')
+  assert.ok(key('Tab').defaultPrevented)
+  focus('dialogNestedBtn')
+  assert.match(byId('dialogOuterFocus').textContent, /打开二次弹窗 · Tab 回绕 2 次/)
+  click('dialogNestedBtn')
+  checkLock(2)
+  focus('dialogBackBtn')
+  key('Tab', { shiftKey: true })
+  focus('dialogCloseAllBtn')
+  key('Tab')
+  focus('dialogBackBtn')
+  assert.match(byId('dialogInnerFocus').textContent, /返回外层 · Tab 回绕 4 次/)
+  for (const props of [{ repeat: true }, { isComposing: true }, { keyCode: 229 }]) {
+    assert.equal(key('Escape', props).defaultPrevented, false)
+    checkLock(2)
+  }
+  assert.ok(key('Escape').defaultPrevented)
+  focus('dialogNestedBtn')
+  checkLock(1)
+  assert.match(byId('dialogOuterReturn').textContent, /内层已还焦 · 打开二次弹窗/)
+  assert.ok(key('Escape').defaultPrevented)
+  focus('dialogOpenBtn')
+  checkLock(0)
+  assert.match(byId('dialogReturn').textContent, /外层已还焦 · 打开面板/)
+  assert.match(byId('dialogFocus').textContent, /未打开 · Tab 回绕 4 次/)
+  assert.deepEqual(log.map(entry => entry.message.match(/滚动锁 (\d)/)[1]), ['1', '2', '1', '0'])
+})
+
+test('84. 两层独立响应 Escape 与遮罩开关，禁用时仍可用显式按钮逐层退出', () => {
+  const { click, key, toggle, checkLock, log } = mountDialogStage()
+  for (const [escape, backdrop] of [[true, true], [false, true], [false, false], [true, false]]) {
+    click('dialogOpenBtn')
+    click('dialogNestedBtn')
+    for (const depth of [2, 1]) {
+      checkLock(depth)
+      const mask = depth === 2 ? 'dialogNestedBackdrop' : 'dialogBackdrop'
+      if (!escape) assert.equal(key('Escape').defaultPrevented, false)
+      if (!backdrop) click(mask)
+      checkLock(depth)
+      if (backdrop) click(mask)
+      else if (escape) assert.ok(key('Escape').defaultPrevented)
+      else click(depth === 2 ? 'dialogBackBtn' : 'dialogCloseBtn')
+      checkLock(depth - 1)
+    }
+    toggle(escape === backdrop ? 'dialogCloseOnEscape' : 'dialogCloseOnBackdrop')
+  }
+  assert.equal(log.length, 16)
+})
+
+test('85. 全部关闭按内到外回调，事件仅保留最近 12 条，清空不影响侧栏或下次挂载', () => {
+  const { doc, byId, click, choose, checkLock, log } = mountDialogStage()
+  choose('left')
+  for (let i = 0; i < 4; i++) {
+    click('dialogOpenBtn')
+    click('dialogNestedBtn')
+    click('dialogCloseAllBtn')
+    assert.equal(doc.activeElement.getAttribute('id'), 'dialogOpenBtn')
+    checkLock(0)
+  }
+  assert.equal(log.length, 16)
+  assert.ok(log.every(entry => entry.source === 'dialog-sheet'))
+  assert.match(log.at(-2).message, /内层 · center · onOpenChange\(false\) · 滚动锁 1 · 内层已还焦/)
+  assert.match(log.at(-1).message, /外层 · left · onOpenChange\(false\) · 滚动锁 0 · 外层已还焦/)
+  const events = byId('dialogEventLogList')
+  assert.deepEqual(events.children.map(row => row.children[0].textContent), log.slice(-12).reverse().map(entry => entry.message))
+  assert.equal(byId('dialogEventCountPill').textContent, '最近事件 12 / 12')
+  click('dialogClearLogBtn')
+  assert.equal(events.childElementCount, 0)
+  assert.equal(byId('dialogEventCountPill').textContent, '最近事件 0 / 12')
+  assert.equal(log.length, 16)
+  choose('bottom')
+  click('dialogOpenBtn')
+  assert.equal(events.childElementCount, 1)
+  click('dialogCloseBtn')
+  checkLock(0)
 })
