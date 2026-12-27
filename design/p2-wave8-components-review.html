@@ -1,0 +1,2446 @@
+<!doctype html>
+<html lang="zh-CN" data-preset="PRO-02" data-surface="flat" data-reduced-motion="false">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI Design Hub · Wave 8 全 32 项组件与业务区块视觉审查工作室（Preview-First）</title>
+  <link rel="icon" href="data:,">
+  <style>
+    /* ==========================================================================
+       1. Authentic DTCG Token Presets (Hub colors, typography and density, without embedded paper image)
+          PRO-02 (default) | CRE-09 | EDIT-16 | FIN-17 | GOV-01 | DATA-11
+       ========================================================================== */
+
+    :root,
+    :root[data-preset="PRO-02"] {
+      --background: oklch(0.985 0 0);
+      --foreground: oklch(0.21 0.006 265);
+      --card: oklch(0.994 0.002 265);
+      --card-foreground: oklch(0.21 0.006 265);
+      --popover: oklch(0.994 0.002 265);
+      --popover-foreground: oklch(0.21 0.006 265);
+      --primary: oklch(0.485 0.15 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 265);
+      --secondary-foreground: oklch(0.21 0.006 265);
+      --muted: oklch(0.925 0.012 265);
+      --muted-foreground: oklch(0.475 0.018 265);
+      --accent: oklch(0.905 0.024 265);
+      --accent-foreground: oklch(0.21 0.006 265);
+      --border: oklch(0.838 0.016 265);
+      --input: oklch(0.838 0.016 265);
+      --ring: oklch(0.485 0.15 255);
+      --sidebar: oklch(0.925 0.012 265);
+      --sidebar-foreground: oklch(0.21 0.006 265);
+      --sidebar-primary: oklch(0.485 0.15 255);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 265);
+      --sidebar-accent-foreground: oklch(0.21 0.006 265);
+      --sidebar-border: oklch(0.838 0.016 265);
+      --sidebar-ring: oklch(0.485 0.15 255);
+      --brand: oklch(0.485 0.15 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --shade-clear: oklch(0 0 0 / 0);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.485 0.15 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --base-z-dropdown: 10;
+      --base-z-sticky: 20;
+      --base-z-modal: 40;
+      --base-z-toast: 50;
+      --base-duration-hover: 120ms;
+      --base-duration-press: 90ms;
+      --base-duration-enter: 180ms;
+      --base-ease-out: cubic-bezier(0.2, 0, 0, 1);
+      --base-touch-min: 44px;
+      --base-icon-stroke: 1.75;
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --typo-numeric: "JetBrains Mono", ui-monospace, monospace;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 700;
+      --typo-weight-body: 400;
+      --typo-weight-strong: 700;
+      --typo-tracking-heading: -0.025em;
+    }
+
+    :root[data-preset="PRO-02"].dark {
+      --background: oklch(0.185 0.009 265);
+      --foreground: oklch(0.945 0.006 265);
+      --card: oklch(0.23 0.002 265);
+      --card-foreground: oklch(0.945 0.006 265);
+      --popover: oklch(0.23 0.002 265);
+      --popover-foreground: oklch(0.945 0.006 265);
+      --primary: oklch(0.775 0.11 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 265);
+      --secondary-foreground: oklch(0.945 0.006 265);
+      --muted: oklch(0.29 0.012 265);
+      --muted-foreground: oklch(0.748 0.018 265);
+      --accent: oklch(0.33 0.024 265);
+      --accent-foreground: oklch(0.945 0.006 265);
+      --border: oklch(0.385 0.016 265);
+      --input: oklch(0.385 0.016 265);
+      --ring: oklch(0.775 0.11 255);
+      --sidebar: oklch(0.29 0.012 265);
+      --sidebar-foreground: oklch(0.945 0.006 265);
+      --sidebar-primary: oklch(0.775 0.11 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.23 0.002 265);
+      --sidebar-accent-foreground: oklch(0.945 0.006 265);
+      --sidebar-border: oklch(0.385 0.016 265);
+      --sidebar-ring: oklch(0.775 0.11 255);
+      --brand: oklch(0.775 0.11 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.775 0.11 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="CRE-09"] {
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.15 0 0);
+      --card: oklch(0.994 0 0);
+      --card-foreground: oklch(0.15 0 0);
+      --popover: oklch(0.994 0 0);
+      --popover-foreground: oklch(0.15 0 0);
+      --primary: oklch(0.15 0 0);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0 0);
+      --secondary-foreground: oklch(0.15 0 0);
+      --muted: oklch(0.925 0 0);
+      --muted-foreground: oklch(0.475 0 0);
+      --accent: oklch(0.88 0.157 95);
+      --accent-foreground: oklch(0.15 0 0);
+      --border: oklch(0.15 0 0);
+      --input: oklch(0.15 0 0);
+      --ring: oklch(0.15 0 0);
+      --sidebar: oklch(0.925 0 0);
+      --sidebar-foreground: oklch(0.15 0 0);
+      --sidebar-primary: oklch(0.15 0 0);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.88 0.157 95);
+      --sidebar-accent-foreground: oklch(0.15 0 0);
+      --sidebar-border: oklch(0.15 0 0);
+      --sidebar-ring: oklch(0.15 0 0);
+      --brand: oklch(0.15 0 0);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0 0);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.15 0 0);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.15 0 0);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.15 0 0);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.15 0 0);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.15 0 0);
+      --chart-2: oklch(0.288 0 0);
+      --chart-3: oklch(0.366 0 0);
+      --chart-4: oklch(0.444 0 0);
+      --chart-5: oklch(0.522 0 0);
+      --chart-6: oklch(0.6 0 0);
+      --chart-7: oklch(0.678 0 0);
+      --chart-8: oklch(0.756 0 0);
+      --radius: 0px;
+      --surface-border-width: 2px;
+      --surface-shadow-sm: 4px 4px 0px 0px var(--foreground);
+      --surface-shadow-md: 4px 4px 0px 0px var(--foreground);
+      --surface-shadow-lg: 6px 6px 0px 0px var(--foreground);
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.25rem;
+      --density-control-sm: 32px;
+      --density-control-md: 36px;
+      --density-control-lg: 44px;
+      --density-text-base: 14px;
+      --density-leading: 1.55;
+      --density-row: 44px;
+      --density-icon: 18px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.333;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.035em;
+    }
+
+    :root[data-preset="CRE-09"].dark {
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --card: oklch(0.175 0 0);
+      --card-foreground: oklch(0.97 0 0);
+      --popover: oklch(0.175 0 0);
+      --popover-foreground: oklch(0.97 0 0);
+      --primary: oklch(0.97 0 0);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0 0);
+      --secondary-foreground: oklch(0.97 0 0);
+      --muted: oklch(0.29 0 0);
+      --muted-foreground: oklch(0.748 0 0);
+      --accent: oklch(0.31 0.06 95);
+      --accent-foreground: oklch(0.88 0.157 95);
+      --border: oklch(0.97 0 0);
+      --input: oklch(0.97 0 0);
+      --ring: oklch(0.97 0 0);
+      --sidebar: oklch(0.22 0 0);
+      --sidebar-foreground: oklch(0.97 0 0);
+      --sidebar-primary: oklch(0.97 0 0);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.31 0.06 95);
+      --sidebar-accent-foreground: oklch(0.88 0.157 95);
+      --sidebar-border: oklch(0.97 0 0);
+      --sidebar-ring: oklch(0.97 0 0);
+      --brand: oklch(0.97 0 0);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0 0);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --destructive: oklch(0.97 0 0);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.97 0 0);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.97 0 0);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.97 0 0);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.97 0 0);
+      --chart-2: oklch(0.78 0 0);
+      --chart-3: oklch(0.69 0 0);
+      --chart-4: oklch(0.6 0 0);
+      --chart-5: oklch(0.51 0 0);
+      --chart-6: oklch(0.42 0 0);
+      --chart-7: oklch(0.33 0 0);
+      --chart-8: oklch(0.24 0 0);
+    }
+
+    :root[data-preset="EDIT-16"] {
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.15 0 0);
+      --card: oklch(0.994 0 0);
+      --card-foreground: oklch(0.15 0 0);
+      --popover: oklch(0.994 0 0);
+      --popover-foreground: oklch(0.15 0 0);
+      --primary: oklch(0.15 0 0);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0 0);
+      --secondary-foreground: oklch(0.15 0 0);
+      --muted: oklch(0.925 0 0);
+      --muted-foreground: oklch(0.475 0 0);
+      --accent: oklch(0.88 0.157 95);
+      --accent-foreground: oklch(0.15 0 0);
+      --border: oklch(0.838 0 0);
+      --input: oklch(0.838 0 0);
+      --ring: oklch(0.15 0 0);
+      --sidebar: oklch(0.925 0 0);
+      --sidebar-foreground: oklch(0.15 0 0);
+      --sidebar-primary: oklch(0.15 0 0);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0 0);
+      --sidebar-accent-foreground: oklch(0.15 0 0);
+      --sidebar-border: oklch(0.838 0 0);
+      --sidebar-ring: oklch(0.15 0 0);
+      --brand: oklch(0.15 0 0);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0 0);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.15 0 0);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.15 0 0);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.15 0 0);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.15 0 0);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.15 0 0);
+      --chart-2: oklch(0.288 0 0);
+      --chart-3: oklch(0.366 0 0);
+      --chart-4: oklch(0.444 0 0);
+      --chart-5: oklch(0.522 0 0);
+      --chart-6: oklch(0.6 0 0);
+      --chart-7: oklch(0.678 0 0);
+      --chart-8: oklch(0.756 0 0);
+      --radius: 2px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.25rem;
+      --density-control-sm: 32px;
+      --density-control-md: 36px;
+      --density-control-lg: 44px;
+      --density-text-base: 14px;
+      --density-leading: 1.6;
+      --density-row: 44px;
+      --density-icon: 18px;
+      --typo-body: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+      --typo-heading: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+      --typo-mono: "Source Code Pro", ui-monospace, monospace;
+      --typo-numeric: "Source Code Pro", ui-monospace, monospace;
+      --typo-scale-ratio: 1.25;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: 0.01em;
+    }
+
+    :root[data-preset="EDIT-16"].dark {
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --card: oklch(0.175 0 0);
+      --card-foreground: oklch(0.97 0 0);
+      --popover: oklch(0.175 0 0);
+      --popover-foreground: oklch(0.97 0 0);
+      --primary: oklch(0.97 0 0);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0 0);
+      --secondary-foreground: oklch(0.97 0 0);
+      --muted: oklch(0.29 0 0);
+      --muted-foreground: oklch(0.748 0 0);
+      --accent: oklch(0.31 0.06 95);
+      --accent-foreground: oklch(0.88 0.157 95);
+      --border: oklch(0.385 0 0);
+      --input: oklch(0.385 0 0);
+      --ring: oklch(0.97 0 0);
+      --sidebar: oklch(0.29 0 0);
+      --sidebar-foreground: oklch(0.97 0 0);
+      --sidebar-primary: oklch(0.97 0 0);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.175 0 0);
+      --sidebar-accent-foreground: oklch(0.97 0 0);
+      --sidebar-border: oklch(0.385 0 0);
+      --sidebar-ring: oklch(0.97 0 0);
+      --brand: oklch(0.97 0 0);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0 0);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --destructive: oklch(0.97 0 0);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.97 0 0);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.97 0 0);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.97 0 0);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.97 0 0);
+      --chart-2: oklch(0.78 0 0);
+      --chart-3: oklch(0.69 0 0);
+      --chart-4: oklch(0.6 0 0);
+      --chart-5: oklch(0.51 0 0);
+      --chart-6: oklch(0.42 0 0);
+      --chart-7: oklch(0.33 0 0);
+      --chart-8: oklch(0.24 0 0);
+    }
+
+    :root[data-preset="FIN-17"] {
+      --background: oklch(0.968 0.015 230);
+      --foreground: oklch(0.22 0.035 250);
+      --card: oklch(0.994 0.002 250);
+      --card-foreground: oklch(0.22 0.035 250);
+      --popover: oklch(0.994 0.002 250);
+      --popover-foreground: oklch(0.22 0.035 250);
+      --primary: oklch(0.455 0.081 220);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 250);
+      --secondary-foreground: oklch(0.22 0.035 250);
+      --muted: oklch(0.925 0.012 250);
+      --muted-foreground: oklch(0.475 0.018 250);
+      --accent: oklch(0.905 0.024 250);
+      --accent-foreground: oklch(0.22 0.035 250);
+      --border: oklch(0.838 0.016 250);
+      --input: oklch(0.838 0.016 250);
+      --ring: oklch(0.455 0.081 220);
+      --sidebar: oklch(0.925 0.012 250);
+      --sidebar-foreground: oklch(0.22 0.035 250);
+      --sidebar-primary: oklch(0.455 0.081 220);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 250);
+      --sidebar-accent-foreground: oklch(0.22 0.035 250);
+      --sidebar-border: oklch(0.838 0.016 250);
+      --sidebar-ring: oklch(0.455 0.081 220);
+      --brand: oklch(0.455 0.081 220);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.455 0.081 220);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 12px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: 0px 1px 3px 0px var(--shade-ink), 0px 2px 6px 0px var(--shade-soft);
+      --surface-shadow-md: 0px 2px 6px 0px var(--shade-ink), 0px 4px 12px 0px var(--shade-soft);
+      --surface-shadow-lg: 0px 4px 12px 0px var(--shade-ink), 0px 8px 24px 0px var(--shade-soft);
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "JetBrains Mono", ui-monospace, monospace;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.025em;
+    }
+
+    :root[data-preset="FIN-17"].dark {
+      --background: oklch(0.2 0.04 250);
+      --foreground: oklch(0.93 0.02 230);
+      --card: oklch(0.245 0.002 230);
+      --card-foreground: oklch(0.93 0.02 230);
+      --popover: oklch(0.245 0.002 230);
+      --popover-foreground: oklch(0.93 0.02 230);
+      --primary: oklch(0.78 0.13 220);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 230);
+      --secondary-foreground: oklch(0.93 0.02 230);
+      --muted: oklch(0.29 0.012 230);
+      --muted-foreground: oklch(0.748 0.018 230);
+      --accent: oklch(0.33 0.024 230);
+      --accent-foreground: oklch(0.93 0.02 230);
+      --border: oklch(0.385 0.016 230);
+      --input: oklch(0.385 0.016 230);
+      --ring: oklch(0.78 0.13 220);
+      --sidebar: oklch(0.22 0.032 248);
+      --sidebar-foreground: oklch(0.93 0.02 230);
+      --sidebar-primary: oklch(0.78 0.13 220);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.275 0.02 240);
+      --sidebar-accent-foreground: oklch(0.93 0.02 230);
+      --sidebar-border: oklch(0.385 0.016 230);
+      --sidebar-ring: oklch(0.78 0.13 220);
+      --brand: oklch(0.78 0.13 220);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 230);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.13 220);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="GOV-01"] {
+      --background: oklch(0.98 0.004 250);
+      --foreground: oklch(0.24 0.03 255);
+      --card: oklch(0.994 0.002 255);
+      --card-foreground: oklch(0.24 0.03 255);
+      --popover: oklch(0.994 0.002 255);
+      --popover-foreground: oklch(0.24 0.03 255);
+      --primary: oklch(0.42 0.12 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 255);
+      --secondary-foreground: oklch(0.24 0.03 255);
+      --muted: oklch(0.925 0.012 255);
+      --muted-foreground: oklch(0.475 0.018 255);
+      --accent: oklch(0.905 0.024 255);
+      --accent-foreground: oklch(0.24 0.03 255);
+      --border: oklch(0.838 0.016 255);
+      --input: oklch(0.838 0.016 255);
+      --ring: oklch(0.42 0.12 255);
+      --sidebar: oklch(0.28 0.065 255);
+      --sidebar-foreground: oklch(1 0 0);
+      --sidebar-primary: oklch(1 0 0);
+      --sidebar-primary-foreground: oklch(0.24 0.03 255);
+      --sidebar-accent: oklch(0.39 0.075 255);
+      --sidebar-accent-foreground: oklch(1 0 0);
+      --sidebar-border: oklch(0.46 0.08 255);
+      --sidebar-ring: oklch(1 0 0);
+      --brand: oklch(0.42 0.12 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 255);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.42 0.12 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 600;
+      --typo-tracking-heading: -0.015em;
+    }
+
+    :root[data-preset="GOV-01"].dark {
+      --background: oklch(0.17 0.025 255);
+      --foreground: oklch(0.95 0.008 250);
+      --card: oklch(0.215 0.002 250);
+      --card-foreground: oklch(0.95 0.008 250);
+      --popover: oklch(0.215 0.002 250);
+      --popover-foreground: oklch(0.95 0.008 250);
+      --primary: oklch(0.78 0.108 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 250);
+      --secondary-foreground: oklch(0.95 0.008 250);
+      --muted: oklch(0.29 0.012 250);
+      --muted-foreground: oklch(0.748 0.018 250);
+      --accent: oklch(0.33 0.024 250);
+      --accent-foreground: oklch(0.95 0.008 250);
+      --border: oklch(0.385 0.016 250);
+      --input: oklch(0.385 0.016 250);
+      --ring: oklch(0.78 0.108 255);
+      --sidebar: oklch(0.29 0.012 250);
+      --sidebar-foreground: oklch(0.95 0.008 250);
+      --sidebar-primary: oklch(0.78 0.108 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.215 0.002 250);
+      --sidebar-accent-foreground: oklch(0.95 0.008 250);
+      --sidebar-border: oklch(0.385 0.016 250);
+      --sidebar-ring: oklch(0.78 0.108 255);
+      --brand: oklch(0.78 0.108 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.108 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="DATA-11"] {
+      --background: oklch(0.968 0.015 230);
+      --foreground: oklch(0.22 0.035 250);
+      --card: oklch(0.994 0.002 250);
+      --card-foreground: oklch(0.22 0.035 250);
+      --popover: oklch(0.994 0.002 250);
+      --popover-foreground: oklch(0.22 0.035 250);
+      --primary: oklch(0.455 0.081 220);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 250);
+      --secondary-foreground: oklch(0.22 0.035 250);
+      --muted: oklch(0.925 0.012 250);
+      --muted-foreground: oklch(0.475 0.018 250);
+      --accent: oklch(0.905 0.024 250);
+      --accent-foreground: oklch(0.22 0.035 250);
+      --border: oklch(0.838 0.016 250);
+      --input: oklch(0.838 0.016 250);
+      --ring: oklch(0.455 0.081 220);
+      --sidebar: oklch(0.925 0.012 250);
+      --sidebar-foreground: oklch(0.22 0.035 250);
+      --sidebar-primary: oklch(0.455 0.081 220);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 250);
+      --sidebar-accent-foreground: oklch(0.22 0.035 250);
+      --sidebar-border: oklch(0.838 0.016 250);
+      --sidebar-ring: oklch(0.455 0.081 220);
+      --brand: oklch(0.455 0.081 220);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.455 0.081 220);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 16px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: 0px 3px 8px 0px var(--shade-ink);
+      --surface-shadow-md: 0px 6px 16px 0px var(--shade-ink);
+      --surface-shadow-lg: 0px 12px 32px 0px var(--shade-ink);
+      --surface-blur: 16px;
+      --surface-texture: none;
+      --surface-card-alpha: 0.72;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.333;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.035em;
+    }
+
+    :root[data-preset="DATA-11"].dark {
+      --background: oklch(0.2 0.04 250);
+      --foreground: oklch(0.93 0.02 230);
+      --card: oklch(0.245 0.002 230);
+      --card-foreground: oklch(0.93 0.02 230);
+      --popover: oklch(0.245 0.002 230);
+      --popover-foreground: oklch(0.93 0.02 230);
+      --primary: oklch(0.78 0.13 220);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 230);
+      --secondary-foreground: oklch(0.93 0.02 230);
+      --muted: oklch(0.29 0.012 230);
+      --muted-foreground: oklch(0.748 0.018 230);
+      --accent: oklch(0.33 0.024 230);
+      --accent-foreground: oklch(0.93 0.02 230);
+      --border: oklch(0.385 0.016 230);
+      --input: oklch(0.385 0.016 230);
+      --ring: oklch(0.78 0.13 220);
+      --sidebar: oklch(0.22 0.03 245);
+      --sidebar-foreground: oklch(0.93 0.02 230);
+      --sidebar-primary: oklch(0.78 0.13 220);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.28 0.035 240);
+      --sidebar-accent-foreground: oklch(0.93 0.02 230);
+      --sidebar-border: oklch(0.385 0.016 230);
+      --sidebar-ring: oklch(0.78 0.13 220);
+      --brand: oklch(0.78 0.13 220);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 230);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.13 220);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    /* === END TOKEN SCOPES === */
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { color-scheme: light; accent-color: var(--primary); }
+    html.dark { color-scheme: dark; }
+    body {
+      margin: 0;
+      background: var(--background) var(--surface-texture);
+      color: var(--foreground);
+      font: var(--typo-weight-body) calc(var(--density-text-base) * 1.06)/1.55 var(--typo-body);
+    }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2, h3 { font-family: var(--typo-heading); letter-spacing: var(--typo-tracking-heading); }
+    h1 { font-size: calc(var(--density-text-base) * 2.2); line-height: 1.25; }
+    h2 { font-size: calc(var(--density-text-base) * 1.25); }
+    h3, .brand { font-size: calc(var(--density-text-base) * 1.35); }
+    code, time, kbd, .number { font-family: var(--typo-mono); font-variant-numeric: tabular-nums; }
+    small, .number, article code { font-size: calc(var(--density-text-base) * .94); }
+    small, .number, .sub { color: var(--muted-foreground); }
+    :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+    .skip-link { position: fixed; inset: -10rem auto auto 1rem; z-index: var(--base-z-toast); background: var(--card); padding: 1em; }
+    .skip-link:focus { top: 1rem; }
+    button, select, input, textarea {
+      font: inherit;
+      color: inherit;
+      min-width: 0;
+      border-radius: max(var(--radius), 6px);
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: .48em .78em;
+    }
+    input:not([type=checkbox]), textarea { width: 100%; }
+    textarea { resize: vertical; }
+    input[type=range], input[type=checkbox] { padding: 0; margin: 0; cursor: pointer; }
+    input[type=checkbox] { width: 1.15em; height: 1.15em; }
+    button, select, summary { cursor: pointer; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45em;
+      min-height: max(36px, var(--density-control-md));
+      font-weight: 550;
+      transition: background var(--base-duration-hover), color var(--base-duration-hover);
+    }
+    button:hover, .pick:hover, select:hover { border-color: var(--primary); color: var(--primary); }
+    button:disabled { opacity: .55; cursor: default; }
+    button[aria-pressed=true], .tag { color: var(--primary); background: color-mix(in oklch, var(--primary) 9%, var(--card)); border-color: var(--primary); }
+    .solid, .pick:has(:checked) { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+    .solid:hover { color: var(--primary-foreground); opacity: .9; }
+    .icon { width: 1.22em; height: 1.22em; stroke: currentColor; stroke-width: var(--base-icon-stroke); fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .wrap { width: min(94%, 1392px); margin: auto; }
+    .row > select, .row > button { flex-shrink: 0; }
+    .row, .bar, .brand, .pick, .tag, .tabs { display: flex; align-items: center; gap: .65rem; }
+    .bar { justify-content: space-between; flex-wrap: wrap; }
+    .flow { flex-wrap: wrap; }
+    .stack { display: grid; gap: .8rem; }
+    .grow { flex: 1; min-width: 0; }
+    .tag { display: inline-flex; font: 600 var(--density-text-base) var(--typo-mono); padding: .38em .62em; border-radius: var(--radius); }
+    header { background: var(--card); border-bottom: 1px solid var(--border); }
+    header .wrap { padding-block: 1rem; }
+    .brand { letter-spacing: -.03em; }
+    .brand svg { color: var(--primary); width: 1.8em; }
+    .seg { display: inline-flex; padding: 3px; background: var(--muted); border-radius: max(var(--radius), 8px); }
+    .seg button { border: none; background: none; color: var(--muted-foreground); min-height: 32px; padding: .3em .7em; }
+    .seg button[aria-pressed=true] { background: var(--card); color: var(--foreground); }
+    #cartCount { border-radius: 2em; padding: 0 .5em; background: color-mix(in oklch, currentColor 16%, transparent); }
+    .intro { padding: 2rem 0 1.45rem; gap: 1.2rem; }
+    .presets button { font: 600 var(--density-text-base) var(--typo-mono); }
+    .presets i { width: .9em; height: .9em; border-radius: 50%; background: var(--primary); }
+    .presets button:nth-child(2) i { background: var(--foreground); }
+    .presets button:nth-child(3) i { background: var(--muted-foreground); }
+    .presets button:nth-child(4) i { background: var(--chart-8); }
+    .presets button:nth-child(5) i { background: var(--info); }
+    .presets button:nth-child(6) i { background: var(--chart-3); }
+    .toolbar { border-bottom: 1px solid var(--border); }
+    .tabs { gap: 1.5rem; overflow: auto; }
+    .tabs button {
+      color: var(--muted-foreground);
+      padding: 1.05rem 0;
+      white-space: nowrap;
+      background: none;
+      border: none;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+    }
+    .tabs button[aria-pressed=true], .tabs button:hover { color: var(--primary); border-color: currentColor; }
+    .tabs span { font: var(--density-text-base) var(--typo-mono); }
+    .search { position: relative; }
+    .search svg { position: absolute; left: .8em; color: var(--muted-foreground); }
+    #keywordSearch { padding-left: 2.5em; }
+    #matchCounter { font: var(--density-text-base) var(--typo-mono); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; margin: 1.3rem auto 3rem; }
+    article {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: max(12px, var(--radius));
+      background: var(--card);
+      color: var(--card-foreground);
+      box-shadow: var(--surface-shadow-sm);
+      overflow-wrap: anywhere;
+    }
+    article:has(.pick :checked) { border-color: var(--primary); }
+    .caption { padding: 1rem 1.15rem; }
+    .caption code { color: var(--muted-foreground); }
+    .caption .number { padding-right: .7em; border-right: 1px solid var(--border); }
+    .star { color: var(--warning); }
+    .pick { position: relative; justify-content: center; width: 2.35rem; height: 2.35rem; border-radius: max(var(--radius), 8px); border: 1px solid var(--border); }
+    .pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+    .pick:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
+    .pick input:checked + svg, .pick input:not(:checked) ~ svg:last-child { display: none; }
+    .demo {
+      display: grid;
+      align-content: center;
+      gap: .9rem;
+      flex: 1;
+      margin: 0 .85rem .85rem;
+      min-height: 245px;
+      padding: 1.2rem;
+      background: color-mix(in oklch, var(--muted) 55%, var(--card));
+      border-radius: max(8px, var(--radius));
+      grid-template-columns: minmax(0,1fr);
+    }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: max(10px, var(--radius)); padding: 1rem; }
+    output { color: var(--primary); font-weight: 600; }
+    progress, meter { display: block; width: 100%; height: 1em; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    td, th { padding: .5em; border-bottom: 1px solid var(--border); text-align: center; }
+    th:first-child { text-align: left; }
+    details { padding: .45em; }
+    summary { font-weight: 600; }
+    details p { padding-top: .5em; }
+    .success { color: var(--success); }
+    .danger { color: var(--destructive); }
+    .intro { position: relative; }
+    .signal { width: 9rem; height: 3rem; color: var(--primary); }
+    .caption .number { color: var(--primary); font-weight: 700; }
+    .caption code { font-size: calc(var(--density-text-base) * .88); }
+    .pick { flex: none; }
+    .panel, .stack, .demo > * { min-width: 0; }
+    .panel, .stack { grid-template-columns: minmax(0,1fr); }
+    .demo .row { flex-wrap: wrap; }
+    .demo .grow { flex-basis: 6em; }
+    .demo button { max-width: 100%; }
+    .demo .primary { color: var(--primary); }
+    .demo button:disabled { cursor: not-allowed; }
+    .duo { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; }
+    .metric { font: 650 calc(var(--density-text-base) * 2.5)/1.2 var(--typo-mono); letter-spacing: -.05em; }
+    .center { text-align: center; justify-content: center; }
+    .rail { border-left: 3px solid var(--primary); padding-left: .85rem; }
+    .rule { border-bottom: 1px solid var(--border); padding-block: .55rem; }
+    .rule:last-child { border-bottom: 0; }
+    header { position: sticky; top: 0; z-index: var(--base-z-sticky); }
+    html { scroll-padding-top: 6rem; }
+    .compact { gap: .35rem; }
+    .compact button { min-height: 2em; padding: .32em .55em; }
+    .demo .panel { padding: .8em; }
+    .demo small { font-weight: 500; }
+    .demo select { max-width: 100%; }
+    .demo .bar > input { flex: 1; min-width: 6em; }
+    .demo .bar > label { display: flex; gap: .6em; align-items: center; }
+    .demo ol, .demo ul { margin: 0; padding: 0; list-style: none; }
+    .demo input[type=range] { height: 1.5rem; }
+    kbd { border: 1px solid var(--border); border-bottom-width: 3px; padding: .3em .7em; border-radius: var(--radius); }
+    .demo .bar > input[type=range] { flex-basis: 100%; }
+    .demo pre { margin: 0; white-space: pre-wrap; font-family: var(--typo-mono); }
+    .demo blockquote { margin: 0; }
+    .demo button[aria-expanded=true] { color: var(--primary); border-color: currentColor; }
+    .demo .triple { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45em; }
+    .demo .triple > * { display: grid; justify-items: center; gap: .55em; padding: .6em 0; }
+    .track { display: block; height: .6em; border-radius: 1em; background: var(--border); }
+    .track i, .columns i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+    #cities { max-height: 10em; overflow: auto; }
+    #cities li { cursor: pointer; padding: .4em; }
+    #cities li[aria-selected=true] { color: var(--primary-foreground); background: var(--primary); }
+    .pills, .pills button { border-radius: 3em; }
+    .columns { display: flex; align-items: end; gap: 2%; height: 4em; }
+    .columns i { flex: 1; border-radius: var(--radius) var(--radius) 0 0; }
+    .columns i:nth-child(odd) { opacity: .6; }
+    #metrics strong { font: 650 calc(var(--density-text-base) * 1.3) var(--typo-mono); }
+    #logs { min-height: 9em; font: var(--density-text-base)/1.6 var(--typo-mono); }
+    #roadmap :checked + span { text-decoration: line-through; color: var(--muted-foreground); }
+    #funnel div { margin: auto; text-align: center; border-radius: var(--radius); padding: .45em; background: var(--primary); color: var(--primary-foreground); }
+    #funnel div:nth-child(even) { background: var(--foreground); color: var(--background); }
+    #magnet button, #dock button { transition: transform var(--base-duration-hover) var(--base-ease-out); }
+    #magnet .icon { width: 2em; height: 2em; }
+    #story { height: 8rem; overflow-y: auto; scroll-snap-type: y mandatory; padding: 0; }
+    #story > div { height: 100%; scroll-snap-align: start; display: grid; align-content: center; padding-inline: 1rem; }
+    #story time { color: var(--primary); font-size: calc(var(--density-text-base) * 1.7); }
+    #ticket { position: relative; isolation: isolate; overflow: hidden; padding: 4px; border: none; border-radius: 4em; }
+    #ticket svg { position: absolute; z-index: -1; width: 110%; aspect-ratio: 1; }
+    #ticket:is(:hover,:focus-visible) svg { animation: prism 1.6s ease-in-out 2; }
+    @keyframes prism { to { transform: rotate(1turn); } }
+    #ticket span { width: 100%; border-radius: inherit; background: var(--foreground); color: var(--background); padding: 1.1em; }
+    #ticket[aria-pressed=true] span { background: var(--primary); color: var(--primary-foreground); }
+    #odometer span {
+      background: var(--foreground); color: var(--background); font: 600 calc(var(--density-text-base) * 1.85) var(--typo-mono);
+      padding: .35em .21em; border-radius: var(--radius); animation: roll var(--base-duration-enter) var(--base-ease-out);
+    }
+    @keyframes roll { from { transform: perspective(8em) rotateX(-76deg) translateY(.2em); } }
+    #spotlight { position: relative; isolation: isolate; overflow: hidden; padding: .55em; background: var(--border); border-radius: max(10px,var(--radius)); gap: .3em; }
+    #spotlight button { padding: 1.2em .3em; gap: .65em; }
+    #spotlight button:is(:focus-visible,:hover) { border-color: var(--primary); }
+    #spotlight i {
+      position: absolute; top: 0; left: 0; z-index: -1; width: 12em; height: 12em; pointer-events: none;
+      background: var(--primary); border-radius: 50%; filter: blur(1.4em);
+    }
+    #dock { margin: 1em auto; box-shadow: var(--surface-shadow-sm); justify-content: center; border-radius: 3em; }
+    #dock button { border-radius: 50%; padding: .65em; }
+    #dock.lift button:is(:hover,:focus-visible) { transform: translateY(-.7em) scale(1.24); }
+    #traces button { display: grid; grid-template-columns: 6em 1fr; text-align: left; }
+    #traces button:nth-child(3) i { background: var(--chart-5); }
+    #swatch { height: 5em; border-radius: var(--radius); }
+    .demo textarea, .demo input { max-width: 100%; }
+    .demo .duo > * { min-width: 0; }
+    .demo .bar > input[type=time] { width: auto; }
+    .demo .rail { padding-left: .85rem; }
+
+    #jobs progress { width: 26%; }
+    @media (max-width: 730px) {
+      header { position: static; }
+      html { scroll-padding-top: 1rem; }
+    }
+    @media (max-width: 1280px) { .signal { display: none; } }
+    @media (max-width: 420px) { .intro h1 { font-size: calc(var(--density-text-base) * 1.65); } }
+    .empty { padding: 5rem 1rem; text-align: center; }
+    dialog {
+      color: var(--foreground);
+      background: var(--card);
+      margin: 0 0 0 auto;
+      width: min(100%, 30rem);
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      border: 0;
+      padding: 1.5rem;
+    }
+    dialog::backdrop { background: var(--overlay); }
+    dialog[open] { animation: slide var(--base-duration-enter) var(--base-ease-out); }
+    @keyframes slide { from { transform: translateX(100%); } }
+    #picked { list-style: none; margin: 1.25rem 0; padding: 0; }
+    #picked li { padding: .8rem 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+    #cliExportPreview { background: var(--muted); font-family: var(--typo-mono); }
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .toolbar { padding-bottom: .8rem; }
+    }
+    @media (max-width: 730px) {
+      .grid { grid-template-columns: minmax(0,1fr); }
+      .wrap { width: 92%; }
+      header .wrap, .intro { gap: .8rem; padding-block: .85rem; }
+      .presets, .tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; }
+      .presets { padding: .3em; }
+      .presets button { flex: none; }
+      .tools { width: 100%; justify-content: space-between; }
+      .tools button { padding-inline: .5em; }
+      .demo { padding: .8rem; }
+      .panel { padding: .75rem; }
+      .caption { padding: .8rem; }
+      .search { flex: 1; min-width: 7em; }
+      .tabs { gap: 1rem; }
+      .tabs button { flex: none; }
+    }
+    :root[data-reduced-motion="true"] *,
+    :root[data-reduced-motion="true"] *::before,
+    :root[data-reduced-motion="true"] *::after { animation: none !important; transition: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#gallery">跳到组件预览</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <strong class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M1 9 16 1 31 9 16 17Z"/><path d="m1 16 4-2 11 6 11-6 4 2-15 8Z" opacity=".75"/><path d="m1 23 4-2 11 6 11-6 4 2-15 8Z" opacity=".5"/></svg>
+        UI Design Hub
+      </strong>
+      <div class="row tools flow">
+        <div class="seg" role="group" aria-label="配色模式">
+          <button data-mode-btn="light" aria-pressed="true" aria-label="浅色" title="浅色"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+          <button data-mode-btn="dark" aria-pressed="false" aria-label="深色" title="深色"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg></button>
+        </div>
+        <button id="reducedMotionToggle" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M2 8h8m-9 4h6m-4 4h7"/><circle cx="16" cy="12" r="5"/></svg>减少动态</button>
+        <button id="openCart" class="solid" aria-haspopup="dialog" aria-controls="selectionCartPanel">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16v14H4zm4 2V6a4 4 0 0 1 8 0v3"/></svg>
+          选品清单 <span id="cartCount" aria-live="polite">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="bar intro">
+      <div class="row"><h1>组件审查工作室</h1><span class="tag">WAVE 08</span><svg class="signal" aria-hidden="true" viewBox="0 0 150 48"><path stroke="currentColor" fill="none" opacity="0.25" d="M0 24 Q25 0 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.3" d="M0 24 Q25 3 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.35" d="M0 24 Q25 6 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.4" d="M0 24 Q25 9 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.45" d="M0 24 Q25 12 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.5" d="M0 24 Q25 15 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.55" d="M0 24 Q25 18 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.6" d="M0 24 Q25 21 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.65" d="M0 24 Q25 24 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.7" d="M0 24 Q25 27 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.75" d="M0 24 Q25 30 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.8" d="M0 24 Q25 33 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.85" d="M0 24 Q25 36 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.9" d="M0 24 Q25 39 50 24 T100 24 T150 24"/><path stroke="currentColor" fill="none" opacity="0.95" d="M0 24 Q25 42 50 24 T100 24 T150 24"/></svg></div>
+      <div class="row presets" role="group" aria-label="Hub 预设">
+        <button data-preset-btn="PRO-02" data-surface="flat" aria-pressed="true" title="石墨控制台"><i></i>PRO-02</button>
+        <button data-preset-btn="CRE-09" data-surface="brutal" aria-pressed="false" title="新粗野高反差"><i></i>CRE-09</button>
+        <button data-preset-btn="EDIT-16" data-surface="paper" aria-pressed="false" title="黑白刊眉"><i></i>EDIT-16</button>
+        <button data-preset-btn="FIN-17" data-surface="soft" aria-pressed="false" title="深蓝对账簿"><i></i>FIN-17</button>
+        <button data-preset-btn="GOV-01" data-surface="flat" aria-pressed="false" title="政务蓝稳重"><i></i>GOV-01</button>
+        <button data-preset-btn="DATA-11" data-surface="glass" aria-pressed="false" title="数据洞察毛玻璃"><i></i>DATA-11</button>
+      </div>
+    </div>
+    <div class="bar toolbar">
+      <div class="tabs" role="group" aria-label="分类筛选">
+        <button data-cat-filter="all" aria-pressed="true">全部 <span>32</span></button>
+        <button data-cat-filter="classic-forms" aria-pressed="false">经典表单 <span>8</span></button>
+        <button data-cat-filter="classic-data" aria-pressed="false">数据表格 <span>8</span></button>
+        <button data-cat-filter="popular-motion" aria-pressed="false">动效与 AI <span>8</span></button>
+        <button data-cat-filter="page-block" aria-pressed="false">业务区块 <span>8</span></button>
+      </div>
+      <div class="row tools flow">
+        <label class="row search">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="keywordSearch" placeholder="搜索名称或 ID" aria-label="搜索名称、关键词或 ID">
+        </label>
+        <button id="showpieceOnlyBtn" aria-pressed="false"><span class="star">★</span> 仅看精选</button>
+      </div>
+    </div>
+    <div class="bar" style="margin-top:1rem">
+      <span id="matchCounter" class="sub" role="status">显示 32 / 32 项</span>
+      <small id="topShowpieceBudget">已选特效 0 / 2</small>
+    </div>
+    <div id="empty" class="empty" hidden>没有匹配的组件　<button id="resetFilters">清除筛选</button></div>
+    <div id="gallery" class="grid" tabindex="-1">
+      <article data-item-id="classic-combobox-async-search" data-category="classic-forms" data-name="异步搜索组合框" data-showpiece="false" aria-labelledby="title1">
+        <div class="row caption">
+          <span class="number">01</span>
+          <div class="grow">
+            <h2 id="title1">异步搜索组合框</h2>
+            <code>classic-combobox-async-search</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-combobox-async-search" aria-label="选用异步搜索组合框">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>部署节点</b><small>本地模拟 · 240 ms</small></div>
+          <input id="citySearch" role="combobox" aria-label="检索节点" aria-controls="cities" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="输入上海、东京或 SIN">
+          <ul id="cities" class="panel compact" role="listbox" aria-label="匹配节点" hidden></ul>
+          <output id="cityStatus">当前节点 · 上海 PVG</output>
+        </div>
+      </article>
+      <article data-item-id="classic-date-time-tz-picker" data-category="classic-forms" data-name="跨时区日期时间" data-showpiece="false" aria-labelledby="title2">
+        <div class="row caption">
+          <span class="number">02</span>
+          <div class="grow">
+            <h2 id="title2">跨时区日期时间</h2>
+            <code>classic-date-time-tz-picker</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-date-time-tz-picker" aria-label="选用跨时区日期时间">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <label class="stack compact">当地会议时间<input id="meeting" type="datetime-local" value="2026-12-28T06:30"></label>
+          <div class="bar"><label for="zone">所在时区</label><select id="zone"><option>上海 UTC+08</option><option>东京 UTC+09</option><option>UTC</option><option>利马 UTC−05</option></select></div>
+          <output class="panel" id="utcTime"></output>
+        </div>
+      </article>
+      <article data-item-id="classic-slider-dual-bounds" data-category="classic-forms" data-name="双端区间滑杆" data-showpiece="false" aria-labelledby="title3">
+        <div class="row caption">
+          <span class="number">03</span>
+          <div class="grow">
+            <h2 id="title3">双端区间滑杆</h2>
+            <code>classic-slider-dual-bounds</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-slider-dual-bounds" aria-label="选用双端区间滑杆">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>请求耗时</b><output id="latency"></output></div>
+          <div class="track"><i id="interval"></i></div>
+          <label>下限<input id="lower" type="range" min="0" max="500" step="10" value="70"></label>
+          <label>上限<input id="upper" type="range" min="0" max="500" step="10" value="370"></label>
+        </div>
+      </article>
+      <article data-item-id="classic-segmented-pill-switch" data-category="classic-forms" data-name="分段胶囊切换" data-showpiece="false" aria-labelledby="title4">
+        <div class="row caption">
+          <span class="number">04</span>
+          <div class="grow">
+            <h2 id="title4">分段胶囊切换</h2>
+            <code>classic-segmented-pill-switch</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-segmented-pill-switch" aria-label="选用分段胶囊切换">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>事件总数</b><div class="seg pills" id="period" role="group" aria-label="统计周期"><button aria-pressed="true">日</button><button id="week" aria-pressed="false">周</button><button aria-pressed="false">月</button></div></div>
+          <output class="metric" id="eventCount"></output>
+          <div class="columns" id="histogram" aria-hidden="true"></div>
+        </div>
+      </article>
+      <article data-item-id="classic-inline-tag-autocomplete" data-category="classic-forms" data-name="行内标签补全" data-showpiece="false" aria-labelledby="title5">
+        <div class="row caption">
+          <span class="number">05</span>
+          <div class="grow">
+            <h2 id="title5">行内标签补全</h2>
+            <code>classic-inline-tag-autocomplete</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-inline-tag-autocomplete" aria-label="选用行内标签补全">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>发布标签</b><small>点击已选标签移除</small></div>
+          <div id="tags" class="row compact"></div>
+          <input id="tagQuery" aria-label="补全标签" placeholder="搜索标签，回车添加" autocomplete="off">
+          <div id="choices" class="row compact" aria-live="polite"></div>
+        </div>
+      </article>
+      <article data-item-id="classic-file-upload-queue" data-category="classic-forms" data-name="文件上传队列" data-showpiece="false" aria-labelledby="title6">
+        <div class="row caption">
+          <span class="number">06</span>
+          <div class="grow">
+            <h2 id="title6">文件上传队列</h2>
+            <code>classic-file-upload-queue</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-file-upload-queue" aria-label="选用文件上传队列">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <input type="file" multiple id="files" aria-label="选择本地文件">
+          <ul class="stack compact" id="jobs"></ul>
+          <div class="bar"><button id="queueToggle">开始模拟</button><small id="queueInfo" role="status"></small></div>
+          <small>仅模拟上传进度，文件留在本机。</small>
+        </div>
+      </article>
+      <article data-item-id="classic-form-dirty-guard-bar" data-category="classic-forms" data-name="未保存更改提示栏" data-showpiece="false" aria-labelledby="title7">
+        <div class="row caption">
+          <span class="number">07</span>
+          <div class="grow">
+            <h2 id="title7">未保存更改提示栏</h2>
+            <code>classic-form-dirty-guard-bar</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-form-dirty-guard-bar" aria-label="选用未保存更改提示栏">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <label class="stack">工作区名称<input id="draft" value="海岸观测站" maxlength="32"></label>
+          <div class="panel bar"><output id="dirtyState"></output><div class="row compact"><button id="discard">撤销</button><button class="solid" id="saveDraft">保存</button></div></div>
+        </div>
+      </article>
+      <article data-item-id="classic-masked-secret-input" data-category="classic-forms" data-name="密文显隐输入框" data-showpiece="false" aria-labelledby="title8">
+        <div class="row caption">
+          <span class="number">08</span>
+          <div class="grow">
+            <h2 id="title8">密文显隐输入框</h2>
+            <code>classic-masked-secret-input</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-masked-secret-input" aria-label="选用密文显隐输入框">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <label for="secret">演示密钥</label>
+          <div class="row"><input class="grow" type="password" autocomplete="off" id="secret" value="demo_8w9rK2"><button id="reveal" aria-pressed="false" aria-controls="secret">显示</button></div>
+          <div class="bar"><small id="secretInfo">仅使用示例值</small><button id="clearSecret">清空</button></div>
+        </div>
+      </article>
+      <article data-item-id="classic-expandable-row-table" data-category="classic-data" data-name="可展开明细表" data-showpiece="false" aria-labelledby="title9">
+        <div class="row caption">
+          <span class="number">09</span>
+          <div class="grow">
+            <h2 id="title9">可展开明细表</h2>
+            <code>classic-expandable-row-table</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-expandable-row-table" aria-label="选用可展开明细表">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <table aria-label="批次明细"><thead><tr><th>批次</th><th>用时</th><th>记录数</th></tr></thead>
+          <tbody id="batches"><tr><th><button id="orderOne" aria-expanded="false" aria-controls="batch0">北区 01</button></th><td>14 s</td><td>560</td></tr>
+          <tr id="batch0" hidden><td colspan="3" class="primary">增量同步 · 全部写入</td></tr>
+          <tr><th><button id="orderTwo" aria-expanded="false" aria-controls="batch1">西区 02</button></th><td>28 s</td><td>904</td></tr>
+          <tr id="batch1" hidden><td colspan="3" class="primary">完整同步 · 重试 2 条</td></tr>
+          <tr><th><button id="orderThree" aria-expanded="false" aria-controls="batch2">东区 03</button></th><td>23 s</td><td>708</td></tr>
+          <tr id="batch2" hidden><td colspan="3" class="primary">增量同步 · 排除 4 条重复记录</td></tr></tbody></table>
+        </div>
+      </article>
+      <article data-item-id="classic-kpi-delta-ticker-row" data-category="classic-data" data-name="KPI 增减速览" data-showpiece="false" aria-labelledby="title10">
+        <div class="row caption">
+          <span class="number">10</span>
+          <div class="grow">
+            <h2 id="title10">KPI 增减速览</h2>
+            <code>classic-kpi-delta-ticker-row</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-kpi-delta-ticker-row" aria-label="选用KPI 增减速览">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>站点运营</b><button id="kpiNext">下一站</button></div>
+          <output id="station"></output>
+          <div id="metrics" class="triple panel"></div>
+        </div>
+      </article>
+      <article data-item-id="classic-log-stream-viewer" data-category="classic-data" data-name="实时日志流" data-showpiece="false" aria-labelledby="title11">
+        <div class="row caption">
+          <span class="number">11</span>
+          <div class="grow">
+            <h2 id="title11">实时日志流</h2>
+            <code>classic-log-stream-viewer</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-log-stream-viewer" aria-label="选用实时日志流">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><select aria-label="日志级别" id="severity"><option>全部级别</option><option>INFO</option><option>WARN</option></select><button id="stream" aria-pressed="false">开始跟踪</button></div>
+          <div class="panel stack compact" id="logs" role="log" aria-label="日志尾部"></div>
+        </div>
+      </article>
+      <article data-item-id="classic-timeline-milestone-feed" data-category="classic-data" data-name="里程碑时间线" data-showpiece="false" aria-labelledby="title12">
+        <div class="row caption">
+          <span class="number">12</span>
+          <div class="grow">
+            <h2 id="title12">里程碑时间线</h2>
+            <code>classic-timeline-milestone-feed</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-timeline-milestone-feed" aria-label="选用里程碑时间线">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>冬季交付</b><label><input type="checkbox" id="pending">仅待办</label></div>
+          <ol id="roadmap" class="rail stack"><li><label class="bar"><input type="checkbox" checked><span class="grow">原型评审</span><time>12/22</time></label></li><li><label class="bar"><input type="checkbox"><span class="grow">灰度发布</span><time>12/25</time></label></li><li><label class="bar"><input type="checkbox"><span class="grow">全量开放</span><time>12/28</time></label></li></ol>
+          <output id="milestones"></output>
+        </div>
+      </article>
+      <article data-item-id="classic-funnel-stage-bars" data-category="classic-data" data-name="阶段转化漏斗" data-showpiece="false" aria-labelledby="title13">
+        <div class="row caption">
+          <span class="number">13</span>
+          <div class="grow">
+            <h2 id="title13">阶段转化漏斗</h2>
+            <code>classic-funnel-stage-bars</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-funnel-stage-bars" aria-label="选用阶段转化漏斗">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>试用转化</b><button id="rates" aria-pressed="false">显示转化率</button></div>
+          <div id="funnel" class="stack compact"></div><small>转化率以访问总数为基准</small>
+        </div>
+      </article>
+      <article data-item-id="classic-resource-quota-meters" data-category="classic-data" data-name="资源用量与配额" data-showpiece="false" aria-labelledby="title14">
+        <div class="row caption">
+          <span class="number">14</span>
+          <div class="grow">
+            <h2 id="title14">资源用量与配额</h2>
+            <code>classic-resource-quota-meters</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-resource-quota-meters" aria-label="选用资源用量与配额">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>团队资源</b><select aria-label="资源方案" id="quotaPlan"><option>基础版</option><option>专业版</option></select></div>
+          <div class="stack" id="meters"></div><output id="quotaNote"></output>
+        </div>
+      </article>
+      <article data-item-id="classic-comparison-matrix-card" data-category="classic-data" data-name="方案对比矩阵" data-showpiece="false" aria-labelledby="title15">
+        <div class="row caption">
+          <span class="number">15</span>
+          <div class="grow">
+            <h2 id="title15">方案对比矩阵</h2>
+            <code>classic-comparison-matrix-card</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-comparison-matrix-card" aria-label="选用方案对比矩阵">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <label class="row"><input id="diffOnly" type="checkbox">只看差异</label>
+          <table aria-label="版本对比"><thead><tr><th>能力</th><th>个人</th><th>团队</th></tr></thead>
+          <tbody id="comparison"><tr><th>格式</th><td>CSV</td><td>CSV</td></tr><tr><th>席位</th><td>1</td><td>12</td></tr>
+          <tr><th>历史</th><td>7 天</td><td>90 天</td></tr><tr><th>地区</th><td>上海</td><td>上海</td></tr></tbody></table>
+        </div>
+      </article>
+      <article data-item-id="classic-tree-checkbox-selector" data-category="classic-data" data-name="树形多选器" data-showpiece="false" aria-labelledby="title16">
+        <div class="row caption">
+          <span class="number">16</span>
+          <div class="grow">
+            <h2 id="title16">树形多选器</h2>
+            <code>classic-tree-checkbox-selector</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-tree-checkbox-selector" aria-label="选用树形多选器">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <label class="row"><input id="treeRoot" type="checkbox"><b>全部数据集</b></label>
+          <div class="duo" id="tree"><div class="stack rail"><label class="row"><input type="checkbox">运营</label><label class="row"><input type="checkbox" checked>访问</label><label class="row"><input type="checkbox">留存</label></div><div class="stack rail"><label class="row"><input type="checkbox">研发</label><label class="row"><input type="checkbox">日志</label><label class="row"><input type="checkbox">链路</label></div></div>
+          <output id="treeCount"></output>
+        </div>
+      </article>
+      <article data-item-id="popular-magnetic-cursor-cards" data-category="popular-motion" data-name="磁吸光标感应卡片组" data-showpiece="false" aria-labelledby="title17">
+        <div class="row caption">
+          <span class="number">17</span>
+          <div class="grow">
+            <h2 id="title17">磁吸光标感应卡片组</h2>
+            <code>popular-magnetic-cursor-cards</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-magnetic-cursor-cards" aria-label="选用磁吸光标感应卡片组">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>夜车随行包</b><small>可多选</small></div>
+          <div id="magnet" class="triple"><button aria-pressed="false" id="pillow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5Q1 9 5 20L10 18Q5 6 12 7Q19 6 14 18L19 20Q23 9 20 5Q12 0 4 5Z"/></svg>颈枕<small>¥ 28</small></button><button aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8H17V14Q17 19 10 19T3 14ZM17 9Q25 9 17 15M9 5V2M13 5V3"/></svg>热茶<small>¥ 12</small></button><button aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4L11 9L8 12L3 7ZM18 4L13 9L16 12L21 7ZM6 10Q12 31 18 10"/></svg>耳塞<small>¥ 6</small></button></div>
+          <output id="bag"></output>
+        </div>
+      </article>
+      <article data-item-id="popular-scroll-story-stepper" data-category="popular-motion" data-name="滚动叙事进度步进器" data-showpiece="false" aria-labelledby="title18">
+        <div class="row caption">
+          <span class="number">18</span>
+          <div class="grow">
+            <h2 id="title18">滚动叙事进度步进器</h2>
+            <code>popular-scroll-story-stepper</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-scroll-story-stepper" aria-label="选用滚动叙事进度步进器">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar compact" id="stops"><button>入夜</button><button>过桥</button><button>抵达</button></div>
+          <div id="story" class="panel" tabindex="0" role="region" aria-label="滚动浏览三站夜行">
+          <div><time>19:42</time><p>站台的灯逐盏亮起。</p></div>
+          <div><time>00:13</time><p>江面映出另一列车。</p></div>
+          <div><time>06:55</time><p>晨光穿过终点站的钟楼。</p></div></div>
+          <progress max="3" id="route" value="1" aria-label="行程进度"></progress>
+        </div>
+      </article>
+      <article data-item-id="popular-chromatic-border-cta" data-category="popular-motion" data-name="流光棱边行动按钮" data-showpiece="true" aria-labelledby="title19">
+        <div class="row caption">
+          <span class="number">19</span>
+          <div class="grow">
+            <h2 id="title19">流光棱边行动按钮 <span class="star" aria-label="精选">★</span></h2>
+            <code>popular-chromatic-border-cta</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-chromatic-border-cta" aria-label="选用流光棱边行动按钮">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><code>G 208 · 08A</code><small>二等座</small></div>
+          <button id="ticket" aria-pressed="false">
+            <svg viewBox="-50 -50 100 100" aria-hidden="true">
+              <path fill="var(--chart-1)" d="M0 0L50 -29V29Z"/>
+              <path fill="var(--chart-2)" d="M0 0L50 29V50H0Z"/>
+              <path fill="var(--chart-3)" d="M0 0L0 50H-50V29Z"/>
+              <path fill="var(--chart-4)" d="M0 0L-50 29V-29Z"/>
+              <path fill="var(--chart-5)" d="M0 0L-50 -29V-50H0Z"/>
+              <path fill="var(--chart-8)" d="M0 0L0 -50H50V-29Z"/>
+            </svg>
+            <span id="ticketLabel">领取电子车票</span></button>
+          <output class="center" id="ticketNote">上海虹桥 至 杭州东</output>
+        </div>
+      </article>
+      <article data-item-id="popular-ai-structured-output-card" data-category="popular-motion" data-name="AI 结构化输出折叠卡" data-showpiece="false" aria-labelledby="title20">
+        <div class="row caption">
+          <span class="number">20</span>
+          <div class="grow">
+            <h2 id="title20">AI 结构化输出折叠卡</h2>
+            <code>popular-ai-structured-output-card</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-ai-structured-output-card" aria-label="选用AI 结构化输出折叠卡">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>行程提取</b><button id="jsonMode" aria-pressed="false">JSON</button></div>
+          <div class="panel stack compact" id="fields">
+          <details open><summary>车次 · G208</summary><p>杭州东 · 06:55 到站</p></details>
+          <details><summary>席位 · 08A</summary><p>二等座 · 靠窗</p></details></div>
+          <pre id="payload" class="panel" hidden></pre>
+        </div>
+      </article>
+      <article data-item-id="popular-kinetic-counter-odometer" data-category="popular-motion" data-name="机械翻页数字里程表" data-showpiece="false" aria-labelledby="title21">
+        <div class="row caption">
+          <span class="number">21</span>
+          <div class="grow">
+            <h2 id="title21">机械翻页数字里程表</h2>
+            <code>popular-kinetic-counter-odometer</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-kinetic-counter-odometer" aria-label="选用机械翻页数字里程表">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>累计里程</b><small>km</small></div>
+          <div class="row center compact" id="odometer" aria-hidden="true"></div>
+          <output id="distance" class="center"></output>
+          <div class="row center"><button id="zero">归零</button><button id="ride" class="solid">行驶 128 km</button></div>
+        </div>
+      </article>
+      <article data-item-id="popular-spotlight-feature-matrix" data-category="popular-motion" data-name="聚光灯特性对比矩阵" data-showpiece="true" aria-labelledby="title22">
+        <div class="row caption">
+          <span class="number">22</span>
+          <div class="grow">
+            <h2 id="title22">聚光灯特性对比矩阵 <span class="star" aria-label="精选">★</span></h2>
+            <code>popular-spotlight-feature-matrix</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-spotlight-feature-matrix" aria-label="选用聚光灯特性对比矩阵">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="duo" id="spotlight"><button id="berth" aria-pressed="true"><small>01</small>卧铺</button><button aria-pressed="false"><small>02</small>餐车</button><button aria-pressed="false"><small>03</small>静音区</button><button aria-pressed="false"><small>04</small>行李架</button></div>
+          <output class="center" id="feature">卧铺 · 独立阅读灯</output>
+        </div>
+      </article>
+      <article data-item-id="popular-ai-source-grounding-bar" data-category="popular-motion" data-name="AI 溯源引用核验条" data-showpiece="false" aria-labelledby="title23">
+        <div class="row caption">
+          <span class="number">23</span>
+          <div class="grow">
+            <h2 id="title23">AI 溯源引用核验条</h2>
+            <code>popular-ai-source-grounding-bar</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-ai-source-grounding-bar" aria-label="选用AI 溯源引用核验条">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <p>末班车提供热餐，餐车位于 5 号车厢。</p>
+          <div class="row compact" id="sources"><button id="sourceOne" aria-pressed="true">[1] 菜单</button><button aria-pressed="false">[2] 座位图</button></div>
+          <blockquote id="citation" class="rail"></blockquote>
+          <div class="bar"><button id="confirmSource" aria-pressed="false">核验引用</button><output id="verified"></output></div>
+        </div>
+      </article>
+      <article data-item-id="popular-dock-floating-toolbar" data-category="popular-motion" data-name="悬浮磁吸快捷工具坞" data-showpiece="false" aria-labelledby="title24">
+        <div class="row caption">
+          <span class="number">24</span>
+          <div class="grow">
+            <h2 id="title24">悬浮磁吸快捷工具坞</h2>
+            <code>popular-dock-floating-toolbar</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-dock-floating-toolbar" aria-label="选用悬浮磁吸快捷工具坞">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <output id="activeTool" class="center">移动 · 拖动视图</output>
+          <div role="group" aria-label="画布工具" id="dock" class="row compact panel">
+          <button title="移动" aria-label="移动" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2V22M2 12H22M9 5L12 2L15 5M9 19L12 22L15 19M5 9L2 12L5 15M19 9L22 12L19 15"/></svg></button><button title="画笔" aria-label="画笔" aria-pressed="false" id="penTool"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21L5 15L17 3L21 7L9 19ZM14 6L18 10"/></svg></button><button title="图层" aria-label="图层" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8L12 3L22 8L12 13ZM2 12L12 17L22 12M2 16L12 21L22 16"/></svg></button><button title="缩放" aria-label="缩放" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16L22 22M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M7 10H13M10 7V13"/></svg></button></div>
+        </div>
+      </article>
+      <article data-item-id="block-observability-traces-panel" data-category="page-block" data-name="链路追踪瀑布与节点详情" data-showpiece="false" aria-labelledby="title25">
+        <div class="row caption">
+          <span class="number">25</span>
+          <div class="grow">
+            <h2 id="title25">链路追踪瀑布与节点详情</h2>
+            <code>block-observability-traces-panel</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-observability-traces-panel" aria-label="选用链路追踪瀑布与节点详情">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>GET /trips</b><code>240 ms</code></div>
+          <div id="traces" class="stack compact"><button id="traceApi" aria-pressed="true">Gateway<span class="track"><i style="margin-left:0%;width:100%"></i></span></button><button aria-pressed="false">Cache<span class="track"><i style="margin-left:10%;width:15%"></i></span></button><button aria-pressed="false">Search<span class="track"><i style="margin-left:25%;width:60%"></i></span></button><button aria-pressed="false">Render<span class="track"><i style="margin-left:85%;width:15%"></i></span></button></div>
+          <output id="spanDetails"></output>
+        </div>
+      </article>
+      <article data-item-id="block-subscription-upgrade-flow" data-category="page-block" data-name="订阅升级对比与费用预览" data-showpiece="false" aria-labelledby="title26">
+        <div class="row caption">
+          <span class="number">26</span>
+          <div class="grow">
+            <h2 id="title26">订阅升级对比与费用预览</h2>
+            <code>block-subscription-upgrade-flow</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-subscription-upgrade-flow" aria-label="选用订阅升级对比与费用预览">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>团队版</b><label><input type="checkbox" id="annual">年付八折</label></div>
+          <label>席位数<input id="seats" type="number" min="1" max="50" value="5"></label>
+          <output id="cost"></output><button id="upgrade">预览升级</button><small id="bill" role="status"></small>
+        </div>
+      </article>
+      <article data-item-id="block-release-notes-changelog" data-category="page-block" data-name="版本发布日志与订阅" data-showpiece="false" aria-labelledby="title27">
+        <div class="row caption">
+          <span class="number">27</span>
+          <div class="grow">
+            <h2 id="title27">版本发布日志与订阅</h2>
+            <code>block-release-notes-changelog</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-release-notes-changelog" aria-label="选用版本发布日志与订阅">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><select id="releaseType" aria-label="发布类型"><option>全部版本</option><option>新增</option><option>修复</option></select><button id="follow" aria-pressed="false">订阅</button></div>
+          <div id="releases" class="rail stack"><details open><summary>2.6 · 新增</summary><p>导出支持按周调度。</p></details><details><summary>2.5 · 修复</summary><p>修复跨日行程的排序。</p></details></div>
+        </div>
+      </article>
+      <article data-item-id="block-help-center-ticket-form" data-category="page-block" data-name="帮助中心自查与工单提交" data-showpiece="false" aria-labelledby="title28">
+        <div class="row caption">
+          <span class="number">28</span>
+          <div class="grow">
+            <h2 id="title28">帮助中心自查与工单提交</h2>
+            <code>block-help-center-ticket-form</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-help-center-ticket-form" aria-label="选用帮助中心自查与工单提交">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <details><summary>导出文件在哪里？</summary><p>打开「历史任务」，在已完成的任务中下载。</p></details>
+          <form id="help" class="stack"><textarea id="issue" aria-label="问题描述" rows="2" placeholder="仍需协助？请描述现象（至少 6 字）"></textarea>
+          <button class="solid">模拟提交工单</button></form><output id="caseStatus"></output>
+        </div>
+      </article>
+      <article data-item-id="block-design-tokens-inspector" data-category="page-block" data-name="设计令牌实时检视" data-showpiece="false" aria-labelledby="title29">
+        <div class="row caption">
+          <span class="number">29</span>
+          <div class="grow">
+            <h2 id="title29">设计令牌实时检视</h2>
+            <code>block-design-tokens-inspector</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-design-tokens-inspector" aria-label="选用设计令牌实时检视">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><label for="token">语义色</label><select id="token"><option>--primary</option><option>--success</option><option>--warning</option><option>--foreground</option></select></div>
+          <div id="swatch" aria-hidden="true"></div><code id="resolved"></code>
+          <div class="bar"><button id="copyToken">复制变量</button><small id="tokenStatus" role="status"></small></div>
+        </div>
+      </article>
+      <article data-item-id="block-org-sso-security-settings" data-category="page-block" data-name="企业单点登录与安全策略" data-showpiece="false" aria-labelledby="title30">
+        <div class="row caption">
+          <span class="number">30</span>
+          <div class="grow">
+            <h2 id="title30">企业单点登录与安全策略</h2>
+            <code>block-org-sso-security-settings</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-org-sso-security-settings" aria-label="选用企业单点登录与安全策略">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>单点登录</b><select id="protocol" aria-label="身份协议"><option>SAML</option><option>OIDC</option></select></div>
+          <label class="row"><input type="checkbox" id="mfa">要求多因素验证</label>
+          <div class="row"><button id="probe">模拟连接测试</button><button id="enforce" aria-pressed="false">强制 SSO</button></div>
+          <output id="policy">启用前请开启多因素验证并测试连接。</output>
+        </div>
+      </article>
+      <article data-item-id="block-data-export-scheduler" data-category="page-block" data-name="定时数据导出与脱敏" data-showpiece="false" aria-labelledby="title31">
+        <div class="row caption">
+          <span class="number">31</span>
+          <div class="grow">
+            <h2 id="title31">定时数据导出与脱敏</h2>
+            <code>block-data-export-scheduler</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-data-export-scheduler" aria-label="选用定时数据导出与脱敏">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><select id="schedule" aria-label="导出频率"><option>每日</option><option>每周一</option></select><input type="time" id="runTime" aria-label="导出时间" value="09:00">
+          <select id="format" aria-label="文件格式"><option>CSV</option><option>JSON</option></select></div>
+          <label class="row"><input type="checkbox" id="mask" checked>脱敏姓名</label>
+          <pre id="sample" class="panel"></pre><button id="dryRun">本地试跑</button><output id="runResult"></output>
+        </div>
+      </article>
+      <article data-item-id="block-ai-agent-playground-split" data-category="page-block" data-name="AI Agent 双栏调试工作台" data-showpiece="false" aria-labelledby="title32">
+        <div class="row caption">
+          <span class="number">32</span>
+          <div class="grow">
+            <h2 id="title32">AI Agent 双栏调试工作台</h2>
+            <code>block-ai-agent-playground-split</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-ai-agent-playground-split" aria-label="选用AI Agent 双栏调试工作台">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><select id="agentTask" aria-label="本地任务"><option>提取站名</option><option>文本统计</option></select><button id="runAgent" class="solid">本地运行</button></div>
+          <div class="duo"><label class="stack compact">输入<textarea id="prompt" rows="4">上海站经苏州站至南京站</textarea></label>
+          <div class="stack compact"><b>输出</b><output class="panel" id="answer"></output></div></div><small id="agentState" role="status"></small>
+        </div>
+      </article>
+    </div>
+  </main>
+  <dialog id="selectionCartPanel" aria-labelledby="cartTitle">
+    <div class="bar"><h2 id="cartTitle">选品清单</h2><button id="closeCart" autofocus>关闭</button></div>
+    <div class="bar"><small id="cartShowpieceBadge"></small><button id="clearCart">清空清单</button></div>
+    <ul id="picked"></ul>
+    <div class="stack">
+      <label for="cliExportPreview"><b>CLI 导出预览</b></label>
+      <textarea id="cliExportPreview" rows="6" readonly></textarea>
+      <small>仅预览命令。待 Wave 8 条目接入注册表后，可在仓库中执行。</small>
+      <button class="solid" id="copyCliCommandBtn">复制 CLI 命令</button>
+      <button id="copySelectionSummaryBtn">复制清单摘要</button>
+      <p role="status" aria-live="polite" id="feedback"></p>
+    </div>
+  </dialog>
+  <script>
+    'use strict'
+
+    // Pure catalog operations. Card order is also the export order.
+    function matchesFilter(item, category, query, starsOnly) {
+      return (category === 'all' || category === item.category)
+        && (!starsOnly || item.showpiece === 'true')
+        && (item.name + ' ' + item.itemId + ' ' + item.category).toLowerCase().includes(query.trim().toLowerCase())
+    }
+
+    function buildCliCommand(preset, mode, selected) {
+      const components = selected.filter(id => !id.startsWith('block-'))
+      const blocks = selected.filter(id => id.startsWith('block-'))
+      const parts = ['node scripts/hub.mjs export', '--preset', preset, '--mode', mode]
+      if (components.length) parts.push('--components', components.join(','))
+      if (blocks.length) parts.push('--blocks', blocks.join(','))
+      return parts.concat('--to ./design').join(' ')
+    }
+
+    const $ = selector => document.querySelector(selector)
+    const all = selector => Array.from(document.querySelectorAll(selector))
+    const on = (selector, event, handler) => $(selector).addEventListener(event, handler)
+    const click = (selector, handler) => on(selector, 'click', handler)
+    const show = (selector, value) => { $(selector).textContent = value }
+    const press = (button, active) => button.setAttribute('aria-pressed', String(active))
+    const pressed = button => button.getAttribute('aria-pressed') === 'true'
+    const root = document.documentElement
+    const systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    const reduce = () => systemMotion.matches || root.dataset.reducedMotion === 'true'
+    const cards = all('[data-item-id]')
+    const picks = all('[data-pick]')
+    let category = 'all'
+    let mode = 'light'
+
+    function exclusive(selector, update) {
+      const group = all(selector)
+      group.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          group.forEach(other => press(other, other === button))
+          update(button, index)
+        })
+      })
+    }
+
+    exclusive('[data-preset-btn]', button => {
+      root.dataset.preset = button.dataset.presetBtn
+      root.dataset.surface = button.dataset.surface
+      renderCart()
+      inspectToken()
+    })
+    exclusive('[data-mode-btn]', button => {
+      mode = button.dataset.modeBtn
+      document.documentElement.classList.toggle('dark', mode === 'dark')
+      renderCart()
+      inspectToken()
+    })
+    click('#reducedMotionToggle', event => {
+      const active = !pressed(event.currentTarget)
+      press(event.currentTarget, active)
+      root.dataset.reducedMotion = String(active)
+      resetMotion()
+    })
+    systemMotion.addEventListener('change', resetMotion)
+
+    function applyFilter() {
+      const keyword = $('#keywordSearch').value
+      const starsOnly = pressed($('#showpieceOnlyBtn'))
+      let count = 0
+      cards.forEach(card => {
+        card.hidden = !matchesFilter(card.dataset, category, keyword, starsOnly)
+        if (!card.hidden) count++
+      })
+      $('#empty').hidden = count !== 0
+      show('#matchCounter', '显示 ' + count + ' / ' + cards.length + ' 项')
+    }
+    exclusive('[data-cat-filter]', button => {
+      category = button.dataset.catFilter
+      applyFilter()
+    })
+    on('#keywordSearch', 'input', applyFilter)
+    click('#showpieceOnlyBtn', ({currentTarget}) => {
+      press(currentTarget, !pressed(currentTarget))
+      applyFilter()
+    })
+    click('#resetFilters', () => {
+      $('#keywordSearch').value = ''
+      press($('#showpieceOnlyBtn'), false)
+      $('[data-cat-filter="all"]').click()
+      $('#keywordSearch').focus()
+    })
+
+    const drawer = $('#selectionCartPanel')
+    const command = $('#cliExportPreview')
+    const cartItems = () => cards.filter(card => card.querySelector('[data-pick]').checked)
+    function renderCart() {
+      const selected = cartItems()
+      const stars = selected.filter(card => card.dataset.showpiece === 'true').length
+      const budget = '已选特效 ' + stars + ' / 2' + (stars === 2 ? ' · 预算已满' : '')
+      show('#cartCount', selected.length)
+      show('#topShowpieceBudget', budget)
+      show('#cartShowpieceBadge', budget)
+      show('#feedback', '')
+      $('#clearCart').disabled = !selected.length
+      $('#copySelectionSummaryBtn').disabled = !selected.length
+      command.value = buildCliCommand(root.dataset.preset, mode, selected.map(card => card.dataset.itemId))
+      const list = $('#picked')
+      list.replaceChildren()
+      if (!selected.length) {
+        const empty = document.createElement('li')
+        empty.textContent = '清单为空。点击卡片右上角的 + 加入选品。'
+        list.append(empty)
+      }
+      selected.forEach(({dataset}, index) => {
+        const row = document.createElement('li')
+        row.className = 'row'
+        const label = document.createElement('div')
+        label.className = 'grow'
+        label.textContent = dataset.name + (dataset.showpiece === 'true' ? ' ★' : '')
+        const id = document.createElement('small')
+        id.textContent = dataset.itemId
+        label.append(document.createElement('br'), id)
+        const remove = document.createElement('button')
+        remove.textContent = '移除'
+        remove.setAttribute('aria-label', '移除' + dataset.name)
+        remove.onclick = () => {
+          picks.find(pick => pick.dataset.pick === dataset.itemId).checked = false
+          renderCart()
+          const remaining = all('#picked button')
+          ;(remaining[index] || remaining.at(-1) || $('#closeCart')).focus()
+        }
+        row.append(label, remove)
+        list.append(row)
+      })
+    }
+    picks.forEach(pick => pick.addEventListener('change', renderCart))
+    click('#openCart', () => {
+      renderCart()
+      drawer.showModal()
+    })
+    click('#closeCart', () => drawer.close())
+    click('#clearCart', () => {
+      picks.forEach(pick => { pick.checked = false })
+      renderCart()
+      $('#closeCart').focus()
+    })
+    for (const dialog of all('dialog')) {
+      dialog.addEventListener('click', event => {
+        if (event.clientX < dialog.getBoundingClientRect().left && event.target === dialog) dialog.close()
+      })
+    }
+
+    async function copyText(text, status = '#feedback') {
+      try {
+        await navigator.clipboard.writeText(text)
+      } catch {
+        // file: pages may lack clipboard access. Keep the fallback inside the modal.
+        const field = document.createElement('textarea')
+        field.readOnly = true
+        field.setAttribute('aria-label', '待复制内容')
+        field.value = text
+        const host = drawer.open ? drawer : $(status).parentElement
+        const trigger = document.activeElement
+        host.append(field)
+        field.select()
+        let copied = false
+        try { copied = document.execCommand('copy') } catch {}
+        if (!copied) {
+          show(status, '已选中文本，请按 Ctrl/Cmd + C 复制。')
+          field.addEventListener('blur', () => field.remove(), { once: true })
+          return
+        }
+        field.remove()
+        trigger.focus()
+      }
+      show(status, '已复制到剪贴板')
+    }
+    click('#copyCliCommandBtn', () => copyText(command.value))
+    click('#copySelectionSummaryBtn', () => copyText(root.dataset.preset + ' · ' + mode + ' · ' + $('#cartShowpieceBadge').textContent + '\n' + cartItems().map(({dataset}) =>
+      dataset.name + (dataset.showpiece === 'true' ? ' ★' : '') + ' · ' + dataset.itemId).join('\n')))
+    renderCart()
+
+    const element = (tag, text, className = '') => {
+      const node = document.createElement(tag)
+      node.className = className
+      node.textContent = text
+      return node
+    }
+    const option = selector => $(selector).selectedIndex
+    function actionButton(label, handler, description = label) {
+      const button = element('button', label)
+      button.setAttribute('aria-label', description)
+      button.addEventListener('click', handler)
+      return button
+    }
+
+    const toggle = button => {
+      const active = !pressed(button)
+      press(button, active)
+      return active
+    }
+    const value = selector => $(selector).value
+    const checked = selector => $(selector).checked
+    const updateOn = (selectors, event, handler) => {
+      selectors.forEach(selector => on(selector, event, handler))
+      handler()
+    }
+
+    // 01–08 · 表单
+    const city = $('#citySearch')
+    const cities = $('#cities')
+    const locations = ['上海 PVG', '东京 NRT', '新加坡 SIN', '首尔 ICN', '悉尼 SYD']
+    let searchTimer, cursor = -1
+    function closeCities() {
+      clearTimeout(searchTimer)
+      cities.hidden = true
+      city.setAttribute('aria-expanded', 'false')
+      city.removeAttribute('aria-activedescendant')
+      cursor = -1
+    }
+    function selectCity(index) {
+      city.value = cities.children[index].textContent
+      closeCities()
+      show('#cityStatus', '当前节点 · ' + city.value)
+    }
+    function highlightCity(index) {
+      const options = Array.from(cities.children)
+      cursor = (index + options.length) % options.length
+      options.forEach((node, i) => node.setAttribute('aria-selected', String(i === cursor)))
+      city.setAttribute('aria-activedescendant', 'node-' + cursor)
+      options[cursor].scrollIntoView({ block: 'nearest' })
+    }
+    on('#citySearch', 'input', () => {
+      closeCities()
+      const query = city.value.trim().toLowerCase()
+      show('#cityStatus', '正在检索…')
+      searchTimer = setTimeout(() => {
+        const hits = locations.filter(name => name.toLowerCase().includes(query))
+        cities.replaceChildren()
+        show('#cityStatus', hits.length ? hits.length + ' 个结果 · 方向键切换，回车确认' : '未找到节点')
+        if (!hits.length) return
+        hits.forEach((name, index) => {
+          const item = element('li', name)
+          item.setAttribute('id', 'node-' + index)
+          item.setAttribute('role', 'option')
+          item.addEventListener('mousedown', event => event.preventDefault())
+          item.addEventListener('click', () => selectCity(index))
+          cities.append(item)
+        })
+        cities.hidden = false
+        city.setAttribute('aria-expanded', 'true')
+        highlightCity(0)
+      }, 240)
+    })
+    function dismissCities() {
+      if (!cities.hidden || $('#cityStatus').textContent === '正在检索…') show('#cityStatus', '已取消检索')
+      closeCities()
+    }
+    on('#citySearch', 'blur', dismissCities)
+    on('#citySearch', 'keydown', event => {
+      if (event.isComposing) return
+      if (event.key === 'Escape') return dismissCities()
+      if (cities.hidden || !['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return
+      event.preventDefault()
+      if (event.key === 'Enter') selectCity(cursor)
+      else highlightCity(cursor + (event.key === 'ArrowDown' ? 1 : -1))
+    })
+
+    function meetingTime() {
+      const offset = [8, 9, 0, -5][option('#zone')]
+      const time = Date.parse(value('#meeting') + 'Z') - offset * 3600000
+      show('#utcTime', Number.isFinite(time)
+        ? new Date(time).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '请选择日期和时间')
+    }
+    on('#meeting', 'input', meetingTime)
+    updateOn(['#zone'], 'change', meetingTime)
+
+    function bounds(event) {
+      const low = $('#lower'), high = $('#upper')
+      if (+low.value > +high.value) {
+        if (event.target === low) low.value = high.value
+        else high.value = low.value
+      }
+      show('#latency', low.value + ' – ' + high.value + ' ms')
+      $('#interval').style.marginLeft = low.value / 5 + '%'
+      $('#interval').style.width = (high.value - low.value) / 5 + '%'
+    }
+    updateOn(['#lower', '#upper'], 'input', bounds)
+
+    function chartPeriod(button, index) {
+      const series = [[8,23,11,28,21,52,42], [112,95,172,130,124,80,45], [210,590,455,730,520,940,310]][index]
+      show('#eventCount', series.reduce((a,b) => a + b))
+      $('#histogram').replaceChildren(...series.map(n => {
+        const bar = element('i', '')
+        bar.style.height = n / Math.max(...series) * 100 + '%'
+        return bar
+      }))
+    }
+    exclusive('#period button', chartPeriod)
+    chartPeriod(null, 0)
+
+    const labels = ['研发', '设计', '评审', '待发布', '已归档']
+    const chosen = new Set(['研发'])
+    function suggest() {
+      const choices = labels.filter(label => !chosen.has(label) && label.includes(value('#tagQuery').trim()))
+      $('#choices').replaceChildren(...choices.map(label => actionButton(label, () => {
+        chosen.add(label)
+        $('#tagQuery').value = ''
+        suggest()
+        $('#tagQuery').focus()
+      })))
+      if (!choices.length) show('#choices', '没有可添加的标签')
+      $('#tags').replaceChildren(...Array.from(chosen, label => actionButton(label + ' ×', () => {
+        chosen.delete(label)
+        suggest()
+        $('#tagQuery').focus()
+      }, '移除' + label)))
+    }
+    on('#tagQuery', 'input', suggest)
+    on('#tagQuery', 'keydown', event => {
+      if (!event.isComposing && event.key === 'Enter') $('#choices button')?.click()
+    })
+    suggest()
+
+    let uploadTimer
+    const jobs = []
+    function queueState() {
+      const count = jobs.filter(job => job.value === 100).length
+      if (count === jobs.length) {
+        clearInterval(uploadTimer)
+        uploadTimer = undefined
+      }
+      $('#queueToggle').disabled = count === jobs.length
+      show('#queueToggle', uploadTimer ? '暂停' : jobs.some(job => job.value % 100) ? '继续' : '开始模拟')
+      show('#queueInfo', '已完成 ' + count + ' / ' + jobs.length)
+    }
+    function enqueue(name) {
+      const row = element('li', '', 'row compact')
+      const progress = document.createElement('progress')
+      progress.max = 100
+      progress.value = 0
+      progress.setAttribute('aria-label', name)
+      jobs.push(progress)
+      row.append(element('span', name, 'grow'), progress, actionButton('移除', () => {
+        jobs.splice(jobs.indexOf(progress), 1)
+        row.remove()
+        queueState()
+      }, '移除' + name))
+      $('#jobs').append(row)
+      queueState()
+    }
+    enqueue('itinerary.csv')
+    enqueue('cover.pdf')
+    on('#files', 'change', ({target}) => {
+      Array.from(target.files).forEach(file => enqueue(file.name))
+      target.value = ''
+    })
+    click('#queueToggle', () => {
+      if (uploadTimer) {
+        clearInterval(uploadTimer)
+        uploadTimer = undefined
+      } else {
+        uploadTimer = setInterval(() => {
+          jobs.find(job => job.value < 100).value += 10
+          queueState()
+        }, 180)
+      }
+      queueState()
+    })
+
+    let savedName = value('#draft')
+    function dirty() {
+      const name = value('#draft').trim()
+      $('#discard').disabled = value('#draft') === savedName
+      $('#saveDraft').disabled = !name || name === savedName
+      show('#dirtyState', !name ? '名称不能为空' : $('#discard').disabled ? '已保存' : '有未保存的更改')
+    }
+    updateOn(['#draft'], 'input', dirty)
+    click('#saveDraft', () => {
+      savedName = value('#draft').trim()
+      $('#draft').value = savedName
+      dirty()
+    })
+    click('#discard', () => { $('#draft').value = savedName; dirty() })
+    function reveal(visible) {
+      $('#secret').type = visible ? 'text' : 'password'
+      press($('#reveal'), visible)
+      show('#reveal', visible ? '隐藏' : '显示')
+    }
+    click('#reveal', () => reveal(!pressed($('#reveal'))))
+    on('#secret', 'input', () => show('#secretInfo', value('#secret').length + ' 个字符'))
+    click('#clearSecret', () => {
+      $('#secret').value = ''
+      reveal(false)
+      show('#secretInfo', '已清空')
+      $('#secret').focus()
+    })
+
+    // 09–16 · 数据
+    all('#batches button').forEach(button => button.addEventListener('click', () => {
+      const row = $('#' + button.getAttribute('aria-controls'))
+      row.hidden = !row.hidden
+      button.setAttribute('aria-expanded', String(!row.hidden))
+    }))
+    let station = 0
+    function kpis() {
+      const data = [[[1240,8],[531,-4],[29,3]], [[867,-7],[304,9],[14,1]], [[971,5],[420,2],[19,-3]]]
+      show('#station', ['上海','广州','北京'][station] + ' · 较昨日')
+      $('#metrics').replaceChildren(...data[station].map(([n, delta], i) => {
+        const cell = element('div', '')
+        cell.append(element('small', ['访问','激活','付费'][i]), element('strong', n),
+          element('code', (delta > 0 ? '+' : '') + delta + '%', delta > 0 ? 'success' : 'danger'))
+        return cell
+      }))
+    }
+    click('#kpiNext', () => { station = (station + 1) % 3; kpis() })
+    kpis()
+
+    const records = []
+    let serial = 0, logTimer
+    function showLogs() {
+      const subset = records.filter(entry => !option('#severity') || entry.level === value('#severity'))
+      $('#logs').replaceChildren(...subset.slice(-5).map(({id, level, text}) =>
+        element('div', String(id).padStart(4, '0') + '  ' + level + ' · ' + text, level === 'WARN' ? 'danger' : '')))
+    }
+    function logEvent() {
+      const i = serial++ % 4
+      records.push({id: serial, level: i === 2 ? 'WARN' : 'INFO', text: ['连接成功','同步中','缓存失效','重建完成'][i]})
+      if (records.length > 60) records.shift()
+      showLogs()
+    }
+    for (let i = 0; i < 5; i++) logEvent()
+    on('#severity', 'change', showLogs)
+    click('#stream', ({currentTarget}) => {
+      const running = toggle(currentTarget)
+      show('#stream', running ? '暂停' : '开始跟踪')
+      if (running) logTimer = setInterval(logEvent, 1000)
+      else clearInterval(logTimer)
+    })
+    function timeline() {
+      let done = 0
+      all('#roadmap li').forEach(item => {
+        const completed = item.querySelector('input').checked
+        if (completed) done++
+        item.hidden = checked('#pending') && completed
+      })
+      show('#milestones', '完成 ' + done + ' / 3')
+    }
+    all('#roadmap input').forEach(input => input.addEventListener('change', timeline))
+    updateOn(['#pending'], 'change', timeline)
+
+    function funnel() {
+      const rate = pressed($('#rates'))
+      show('#rates', rate ? '显示人数' : '显示转化率')
+      $('#funnel').replaceChildren(...[1000, 720, 540, 380].map((n, i) => {
+        const bar = element('div', ['访问','注册','试用','购买'][i] + ' · ' + (rate ? n/10 + '%' : n))
+        bar.style.width = n/10 + '%'
+        return bar
+      }))
+    }
+    click('#rates', ({currentTarget}) => { toggle(currentTarget); funnel() })
+    funnel()
+
+    function quota() {
+      const limit = option('#quotaPlan') ? 200 : 100
+      $('#meters').replaceChildren(...[92,68,51].map((used, i) => {
+        const label = element('label', ['存储 GB','计算小时','流量 GB'][i] + ' · ' + used + ' / ' + limit)
+        const meter = document.createElement('meter')
+        meter.max = limit
+        meter.high = limit * .9
+        meter.optimum = 0
+        meter.value = used
+        label.append(meter)
+        return label
+      }))
+      show('#quotaNote', limit === 100 ? '存储使用率超过 90%' : '用量正常')
+    }
+    updateOn(['#quotaPlan'], 'change', quota)
+    on('#diffOnly', 'change', () => {
+      all('#comparison tr').forEach(row => {
+        const [a,b] = row.querySelectorAll('td')
+        row.hidden = checked('#diffOnly') && a.textContent === b.textContent
+      })
+    })
+
+    const branches = all('#tree div').map(group => group.querySelectorAll('input'))
+    const leaves = branches.flatMap(group => group.slice(1))
+    function treeState() {
+      function reflect(parent, children) {
+        parent.checked = children.every(child => child.checked)
+        parent.indeterminate = !parent.checked && children.some(child => child.checked)
+      }
+      branches.forEach(([parent,...children]) => reflect(parent, children))
+      reflect($('#treeRoot'), leaves)
+      show('#treeCount', '已选 ' + leaves.filter(child => child.checked).length + ' / ' + leaves.length)
+    }
+    function propagate(parent, children) {
+      parent.addEventListener('change', () => {
+        children.forEach(child => { child.checked = parent.checked })
+        treeState()
+      })
+    }
+    propagate($('#treeRoot'), leaves)
+    branches.forEach(([parent,...children]) => propagate(parent, children))
+    leaves.forEach(leaf => leaf.addEventListener('change', treeState))
+    treeState()
+
+    // 17–24 · 夜车动效与 AI 样板
+    const extras = all('#magnet button')
+    function priceBag() {
+      const total = extras.reduce((sum, button, i) => sum + (pressed(button) ? [28,12,6][i] : 0), 0)
+      show('#bag', '合计 ¥ ' + total)
+    }
+    extras.forEach(button => {
+      button.addEventListener('pointermove', event => {
+        if (reduce()) return
+        const rect = button.getBoundingClientRect()
+        const x = (event.clientX - rect.left - rect.width / 2) * .13
+        const y = (event.clientY - rect.top - rect.height / 2) * .13
+        button.style.transform = 'translate(' + x + 'px,' + y + 'px)'
+      })
+      button.addEventListener('pointerleave', () => { button.style.transform = '' })
+      button.addEventListener('click', () => { toggle(button); priceBag() })
+    })
+    priceBag()
+
+    const story = $('#story')
+    const stops = all('#stops button')
+    function markStop(index) {
+      stops.forEach((button,i) => {
+        press(button, i === index)
+        button.setAttribute('aria-current', i === index ? 'step' : 'false')
+      })
+      $('#route').value = index + 1
+    }
+    stops.forEach((button, index) => button.addEventListener('click', () => {
+      story.scrollTo({top: index * story.clientHeight, behavior: reduce() ? 'instant' : 'smooth'})
+      markStop(index)
+    }))
+    on('#story', 'scroll', () => {
+      if (story.clientHeight) markStop(Math.max(0, Math.min(2, Math.round(story.scrollTop / story.clientHeight))))
+    })
+    markStop(0)
+
+    click('#ticket', ({currentTarget}) => {
+      const issued = toggle(currentTarget)
+      show('#ticketLabel', issued ? '已领取 · 重置' : '领取电子车票')
+      show('#ticketNote', issued ? '模拟票号 · W8-0208-08A' : '上海虹桥 至 杭州东')
+    })
+    const trip = {train: 'G208', arrival: '杭州东 06:55', seat: '08A', type: '二等座 · 靠窗'}
+    show('#payload', JSON.stringify(trip, null, 2))
+    click('#jsonMode', ({currentTarget}) => {
+      const json = toggle(currentTarget)
+      $('#fields').hidden = json
+      $('#payload').hidden = !json
+      show('#jsonMode', json ? '字段' : 'JSON')
+    })
+
+    let mileage = 9872
+    function odometer() {
+      const digits = String(mileage).padStart(6, '0')
+      $('#odometer').replaceChildren(...Array.from(digits, digit => element('span', digit)))
+      show('#distance', mileage + ' km')
+    }
+    click('#ride', () => { mileage += 128; odometer() })
+    click('#zero', () => { mileage = 0; odometer() })
+    odometer()
+
+    const matrix = $('#spotlight')
+    const light = document.createElement('i')
+    light.setAttribute('aria-hidden', 'true')
+    matrix.append(light)
+    function illuminate(x, y) {
+      if (reduce()) return
+      const rect = matrix.getBoundingClientRect()
+      light.style.transform = 'translate(' + (x - rect.left) + 'px,' + (y - rect.top) + 'px) translate(-50%,-50%)'
+    }
+    function lightTarget(button) {
+      const rect = button.getBoundingClientRect()
+      illuminate(rect.left + rect.width / 2, rect.top + rect.height / 2)
+    }
+    on('#spotlight', 'pointermove', event => illuminate(event.clientX, event.clientY))
+    all('#spotlight button').forEach(button => button.addEventListener('focus', () => lightTarget(button)))
+    exclusive('#spotlight button', (button, i) => {
+      lightTarget(button)
+      show('#feature', ['卧铺 · 独立阅读灯','餐车 · 供应热餐','静音区 · 禁止外放','行李架 · 可放 20 寸箱'][i])
+    })
+    function resetMotion() {
+      extras.forEach(button => { button.style.transform = '' })
+      light.hidden = reduce()
+      light.style.transform = 'translate(-50%,-50%)'
+      $('#dock').classList.toggle('lift', !reduce())
+    }
+    resetMotion()
+
+    const verified = new Set()
+    let source = 0
+    function reviewSource() {
+      show('#citation', ['餐饮手册 § 3 · 末班车热餐供应至 22:30。','列车编组图 § 2 · 餐车设于 5 号车厢。'][source])
+      press($('#confirmSource'), verified.has(source))
+      show('#confirmSource', verified.has(source) ? '撤销核验' : '核验引用')
+      show('#verified', '已核验 ' + verified.size + ' / 2')
+    }
+    exclusive('#sources button', (_,i) => { source = i; reviewSource() })
+    click('#confirmSource', () => {
+      if (verified.has(source)) verified.delete(source)
+      else verified.add(source)
+      reviewSource()
+    })
+    reviewSource()
+    exclusive('#dock button', (button,i) => {
+      show('#activeTool', button.getAttribute('title') + ' · ' + ['拖动视图','绘制线条','管理图层','放大画面'][i])
+    })
+
+    // 25–32 · 离线业务区块
+    function spanDetails(button, i) {
+      show('#spanDetails', button.textContent + ' · ' + [240,36,144,36][i] + ' ms · ' +
+        ['请求总耗时','未命中','最慢子节点','渲染完成'][i])
+    }
+    exclusive('#traces button', spanDetails)
+    spanDetails($('#traceApi'), 0)
+
+    function updateCost() {
+      const seats = Number(value('#seats'))
+      const valid = Number.isInteger(seats) && seats >= 1 && seats <= 50
+      const annual = checked('#annual')
+      const amount = seats * (annual ? 480 : 50)
+      show('#cost', valid ? '¥ ' + amount + (annual ? ' / 年' : ' / 月') : '请填写 1 至 50 的整数')
+      $('#upgrade').disabled = !valid
+      show('#bill', '')
+    }
+    on('#seats', 'input', updateCost)
+    updateOn(['#annual'], 'change', updateCost)
+    click('#upgrade', () => show('#bill', '下期账单 · ' + $('#cost').textContent + ' · 仅预览'))
+    on('#releaseType', 'change', () => {
+      all('#releases details').forEach((item,i) => {
+        item.hidden = option('#releaseType') !== 0 && option('#releaseType') !== i+1
+        if (!item.hidden) item.open = true
+      })
+    })
+    click('#follow', ({currentTarget}) => show('#follow', toggle(currentTarget) ? '已订阅 · 撤销' : '订阅'))
+    let caseNo = 0
+    on('#issue', 'input', () => show('#caseStatus', ''))
+    on('#help', 'submit', event => {
+      event.preventDefault()
+      if (Array.from(value('#issue').trim()).length < 6) {
+        show('#caseStatus', '请至少输入 6 个字')
+        $('#issue').focus()
+        return
+      }
+      show('#caseStatus', '模拟工单 W8-' + (++caseNo) + ' 已生成')
+      $('#issue').value = ''
+    })
+
+    function inspectToken() {
+      const key = value('#token')
+      $('#swatch').style.backgroundColor = 'var(' + key + ')'
+      show('#resolved', getComputedStyle(root).getPropertyValue(key).trim())
+      show('#tokenStatus', '')
+    }
+    updateOn(['#token'], 'change', inspectToken)
+    click('#copyToken', () => copyText('var(' + value('#token') + ')', '#tokenStatus'))
+
+    let connected = false
+    function resetPolicy() {
+      connected = false
+      press($('#enforce'), false)
+      show('#policy', '策略已重置，请重新测试连接')
+    }
+    on('#protocol', 'change', resetPolicy)
+    on('#mfa', 'change', resetPolicy)
+    click('#probe', () => {
+      connected = true
+      show('#policy', value('#protocol') + ' 模拟连接成功')
+    })
+    click('#enforce', ({currentTarget}) => {
+      if (!checked('#mfa')) return show('#policy', '需开启多因素验证')
+      if (!connected) return show('#policy', '请先测试连接')
+      show('#policy', toggle(currentTarget) ? '已模拟启用强制 SSO' : '已关闭强制 SSO')
+    })
+
+    function exportPreview() {
+      const name = checked('#mask') ? '林*' : '林舟'
+      show('#sample', option('#format') ? JSON.stringify({id: 208, name}) : 'id,name\n208,' + name)
+      $('#dryRun').disabled = !value('#runTime')
+      show('#runResult', value('#runTime') ? '' : '请设置时间')
+    }
+    updateOn(['#schedule','#format','#mask'], 'change', exportPreview)
+    on('#runTime', 'input', exportPreview)
+    click('#dryRun', () => {
+      show('#runResult', [value('#schedule'),value('#runTime'),value('#format'),'试跑成功 · 1 条'].join(' · '))
+    })
+    function runAgent() {
+      const input = value('#prompt').trim()
+      const stations = input.split(/[经至到，,\s]+/).filter(part => part.endsWith('站'))
+      const output = option('#agentTask') ? Array.from(input).length + ' 个字符' :
+        (stations.length ? stations.join(' / ') : '未识别站名')
+      show('#answer', input ? output : '请输入文本')
+      show('#agentState', '离线规则演示 · ' + value('#agentTask'))
+    }
+    click('#runAgent', runAgent)
+    on('#agentTask', 'change', runAgent)
+    on('#prompt', 'input', () => { show('#answer', '等待运行'); show('#agentState', '输入已更新') })
+    runAgent()
+  </script>
+</body>
+</html>
