@@ -21,7 +21,7 @@ export default defineConfig({
         strictExecutionOrder: true,
         codeSplitting: {
           groups: [{
-            // 组件包按批次分包：wave2-* 至 wave7-* 各自成块（kit-wave2 … kit-wave7），首批留在 components-kit。
+            // 组件包按批次分包：wave2-* 至 wave8-* 各自成块（kit-wave2 … kit-wave8），首批留在 components-kit。
             test: KIT_WAVE,
             debugName: 'kit-wave',
             name: id => 'kit-' + KIT_WAVE.exec(id)![1],
@@ -31,6 +31,11 @@ export default defineConfig({
             // 注册表数据随每批上架增长，且被 lib/url 静态引入首屏；单独成块，避免与 react-dom 合并后超过 500 kB。
             test: /[\\/]generated[\\/]components-catalog\.json$/,
             name: 'components-catalog',
+            includeDependenciesRecursively: false
+          }, {
+            // classic-base / classic-complex 直接引入注册表源文件，同样随上架增长；拆出后 components-kit 不再逼近 500 kB，且仍随画廊懒加载。
+            test: /[\\/]registry[\\/]components-registry\.json$/,
+            name: 'components-registry',
             includeDependenciesRecursively: false
           }]
         }
