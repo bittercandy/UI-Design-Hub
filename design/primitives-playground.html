@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Design Hub · 九大跨框架交互原语实验室</title>
+  <title>UI Design Hub · 十大跨框架交互原语实验室</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
@@ -589,6 +589,85 @@
 
     :root[data-reduced-motion="true"] [data-combobox-state] {
       transition: none;
+    }
+
+    /* --- primitives/craft/sortable-list.css --- */
+    /* 零优先级，宿主可自行决定列表布局。 */
+    :where([data-craft-sortable]) {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--density-unit) * 2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    :where([data-craft-sortable="horizontal"]) {
+      flex-direction: row;
+    }
+
+    [data-sortable-grabbed] {
+      padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 3);
+      overflow-wrap: anywhere;
+      color: var(--card-foreground);
+      background: var(--card);
+      border: calc(var(--density-unit) / 4) solid var(--border);
+      border-radius: var(--radius);
+      cursor: grab;
+      transition: background-color var(--base-duration-hover) var(--base-ease-out),
+        scale var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    /* 沿排序方向的触摸用于拖拽，另一方向仍可滚动。整屏列表需要触摸滚动时，宿主可改回 auto 并放弃触摸拖拽。 */
+    :where([data-craft-sortable="vertical"] [data-sortable-grabbed]) { touch-action: pan-x; }
+    :where([data-craft-sortable="horizontal"] [data-sortable-grabbed]) { touch-action: pan-y; }
+
+    /* 虚线边框在强制配色与减弱动态下仍能区分抓起态。 */
+    [data-sortable-grabbed="true"] {
+      position: relative;
+      z-index: 1;
+      color: var(--accent-foreground);
+      background: var(--accent);
+      border-color: var(--primary);
+      border-style: dashed;
+      scale: 1.02;
+      cursor: grabbing;
+    }
+
+    [data-sortable-grabbed]:is(:disabled, [disabled], [aria-disabled="true"]) {
+      color: var(--muted-foreground);
+      cursor: not-allowed;
+      touch-action: auto;
+    }
+
+    [data-sortable-grabbed]:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / 2);
+    }
+
+    /* 视觉隐藏但保留播报。 */
+    [data-sortable-live] {
+      position: absolute;
+      inline-size: calc(var(--density-unit) / 4);
+      block-size: calc(var(--density-unit) / 4);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-sortable-grabbed] {
+        transition: none;
+      }
+
+      [data-sortable-grabbed="true"] {
+        scale: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] [data-sortable-grabbed] {
+      transition: none;
+      scale: none;
     }
 
     /* ==========================================================================
@@ -3282,6 +3361,102 @@
       color: var(--accent-foreground);
     }
 
+    /* 8.11. Primitive 10: sortable-list */
+    .sortable-stage {
+      min-width: 0;
+      padding: calc(var(--density-unit) * 4);
+      border-radius: var(--radius);
+      border: var(--surface-border-width) solid var(--border);
+      background: var(--surface-sunken);
+    }
+
+    #sortableList {
+      counter-reset: slot;
+      padding: calc(var(--density-unit) * 3);
+      overflow-x: auto;
+    }
+
+    #sortableList li {
+      counter-increment: slot;
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: calc(var(--density-unit) * 2);
+      padding-block: var(--density-unit);
+      font-weight: var(--typo-weight-strong);
+      touch-action: auto;
+      cursor: auto;
+    }
+
+    #sortableList li::before {
+      content: counter(slot, decimal-leading-zero);
+      font-family: var(--typo-mono);
+      font-weight: var(--typo-weight-body);
+    }
+
+    #sortableList li[aria-disabled="true"] {
+      opacity: 1;
+      cursor: not-allowed;
+      background: var(--muted);
+    }
+
+    #sortableList li[aria-disabled="true"]::after {
+      content: "固定";
+      font-size: calc(var(--density-text-base) * 0.85);
+    }
+
+    #sortableList[data-craft-sortable="horizontal"] li {
+      flex-direction: column;
+      gap: var(--density-unit);
+      padding: calc(var(--density-unit) * 2);
+    }
+
+    /* 只在手柄上接管触摸，列表的其余区域保留原生滚动。 */
+    .sortable-handle {
+      order: -1;
+      display: grid;
+      place-items: center;
+      width: var(--density-control-lg);
+      height: var(--density-control-lg);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sortable-handle::before {
+      content: "";
+      width: calc(var(--density-unit) * 3);
+      height: calc(var(--density-unit) * 5);
+      border-inline: var(--density-unit) dotted currentColor;
+    }
+
+    [data-sortable-grabbed="true"] .sortable-handle { cursor: grabbing; }
+    [aria-disabled="true"] .sortable-handle { visibility: hidden; }
+    #sortableLiveRegion {
+      min-height: var(--density-control-lg);
+      color: var(--primary);
+      font-weight: var(--typo-weight-strong);
+    }
+
+    .sortable-readings {
+      display: grid;
+      gap: calc(var(--density-unit) * 2);
+      padding: calc(var(--density-unit) * 4);
+      overflow-wrap: anywhere;
+    }
+
+    #sortableOrder { font-family: var(--typo-mono); }
+    #sortableEventLogList li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      overflow-wrap: anywhere;
+    }
+
+    .log-source[data-source="sortable-list"] {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
     /* ==========================================================================
        9. Snippet Box (Copyable Integration Code per Primitive)
        ========================================================================== */
@@ -3667,8 +3842,8 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-title">UI Design Hub · 九大跨框架交互原语实验室</div>
-            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox</div>
+            <div class="brand-title">UI Design Hub · 十大跨框架交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list</div>
           </div>
         </div>
 
@@ -3682,6 +3857,7 @@
           <a class="nav-anchor" href="#sec-tooltip">07 tooltip</a>
           <a class="nav-anchor" href="#sec-popover">08 popover</a>
           <a class="nav-anchor" href="#sec-combobox">09 combobox</a>
+          <a class="nav-anchor" href="#sec-sortable-list">10 sortable-list</a>
         </nav>
 
         <div class="toolbar-controls">
@@ -3707,11 +3883,11 @@
         <!-- Intro Strip -->
         <section class="intro-strip" aria-label="实验室概览">
           <div class="intro-copy">
-            <h1>九大跨框架交互原语实验室</h1>
-            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip,popover,combobox}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区、Tooltip 四方向提示与 ARIA 描述关系、Popover 嵌套浮层与逐层还焦，以及 Combobox 关键词过滤、键盘选项导航与中文输入保护。</p>
+            <h1>十大跨框架交互原语实验室</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip,popover,combobox,sortable-list}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区、Tooltip 四方向提示与 ARIA 描述关系、Popover 嵌套浮层与逐层还焦、Combobox 关键词过滤、键盘选项导航与中文输入保护，以及 Sortable List 指针与键盘重排。</p>
           </div>
           <div class="spec-badges">
-            <span class="spec-pill" data-tone="ok">9 大交互原语</span>
+            <span class="spec-pill" data-tone="ok">10 大交互原语</span>
             <span class="spec-pill" data-tone="ok">0 外部依赖</span>
             <span class="spec-pill">100% 语义变量</span>
             <span class="spec-pill">A11y 键盘闭环</span>
@@ -5388,6 +5564,80 @@ input.addEventListener('compositionend', filter)
             </div>
           </div>
         </section>
+
+        <!-- Primitive 10: sortable-list -->
+        <section class="module-card" id="sec-sortable-list" aria-labelledby="heading-sortable-list">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-sortable-list">原语 10：sortable-list 列表重排</h2>
+                <span class="module-file">primitives/craft/sortable-list.{mjs,css}</span>
+              </div>
+              <p class="module-desc">拖动「色彩」的手柄越过「间距」，观察「排版」是否留在原位。松开放下，按 <kbd>Escape</kbd> 撤销本次移动。</p>
+            </div>
+            <div class="module-meter" id="sortableLiveMeter" data-live="false">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="sortableState"></span>
+            </div>
+          </div>
+          <div class="module-body">
+            <div class="sortable-stage">
+              <div class="stage-label">
+                <h3 id="sortableTitle">调整设计规范章节顺序</h3>
+                <div class="btn-row" role="group" aria-label="列表方向">
+                  <label class="radio-option"><input type="radio" name="sortableOrientation" id="sortableVertical" value="vertical" checked />纵向</label>
+                  <label class="radio-option"><input type="radio" name="sortableOrientation" id="sortableHorizontal" value="horizontal" />横向紧凑</label>
+                </div>
+              </div>
+              <p class="stage-hint" id="sortableHelp"><kbd>Tab</kbd> 进入列表，纵向用 ↑ ↓、横向用 ← → 选项。按 <kbd>Space</kbd> 或 <kbd>Enter</kbd> 抓起，再用方向键移动，再按空格或回车放下。<kbd>Home</kbd> / <kbd>End</kbd> 跳到首尾。<kbd>Escape</kbd> 或移开焦点取消。</p>
+              <ol id="sortableList" role="list" aria-labelledby="sortableTitle" aria-describedby="sortableHelp">
+                <li data-sortable-item role="listitem" aria-label="色彩" aria-describedby="sortableHelp"><span class="sortable-handle" aria-hidden="true"></span>色彩</li>
+                <li id="sortableFixed" aria-disabled="true" data-sortable-item role="listitem" aria-label="排版" aria-describedby="sortableHelp"><span class="sortable-handle" aria-hidden="true"></span>排版</li>
+                <li data-sortable-item role="listitem" aria-label="间距" aria-describedby="sortableHelp"><span class="sortable-handle" aria-hidden="true"></span>间距</li>
+                <li data-sortable-item role="listitem" aria-label="动效" aria-describedby="sortableHelp"><span class="sortable-handle" aria-hidden="true"></span>动效</li>
+              </ol>
+              <div class="btn-row">
+                <label class="radio-option"><input type="checkbox" id="sortableDisabled" checked />固定「排版」</label>
+                <button type="button" class="btn btn-sm" id="sortableAddBtn">新增章节 + sync()</button>
+                <button type="button" class="btn btn-sm" id="sortableRemoveBtn" disabled>移除最近新增项 + sync()</button>
+              </div>
+            </div>
+            <div class="tooltip-inspector" id="sortableInspector">
+              <div class="tooltip-inspector-head">
+                <h3 class="tooltip-inspector-title">实时 ARIA 播报与顺序事件</h3>
+                <span class="spec-pill num" id="sortableEventCountPill">最近事件 0 / 12</span>
+              </div>
+              <div class="sortable-readings">
+                <p id="sortableLiveRegion" aria-live="assertive" aria-atomic="true">等待抓起章节</p>
+                <p>当前顺序 · <span id="sortableOrder"></span></p>
+                <div class="stage-label">
+                  <span class="stage-hint">顺序改变并放下后才触发 onReorder，from 和 to 从 0 起算。</span>
+                  <button type="button" class="btn btn-sm" id="sortableClearLogBtn">清空交互记录</button>
+                </div>
+                <ol class="tooltip-event-list" id="sortableEventLogList" aria-label="最近 12 条排序事件，最新在前"></ol>
+              </div>
+            </div>
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/sortable-list.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-sortable-list"><span>复制接入代码</span></button>
+              </div>
+              <pre class="snippet-pre" id="snippet-sortable-list"><code>import '@ui-hub/primitives/craft/sortable-list.css'
+import { attachSortableList } from '@ui-hub/primitives/craft/sortable-list.mjs'
+
+// ol 内用 li[data-sortable-item]，提供 aria-label 和操作说明。
+// aria-disabled="true" 的项保留原位。切换方向时重新挂载。
+const sortable = attachSortableList(document.getElementById('sortableList'), {
+  orientation: 'vertical', // 或 'horizontal'
+  liveRegion: document.getElementById('sortableLiveRegion'),
+  onReorder({ from, to, item, order }) {
+    console.log(from, to, item, order.map(el =&gt; el.getAttribute('aria-label')))
+  },
+})
+// 增删或禁用项后调用 sortable.sync()，卸载时调用 sortable.destroy()。</code></pre>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -5425,6 +5675,7 @@ input.addEventListener('compositionend', filter)
           <button type="button" class="filter-chip" data-log-filter="tooltip" aria-pressed="false">tooltip</button>
           <button type="button" class="filter-chip" data-log-filter="popover" aria-pressed="false">popover</button>
           <button type="button" class="filter-chip" data-log-filter="combobox" aria-pressed="false">combobox</button>
+          <button type="button" class="filter-chip" data-log-filter="sortable-list" aria-pressed="false">sortable-list</button>
         </div>
 
         <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
@@ -6902,6 +7153,410 @@ input.addEventListener('compositionend', filter)
         return attachCombobox;
       })();
 
+      /** primitives/craft/sortable-list.mjs */
+      const attachSortableList = (() => {
+        const ITEMS = '[data-sortable-item]'
+        const HIDDEN = '[hidden], [inert], [aria-hidden="true"]'
+        const LAYOUT = { visibilityProperty: true, checkVisibilityCSS: true }
+        // 从这些子控件上按下时不拖拽，点击、输入与选字照常。
+        const CONTROLS = 'button, a[href], input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="textbox"], [role="slider"]'
+        const CONTAINER_ATTRS = ['data-craft-sortable']
+        const ITEM_ATTRS = ['tabindex', 'aria-roledescription', 'data-sortable-grabbed']
+        // 指针移动超过该距离（CSS 像素）才算拖拽，否则仍是普通点击。
+        const THRESHOLD = 4
+
+        // 容器 → 当前实例的 destroy，重复挂载时由后者接管。
+        const owners = new WeakMap()
+
+        const isElement = value => value?.nodeType === 1
+        const disabled = el => Boolean(el.disabled) || el.getAttribute('disabled') !== null
+          || el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true'
+        // Safari 确认候选词的 keydown 在 compositionend 之后派发，isComposing 已为 false，只能靠 229 识别。
+        const composing = event => event.isComposing || event.keyCode === 229
+        const labelOf = item => (item.getAttribute('aria-label') || item.textContent).replace(/\s+/g, ' ').trim() || '该项'
+
+        /** 记录宿主属性，返回还原函数。 */
+        function snapshot(el, names) {
+          const values = names.map(name => [name, el.getAttribute(name)])
+          return () => {
+            for (const [name, value] of values) {
+              if (value === null) el.removeAttribute(name)
+              else el.setAttribute(name, value)
+            }
+          }
+        }
+
+        // sync() 在每次操作前执行，值未变时不写入，避免无谓的样式失效与 MutationObserver 通知。
+        function write(el, name, value) {
+          if (el.getAttribute(name) !== value) el.setAttribute(name, value)
+        }
+
+        function selectable(container, selector) {
+          try {
+            container.querySelectorAll(selector)
+            return true
+          } catch {
+            return false
+          }
+        }
+
+        /**
+         * 键盘与指针均可操作的单轴排序列表，直接调整 DOM 顺序。不支持网格与跨列表拖拽。
+         * 未抓起时方向键与 Home / End 移动焦点，到首尾即止。Space / Enter 抓起后，同样的按键改为移动该项，
+         * 再按 Space / Enter 落位，Escape 或焦点离开则还原。方向键跟随实际排布方向，RTL 与反向布局同样适用。
+         * 禁用与隐藏项不可抓起，也不会被挤动：始终固定在原索引，其余项在剩余位置间重排。
+         * 索引均从零开始，按全部项（含禁用与隐藏项）的 DOM 顺序计。order 与 getOrder() 为元素数组。
+         * onReorder({ from, to, item, order }) 仅在顺序真正改变后触发，用户操作与 move() 一致，取消与原位放下不触发。
+         * move(from, to) 返回是否移动。to 越界时取首尾，落在固定项上时退到靠近 from 的可用位置。抓起期间不执行。
+         * liveRegion 须为宿主自备的 aria-live 节点，只改写其文本。缺省时在容器之后自建。
+         * 播报名称取 aria-label 或文本。项的 role 与操作提示由宿主提供。
+         * 增删项或改变禁用状态后调用 sync()，抓起项因此不可用时自动取消。
+         * 对同一容器重复挂载时，旧实例先行销毁。destroy() 取消进行中的抓起并还原宿主属性，不触发回调。
+         */
+        function attachSortableList(container, options = {}) {
+          const { itemSelector = ITEMS, orientation, onReorder, liveRegion } = options ?? {}
+          if (!isElement(container) || !selectable(container, itemSelector)) {
+            return { move: () => false, getOrder: () => [], sync() {}, destroy() {} }
+          }
+          owners.get(container)?.()
+
+          const doc = container.ownerDocument
+          const horizontal = orientation === 'horizontal'
+          const [previousKey, nextKey] = horizontal ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown']
+          const region = isElement(liveRegion) ? liveRegion : doc.createElement('div')
+          const restoreContainer = snapshot(container, CONTAINER_ATTRS)
+          // 项 → 还原函数，仅含当前已绑定的项。
+          const bound = new Map()
+          let items = []
+          let current = null
+          // 抓起状态：{ item, origin, pointer }，origin 为抓起前的顺序。
+          let grab = null
+          // 指针按下状态：{ item, id, x, y }，移动超过阈值后才抓起。
+          let press = null
+          let dragged = false
+          let arranging = false
+          let message = ''
+          let destroyed = false
+
+          // 容器自身可能尚在收起的面板内，只看容器内部的隐藏标记；CSS 隐藏仅在容器可见时才能判断。
+          function visible(item) {
+            const hidden = item.closest(HIDDEN)
+            if (hidden && hidden !== container && container.contains(hidden)) return false
+            return item.checkVisibility?.(LAYOUT) !== false || container.checkVisibility(LAYOUT) === false
+          }
+
+          const enabled = item => !disabled(item) && visible(item)
+          const activeElement = () => container.getRootNode().activeElement
+
+          function announce(text) {
+            message = text
+            region.textContent = text
+          }
+
+          function position(item) {
+            const shown = items.filter(visible)
+            return `第 ${shown.indexOf(item) + 1} 位，共 ${shown.length} 位`
+          }
+
+          function render(next) {
+            current = next
+            for (const item of items) write(item, 'tabindex', item === current ? '0' : '-1')
+          }
+
+          function sync() {
+            if (destroyed) return
+            // 嵌套列表的项归内层实例管理，只取最外层。
+            items = [...container.querySelectorAll(itemSelector)].filter(item => {
+              const outer = item.parentElement.closest(itemSelector)
+              return !outer || outer === container || !container.contains(outer)
+            })
+            const present = new Set(items)
+            for (const [item, restore] of bound) {
+              if (present.has(item)) continue
+              restore()
+              bound.delete(item)
+            }
+            const usable = item => present.has(item) && enabled(item)
+            const initial = items.find(item => item.getAttribute('tabindex') === '0' && enabled(item))
+            for (const item of items) {
+              if (!bound.has(item)) bound.set(item, snapshot(item, ITEM_ATTRS))
+              write(item, 'aria-roledescription', 'sortable')
+              write(item, 'data-sortable-grabbed', String(item === grab?.item))
+            }
+            render([activeElement(), current].find(usable) ?? initial ?? items.find(enabled) ?? null)
+            if (grab && !usable(grab.item)) finish(false)
+          }
+
+          // 以 pivot 为不动点调整其余节点：移动节点会使其失焦并中断触摸，被操作的项须留在原地。
+          // 项之间的分隔元素与文本节点保持各自位置。
+          function arrange(next, pivot) {
+            const place = new Map(items.map((item, i) => [item, next[i]]))
+            const layouts = [...new Set(items.map(item => item.parentNode))]
+              .map(parent => [parent, [...parent.childNodes].map(node => place.get(node) ?? node)])
+            const focused = activeElement()
+            items = next
+            arranging = true
+            for (const [parent, nodes] of layouts) {
+              const at = pivot.parentNode === parent ? nodes.indexOf(pivot) : -1
+              let ref = at < 0 ? null : pivot
+              for (const node of nodes.slice(0, at < 0 ? nodes.length : at).reverse()) {
+                if (node.parentNode !== parent || node.nextSibling !== ref) parent.insertBefore(node, ref)
+                ref = node
+              }
+              if (at < 0) continue
+              ref = pivot
+              for (const node of nodes.slice(at + 1)) {
+                if (ref.nextSibling !== node) parent.insertBefore(node, ref.nextSibling)
+                ref = node
+              }
+            }
+            // 各项分属不同父节点时 pivot 也得移动，焦点需要补回。
+            if (container.contains(focused) && activeElement() !== focused) focused.focus({ preventScroll: true })
+            arranging = false
+          }
+
+          // target 为目标位置上的可用项。固定项留在原索引，其余依次填入剩余位置。
+          function relocate(item, target, pivot = item) {
+            const movable = items.filter(enabled)
+            const queue = movable.filter(other => other !== item)
+            queue.splice(movable.indexOf(target), 0, item)
+            const slots = new Set(movable)
+            arrange(items.map(other => slots.has(other) ? queue.shift() : other), pivot)
+            item.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+            announce(`“${labelOf(item)}”已移至${position(item)}。`)
+          }
+
+          function begin(item, pointer) {
+            if (grab) finish(false)
+            if (!bound.has(item) || !enabled(item)) return false
+            grab = { item, origin: [...items], pointer }
+            render(item)
+            write(item, 'data-sortable-grabbed', 'true')
+            const hint = pointer ? '' : `按${horizontal ? '左右' : '上下'}方向键移动，空格或回车放下，Esc 取消。`
+            announce(`已抓起“${labelOf(item)}”，当前${position(item)}。${hint}`)
+            return true
+          }
+
+          // 调用前须先 sync()。先复位状态再通知，宿主可在回调内销毁或再次操作。
+          function finish(dropped, pivot = grab.item) {
+            const { item, origin, pointer } = grab
+            if (pointer) untrack()
+            // 抓起期间增删过项时，仍在的项恢复原有次序，新增项保持当前索引。
+            const queue = origin.filter(other => bound.has(other))
+            const known = new Set(queue)
+            const before = items.map(other => known.has(other) ? queue.shift() : other)
+            grab = null
+            if (!dropped) arrange(before, bound.has(pivot) ? pivot : before[0] ?? pivot)
+            if (!bound.has(item)) return announce(`已取消移动“${labelOf(item)}”。`)
+            write(item, 'data-sortable-grabbed', 'false')
+            if (!dropped) return announce(`已取消移动，“${labelOf(item)}”回到${position(item)}。`)
+            announce(`已放下“${labelOf(item)}”，最终${position(item)}。`)
+            notify(item, before.indexOf(item))
+          }
+
+          function notify(item, from) {
+            const to = items.indexOf(item)
+            if (from !== to) onReorder?.({ from, to, item, order: [...items] })
+          }
+
+          const rect = item => item.getBoundingClientRect()
+          const center = item => horizontal ? rect(item).left + rect(item).width / 2 : rect(item).top + rect(item).height / 2
+          // DOM 顺序与屏幕方向相反（RTL、row-reverse 等）时为 -1。
+          const flow = movable => center(movable.at(-1)) < center(movable[0]) ? -1 : 1
+
+          function keydown(event) {
+            const { key, target: item } = event
+            if (event.defaultPrevented || composing(event) || event.altKey || event.ctrlKey || event.metaKey
+              || event.shiftKey || grab?.pointer || !bound.has(item)) return
+            const toggle = key === ' ' || key === 'Enter'
+            if (!toggle && ![previousKey, nextKey, 'Home', 'End', 'Escape'].includes(key)) return
+            const held = grab?.item === item
+            sync()
+            // 同步时发现抓起项已不可用，取消即为本次按键的结果。
+            if (held && !grab) return event.preventDefault()
+            if (key === 'Escape') {
+              if (!held) return
+              event.preventDefault()
+              return finish(false)
+            }
+            const movable = items.filter(enabled)
+            const at = movable.indexOf(item)
+            if (at < 0) return
+            event.preventDefault()
+            if (toggle) {
+              // 长按产生的重复按键不反复抓放。
+              if (event.repeat) return
+              if (held) finish(true)
+              else begin(item, false)
+              return
+            }
+            let to
+            if (key === 'Home') to = 0
+            else if (key === 'End') to = movable.length - 1
+            else to = at + (key === nextKey ? 1 : -1) * flow(movable)
+            const target = movable[Math.min(Math.max(to, 0), movable.length - 1)]
+            if (!held) target.focus()
+            else if (target !== item) relocate(item, target)
+            else announce(`“${labelOf(item)}”无法继续移动，仍在${position(item)}。`)
+          }
+
+          function focusin(event) {
+            const item = event.target
+            if (!arranging && item !== current && bound.has(item) && enabled(item)) render(item)
+          }
+
+          function focusout(event) {
+            if (arranging || !grab || grab.pointer || event.target !== grab.item) return
+            // 切换窗口时 activeElement 不变，返回后可继续操作。
+            if (activeElement() === grab.item) return
+            sync()
+            // 即将获得焦点的项不能移动，否则浏览器会丢弃这次移焦。
+            if (grab) finish(false, items.find(item => item.contains(event.relatedTarget)))
+          }
+
+          function pointerdown(event) {
+            if (event.isPrimary === false) return
+            dragged = false
+            if (press) cancelPointer()
+            // macOS 上 Ctrl+点按打开右键菜单，之后可能收不到 pointerup。
+            if (event.button || event.ctrlKey) return
+            const path = event.composedPath()
+            if (path.find(node => owners.has(node)) !== container) return
+            sync()
+            const depth = path.findIndex(node => bound.has(node))
+            const item = path[depth]
+            if (!item || !enabled(item) || path.slice(0, depth).some(node => node.matches?.(CONTROLS))) return
+            press = { item, id: event.pointerId, x: event.clientX, y: event.clientY }
+            for (const args of tracking) doc.addEventListener(...args)
+          }
+
+          function untrack() {
+            press = null
+            for (const args of tracking) doc.removeEventListener(...args)
+          }
+
+          function cancelPointer() {
+            if (!grab?.pointer) return untrack()
+            sync()
+            if (grab) finish(false)
+          }
+
+          function pointermove(event) {
+            if (event.pointerId !== press.id) return
+            const { item } = press
+            if (!grab?.pointer && Math.hypot(event.clientX - press.x, event.clientY - press.y) < THRESHOLD) return
+            sync()
+            if (!press) return
+            if (!grab?.pointer) {
+              if (!begin(item, true)) return untrack()
+              dragged = true
+            }
+            const movable = items.filter(enabled)
+            const sign = flow(movable)
+            const point = (horizontal ? event.clientX : event.clientY) * sign
+            const at = movable.indexOf(item)
+            let to = at
+            // 越过相邻项中线才换位，高度不一时也不会来回跳动。
+            while (to < movable.length - 1 && point > center(movable[to + 1]) * sign) to++
+            if (to === at) while (to > 0 && point < center(movable[to - 1]) * sign) to--
+            if (to !== at) relocate(item, movable[to])
+          }
+
+          function pointerup(event) {
+            if (event.pointerId !== press.id) return
+            if (!grab?.pointer) return untrack()
+            sync()
+            if (grab) finish(true)
+          }
+
+          function pointercancel(event) {
+            if (event.pointerId === press.id) cancelPointer()
+          }
+
+          function escape(event) {
+            if (event.key !== 'Escape' || !grab?.pointer || composing(event)) return
+            event.preventDefault()
+            cancelPointer()
+          }
+
+          // 拖拽结束后浏览器仍会派发 click，不应触发项自身的点击行为。辅助技术与键盘的 click 不受影响。
+          function click(event) {
+            if (!dragged || !event.detail) return
+            dragged = false
+            event.preventDefault()
+            event.stopPropagation()
+          }
+
+          // 按住期间不启动原生拖放与文本选择。
+          function hold(event) {
+            if (press) event.preventDefault()
+          }
+
+          const listeners = [
+            ['keydown', keydown], ['focusin', focusin], ['focusout', focusout], ['pointerdown', pointerdown],
+            ['click', click, true], ['dragstart', hold], ['selectstart', hold],
+          ]
+          // 仅在指针按下期间监听文档，指针移出列表仍能跟踪。
+          const tracking = [
+            ['pointermove', pointermove, true], ['pointerup', pointerup, true],
+            ['pointercancel', pointercancel, true], ['keydown', escape, true],
+          ]
+
+          function move(from, to) {
+            if (destroyed || !Number.isInteger(from) || !Number.isInteger(to)) return false
+            sync()
+            const item = items[from]
+            if (grab || !item || !enabled(item)) return false
+            let at = Math.min(Math.max(to, 0), items.length - 1)
+            while (!enabled(items[at])) at += at < from ? 1 : -1
+            if (at === from) return false
+            const focused = activeElement()
+            relocate(item, items[at], items.find(other => other.contains(focused)))
+            notify(item, from)
+            return true
+          }
+
+          function getOrder() {
+            sync()
+            return [...items]
+          }
+
+          function destroy() {
+            if (destroyed) return
+            sync()
+            if (grab) finish(false)
+            untrack()
+            destroyed = true
+            for (const args of listeners) container.removeEventListener(...args)
+            owners.delete(container)
+            for (const restore of bound.values()) restore()
+            bound.clear()
+            items = []
+            current = null
+            restoreContainer()
+            if (region !== liveRegion) region.remove()
+            else if (region.textContent === message) region.textContent = ''
+          }
+
+          container.setAttribute('data-craft-sortable', horizontal ? 'horizontal' : 'vertical')
+          if (region !== liveRegion) {
+            region.setAttribute('aria-live', 'assertive')
+            region.setAttribute('aria-atomic', 'true')
+            region.setAttribute('data-sortable-live', '')
+            // 紧邻容器而非放在 body 末尾：容器位于模态弹窗内时，弹窗外的播报会被忽略。
+            if (container.parentNode) container.after(region)
+            else doc.body.append(region)
+          }
+          sync()
+          owners.set(container, destroy)
+          for (const args of listeners) container.addEventListener(...args)
+
+          return { move, getOrder, sync, destroy }
+        }
+
+        return attachSortableList;
+      })();
+
       /* ========================================================================
          2. Laboratory Event Logger, Telemetry & Clipboard Utilities
          ======================================================================== */
@@ -8291,7 +8946,7 @@ input.addEventListener('compositionend', filter)
         ],
         success: [
           { title: '不变量校验全部通过', description: 'verify-invariants.mjs · 0 errors / 0 warnings' },
-          { title: '九大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
+          { title: '十大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
           { title: '主题对比度核验通过', description: '浅色与深色模式均满足 WCAG AA 标准' },
         ],
         warning: [
@@ -9299,6 +9954,131 @@ input.addEventListener('compositionend', filter)
       }
       mountComboboxLab();
 
+      /* 6.11. Wire Primitive 10: sortable-list */
+      function mountSortableLab() {
+        const byId = id => document.getElementById(id);
+        const list = byId('sortableList');
+        const liveRegion = byId('sortableLiveRegion');
+        const disabled = byId('sortableDisabled');
+        const fixed = byId('sortableFixed');
+        const horizontal = byId('sortableHorizontal');
+        const remove = byId('sortableRemoveBtn');
+        const events = byId('sortableEventLogList');
+        const custom = [];
+        const label = item => item.getAttribute('aria-label');
+        const describe = order => order.map(label).join(' → ');
+        let api;
+
+        function inspect() {
+          const order = api.getOrder();
+          const held = order.find(item => item.getAttribute('data-sortable-grabbed') === 'true');
+          byId('sortableLiveMeter').dataset.live = String(Boolean(held));
+          byId('sortableState').textContent = held ? '抓起 · ' + label(held) : order.length + ' 个章节';
+          byId('sortableOrder').textContent = describe(order);
+        }
+
+        function countEvents() {
+          byId('sortableEventCountPill').textContent = '最近事件 ' + events.childElementCount + ' / 12';
+        }
+
+        function record(action, order) {
+          const message = action + ' · ' + describe(order);
+          const row = document.createElement('li');
+          row.className = 'tooltip-event-row';
+          const detail = document.createElement('span');
+          detail.textContent = message;
+          const time = document.createElement('span');
+          time.className = 'num';
+          time.textContent = formatTime(new Date());
+          row.append(detail, time);
+          events.prepend(row);
+          if (events.childElementCount > 12) events.lastElementChild.remove();
+          countEvents();
+          pushLog('sortable-list', message);
+        }
+
+        function bind() {
+          const orientation = horizontal.checked ? 'horizontal' : 'vertical';
+          // 同一容器重新挂载时，原语会撤销未落位的移动并清理旧监听。
+          api = attachSortableList(list, {
+            orientation,
+            liveRegion,
+            onReorder({ from, to, item, order }) {
+              record('onReorder · ' + label(item) + ' · from ' + from + ' → to ' + to, order);
+            },
+          });
+          inspect();
+        }
+
+        function changeDirection() {
+          bind();
+          liveRegion.textContent = horizontal.checked ? '横向紧凑，用左右键移动。' : '纵向，用上下键移动。';
+          record('orientation · ' + list.getAttribute('data-craft-sortable'), api.getOrder());
+        }
+
+        function enableHandle(item) {
+          // 原语在列表上委托 pointerdown。正文点击仍可聚焦，但不开始拖动。
+          item.addEventListener('pointerdown', event => {
+            if (!event.target.closest('.sortable-handle')) event.stopPropagation();
+          });
+        }
+
+        function syncItems(action) {
+          api.sync();
+          remove.disabled = !custom.length;
+          liveRegion.textContent = action;
+          record('sync() · ' + action, api.getOrder());
+        }
+
+        byId('sortableVertical').addEventListener('change', changeDirection);
+        horizontal.addEventListener('change', changeDirection);
+        disabled.addEventListener('change', () => {
+          fixed.setAttribute('aria-disabled', String(disabled.checked));
+          syncItems(disabled.checked ? '已固定排版' : '已解除排版固定');
+        });
+        byId('sortableAddBtn').addEventListener('click', () => {
+          const item = document.createElement('li');
+          const name = '附录 ' + (custom.length + 1);
+          item.setAttribute('data-sortable-item', '');
+          item.setAttribute('role', 'listitem');
+          item.setAttribute('aria-label', name);
+          item.setAttribute('aria-describedby', 'sortableHelp');
+          item.textContent = name;
+          const handle = document.createElement('span');
+          handle.className = 'sortable-handle';
+          handle.setAttribute('aria-hidden', 'true');
+          item.prepend(handle);
+          enableHandle(item);
+          custom.push(item);
+          list.append(item);
+          syncItems('已新增' + name);
+        });
+        remove.addEventListener('click', () => {
+          const item = custom.pop();
+          if (!item) return;
+          // 删除已移到固定项之前的附录时，跨过一个相邻项保住固定槽位。
+          // 直接维护宿主 DOM，避免把增删操作误报为用户重排。
+          const order = api.getOrder();
+          const slot = order.indexOf(fixed);
+          item.remove();
+          if (disabled.checked && order.indexOf(item) < slot && slot < list.children.length) {
+            list.insertBefore(list.children[slot], fixed);
+          }
+          syncItems('已移除' + label(item));
+        });
+        byId('sortableClearLogBtn').addEventListener('click', () => {
+          events.replaceChildren();
+          countEvents();
+        });
+
+        for (const item of list.children) enableHandle(item);
+        fixed.setAttribute('aria-disabled', String(disabled.checked));
+        bind();
+        // 播报覆盖抓起、预览、放下和取消，含移出列表后的指针事件。仅 onReorder 记录已提交的移动。
+        new MutationObserver(inspect).observe(liveRegion, { childList: true });
+      }
+      mountSortableLab();
+
       /* ========================================================================
          7. Copy Snippets & Log Panel Controls
          ======================================================================== */
@@ -9351,7 +10131,7 @@ input.addEventListener('compositionend', filter)
       renderTooltipEventLogs();
       refreshTooltipInspector();
       updateActiveElementTelemetry();
-      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox 九个跨框架原语');
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list 十个跨框架原语');
     })();
   </script>
 </body>

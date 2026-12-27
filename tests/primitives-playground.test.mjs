@@ -20,11 +20,11 @@ function extractBlocks(source, tag) {
 const styles = extractBlocks(html, 'style').join('\n')
 const scripts = extractBlocks(html, 'script').join('\n')
 
-test('1. 实验室单文件存在且为有效 HTML5 九大原语文档', () => {
+test('1. 实验室单文件存在且为有效 HTML5 十大原语文档', () => {
   assert.ok(existsSync(PLAYGROUND_PATH), 'design/primitives-playground.html 必须存在')
   assert.match(html, /^<!doctype html>/i)
   assert.match(html, /<html\s+lang="zh-CN">/i)
-  assert.match(html, /<title>[^<]*九大跨框架交互原语实验室[^<]*<\/title>/)
+  assert.match(html, /<title>[^<]*十大跨框架交互原语实验室[^<]*<\/title>/)
 })
 
 test('2. 零外部 http/https 链接依赖', () => {
@@ -43,8 +43,8 @@ test('3. 零外部 CDN 样式表、脚本或字体引入', () => {
   assert.doesNotMatch(styles, /@font-face\b/i)
 })
 
-test('4. 涵盖全部 9 个跨框架交互原语标识与内联函数实现', () => {
-  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip', 'popover', 'combobox']) {
+test('4. 涵盖全部 10 个跨框架交互原语标识与内联函数实现', () => {
+  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip', 'popover', 'combobox', 'sortable-list']) {
     assert.ok(html.includes(name), `页面应包含原语标识: ${name}`)
     assert.ok(html.includes(`primitives/craft/${name}.{mjs,css}`), `页面应标明原语源码路径: ${name}`)
   }
@@ -59,12 +59,13 @@ test('4. 涵盖全部 9 个跨框架交互原语标识与内联函数实现', ()
     'function attachTooltip',
     'function attachPopover',
     'function attachCombobox',
+    'function attachSortableList',
   ]) {
     assert.ok(scripts.includes(fn), `内联脚本应包含原语实现: ${fn}`)
   }
 })
 
-test('5. 涵盖全部 9 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox 对齐', () => {
+test('5. 涵盖全部 10 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip / popover / combobox / sortable-list 对齐', () => {
   const selectors = [
     '[data-craft-press]',
     '[data-craft-press][data-pressed="true"]',
@@ -96,6 +97,10 @@ test('5. 涵盖全部 9 个原语样式契约并与 roving-tabindex / disclosure
     '[data-combobox-state]',
     '[data-combobox-state="closed"][hidden]',
     '[data-combobox-active="true"]',
+    '[data-craft-sortable="horizontal"]',
+    '[data-sortable-grabbed="true"]',
+    '[data-sortable-grabbed]:focus-visible',
+    '[data-sortable-live]',
   ]
   for (const sel of selectors) {
     assert.ok(styles.includes(sel), `样式表应包含原语契约选择器: ${sel}`)
@@ -105,12 +110,18 @@ test('5. 涵盖全部 9 个原语样式契约并与 roving-tabindex / disclosure
   assert.match(styles, /\[data-roving-active="true"\]:focus-visible\s*\{[\s\S]*?outline:\s*calc\(var\(--density-unit\)\s*\/\s*2\)\s+solid\s+var\(--ring\)/)
 })
 
-test('6. 涵盖 9 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
-  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip', 'sec-popover', 'sec-combobox']) {
+test('6. 涵盖 10 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
+  assert.match(html, />10 大交互原语<\/span>/)
+  assert.match(html, /href="#sec-sortable-list">10 sortable-list<\/a>/)
+  assert.equal(html.match(/class="nav-anchor"/g).length, 10)
+  assert.equal(html.match(/class="module-card"/g).length, 10)
+  assert.equal(html.match(/data-copy-target="snippet-/g).length, 10)
+  assert.ok(html.includes('data-log-filter="sortable-list"'))
+  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip', 'sec-popover', 'sec-combobox', 'sec-sortable-list']) {
     assert.ok(html.includes(`href="#${id}"`), `顶部导航应包含锚点 #${id}`)
     assert.ok(html.includes(`id="${id}"`), `主体应包含分区 id="${id}"`)
   }
-  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip', 'snippet-popover', 'snippet-combobox']) {
+  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip', 'snippet-popover', 'snippet-combobox', 'snippet-sortable-list']) {
     assert.ok(html.includes(`id="${snippet}"`), `应包含可复制代码片段 #${snippet}`)
     assert.ok(html.includes(`data-copy-target="${snippet}"`), `应包含对应复制按钮 ${snippet}`)
   }
@@ -175,7 +186,7 @@ test('10. 涵盖实时 DOM 焦点与键盘事件追踪条（最近 12 条 Key / 
 
 test('11. 包含 prefers-reduced-motion 降级声明与深浅色主题切换支持', () => {
   const reducedMatches = styles.match(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/g) ?? []
-  assert.ok(reducedMatches.length >= 10, `应为 9 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
+  assert.ok(reducedMatches.length >= 11, `应为 10 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
   assert.ok(styles.includes(':root.dark'), '应支持 :root.dark 深色语义 Token 切换')
   assert.ok(html.includes('id="themeToggleBtn"'), '应保留深浅色切换按钮')
   assert.ok(html.includes('id="motionToggleBtn"'), '应保留模拟减弱动态切换按钮')
@@ -1849,7 +1860,7 @@ test('61. combobox CSS 与内联 JS 对齐真实源码，同时支持系统和�
 })
 
 test('62. combobox 舞台具备名称、动态控件、IME 校验、监视器、接入示例与 20 套正式预设', () => {
-  assert.match(html, /<h1>九大跨框架交互原语实验室<\/h1>/)
+  assert.match(html, /<h1>十大跨框架交互原语实验室<\/h1>/)
   assert.match(comboboxSection, /<label for="comboboxInput">/)
   assert.match(comboboxSection, /<ul id="comboboxListbox" aria-label="[^"]+" hidden>/)
   for (const id of ['Stage', 'Input', 'SyncStage', 'AddBtn', 'RemoveBtn', 'ClearOnEscape', 'Disabled',
@@ -2111,4 +2122,317 @@ test('72. combobox 舞台真实组合事件暂停过滤，模拟回车不提交�
   use('ClearLogBtn')
   assert.equal(events.childElementCount, 0)
   assert.equal(get('EventCountPill').textContent, '最近事件 0 / 12')
+})
+
+// 第 10 原语 sortable-list：同时验证源码镜像和舞台实际接线。
+const sortableSection = html.match(/<section\b[^>]*id="sec-sortable-list"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? ''
+const sortableSource = scripts.match(/\/\*\* primitives\/craft\/sortable-list\.mjs \*\/[\s\S]*?return attachSortableList;\s*\}\)\(\);/)?.[0] ?? ''
+const sortableLab = scripts.match(/function mountSortableLab\(\) \{[\s\S]*?\n      mountSortableLab\(\);/)?.[0] ?? ''
+
+test('73. sortable-list 内联源码与 CSS 逐行对齐，系统和手动减弱动态均取消过渡与缩放', () => {
+  const css = readFileSync(join(ROOT, 'primitives/craft/sortable-list.css'), 'utf8').trimEnd()
+  const js = readFileSync(join(ROOT, 'primitives/craft/sortable-list.mjs'), 'utf8').trimEnd()
+  assert.ok(styles.replace(/^ {4}/gm, '').includes(css))
+  assert.ok(sortableSource.replace(/^ {8}/gm, '').includes(js.replace('export function', 'function')))
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?transition: none;[\s\S]*?scale: none;/)
+  assert.match(styles, /:root\[data-reduced-motion="true"\] \[data-sortable-grabbed\]\s*\{\s*transition: none;\s*scale: none;/)
+  const stage = styles.match(/\/\* 8\.11\. Primitive 10: sortable-list \*\/([\s\S]*?)\/\* ===/)?.[1]
+  assert.ok(stage)
+  const rules = css + stage
+  assert.doesNotMatch(rules, /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch)|color)\(/i)
+  for (const [, value] of rules.matchAll(/(?:^|[;{])\s*(?:color|background(?:-color)?|border(?:-color|-inline)?|outline):([^;]+)/gm)) {
+    assert.match(value, /(?:var\(--[\w-]+\)|currentColor)\s*$/)
+  }
+  for (const [, token] of rules.matchAll(/var\((--[\w-]+)\)/g)) {
+    assert.ok(styles.includes(token + ':'), token)
+  }
+  assert.doesNotMatch(sortableSection + sortableLab + rules, /\p{Emoji_Presentation}|\uFE0F/u)
+})
+
+test('74. 排序列表具名、手柄不抢焦点、可见播报区与操作说明齐全', () => {
+  assert.match(sortableSection, /<ol id="sortableList" role="list" aria-labelledby="sortableTitle" aria-describedby="sortableHelp">/)
+  assert.match(sortableSection, /id="sortableFixed" aria-disabled="true"/)
+  assert.equal(sortableSection.match(/data-sortable-item role="listitem" aria-label="[^"]+" aria-describedby="sortableHelp"/g).length, 4)
+  assert.equal(sortableSection.match(/<span class="sortable-handle" aria-hidden="true"><\/span>/g).length, 4)
+  assert.match(sortableSection, /id="sortableLiveRegion" aria-live="assertive" aria-atomic="true"/)
+  assert.doesNotMatch(sortableSection, /aria-grabbed|aria-dropeffect|data-sortable-live/)
+  for (const key of ['Space', 'Enter', 'Escape', 'Home', 'End', '↑', '↓', '←', '→']) {
+    assert.ok(sortableSection.includes(key), key)
+  }
+  assert.match(sortableSection, /id="snippet-sortable-list"[\s\S]*?import \{ attachSortableList \}[\s\S]*?onReorder\(\{ from, to, item, order \}\)/)
+})
+
+// 为已有 DOM 替身补齐单轴几何、原地换位与文档捕获。每次派发后交付合并的播报区变更。
+function mountSortableStage() {
+  const { doc, MockEl } = createMockDisclosureEnv()
+  const log = []
+  const pending = new Set()
+  class Observer {
+    constructor(callback) { this.callback = callback }
+    observe(node, options) {
+      assert.equal(options.childList, true)
+      node.onWrite = this.callback
+    }
+  }
+  class Element extends MockEl {
+    dataset = {}
+    get textContent() { return this.text ?? '' }
+    set textContent(value) {
+      this.text = value
+      if (this.onWrite) pending.add(this.onWrite)
+    }
+    get childElementCount() { return this.children.length }
+    get lastElementChild() { return this.children.at(-1) }
+    get childNodes() { return this.children }
+    get parentNode() { return this.parentElement }
+    get nextSibling() { return this.parentNode.children[this.parentNode.children.indexOf(this) + 1] ?? null }
+    matches(selector) {
+      if (selector === '.sortable-handle') return this.className === 'sortable-handle'
+      return super.matches(selector)
+    }
+    insertBefore(node, ref) {
+      if (node === ref) return
+      node.remove()
+      assert.ok(ref === null || ref.parentNode === this)
+      this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, node)
+      node.parentElement = this
+    }
+    remove() {
+      if (!this.parentNode) return
+      this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1)
+      this.parentElement = null
+    }
+    prepend(node) { this.insertBefore(node, this.children[0] ?? null) }
+    replaceChildren() { this.children = [] }
+    getBoundingClientRect() {
+      const start = this.parentNode.children.indexOf(this) * 40
+      return { left: start, top: start, width: 40, height: 40 }
+    }
+    focus() {
+      const last = doc.activeElement
+      if (last === this) return
+      super.focus()
+      if (last) dispatch(last, 'focusout', { relatedTarget: this })
+      dispatch(this, 'focusin')
+    }
+  }
+  function dispatch(target, type, props = {}) {
+    const path = []
+    for (let node = target; node; node = node.parentElement) path.push(node)
+    path.push(doc)
+    let stopped = false
+    const event = {
+      type, target, defaultPrevented: false, composedPath: () => path,
+      preventDefault() { this.defaultPrevented = true },
+      stopPropagation() { stopped = true },
+      ...props,
+    }
+    for (const capture of [true, false]) {
+      for (const node of capture ? path.toReversed() : path) {
+        if (stopped) break
+        for (const listener of [...node.listeners]) {
+          if (listener.type === type && listener.capture === capture) listener.handler(event)
+        }
+      }
+    }
+    for (const callback of pending) callback()
+    pending.clear()
+    return event.defaultPrevented
+  }
+  doc.createElement = tag => new Element(tag)
+  const get = name => doc.getElementById('sortable' + name)
+  for (const [, tag, attrs] of sortableSection.matchAll(/<(\w+)\b([^>]*(?:\bid="sortable[^"]+"|data-sortable-item)[^>]*)>/g)) {
+    const node = doc.createElement(tag)
+    for (const [, key, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) node.setAttribute(key, value)
+    node.disabled = attrs.includes(' disabled')
+    node.checked = attrs.includes(' checked')
+    if (attrs.includes('data-sortable-item')) {
+      node.setAttribute('data-sortable-item', '')
+      const handle = doc.createElement('span')
+      handle.className = 'sortable-handle'
+      node.append(handle)
+      get('List').append(node)
+    }
+  }
+  assert.ok(sortableLab)
+  new Function('document', 'MutationObserver', 'formatTime', 'pushLog', sortableSource + '\n' + sortableLab)(
+    doc, Observer, () => '12:00:00', (source, message) => log.push({ source, message })
+  )
+  const list = get('List')
+  const order = () => list.children.map(item => item.getAttribute('aria-label')).join(' → ')
+  const key = key => dispatch(doc.activeElement, 'keydown', { key })
+  const pointer = (target, type, x, y, pointerId = 1) => dispatch(target, type, {
+    button: 0, pointerId, isPrimary: true, clientX: x, clientY: y,
+  })
+  function change(name, checked = true) {
+    if (name === 'Horizontal' || name === 'Vertical') {
+      get('Horizontal').checked = name === 'Horizontal'
+      get('Vertical').checked = name === 'Vertical'
+    }
+    get(name).checked = checked
+    dispatch(get(name), 'change')
+  }
+  return { doc, get, log, list, order, key, change, pointer, click: name => dispatch(get(name), 'click') }
+}
+
+test('75. 纵向按键跳过固定项，抓起预览、Escape 与失焦还原均不提交，落位只提交一次', () => {
+  const { doc, get, log, list, order, key } = mountSortableStage()
+  const [color, type, space, motion] = list.children
+  const original = order()
+  assert.equal(list.getAttribute('data-craft-sortable'), 'vertical')
+  assert.deepEqual(list.children.map(item => item.getAttribute('tabindex')), ['0', '-1', '-1', '-1'])
+  assert.ok(list.children.every(item => item.getAttribute('aria-roledescription') === 'sortable'))
+  color.focus()
+  assert.equal(key('ArrowDown'), true)
+  assert.equal(doc.activeElement, space)
+  key('ArrowUp')
+  assert.equal(doc.activeElement, color)
+  key(' ')
+  assert.equal(get('LiveMeter').dataset.live, 'true')
+  assert.match(get('LiveRegion').textContent, /已抓起“色彩”.*上下/)
+  key('ArrowDown')
+  assert.equal(order(), '间距 → 排版 → 色彩 → 动效')
+  assert.equal(get('Order').textContent, order())
+  assert.equal(list.children[1], type)
+  assert.match(get('LiveRegion').textContent, /已移至第 3 位/)
+  assert.equal(key('Escape'), true)
+  assert.equal(order(), original)
+  assert.match(get('LiveRegion').textContent, /已取消移动/)
+  assert.equal(get('LiveMeter').dataset.live, 'false')
+  key('Enter')
+  key('End')
+  motion.focus()
+  assert.equal(order(), original)
+  key('Home')
+  key(' ')
+  key('Enter')
+  assert.deepEqual(log, [])
+  key('Enter')
+  key('ArrowDown')
+  key(' ')
+  assert.equal(doc.activeElement, color)
+  assert.match(get('LiveRegion').textContent, /已放下.*第 3 位/)
+  assert.deepEqual(log, [{ source: 'sortable-list', message: 'onReorder · 色彩 · from 0 → to 2 · 间距 → 排版 → 色彩 → 动效' }])
+  assert.equal(get('EventLogList').children[0].children[0].textContent, log[0].message)
+})
+
+test('76. 横向切换保持顺序，仅左右键生效，解除与恢复固定后重挂不重复监听', () => {
+  const { get, list, change, log, key, order } = mountSortableStage()
+  const [color, type] = list.children
+  change('Horizontal')
+  assert.equal(list.getAttribute('data-craft-sortable'), 'horizontal')
+  change('Disabled', false)
+  assert.equal(type.getAttribute('aria-disabled'), 'false')
+  color.focus()
+  key('Enter')
+  assert.match(get('LiveRegion').textContent, /左右/)
+  assert.equal(key('ArrowDown'), false)
+  key('ArrowRight')
+  assert.equal(list.children[0], type)
+  key('ArrowLeft')
+  assert.equal(list.children[0], color)
+  key('ArrowRight')
+  key('Enter')
+  change('Disabled')
+  change('Vertical')
+  assert.equal(list.getAttribute('data-craft-sortable'), 'vertical')
+  assert.equal(order(), '排版 → 色彩 → 间距 → 动效')
+  assert.equal(get('Order').textContent, order())
+  color.focus()
+  key(' ')
+  key('End')
+  key('Enter')
+  assert.equal(order(), '排版 → 间距 → 动效 → 色彩')
+  assert.equal(log.filter(entry => entry.message.startsWith('onReorder')).length, 2)
+})
+
+test('77. 手柄指针越过相邻中线才换位，正文、禁用项、未达阈值与其他指针都不触发重排', () => {
+  const { doc, list, log, get, pointer, order } = mountSortableStage()
+  const [color, type] = list.children
+  const handle = color.children[0]
+  const outside = get('Title')
+  for (const target of [color, type.children[0]]) {
+    pointer(target, 'pointerdown', 10, 20)
+    assert.equal(doc.listeners.length, 0)
+  }
+  pointer(handle, 'pointerdown', 10, 20)
+  pointer(outside, 'pointermove', 10, 23)
+  assert.equal(color.getAttribute('data-sortable-grabbed'), 'false')
+  pointer(outside, 'pointermove', 10, 99)
+  assert.equal(color.getAttribute('data-sortable-grabbed'), 'true')
+  assert.equal(list.children[0], color)
+  pointer(outside, 'pointermove', 10, 160, 2)
+  assert.equal(list.children[0], color)
+  pointer(outside, 'pointermove', 10, 101)
+  assert.equal(list.children[2], color)
+  assert.equal(get('Order').textContent, order())
+  assert.deepEqual(log, [])
+  pointer(outside, 'pointerup', 10, 101)
+  assert.equal(doc.listeners.length, 0)
+  assert.equal(log.length, 1)
+  assert.match(log[0].message, /onReorder · 色彩 · from 0 → to 2/)
+})
+
+test('78. 横向指针按 X 轴重排，pointercancel 和文档 Escape 均复位并释放捕获监听', () => {
+  const { doc, list, log, get, change, pointer, order, key } = mountSortableStage()
+  change('Horizontal')
+  const original = order()
+  const item = list.children[0]
+  item.focus()
+  for (const end of ['pointercancel', 'Escape', 'pointerup']) {
+    pointer(item.children[0], 'pointerdown', 20, 10)
+    pointer(list, 'pointermove', 20, 160)
+    assert.equal(order(), original)
+    pointer(list, 'pointermove', 160, 10)
+    assert.equal(list.children.at(-1), item)
+    if (end === 'Escape') assert.ok(key('Escape'))
+    else pointer(list, end, 160, 10)
+    assert.equal(doc.listeners.length, 0)
+    assert.equal(item.getAttribute('data-sortable-grabbed'), 'false')
+    if (end !== 'pointerup') {
+      assert.equal(order(), original)
+      assert.match(get('LiveRegion').textContent, /已取消/)
+    }
+    assert.equal(get('Order').textContent, order())
+  }
+  assert.equal(order(), '间距 → 排版 → 动效 → 色彩')
+  assert.equal(log.filter(entry => entry.message.startsWith('onReorder')).length, 1)
+})
+
+test('79. 增删后 sync() 立即接入，移动后按身份移除新增项，最近 12 条与侧栏一致且可清空', () => {
+  const { get, list, key, click, log, order } = mountSortableStage()
+  const original = order()
+  assert.equal(get('RemoveBtn').disabled, true)
+  click('AddBtn')
+  const added = list.lastElementChild
+  assert.equal(get('RemoveBtn').disabled, false)
+  assert.equal(added.getAttribute('aria-roledescription'), 'sortable')
+  assert.equal(added.getAttribute('aria-describedby'), 'sortableHelp')
+  assert.equal(added.children[0].className, 'sortable-handle')
+  added.focus()
+  key(' ')
+  key('Home')
+  key('Enter')
+  assert.equal(list.children[0], added)
+  click('RemoveBtn')
+  assert.equal(order(), original)
+  assert.equal(get('Order').textContent, original)
+  assert.equal(added.getAttribute('tabindex'), null)
+  assert.equal(added.getAttribute('aria-roledescription'), null)
+  assert.equal(get('RemoveBtn').disabled, true)
+  assert.ok(list.children.some(item => item.getAttribute('tabindex') === '0'))
+  for (let i = 0; i < 6; i++) {
+    click('AddBtn')
+    click('RemoveBtn')
+  }
+  assert.equal(log.length, 15)
+  assert.ok(log.every(entry => entry.source === 'sortable-list'))
+  assert.match(log.at(-1).message, /sync\(\) · 已移除附录 1/)
+  assert.equal(get('EventCountPill').textContent, '最近事件 12 / 12')
+  assert.deepEqual(get('EventLogList').children.map(row => row.children[0].textContent),
+    log.slice(-12).reverse().map(entry => entry.message))
+  click('ClearLogBtn')
+  assert.equal(get('EventLogList').childElementCount, 0)
+  assert.equal(get('EventCountPill').textContent, '最近事件 0 / 12')
+  assert.equal(log.length, 15)
 })
