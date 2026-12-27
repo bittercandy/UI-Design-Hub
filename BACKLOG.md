@@ -70,4 +70,5 @@
 - [x] [P2+ / TASK-091..093] Wave 6 首批三包落地（+8 经典交互、+8 热门动效 AI、+8 高频业务区块，共 +24 款独立包与单测全绿）
 - [x] [P2+ / TASK-094..099] 补齐 Wave 6 尾包（+8 经典数据）与 32 项零依赖视觉审查台（`p2-wave6-components-review.html`）+ Wave 7 首批三包（+24 款：`wave7-popular` / `wave7-blocks` / `wave7-classic-ui`）+ 第 8 跨框架原语 `popover`
 - [x] [P2+ / TASK-100..105] Wave 6 原子上架（156 → 188 款 + `kit-wave6` 分包 0 告警）+ 补齐 Wave 7 尾包（+8）与 32 项零依赖视觉审查台（`p2-wave7-components-review.html`）+ 升级 `primitives-playground.html` 至八大原语（`popover`）+ 启动 Wave 8 首批两包（`wave8-popular` +8、`wave8-blocks` +8）
-- [ ] [P2+ / Batch 16] Wave 7 原子上架（188 → 220 款 + `kit-wave7` 分包）+ 补齐 Wave 8 经典两包（+16）与 32 项视觉审查台 + 探索前端工程进阶（本地 Design System MCP Server / 9–12 原语 / 区块拼装工作台）
+- [x] [P2+ / TASK-106..111] Wave 7 原子上架（188 → 220 款 + `kit-wave7` 分包 0 告警）+ 补齐 Wave 8 经典两包（+16）与 32 项零依赖视觉审查台（`p2-wave8-components-review.html`）+ 零依赖本地 Design System MCP Server（`scripts/mcp-server.mjs` / `hub.mjs mcp`）+ 第 9 跨框架原语 `combobox`
+- [ ] [P2+ / Batch 17] Wave 8 原子上架（220 → 252 款 + `kit-wave8` 分包）+ 升级 `primitives-playground.html` 至九大原语（接入 `combobox`）+ 推进前端深水区（Showroom 区块拼装工作台 Section Composer / shadcn Registry 静态端点 `r/<id>.json` / 第 10 原语 `dialog-sheet` 或 `sortable-list` / 2026 现代原生 CSS 实验室）

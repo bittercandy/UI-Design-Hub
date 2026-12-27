@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十五批 82 任务（`TASK-001` ~ `TASK-105`）已全部 VERIFIED（586 Node + 2,552 Vitest = 3,138/3,138 全绿，20 套正式预设 + 8 原语与八大原语实验室 + 188 项已上架 + Wave 7 全部 32 项与审查台就绪 + Wave 8 首批 16 项就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十六批 88 任务（`TASK-001` ~ `TASK-111`）已全部 VERIFIED（670 Node + 2,609 Vitest = 3,279/3,279 全绿，20 套正式预设 + 9 原语 + 本地 Design System MCP Server + 220 项已上架 + Wave 8 全部 32 项与审查台就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -700,3 +700,37 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-105@6f126a6` → `1d3913f`，+3,004 行，`wave8-blocks.test.ts` 全绿，零 `<main>` 红线达标，`verify-invariants` 0/0）
 - **Changed Files:** showroom/src/components-kit/wave8-blocks/*, showroom/tests/wave8-blocks.test.ts
+
+---
+
+## P2+ Wave 7 原子上架（188→220）、Wave 8 补齐与审查台、本地 MCP Server 与第九原语（Claude 3 路 + Codex 3 路零冲突并行批次）
+
+### [TASK-106] [ARCH/HARD] Wave 7 原子接线上架（Showroom 与 CLI 注册表 188 → 220 款）+ `kit-wave7` 分包验证
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-106@1501fc9` → `7e775a4`，+494/-31 行，`hub.mjs doctor` PASS 4/4 / 220 registry items，108 经典 + 56 热门动效 + 56 业务区块，`kit-wave7` 424.06 kB + `components-catalog` 独立分包 / 0 构建告警）
+- **Changed Files:** registry/components-registry.json, showroom/src/components-kit/index.ts, showroom/vite.config.ts, tests/components-registry.test.mjs, showroom/tests/{components-gallery,overlays-selfcheck}.test.ts
+
+### [TASK-107] [ARCH/HARD] Wave 8 经典表单与输入组件包（+8 款）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-107@6543e6a` → `5cc9a2e`，+852 行，`wave8-classic-forms.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave8-classic-forms/*, showroom/tests/wave8-classic-forms.test.ts
+
+### [TASK-108] [ARCH/HARD] Wave 8 经典数据与布局组件包（+8 款，凑齐 Wave 8 32 款）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-108@368bc6f` → `09371ab`，+928 行，`wave8-classic-data.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave8-classic-data/*, showroom/tests/wave8-classic-data.test.ts
+
+### [TASK-109] [ARCH/HARD] Wave 8 32 项零依赖 Preview-First 视觉审查工作室（`design/p2-wave8-components-review.html`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-109@4dbb0d8` → `72d9ac5`，+3,137 行，含 2,446 行零依赖 32 项六预设审查台 + 691 行契约单测全绿，`verify-invariants` 0/0）
+- **Changed Files:** design/p2-wave8-components-review.html, tests/p2-wave8-review.test.mjs
+
+### [TASK-110] [ARCH/HARD] 零依赖本地 Design System MCP Server（`scripts/mcp-server.mjs` + `hub.mjs mcp`）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-110@2d849ca` → `41c0bc0`，+964/-2 行，stdio JSON-RPC 2.0 协议、5 大工具 + 3 只读资源 + 路径穿越拦截 + `mcp-server.test.mjs` 全绿）
+- **Changed Files:** scripts/mcp-server.mjs, scripts/hub.mjs, tests/mcp-server.test.mjs
+
+### [TASK-111] [ARCH/HARD] 第 9 个跨框架交互原语 `primitives/craft/combobox`（无障碍联想下拉框）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-111@adb67c8` → `1998f51`，+976/-2 行，`aria-activedescendant` + IME 组合保护 + `pointerdown` 选型 + `sync()` + `combobox.test.mjs` 全绿，`hub.mjs doctor` 9 module pairs PASS，`verify-invariants` 0/0）
+- **Changed Files:** primitives/craft/combobox.mjs, primitives/craft/combobox.css, primitives/craft/index.mjs, tests/combobox.test.mjs, tests/craft-primitives.test.mjs
