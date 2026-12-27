@@ -2,7 +2,7 @@
 // 拼装、序列化与导出都走 lib/composer；预览直接渲染导出用的整页 HTML，所见即所得。
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import {
-  ArrowDown, ArrowUp, Check, Copy, Download, FileDown, Link, Monitor, Moon, PanelLeft, Plus, RotateCcw, Search, Smartphone, Sun,
+  ArrowDown, ArrowUp, Check, ChevronDown, Copy, Download, FileDown, Link, Monitor, Moon, PanelLeft, Plus, RotateCcw, Search, Smartphone, Sun,
   Tablet, Terminal, Trash2, Undo2
 } from 'lucide-react'
 import { useSelection, type Selection } from '../components/ExportDrawer'
@@ -10,7 +10,7 @@ import { useReducedMotion } from '../craft/kit'
 import { catalog, findPreset, isCustom, lookOf } from '../lib/catalog'
 import {
   addSection, applyTemplate, buildComposerCliCommand, clearSections, COMPOSER_BLOCKS, COMPOSER_TEMPLATES, createComposerState,
-  deserializeComposerUrl, generateComposedStarterHtml, MAX_SECTIONS, moveSection, parseComposerState, removeSection, serializeComposerUrl,
+  deserializeComposerUrl, evaluateComposerTaste, generateComposedStarterHtml, MAX_SECTIONS, moveSection, parseComposerState, removeSection, serializeComposerUrl,
   type ComposerSection, type ComposerState, type ComposerUrlFields, type ComposerUrlState, type ComposerViewport
 } from '../lib/composer'
 import type { AppState, Viewport } from '../lib/url'
@@ -228,13 +228,17 @@ export default function SectionComposerView({ state, actions, onOpenMenu, onExpo
   const [activeId, setActiveId] = useState<string | null>(null)
   const [reveal, setReveal] = useState<{ index: number } | null>(null)
   const [status, setStatus] = useState(history.past.length ? '已打开链接里的拼装，撤销可找回你的草稿' : '')
-  const [copied, setCopied] = useState<'cli' | 'html' | 'link' | null>(null)
+  const [copied, setCopied] = useState<'cli' | 'html' | 'link' | 'brief' | null>(null)
+  const [warningsOpen, setWarningsOpen] = useState(false)
   const search = useRef<HTMLInputElement>(null)
   const queue = useRef<HTMLElement>(null)
 
   const preset = findPreset(state.look.base) ?? catalog.presets[0]
   const { mode, vp: viewport } = state
   const blockIds = blockIdsOf(sections)
+  // 和「同步并导出」保持一致：画布替换清单里的旧区块，已选组件保留。
+  const taste = evaluateComposerTaste(preset.id, [...blockIds, ...selection.ids.filter(id => !BLOCK_BY_ID.has(id))], mode)
+  const overLimit = taste.showpieceCount > taste.maxShowpiecePerPage
   const empty = !sections.length
   const full = sections.length >= MAX_SECTIONS
   const html = generateComposedStarterHtml({ preset: preset.id, mode, sections })
@@ -308,6 +312,11 @@ export default function SectionComposerView({ state, actions, onOpenMenu, onExpo
     setCopied(ok ? 'link' : null)
     setStatus(ok ? '已复制分享链接' : '复制失败，请从浏览器地址栏复制链接')
   }
+  async function copyBrief() {
+    const ok = await copyText(taste.preflightBrief).catch(() => false)
+    setCopied(ok ? 'brief' : null)
+    setStatus(ok ? `已复制 ${preset.id} 的 4 行定调` : '定调复制失败，请检查剪贴板权限后重试')
+  }
   function exportSelection() {
     syncSelection(selection, blockIds)
     setStatus('导出清单里的区块已换成当前拼装')
@@ -345,6 +354,26 @@ export default function SectionComposerView({ state, actions, onOpenMenu, onExpo
           <FileDown className="size-4" />同步并导出
         </button>
       </div>
+      <section className="composer-guard text-sm" aria-label="审美护栏">
+        <div className="composer-guard-readout" aria-live="polite" aria-atomic="true">
+          <strong className="composer-score sr-num">契合度 {taste.score} 分</strong>
+          <span>密度{taste.densityStatus}</span>
+          <span className="sr-num" data-excess={overLimit || undefined} title="统计画布区块与导出清单中选中的组件">
+            Showpiece {taste.showpieceCount}/{taste.maxShowpiecePerPage}{overLimit && ' 超限'}
+          </span>
+        </div>
+        {taste.warnings.length > 0 && <button type="button" className="composer-alerts" aria-expanded={warningsOpen}
+          aria-controls="composer-warnings" onClick={() => setWarningsOpen(open => !open)}>
+          {taste.warnings.length} 条提醒<ChevronDown className="size-4" aria-hidden />
+        </button>}
+        <button type="button" className="gallery-control composer-brief" onClick={copyBrief}>
+          {copied === 'brief' ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+          {copied === 'brief' ? '已复制' : '复制 4 行定调'}
+        </button>
+        <ul id="composer-warnings" hidden={!warningsOpen || !taste.warnings.length}>
+          {taste.warnings.map(message => <li key={message}>{message}</li>)}
+        </ul>
+      </section>
       {repeated && <p className="text-sm text-muted-foreground">重复的区块在命令中只列一次，整页 HTML 会全部保留。</p>}
       {isCustom(state.look) && <p className="composer-bar text-sm text-muted-foreground">
         当前主题微调过四维；拼装台的预览、命令与 HTML 都按 {preset.id} 原始配置生成。
