@@ -1,0 +1,121 @@
+.w8f {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(3 * var(--density-unit));
+  min-width: 0;
+  color: var(--foreground);
+  font: var(--typo-weight-body) calc(var(--density-text-base) / var(--typo-scale-ratio)) / var(--density-leading) var(--typo-body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.w8f :is(ul, li) { list-style: none; padding: 0; margin: 0; }
+.w8f :is(strong, label) { font-weight: var(--typo-weight-strong); }
+.w8f :is([role="status"], .w8f-note) { color: var(--muted-foreground); }
+.w8f :is(.w8f-row, .w8f-band) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(2 * var(--density-unit));
+}
+.w8f .w8f-band {
+  justify-content: space-between;
+  padding: calc(3 * var(--density-unit));
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.w8f :is(time, .w8f-secret, output) { font-family: var(--typo-mono); }
+.w8f .w8f-end { margin-inline-start: auto; }
+.w8f .w8f-field { display: grid; min-width: 0; gap: var(--density-unit); flex: 1 1 10em; }
+.w8f :is(button, input, select, .w8f-tags) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  border: max(1px, var(--surface-border-width)) solid var(--input);
+  border-radius: var(--radius);
+  padding: var(--density-unit) calc(2 * var(--density-unit));
+  color: var(--foreground);
+  background: var(--background);
+  font: inherit;
+}
+.w8f :is(input, select) {
+  width: 100%;
+  min-height: var(--density-control-md);
+  font-weight: var(--typo-weight-body);
+}
+.w8f input::placeholder { color: var(--muted-foreground); }
+.w8f input[aria-invalid="true"] { border-color: var(--destructive); }
+.w8f button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--density-unit);
+  min-height: var(--density-control-sm);
+  font-weight: var(--typo-weight-strong);
+  cursor: pointer;
+  transition: background-color var(--base-duration-hover) var(--base-ease-out);
+}
+.w8f button:enabled:hover { border-color: var(--ring); }
+.w8f button:enabled:is(.w8f-primary, [aria-pressed="true"]), .w8f [role="option"][aria-selected="true"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.w8f button:disabled { color: var(--muted-foreground); background: var(--muted); cursor: default; }
+.w8f :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.w8f .w8f-search { display: flex; align-items: center; position: relative; min-width: 0; }
+.w8f .w8f-search svg { position: absolute; inset-inline-start: .8em; pointer-events: none; }
+.w8f .w8f-search input { padding-inline-start: 2.6em; }
+.w8f .w8f-tags input { border: none; flex: 1 1 10em; }
+.w8f .w8f-tags button { background: var(--muted); }
+.w8f [role="listbox"]:not([hidden], :empty) {
+  padding: var(--density-unit);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--surface-shadow-md);
+}
+.w8f [role="option"] {
+  cursor: pointer;
+  border-radius: var(--radius);
+  padding: calc(2 * var(--density-unit));
+}
+.w8f [role="option"]:hover { background: var(--muted); color: var(--foreground); }
+.w8f .w8f-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-unit);
+  padding: var(--density-unit);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.w8f .w8f-pills button { flex: auto; border-radius: 2em; }
+.w8f .w8f-pills span {
+  padding-inline: .5em;
+  border-radius: 2em;
+  background: var(--muted);
+  color: var(--foreground);
+}
+.w8f input[type="range"] { flex: 1 1 5em; cursor: pointer; padding: 0; border: none; }
+.w8f :is(progress, input[type="range"]) { accent-color: var(--primary); margin: 0; }
+.w8f progress { width: 100%; height: calc(2 * var(--density-unit)); }
+.w8f .w8f-files li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(2 * var(--density-unit));
+  padding-block: calc(3 * var(--density-unit));
+  border-top: 1px solid var(--border);
+}
+.w8f .w8f-guard {
+  position: sticky;
+  inset-block-end: var(--density-unit);
+  justify-content: flex-end;
+  padding: calc(2 * var(--density-unit));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  box-shadow: var(--surface-shadow-md);
+}
+@media (prefers-reduced-motion: reduce) {
+  .w8f, .w8f * { transition: none; animation: none; }
+}
