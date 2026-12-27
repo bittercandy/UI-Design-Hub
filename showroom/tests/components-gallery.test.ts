@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createElement } from 'react'
@@ -88,13 +88,17 @@ describe('清单与导出', () => {
       } finally { rmSync(dir, { recursive: true, force: true }) }
     })
   }
-  it.each([LIMIT + 1, ids.length])('选 %i 项超出 250 行上限时 CLI 与浏览器一致拒绝且不写文件', async count => {
-    const dir = join(tmpdir(), 'gallery-over-limit-' + process.pid + '-' + count)
-    const picked = ids.slice(0, count)
-    const args = selectionCommand(look, mode, dir, picked).split(' ').slice(1)
-    expect(() => execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' })).toThrow('DESIGN.md exceeds 250 lines')
-    expect(existsSync(dir)).toBe(false)
-    await expect(selectionFiles(look, mode, [], picked)).rejects.toThrow('DESIGN.md 超出 250 行')
+  it.each([LIMIT + 1, ids.length])('选 %i 项自动紧凑排版仍严守 250 行上限且 CLI 与浏览器逐字节一致', async count => {
+    const dir = mkdtempSync(join(tmpdir(), 'gallery-packed-' + count + '-'))
+    try {
+      const picked = ids.slice(0, count)
+      const args = selectionCommand(look, mode, dir, picked).split(' ').slice(1)
+      execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' })
+      const files = await selectionFiles(look, mode, [], picked)
+      for (const file of EXPORT_FILES) expect(files[file], file).toBe(readFileSync(join(dir, file), 'utf8'))
+      expect(files['DESIGN.md'].trimEnd().split('\n').length).toBeLessThanOrEqual(250)
+      for (const id of picked) expect(files['DESIGN.md']).toContain('`' + id + '`')
+    } finally { rmSync(dir, { recursive: true, force: true }) }
   })
   it('保留配方并按最终 DESIGN.md 重算锁摘要', async () => {
     const files = await selectionFiles(look, mode, ['bento-grid'], ['spotlight-card'])

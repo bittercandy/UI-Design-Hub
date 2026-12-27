@@ -1,5 +1,6 @@
 // 浏览器端导出器：逐行对齐 scripts/hub.mjs 的 exportTheme()，
 // 输入为 sync-hub.mjs 从 loadHub() 导出的 export-kit.json，输出与 CLI 字节一致（由 tests/export.test.ts 保证）。
+import tasteJson from '../../../registry/taste-contracts.json'
 import kitJson from '../generated/export-kit.json'
 import { AXES, catalog, findPreset, type Catalog, type Dims, type Look, type Mode, type Preset } from './catalog'
 import { PARAM } from './url'
@@ -54,10 +55,27 @@ function compatibility(vars: Vars, palette: Record<Mode, Compiled>) {
 function renderDesign(cat: Catalog, k: ExportKit, preset: Preset, dims: Dims, mode: Mode, vars: Vars, digest: string, version: string) {
   const metadata = AXES.map(a => cat.dimensions[a].find(entry => entry.id === dims[a])!)
   const custom = mode !== preset.defaultMode || AXES.some(a => dims[a] !== preset.dims[a])
+  const taste = (tasteJson.presets as Record<string, {
+    suitableScenes: string[]
+    unsuitableScenes: string[]
+    densityRhythm: { level: string; whitespace: string; singleScreenFocus: string }
+    typeAndContrastAnchors: { l1Scale: string | number; bodyScale: string | number; minContrastAA: number; maxShowpiecePerPage: number }
+    antiPatterns: string[]
+  }>)[preset.id]
+  if (!taste) throw new Error('Missing taste contract for ' + preset.id)
+  if (tasteJson.preflightPrompt.length !== 4) throw new Error('Expected four taste preflight prompts')
+  const { densityRhythm, typeAndContrastAnchors } = taste
   const fields: Record<string, string> = {
     preset: preset.id, version, hash: digest, mode, dims: AXES.map(a => dims[a]).join(' × '),
     name: custom ? metadata.map(item => item.name).join(' · ') : preset.name,
-    scenes: preset.scenes.join('、'),
+    tasteNote: custom ? '> 以下为原预设的审美基准。自定义参数以本次导出的 tokens.css 为准。\n' : '',
+    suitableScenes: taste.suitableScenes.join('；'),
+    unsuitableScenes: taste.unsuitableScenes.join('；'),
+    density: densityRhythm.level, whitespace: densityRhythm.whitespace, focus: densityRhythm.singleScreenFocus,
+    l1: String(typeAndContrastAnchors.l1Scale), bodyScale: String(typeAndContrastAnchors.bodyScale),
+    contrast: String(typeAndContrastAnchors.minContrastAA), maxShowpiece: String(typeAndContrastAnchors.maxShowpiecePerPage),
+    antiPatterns: taste.antiPatterns.map(rule => '- ' + rule).join('\n'),
+    preflight: tasteJson.preflightPrompt.map(prompt => '- [ ] ' + prompt).join('\n'),
     positive: custom ? metadata[0].description : preset.keywords.positive.join('、'),
     negative: custom ? '装饰渐变、低对比、无意义动效' : preset.keywords.negative.join('、'),
     memory: custom ? metadata.slice(1).map(item => item.description).join('，') : preset.memoryPoint,

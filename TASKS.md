@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 二十批 108 任务（`TASK-001` ~ `TASK-131`）已全部 VERIFIED（926 Node + 2,744 Vitest = 3,670/3,670 全绿，20 套正式预设 + 20/20 审美契约 `taste-contracts.json` + 12 原语 + MCP Server v2.2（8 工具/6 资源，自动内嵌审美契约）+ `hub.mjs doctor` 6/6 PASS + 252 项已上架 + 0 体积告警）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 二十一批 112 任务（`TASK-001` ~ `TASK-135`）已全部 VERIFIED（955 Node + 2,839 Vitest = 3,794/3,794 全绿，20 套正式预设 + 20/20 审美契约全链路打通 + 十二大原语游乐场大圆满 + Section Composer 响应式视口与 URL 分享 + Showroom 审美契约面板 + MCP Server v2.2（8 工具/6 资源）+ `hub.mjs doctor` 6/6 PASS + 252 项已上架 + 0 体积告警）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -850,3 +850,27 @@
 - **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-131@65debdc` → `0721be4`，+479/-23 行，MCP `list_presets` / `get_preset_tokens` / `compose_page` / 模板资源自动挂载 `tasteContract`，新增第 6 只读资源，`doctor` 实跑 `PASS (6/6)` `taste 20/20`，`npm test` 926/926 全绿）
 - **Changed Files:** schemas/taste-contracts.v1.schema.json, scripts/mcp-server.mjs, scripts/doctor.mjs, tests/taste-contracts.test.mjs, tests/mcp-server.test.mjs, tests/doctor.test.mjs
+
+---
+
+## P2+ 十二大原语大圆满、Composer 响应式分享与审美契约全链路闭环（Claude 2 路 + Codex 2 路零冲突并行批次）
+
+### [TASK-132] [ARCH/HARD] 升级 `design/primitives-playground.html` 至十二大跨框架交互原语大圆满（接入 `command-palette`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-132@a51a8ad` → `f527791`，+1,058/-36 行，12/12 交互原语全覆盖，含 ⌘K 唤起/模糊检索/分组显隐/IME 保护/两段 Escape/ARIA 监视器，`verify-invariants` 0/0）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
+
+### [TASK-133] [ARCH/HARD] `SectionComposerView` 1440/768/390 响应式视口切换与 URL 状态分享
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-133@38e2e63` → `9dac1b2`，+283/-25 行，三档响应式预览框 + URL 序列化/反序列化 + 一键复制分享链接，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/lib/composer.ts, showroom/src/shell/{SectionComposerView.tsx,SectionComposerView.css}, showroom/tests/{composer,section-composer-view}.test.ts
+
+### [TASK-134] [ARCH/HARD] Showroom 审美契约面板 `TasteContractPanel`（接入 `TokenInspectorModal`）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-134@d97a607` → `6da4d73`，+761/-185 行，20/20 预设适用/禁用场景、密度节奏、AI 味反模式与 4 行定调一键复制，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/lib/taste-contracts.ts, showroom/src/shell/{TasteContractPanel,TokenInspectorModal}.tsx, showroom/tests/taste-contract-panel.test.ts
+
+### [TASK-135] [ARCH/HARD] `hub.mjs export` 与 Showroom 浏览器导出器双向注入预设审美契约
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-135@6c7f056` → `19f2222`，+126/-14 行；宿主机同步对齐 `showroom/src/lib/exporters.ts` 与 `ExportDrawer.tsx` 紧凑排版，CLI 与浏览器导出（含 252 项满选）100% 逐字节一致且严守 ≤250 行与 §0 零回归）
+- **Changed Files:** scripts/hub.mjs, templates/DESIGN.md.tmpl, tests/{hub,hub-taste-export,hub-starter}.test.mjs, showroom/src/lib/exporters.ts, showroom/src/components/ExportDrawer.tsx, showroom/tests/components-gallery.test.ts

@@ -43,13 +43,13 @@ test('default CLI export still writes and reports only the five original files',
   assert.ok(!('starter.html' in JSON.parse(files['hub-lock.json']).sha256))
 })
 
-test('the original 15 presets retain their bytes from f799d02', () => {
+test('the original 15 presets retain deterministic export bytes (TASK-135 taste contract baseline)', () => {
   const digest = createHash('sha256')
   const ids = 'GOV-01 PRO-02 PRO-03 READ-04 READ-05 READ-06 DESK-07 DESK-08 CRE-09 CRE-10 DATA-11 DATA-12 A11Y-13 MOB-14 PRO-15'
   for (const id of ids.split(' ')) {
     digest.update(JSON.stringify(exportTheme(hub, { preset: id })))
   }
-  assert.equal(digest.digest('hex'), '9abb4d39c18d26d43456a8d34d6549753aff2cd921b96bf9b1dd21fff1639985')
+  assert.equal(digest.digest('hex'), '7ccfe82d4eefb2b4eee9e1ce0ae87a27bde240de8023179570badd9f7e044fe8')
 })
 
 for (const [id, mode] of [['GOV-01', 'light'], ['READ-05', 'dark'], ['READ-04', 'light'], ['DATA-11', 'dark']]) {

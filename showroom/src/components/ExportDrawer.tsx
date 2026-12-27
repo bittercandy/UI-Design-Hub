@@ -41,20 +41,37 @@ export function selectionCommand(look: Look, mode: Mode, to: string, ids: readon
   return [cliCommand(look, mode, path), ...flags].join(' ')
 }
 
-// 与 hub.mjs selectItems 保持分组、顺序、换行和锁文件字段一致。空选完全复用旧导出。
+function renderSelections(groups: { label: string; entries: string[] }[], availableLines: number) {
+  const budget = availableLines - 2 * groups.length
+  if (budget < groups.length) throw new Error('DESIGN.md 超出 250 行')
+  let perLine = 1
+  while (groups.reduce((n, group) => n + Math.ceil(group.entries.length / perLine), 0) > budget) perLine++
+  const lines: string[] = []
+  for (const { label, entries } of groups) {
+    lines.push('', '## 选用' + label)
+    for (let i = 0; i < entries.length; i += perLine) {
+      lines.push('- ' + entries.slice(i, i + perLine).join('、'))
+    }
+  }
+  return lines.join('\n') + '\n'
+}
+
+// 与 hub.mjs selectItems / renderSelections 保持分组、顺序、换行和锁文件字段一致。空选完全复用旧导出。
 export async function selectionFiles(look: Look, mode: Mode, recipe: readonly string[], ids: readonly string[] = []) {
   const files = await exportFiles(look, mode, undefined, undefined, { recipe })
   const groups = selectedGroups(ids)
   if (!groups.length) return files
   const { sha256: hashes, ...meta } = JSON.parse(files['hub-lock.json'])
-  for (const { flag, label, items } of groups) {
+  const packedGroups = groups.map(({ flag, label, items }) => {
     meta[flag] = items.map(item => item.id)
-    files['DESIGN.md'] += '\n## 选用' + label + '\n'
-    for (const item of items) {
+    const entries = items.map(item => {
       if (!item.compatiblePresets.includes(look.base)) throw new Error(item.id + ' 与当前预设不兼容')
-      files['DESIGN.md'] += '- `' + item.id + '` ' + item.name + (item.tier === 'showpiece' ? ' ★' : '') + '\n'
-    }
-  }
+      return '`' + item.id + '` ' + item.name + (item.tier === 'showpiece' ? ' ★' : '')
+    })
+    return { label, entries }
+  })
+  const remaining = 250 - files['DESIGN.md'].trimEnd().split('\n').length
+  files['DESIGN.md'] += renderSelections(packedGroups, remaining)
   if (files['DESIGN.md'].trimEnd().split('\n').length > 250) throw new Error('DESIGN.md 超出 250 行')
   hashes['DESIGN.md'] = await sha256(files['DESIGN.md'])
   files['hub-lock.json'] = JSON.stringify({ ...meta, sha256: hashes }, null, 2) + '\n'
