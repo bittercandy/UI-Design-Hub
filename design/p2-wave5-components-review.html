@@ -1,0 +1,2375 @@
+<!doctype html>
+<html lang="zh-CN" data-preset="PRO-02" data-surface="flat" data-reduced-motion="false">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI Design Hub · Wave 5 全 32 项组件与业务区块视觉审查工作室（Preview-First）</title>
+  <link rel="icon" href="data:,">
+  <style>
+    /* ==========================================================================
+       1. Authentic DTCG Token Presets (exported verbatim from UI-Design-Hub)
+          PRO-02 (default) | CRE-09 | EDIT-16 | FIN-17 | GOV-01 | DATA-11
+       ========================================================================== */
+
+    :root,
+    :root[data-preset="PRO-02"] {
+      --background: oklch(0.985 0 0);
+      --foreground: oklch(0.21 0.006 265);
+      --card: oklch(0.994 0.002 265);
+      --card-foreground: oklch(0.21 0.006 265);
+      --popover: oklch(0.994 0.002 265);
+      --popover-foreground: oklch(0.21 0.006 265);
+      --primary: oklch(0.485 0.15 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 265);
+      --secondary-foreground: oklch(0.21 0.006 265);
+      --muted: oklch(0.925 0.012 265);
+      --muted-foreground: oklch(0.475 0.018 265);
+      --accent: oklch(0.905 0.024 265);
+      --accent-foreground: oklch(0.21 0.006 265);
+      --border: oklch(0.838 0.016 265);
+      --input: oklch(0.838 0.016 265);
+      --ring: oklch(0.485 0.15 255);
+      --sidebar: oklch(0.925 0.012 265);
+      --sidebar-foreground: oklch(0.21 0.006 265);
+      --sidebar-primary: oklch(0.485 0.15 255);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 265);
+      --sidebar-accent-foreground: oklch(0.21 0.006 265);
+      --sidebar-border: oklch(0.838 0.016 265);
+      --sidebar-ring: oklch(0.485 0.15 255);
+      --brand: oklch(0.485 0.15 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --shade-clear: oklch(0 0 0 / 0);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.485 0.15 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --base-z-dropdown: 10;
+      --base-z-sticky: 20;
+      --base-z-modal: 40;
+      --base-z-toast: 50;
+      --base-duration-hover: 120ms;
+      --base-duration-press: 90ms;
+      --base-duration-enter: 180ms;
+      --base-ease-out: cubic-bezier(0.2, 0, 0, 1);
+      --base-touch-min: 44px;
+      --base-icon-stroke: 1.75;
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --typo-numeric: "JetBrains Mono", ui-monospace, monospace;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 700;
+      --typo-weight-body: 400;
+      --typo-weight-strong: 700;
+      --typo-tracking-heading: -0.025em;
+    }
+
+    :root[data-preset="PRO-02"].dark {
+      --background: oklch(0.185 0.009 265);
+      --foreground: oklch(0.945 0.006 265);
+      --card: oklch(0.23 0.002 265);
+      --card-foreground: oklch(0.945 0.006 265);
+      --popover: oklch(0.23 0.002 265);
+      --popover-foreground: oklch(0.945 0.006 265);
+      --primary: oklch(0.775 0.11 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 265);
+      --secondary-foreground: oklch(0.945 0.006 265);
+      --muted: oklch(0.29 0.012 265);
+      --muted-foreground: oklch(0.748 0.018 265);
+      --accent: oklch(0.33 0.024 265);
+      --accent-foreground: oklch(0.945 0.006 265);
+      --border: oklch(0.385 0.016 265);
+      --input: oklch(0.385 0.016 265);
+      --ring: oklch(0.775 0.11 255);
+      --sidebar: oklch(0.29 0.012 265);
+      --sidebar-foreground: oklch(0.945 0.006 265);
+      --sidebar-primary: oklch(0.775 0.11 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.23 0.002 265);
+      --sidebar-accent-foreground: oklch(0.945 0.006 265);
+      --sidebar-border: oklch(0.385 0.016 265);
+      --sidebar-ring: oklch(0.775 0.11 255);
+      --brand: oklch(0.775 0.11 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.775 0.11 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="CRE-09"] {
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.15 0 0);
+      --card: oklch(0.994 0 0);
+      --card-foreground: oklch(0.15 0 0);
+      --popover: oklch(0.994 0 0);
+      --popover-foreground: oklch(0.15 0 0);
+      --primary: oklch(0.15 0 0);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0 0);
+      --secondary-foreground: oklch(0.15 0 0);
+      --muted: oklch(0.925 0 0);
+      --muted-foreground: oklch(0.475 0 0);
+      --accent: oklch(0.88 0.157 95);
+      --accent-foreground: oklch(0.15 0 0);
+      --border: oklch(0.15 0 0);
+      --input: oklch(0.15 0 0);
+      --ring: oklch(0.15 0 0);
+      --sidebar: oklch(0.925 0 0);
+      --sidebar-foreground: oklch(0.15 0 0);
+      --sidebar-primary: oklch(0.15 0 0);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.88 0.157 95);
+      --sidebar-accent-foreground: oklch(0.15 0 0);
+      --sidebar-border: oklch(0.15 0 0);
+      --sidebar-ring: oklch(0.15 0 0);
+      --brand: oklch(0.15 0 0);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0 0);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.15 0 0);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.15 0 0);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.15 0 0);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.15 0 0);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.15 0 0);
+      --chart-2: oklch(0.288 0 0);
+      --chart-3: oklch(0.366 0 0);
+      --chart-4: oklch(0.444 0 0);
+      --chart-5: oklch(0.522 0 0);
+      --chart-6: oklch(0.6 0 0);
+      --chart-7: oklch(0.678 0 0);
+      --chart-8: oklch(0.756 0 0);
+      --radius: 0px;
+      --surface-border-width: 2px;
+      --surface-shadow-sm: 4px 4px 0px 0px var(--foreground);
+      --surface-shadow-md: 4px 4px 0px 0px var(--foreground);
+      --surface-shadow-lg: 6px 6px 0px 0px var(--foreground);
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.25rem;
+      --density-control-sm: 32px;
+      --density-control-md: 36px;
+      --density-control-lg: 44px;
+      --density-text-base: 14px;
+      --density-leading: 1.55;
+      --density-row: 44px;
+      --density-icon: 18px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.333;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.035em;
+    }
+
+    :root[data-preset="CRE-09"].dark {
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --card: oklch(0.175 0 0);
+      --card-foreground: oklch(0.97 0 0);
+      --popover: oklch(0.175 0 0);
+      --popover-foreground: oklch(0.97 0 0);
+      --primary: oklch(0.97 0 0);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0 0);
+      --secondary-foreground: oklch(0.97 0 0);
+      --muted: oklch(0.29 0 0);
+      --muted-foreground: oklch(0.748 0 0);
+      --accent: oklch(0.31 0.06 95);
+      --accent-foreground: oklch(0.88 0.157 95);
+      --border: oklch(0.97 0 0);
+      --input: oklch(0.97 0 0);
+      --ring: oklch(0.97 0 0);
+      --sidebar: oklch(0.22 0 0);
+      --sidebar-foreground: oklch(0.97 0 0);
+      --sidebar-primary: oklch(0.97 0 0);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.31 0.06 95);
+      --sidebar-accent-foreground: oklch(0.88 0.157 95);
+      --sidebar-border: oklch(0.97 0 0);
+      --sidebar-ring: oklch(0.97 0 0);
+      --brand: oklch(0.97 0 0);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0 0);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --destructive: oklch(0.97 0 0);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.97 0 0);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.97 0 0);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.97 0 0);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.97 0 0);
+      --chart-2: oklch(0.78 0 0);
+      --chart-3: oklch(0.69 0 0);
+      --chart-4: oklch(0.6 0 0);
+      --chart-5: oklch(0.51 0 0);
+      --chart-6: oklch(0.42 0 0);
+      --chart-7: oklch(0.33 0 0);
+      --chart-8: oklch(0.24 0 0);
+    }
+
+    :root[data-preset="EDIT-16"] {
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.15 0 0);
+      --card: oklch(0.994 0 0);
+      --card-foreground: oklch(0.15 0 0);
+      --popover: oklch(0.994 0 0);
+      --popover-foreground: oklch(0.15 0 0);
+      --primary: oklch(0.15 0 0);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0 0);
+      --secondary-foreground: oklch(0.15 0 0);
+      --muted: oklch(0.925 0 0);
+      --muted-foreground: oklch(0.475 0 0);
+      --accent: oklch(0.88 0.157 95);
+      --accent-foreground: oklch(0.15 0 0);
+      --border: oklch(0.838 0 0);
+      --input: oklch(0.838 0 0);
+      --ring: oklch(0.15 0 0);
+      --sidebar: oklch(0.925 0 0);
+      --sidebar-foreground: oklch(0.15 0 0);
+      --sidebar-primary: oklch(0.15 0 0);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0 0);
+      --sidebar-accent-foreground: oklch(0.15 0 0);
+      --sidebar-border: oklch(0.838 0 0);
+      --sidebar-ring: oklch(0.15 0 0);
+      --brand: oklch(0.15 0 0);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0 0);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.15 0 0);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.15 0 0);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.15 0 0);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.15 0 0);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.15 0 0);
+      --chart-2: oklch(0.288 0 0);
+      --chart-3: oklch(0.366 0 0);
+      --chart-4: oklch(0.444 0 0);
+      --chart-5: oklch(0.522 0 0);
+      --chart-6: oklch(0.6 0 0);
+      --chart-7: oklch(0.678 0 0);
+      --chart-8: oklch(0.756 0 0);
+      --radius: 2px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22128%22%20height%3D%22128%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20baseFrequency%3D%22.85%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23n)%22%20opacity%3D%220.025%22%2F%3E%3C%2Fsvg%3E");
+      --surface-card-alpha: 1;
+      --density-unit: 0.25rem;
+      --density-control-sm: 32px;
+      --density-control-md: 36px;
+      --density-control-lg: 44px;
+      --density-text-base: 14px;
+      --density-leading: 1.6;
+      --density-row: 44px;
+      --density-icon: 18px;
+      --typo-body: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+      --typo-heading: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+      --typo-mono: "Source Code Pro", ui-monospace, monospace;
+      --typo-numeric: "Source Code Pro", ui-monospace, monospace;
+      --typo-scale-ratio: 1.25;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: 0.01em;
+    }
+
+    :root[data-preset="EDIT-16"].dark {
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --card: oklch(0.175 0 0);
+      --card-foreground: oklch(0.97 0 0);
+      --popover: oklch(0.175 0 0);
+      --popover-foreground: oklch(0.97 0 0);
+      --primary: oklch(0.97 0 0);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0 0);
+      --secondary-foreground: oklch(0.97 0 0);
+      --muted: oklch(0.29 0 0);
+      --muted-foreground: oklch(0.748 0 0);
+      --accent: oklch(0.31 0.06 95);
+      --accent-foreground: oklch(0.88 0.157 95);
+      --border: oklch(0.385 0 0);
+      --input: oklch(0.385 0 0);
+      --ring: oklch(0.97 0 0);
+      --sidebar: oklch(0.29 0 0);
+      --sidebar-foreground: oklch(0.97 0 0);
+      --sidebar-primary: oklch(0.97 0 0);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.175 0 0);
+      --sidebar-accent-foreground: oklch(0.97 0 0);
+      --sidebar-border: oklch(0.385 0 0);
+      --sidebar-ring: oklch(0.97 0 0);
+      --brand: oklch(0.97 0 0);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0 0);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --destructive: oklch(0.97 0 0);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.97 0 0);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.97 0 0);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.97 0 0);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.97 0 0);
+      --chart-2: oklch(0.78 0 0);
+      --chart-3: oklch(0.69 0 0);
+      --chart-4: oklch(0.6 0 0);
+      --chart-5: oklch(0.51 0 0);
+      --chart-6: oklch(0.42 0 0);
+      --chart-7: oklch(0.33 0 0);
+      --chart-8: oklch(0.24 0 0);
+    }
+
+    :root[data-preset="FIN-17"] {
+      --background: oklch(0.968 0.015 230);
+      --foreground: oklch(0.22 0.035 250);
+      --card: oklch(0.994 0.002 250);
+      --card-foreground: oklch(0.22 0.035 250);
+      --popover: oklch(0.994 0.002 250);
+      --popover-foreground: oklch(0.22 0.035 250);
+      --primary: oklch(0.455 0.081 220);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 250);
+      --secondary-foreground: oklch(0.22 0.035 250);
+      --muted: oklch(0.925 0.012 250);
+      --muted-foreground: oklch(0.475 0.018 250);
+      --accent: oklch(0.905 0.024 250);
+      --accent-foreground: oklch(0.22 0.035 250);
+      --border: oklch(0.838 0.016 250);
+      --input: oklch(0.838 0.016 250);
+      --ring: oklch(0.455 0.081 220);
+      --sidebar: oklch(0.925 0.012 250);
+      --sidebar-foreground: oklch(0.22 0.035 250);
+      --sidebar-primary: oklch(0.455 0.081 220);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 250);
+      --sidebar-accent-foreground: oklch(0.22 0.035 250);
+      --sidebar-border: oklch(0.838 0.016 250);
+      --sidebar-ring: oklch(0.455 0.081 220);
+      --brand: oklch(0.455 0.081 220);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.455 0.081 220);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 12px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: 0px 1px 3px 0px var(--shade-ink), 0px 2px 6px 0px var(--shade-soft);
+      --surface-shadow-md: 0px 2px 6px 0px var(--shade-ink), 0px 4px 12px 0px var(--shade-soft);
+      --surface-shadow-lg: 0px 4px 12px 0px var(--shade-ink), 0px 8px 24px 0px var(--shade-soft);
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "JetBrains Mono", ui-monospace, monospace;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.025em;
+    }
+
+    :root[data-preset="FIN-17"].dark {
+      --background: oklch(0.2 0.04 250);
+      --foreground: oklch(0.93 0.02 230);
+      --card: oklch(0.245 0.002 230);
+      --card-foreground: oklch(0.93 0.02 230);
+      --popover: oklch(0.245 0.002 230);
+      --popover-foreground: oklch(0.93 0.02 230);
+      --primary: oklch(0.78 0.13 220);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 230);
+      --secondary-foreground: oklch(0.93 0.02 230);
+      --muted: oklch(0.29 0.012 230);
+      --muted-foreground: oklch(0.748 0.018 230);
+      --accent: oklch(0.33 0.024 230);
+      --accent-foreground: oklch(0.93 0.02 230);
+      --border: oklch(0.385 0.016 230);
+      --input: oklch(0.385 0.016 230);
+      --ring: oklch(0.78 0.13 220);
+      --sidebar: oklch(0.22 0.032 248);
+      --sidebar-foreground: oklch(0.93 0.02 230);
+      --sidebar-primary: oklch(0.78 0.13 220);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.275 0.02 240);
+      --sidebar-accent-foreground: oklch(0.93 0.02 230);
+      --sidebar-border: oklch(0.385 0.016 230);
+      --sidebar-ring: oklch(0.78 0.13 220);
+      --brand: oklch(0.78 0.13 220);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 230);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.13 220);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="GOV-01"] {
+      --background: oklch(0.98 0.004 250);
+      --foreground: oklch(0.24 0.03 255);
+      --card: oklch(0.994 0.002 255);
+      --card-foreground: oklch(0.24 0.03 255);
+      --popover: oklch(0.994 0.002 255);
+      --popover-foreground: oklch(0.24 0.03 255);
+      --primary: oklch(0.42 0.12 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 255);
+      --secondary-foreground: oklch(0.24 0.03 255);
+      --muted: oklch(0.925 0.012 255);
+      --muted-foreground: oklch(0.475 0.018 255);
+      --accent: oklch(0.905 0.024 255);
+      --accent-foreground: oklch(0.24 0.03 255);
+      --border: oklch(0.838 0.016 255);
+      --input: oklch(0.838 0.016 255);
+      --ring: oklch(0.42 0.12 255);
+      --sidebar: oklch(0.28 0.065 255);
+      --sidebar-foreground: oklch(1 0 0);
+      --sidebar-primary: oklch(1 0 0);
+      --sidebar-primary-foreground: oklch(0.24 0.03 255);
+      --sidebar-accent: oklch(0.39 0.075 255);
+      --sidebar-accent-foreground: oklch(1 0 0);
+      --sidebar-border: oklch(0.46 0.08 255);
+      --sidebar-ring: oklch(1 0 0);
+      --brand: oklch(0.42 0.12 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 255);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.42 0.12 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 600;
+      --typo-tracking-heading: -0.015em;
+    }
+
+    :root[data-preset="GOV-01"].dark {
+      --background: oklch(0.17 0.025 255);
+      --foreground: oklch(0.95 0.008 250);
+      --card: oklch(0.215 0.002 250);
+      --card-foreground: oklch(0.95 0.008 250);
+      --popover: oklch(0.215 0.002 250);
+      --popover-foreground: oklch(0.95 0.008 250);
+      --primary: oklch(0.78 0.108 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 250);
+      --secondary-foreground: oklch(0.95 0.008 250);
+      --muted: oklch(0.29 0.012 250);
+      --muted-foreground: oklch(0.748 0.018 250);
+      --accent: oklch(0.33 0.024 250);
+      --accent-foreground: oklch(0.95 0.008 250);
+      --border: oklch(0.385 0.016 250);
+      --input: oklch(0.385 0.016 250);
+      --ring: oklch(0.78 0.108 255);
+      --sidebar: oklch(0.29 0.012 250);
+      --sidebar-foreground: oklch(0.95 0.008 250);
+      --sidebar-primary: oklch(0.78 0.108 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.215 0.002 250);
+      --sidebar-accent-foreground: oklch(0.95 0.008 250);
+      --sidebar-border: oklch(0.385 0.016 250);
+      --sidebar-ring: oklch(0.78 0.108 255);
+      --brand: oklch(0.78 0.108 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.108 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="DATA-11"] {
+      --background: oklch(0.968 0.015 230);
+      --foreground: oklch(0.22 0.035 250);
+      --card: oklch(0.994 0.002 250);
+      --card-foreground: oklch(0.22 0.035 250);
+      --popover: oklch(0.994 0.002 250);
+      --popover-foreground: oklch(0.22 0.035 250);
+      --primary: oklch(0.455 0.081 220);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 250);
+      --secondary-foreground: oklch(0.22 0.035 250);
+      --muted: oklch(0.925 0.012 250);
+      --muted-foreground: oklch(0.475 0.018 250);
+      --accent: oklch(0.905 0.024 250);
+      --accent-foreground: oklch(0.22 0.035 250);
+      --border: oklch(0.838 0.016 250);
+      --input: oklch(0.838 0.016 250);
+      --ring: oklch(0.455 0.081 220);
+      --sidebar: oklch(0.925 0.012 250);
+      --sidebar-foreground: oklch(0.22 0.035 250);
+      --sidebar-primary: oklch(0.455 0.081 220);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 250);
+      --sidebar-accent-foreground: oklch(0.22 0.035 250);
+      --sidebar-border: oklch(0.838 0.016 250);
+      --sidebar-ring: oklch(0.455 0.081 220);
+      --brand: oklch(0.455 0.081 220);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.455 0.081 220);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 16px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: 0px 3px 8px 0px var(--shade-ink);
+      --surface-shadow-md: 0px 6px 16px 0px var(--shade-ink);
+      --surface-shadow-lg: 0px 12px 32px 0px var(--shade-ink);
+      --surface-blur: 16px;
+      --surface-texture: none;
+      --surface-card-alpha: 0.72;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.333;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.035em;
+    }
+
+    :root[data-preset="DATA-11"].dark {
+      --background: oklch(0.2 0.04 250);
+      --foreground: oklch(0.93 0.02 230);
+      --card: oklch(0.245 0.002 230);
+      --card-foreground: oklch(0.93 0.02 230);
+      --popover: oklch(0.245 0.002 230);
+      --popover-foreground: oklch(0.93 0.02 230);
+      --primary: oklch(0.78 0.13 220);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 230);
+      --secondary-foreground: oklch(0.93 0.02 230);
+      --muted: oklch(0.29 0.012 230);
+      --muted-foreground: oklch(0.748 0.018 230);
+      --accent: oklch(0.33 0.024 230);
+      --accent-foreground: oklch(0.93 0.02 230);
+      --border: oklch(0.385 0.016 230);
+      --input: oklch(0.385 0.016 230);
+      --ring: oklch(0.78 0.13 220);
+      --sidebar: oklch(0.22 0.03 245);
+      --sidebar-foreground: oklch(0.93 0.02 230);
+      --sidebar-primary: oklch(0.78 0.13 220);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.28 0.035 240);
+      --sidebar-accent-foreground: oklch(0.93 0.02 230);
+      --sidebar-border: oklch(0.385 0.016 230);
+      --sidebar-ring: oklch(0.78 0.13 220);
+      --brand: oklch(0.78 0.13 220);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 230);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.13 220);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    /* === END TOKEN SCOPES === */
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { color-scheme: light; accent-color: var(--primary); }
+    html.dark { color-scheme: dark; }
+    body {
+      margin: 0;
+      background: var(--background) var(--surface-texture);
+      color: var(--foreground);
+      font: var(--typo-weight-body) calc(var(--density-text-base) * 1.06)/1.55 var(--typo-body);
+    }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2, h3 { font-family: var(--typo-heading); letter-spacing: var(--typo-tracking-heading); }
+    h1 { font-size: calc(var(--density-text-base) * 2.2); line-height: 1.25; }
+    h2 { font-size: calc(var(--density-text-base) * 1.25); }
+    h3, .brand { font-size: calc(var(--density-text-base) * 1.35); }
+    code, time, kbd, .number { font-family: var(--typo-mono); font-variant-numeric: tabular-nums; }
+    small, .number, article code { font-size: calc(var(--density-text-base) * .94); }
+    small, .number, .sub { color: var(--muted-foreground); }
+    :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+    .skip-link { position: fixed; inset: -10rem auto auto 1rem; z-index: var(--base-z-toast); background: var(--card); padding: 1em; }
+    .skip-link:focus { top: 1rem; }
+    button, select, input, textarea {
+      font: inherit;
+      color: inherit;
+      min-width: 0;
+      border-radius: max(var(--radius), 6px);
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: .48em .78em;
+    }
+    input:not([type=checkbox]), textarea { width: 100%; }
+    textarea { resize: vertical; }
+    input[type=range], input[type=checkbox] { padding: 0; margin: 0; cursor: pointer; }
+    input[type=checkbox] { width: 1.15em; height: 1.15em; }
+    button, select, summary { cursor: pointer; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45em;
+      min-height: max(36px, var(--density-control-md));
+      font-weight: 550;
+      transition: background var(--base-duration-hover), color var(--base-duration-hover);
+    }
+    button:hover, .pick:hover, select:hover { border-color: var(--primary); color: var(--primary); }
+    button:disabled { opacity: .55; cursor: default; }
+    button[aria-pressed=true], .tag { color: var(--primary); background: color-mix(in oklch, var(--primary) 9%, var(--card)); border-color: var(--primary); }
+    .solid, .pick:has(:checked) { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+    .solid:hover { color: var(--primary-foreground); opacity: .9; }
+    .icon { width: 1.22em; height: 1.22em; stroke: currentColor; stroke-width: var(--base-icon-stroke); fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .wrap { width: min(94%, 1392px); margin: auto; }
+    .row > select, .row > button { flex-shrink: 0; }
+    .row, .bar, .brand, .pick, .tag, .tabs { display: flex; align-items: center; gap: .65rem; }
+    .bar { justify-content: space-between; flex-wrap: wrap; }
+    .flow { flex-wrap: wrap; }
+    .stack { display: grid; gap: .8rem; }
+    .grow { flex: 1; min-width: 0; }
+    .tag { display: inline-flex; font: 600 var(--density-text-base) var(--typo-mono); padding: .38em .62em; border-radius: var(--radius); }
+    header { background: var(--card); border-bottom: 1px solid var(--border); }
+    header .wrap { padding-block: 1rem; }
+    .brand { letter-spacing: -.03em; }
+    .brand svg { color: var(--primary); width: 1.8em; }
+    .seg { display: inline-flex; padding: 3px; background: var(--muted); border-radius: max(var(--radius), 8px); }
+    .seg button { border: none; background: none; color: var(--muted-foreground); min-height: 32px; padding: .3em .7em; }
+    .seg button[aria-pressed=true] { background: var(--card); color: var(--foreground); }
+    #cartCount { border-radius: 2em; padding: 0 .5em; background: color-mix(in oklch, currentColor 16%, transparent); }
+    .intro { padding: 2rem 0 1.45rem; gap: 1.2rem; }
+    .presets button { font: 600 var(--density-text-base) var(--typo-mono); }
+    .presets i { width: .9em; height: .9em; border-radius: 50%; background: var(--primary); }
+    .presets button:nth-child(2) i { background: var(--foreground); }
+    .presets button:nth-child(3) i { background: var(--muted-foreground); }
+    .presets button:nth-child(4) i { background: var(--chart-8); }
+    .presets button:nth-child(5) i { background: var(--info); }
+    .presets button:nth-child(6) i { background: var(--chart-3); }
+    .toolbar { border-bottom: 1px solid var(--border); }
+    .tabs { gap: 1.5rem; overflow: auto; }
+    .tabs button {
+      color: var(--muted-foreground);
+      padding: 1.05rem 0;
+      white-space: nowrap;
+      background: none;
+      border: none;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+    }
+    .tabs button[aria-pressed=true], .tabs button:hover { color: var(--primary); border-color: currentColor; }
+    .tabs span { font: var(--density-text-base) var(--typo-mono); }
+    .search { position: relative; }
+    .search svg { position: absolute; left: .8em; color: var(--muted-foreground); }
+    #keywordSearch { padding-left: 2.5em; }
+    #matchCounter { font: var(--density-text-base) var(--typo-mono); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; margin: 1.3rem auto 3rem; }
+    article {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: max(12px, var(--radius));
+      background: var(--card);
+      color: var(--card-foreground);
+      box-shadow: var(--surface-shadow-sm);
+      overflow-wrap: anywhere;
+    }
+    article:has(.pick :checked) { border-color: var(--primary); }
+    .caption { padding: 1rem 1.15rem; }
+    .caption code { color: var(--muted-foreground); }
+    .caption .number { padding-right: .7em; border-right: 1px solid var(--border); }
+    .star { color: var(--warning); }
+    .pick { position: relative; justify-content: center; width: 2.35rem; height: 2.35rem; border-radius: max(var(--radius), 8px); border: 1px solid var(--border); }
+    .pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+    .pick:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
+    .pick input:checked + svg, .pick input:not(:checked) ~ svg:last-child { display: none; }
+    .demo {
+      display: grid;
+      align-content: center;
+      gap: .9rem;
+      flex: 1;
+      margin: 0 .85rem .85rem;
+      min-height: 245px;
+      padding: 1.2rem;
+      background: color-mix(in oklch, var(--muted) 55%, var(--card));
+      border-radius: max(8px, var(--radius));
+      grid-template-columns: minmax(0,1fr);
+    }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: max(10px, var(--radius)); padding: 1rem; }
+    output { color: var(--primary); font-weight: 600; }
+    progress, meter { display: block; width: 100%; height: 1em; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    td, th { padding: .5em; border-bottom: 1px solid var(--border); text-align: center; }
+    th:first-child { text-align: left; }
+    details { padding: .45em; }
+    summary { font-weight: 600; }
+    details p { padding-top: .5em; }
+    .success { color: var(--success); }
+    .danger { color: var(--destructive); }
+    .scene { position: relative; overflow: hidden; border-radius: max(8px, var(--radius)); }
+    .scene svg { display: block; width: 100%; height: 100%; }
+    .compare { padding: 0; min-height: 245px; align-content: stretch; }
+    .compare figure { min-height: 100%; }
+    .compare svg, .compare input { position: absolute; inset: 0; height: 100%; }
+    .before { filter: grayscale(1); clip-path: inset(0 50% 0 0); }
+    .compare input { opacity: 0; cursor: ew-resize; }
+    .compare:focus-within { outline: 3px solid var(--ring); outline-offset: 3px; }
+    .divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--card); display: grid; place-content: center; }
+    .divider b { white-space: nowrap; background: var(--card); padding: .4em .65em; border-radius: 2em; }
+    .compare figcaption { position: absolute; inset: auto .9rem .8rem; pointer-events: none; }
+    .compare span { padding: .2em .65em; background: var(--card); color: var(--foreground); border-radius: 1em; }
+    .album { background: var(--chart-8); width: 4rem; height: 4rem; flex: none; }
+    .wave { position: relative; height: 48px; display: flex; gap: 3px; align-items: center; }
+    .wave i { flex: 1; background: var(--border); border-radius: 4px; }
+    .wave i.played { background: var(--primary); }
+    .wave input { position: absolute; inset: 0; height: 100%; opacity: 0; }
+    .wave:focus-within { outline: 2px solid var(--ring); }
+    .play { border-radius: 50%; width: 2.8rem; height: 2.8rem; }
+    .plastic, .holo {
+      color: var(--primary-foreground);
+      background: var(--primary);
+      isolation: isolate;
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      width: min(100%, 21rem);
+      margin: auto;
+      min-height: 9.5rem;
+      display: grid;
+      align-content: space-between;
+      gap: .7rem;
+    }
+    .plastic svg, .holo svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+    .plastic code { letter-spacing: .08em; font-size: calc(var(--density-text-base) * 1.22); }
+    .chip { width: 2.4em; height: 1.7em; background: var(--primary-foreground); opacity: .85; border-radius: 5px; }
+    .rings { width: 2em; height: 2em; border-radius: 50%; background: currentColor; margin-right: 1em; }
+    .rings::after { content: ''; display: block; background: currentColor; opacity: .65; border-radius: inherit; height: 100%; transform: translateX(55%); }
+    .tilt { padding: 0; transform: perspective(600px); transition: transform var(--base-duration-enter); }
+    .tilt svg { max-height: 165px; }
+    .spot { position: relative; overflow: hidden; min-height: 70px; }
+    .spot i { pointer-events: none; position: absolute; left: 50%; top: 50%; width: 6em; height: 6em; border-radius: 50%; background: var(--primary); opacity: .2; filter: blur(14px); transform: translate(-50%, -50%); }
+
+    .reveal { overflow: hidden; }
+    .reveal h3 { font-size: calc(var(--density-text-base) * 2.1); }
+    .reveal.active h3 { animation: uncover .8s var(--base-ease-out); }
+    @keyframes uncover { from { clip-path: inset(100% 0 0); transform: translateY(60%); } to { clip-path: inset(0); transform: translateY(0); } }
+    .glass { position: relative; isolation: isolate; border-radius: 3em; background: color-mix(in oklch, var(--primary) 12%, transparent); padding: .3rem; display: flex; }
+    .glass button { flex: 1; background: transparent; border: none; color: var(--foreground); padding-inline: 0; }
+    .glass i { position: absolute; inset: .3rem auto .3rem .3rem; width: calc((100% - .6rem) / 3); transition: transform .36s cubic-bezier(.3,1.5,.45,1); background: color-mix(in oklch, var(--card) 78%, transparent); border: 1px solid var(--card); border-radius: 3em; z-index: -1; }
+    .award { position: relative; text-align: center; color: var(--primary); }
+    .award i { position: absolute; left: 50%; top: 50%; width: .55em; height: .9em; background: var(--chart-4); animation: scatter .85s ease-out both; }
+    .award i:nth-child(odd) { background: var(--chart-3); }
+    @keyframes scatter { to { transform: translateY(-6em) rotate(150deg); opacity: 0; } }
+    .canvas { height: 115px; background: var(--card); border-radius: var(--radius); display: grid; place-content: center; }
+    .uptime { display: flex; gap: .27rem; }
+    .uptime button { flex: 1; background: var(--success); border: none; padding: 0; border-radius: 3px; }
+    .uptime button.incident { background: var(--warning); }
+    .uptime button[aria-pressed=true] { outline: 2px solid var(--foreground); outline-offset: 2px; }
+    .empty { padding: 5rem 1rem; text-align: center; }
+    dialog {
+      color: var(--foreground);
+      background: var(--card);
+      margin: 0 0 0 auto;
+      width: min(100%, 30rem);
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      border: 0;
+      padding: 1.5rem;
+    }
+    dialog::backdrop { background: var(--overlay); }
+    dialog[open] { animation: slide var(--base-duration-enter) var(--base-ease-out); }
+    @keyframes slide { from { transform: translateX(100%); } }
+    #picked { list-style: none; margin: 1.25rem 0; padding: 0; }
+    #picked li { padding: .8rem 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+    #cliExportPreview { background: var(--muted); font-family: var(--typo-mono); }
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .toolbar { padding-bottom: .8rem; }
+    }
+    @media (max-width: 730px) {
+      .grid { grid-template-columns: minmax(0,1fr); }
+      .wrap { width: 92%; }
+      header .wrap, .intro { gap: .8rem; padding-block: .85rem; }
+      .presets, .tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; }
+      .presets { padding: .3em; }
+      .presets button { flex: none; }
+      .tools { width: 100%; justify-content: space-between; }
+      .tools button { padding-inline: .5em; }
+      .demo:not(.compare) { padding: .8rem; }
+      .panel { padding: .75rem; }
+      .caption { padding: .8rem; }
+      .search { flex: 1; min-width: 7em; }
+      .tabs { gap: 1rem; }
+      .tabs button { flex: none; }
+    }
+    :root[data-reduced-motion="true"] *,
+    :root[data-reduced-motion="true"] *::before,
+    :root[data-reduced-motion="true"] *::after { animation: none !important; transition: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#gallery">跳到组件预览</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+      <symbol id="ridge" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice">
+        <rect width="420" height="260" fill="var(--chart-1)"/>
+        <path fill="var(--chart-8)" d="M0 52Q180 68 420 10V210H0Z"/>
+        <path fill="var(--chart-2)" d="M0 89Q169 110 420 47V200H0Z"/>
+        <circle cx="296" cy="91" r="43" fill="var(--background)"/>
+        <path fill="var(--chart-5)" d="M0 123 101 76 202 134 256 110 299 127 420 82V260H0Z"/>
+        <path fill="var(--chart-7)" d="M0 97 55 119 141 45 193 102 210 100 255 137 314 148 420 106V260H0Z"/>
+        <path fill="var(--background)" opacity=".87" d="M81 97 141 45 193 102 151 78 161 101 129 73 123 87 116 79Z"/>
+        <path fill="var(--chart-1)" d="M0 85 57 123 92 117 146 156 200 129 273 162 349 128 420 141V260H0Z"/>
+        <path fill="var(--chart-8)" d="M0 168H420V260H0Z"/>
+        <path fill="var(--chart-2)" d="M216 169h154l-91 8 56 2-80 6 44 4-109 8 64-12-38-3 63-8Z"/>
+        <path fill="var(--overlay)" d="M0 117 98 172 215 184 70 200 0 221ZM420 115 326 165 300 168 420 177Z"/>
+        <path fill="var(--overlay)" d="M0 260V187L107 220Q295 230 420 163V260Z"/>
+        <g fill="var(--overlay)">
+          <path transform="translate(12 205) scale(0.73)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(37 208) scale(0.99)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(59 211) scale(1.17)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(77 214) scale(0.58)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(102 217) scale(0.71)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(117 220) scale(0.79)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(148 224) scale(0.43)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(173 228) scale(0.40)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(213 227) scale(0.53)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(238 223) scale(0.47)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(280 217) scale(0.76)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(305 214) scale(1.13)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(319 212) scale(0.64)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(330 210) scale(0.98)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(356 206) scale(1.47)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(376 203) scale(0.77)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(398 200) scale(1.28)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+          <path transform="translate(416 198) scale(1.86)" d="M0-71 10-43 6-44 15-25 10-28 20-5 2-9V4H-2V-9L-19-5-9-28-15-25-6-44-10-43Z"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <strong class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M1 9 16 1 31 9 16 17Z"/><path d="m1 16 4-2 11 6 11-6 4 2-15 8Z" opacity=".75"/><path d="m1 23 4-2 11 6 11-6 4 2-15 8Z" opacity=".5"/></svg>
+        UI Design Hub
+      </strong>
+      <div class="row tools flow">
+        <div class="seg" role="group" aria-label="配色模式">
+          <button data-mode-btn="light" aria-pressed="true" aria-label="浅色" title="浅色"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+          <button data-mode-btn="dark" aria-pressed="false" aria-label="深色" title="深色"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg></button>
+        </div>
+        <button id="reducedMotionToggle" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M2 8h8m-9 4h6m-4 4h7"/><circle cx="16" cy="12" r="5"/></svg>减少动态</button>
+        <button id="openCart" class="solid" aria-haspopup="dialog" aria-controls="selectionCartPanel">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16v14H4zm4 2V6a4 4 0 0 1 8 0v3"/></svg>
+          选品清单 <span id="cartCount" aria-live="polite">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="bar intro">
+      <div class="row"><h1>组件审查工作室</h1><span class="tag">WAVE 05</span></div>
+      <div class="row presets" role="group" aria-label="Hub 预设">
+        <button data-preset-btn="PRO-02" data-surface="flat" aria-pressed="true" title="石墨控制台"><i></i>PRO-02</button>
+        <button data-preset-btn="CRE-09" data-surface="brutal" aria-pressed="false" title="新粗野高反差"><i></i>CRE-09</button>
+        <button data-preset-btn="EDIT-16" data-surface="paper" aria-pressed="false" title="黑白刊眉"><i></i>EDIT-16</button>
+        <button data-preset-btn="FIN-17" data-surface="soft" aria-pressed="false" title="深蓝对账簿"><i></i>FIN-17</button>
+        <button data-preset-btn="GOV-01" data-surface="flat" aria-pressed="false" title="政务蓝稳重"><i></i>GOV-01</button>
+        <button data-preset-btn="DATA-11" data-surface="glass" aria-pressed="false" title="数据洞察毛玻璃"><i></i>DATA-11</button>
+      </div>
+    </div>
+    <div class="bar toolbar">
+      <div class="tabs" role="group" aria-label="分类筛选">
+        <button data-cat-filter="all" aria-pressed="true">全部 <span>32</span></button>
+        <button data-cat-filter="classic-inputs" aria-pressed="false">高级表单 <span>8</span></button>
+        <button data-cat-filter="classic-ops" aria-pressed="false">企业运维 <span>8</span></button>
+        <button data-cat-filter="popular-motion" aria-pressed="false">动效与 AI <span>8</span></button>
+        <button data-cat-filter="page-block" aria-pressed="false">业务区块 <span>8</span></button>
+      </div>
+      <div class="row tools flow">
+        <label class="row search">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="keywordSearch" placeholder="搜索名称或 ID" aria-label="搜索名称、关键词或 ID">
+        </label>
+        <button id="showpieceOnlyBtn" aria-pressed="false"><span class="star">★</span> 仅看 Showpiece</button>
+      </div>
+    </div>
+    <div class="bar" style="margin-top:1rem">
+      <span id="matchCounter" class="sub" role="status">显示 32 / 32 项</span>
+      <small id="topShowpieceBudget">已选特效 0 / 2</small>
+    </div>
+    <div id="empty" class="empty" hidden>没有匹配的组件　<button id="resetFilters">清除筛选</button></div>
+    <div id="gallery" class="grid" tabindex="-1">
+      <article data-item-id="classic-image-compare-slider" data-category="classic-inputs" data-name="图像对比滑块" data-showpiece="false" aria-labelledby="title1">
+        <div class="row caption">
+          <span class="number">01</span>
+          <div class="grow">
+            <h2 id="title1">图像对比滑块</h2>
+            <code>classic-image-compare-slider</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-image-compare-slider" aria-label="选用图像对比滑块">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo compare">
+          <figure class="scene">
+            <svg aria-hidden="true"><use href="#ridge"/></svg>
+            <svg class="before" aria-hidden="true"><use href="#ridge"/></svg>
+            <div class="divider"><b>‹  ›</b></div>
+            <input id="split" type="range" min="0" max="100" value="50" aria-label="黑白原图占比">
+            <figcaption class="bar"><span>原图</span><span>调色后</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article data-item-id="classic-audio-mini-player" data-category="classic-inputs" data-name="迷你音频播放器" data-showpiece="false" aria-labelledby="title2">
+        <div class="row caption">
+          <span class="number">02</span>
+          <div class="grow">
+            <h2 id="title2">迷你音频播放器</h2>
+            <code>classic-audio-mini-player</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-audio-mini-player" aria-label="选用迷你音频播放器">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="panel stack">
+            <div class="row">
+              <div class="album scene"><svg viewBox="115 0 260 260" aria-hidden="true"><use href="#ridge" width="420" height="260"/></svg></div>
+              <div class="grow"><h3>山间细雨</h3><small>自然白噪声 · 30 秒</small></div>
+              <button class="solid play" id="play" aria-label="播放雨声"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg></button>
+            </div>
+            <div class="wave"><input id="seek" type="range" min="0" max="30" value="0" step="0.1" aria-label="音频进度（秒）"></div>
+            <div class="bar"><time id="elapsed">00:00</time><button id="speed">1×</button><time>00:30</time></div>
+          </div>
+        </div>
+      </article>
+
+      <article data-item-id="classic-credit-card-input" data-category="classic-inputs" data-name="信用卡输入" data-showpiece="false" aria-labelledby="title3">
+        <div class="row caption">
+          <span class="number">03</span>
+          <div class="grow">
+            <h2 id="title3">信用卡输入</h2>
+            <code>classic-credit-card-input</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-credit-card-input" aria-label="选用信用卡输入">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="plastic">
+            <svg viewBox="0 0 320 160" preserveAspectRatio="none" aria-hidden="true">
+              <circle cx="300" cy="0" r="144" fill="var(--chart-7)" opacity=".6"/>
+              <g stroke="currentColor" fill="none" opacity=".36">
+                <path d="M-160 174 Q122 -31 330 50"/>
+                <path d="M-151 174 Q122 -23 330 43"/>
+                <path d="M-142 174 Q122 -15 330 36"/>
+                <path d="M-133 174 Q122 -7 330 29"/>
+                <path d="M-124 174 Q122 1 330 22"/>
+                <path d="M-115 174 Q122 9 330 15"/>
+                <path d="M-106 174 Q122 17 330 8"/>
+                <path d="M-97 174 Q122 25 330 1"/>
+                <path d="M-88 174 Q122 33 330 -6"/>
+                <path d="M-79 174 Q122 41 330 -13"/>
+                <path d="M-70 174 Q122 49 330 -20"/>
+                <path d="M-61 174 Q122 57 330 -27"/>
+                <path d="M-52 174 Q122 65 330 -34"/>
+                <path d="M-43 174 Q122 73 330 -41"/>
+              </g>
+            </svg>
+            <div class="bar"><b>HUB　/　DEMO</b><span class="rings"></span></div>
+            <div class="chip"></div>
+            <code id="digits">•••• •••• •••• 0885</code>
+          </div>
+          <input id="cardNumber" inputmode="numeric" autocomplete="off" placeholder="输入模拟卡号，请勿填写真实信息" aria-label="模拟卡号">
+        </div>
+      </article>
+
+      <article data-item-id="classic-password-strength-meter" data-category="classic-inputs" data-name="密码强度计" data-showpiece="false" aria-labelledby="title4">
+        <div class="row caption">
+          <span class="number">04</span>
+          <div class="grow">
+            <h2 id="title4">密码强度计</h2>
+            <code>classic-password-strength-meter</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-password-strength-meter" aria-label="选用密码强度计">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <label for="password">试填示例密码</label>
+          <div class="row"><input id="password" type="password" autocomplete="new-password" placeholder="大小写、数字和符号"><button id="unmask" aria-pressed="false">显示</button></div>
+          <meter id="strength" min="0" max="4" low="2" high="3" optimum="4" value="0" aria-label="密码强度"></meter>
+          <output id="score">未输入 · 0 / 4</output>
+        </div>
+      </article>
+
+      <article data-item-id="classic-phone-country-input" data-category="classic-inputs" data-name="国际区号输入" data-showpiece="false" aria-labelledby="title5">
+        <div class="row caption">
+          <span class="number">05</span>
+          <div class="grow">
+            <h2 id="title5">国际区号输入</h2>
+            <code>classic-phone-country-input</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-phone-country-input" aria-label="选用国际区号输入">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <label for="phone">联系号码</label>
+          <div class="row"><select id="region" aria-label="国家或地区"><option value="+86">中国 +86</option><option value="+81">日本 +81</option><option value="+1">美国 +1</option></select>
+          <input type="tel" id="phone" autocomplete="off" value="138 0000 0000"></div>
+          <output id="international">+86 13800000000</output>
+        </div>
+      </article>
+
+      <article data-item-id="classic-rich-text-toolbar" data-category="classic-inputs" data-name="富文本工具栏" data-showpiece="false" aria-labelledby="title6">
+        <div class="row caption">
+          <span class="number">06</span>
+          <div class="grow">
+            <h2 id="title6">富文本工具栏</h2>
+            <code>classic-rich-text-toolbar</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-rich-text-toolbar" aria-label="选用富文本工具栏">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="row flow" role="group" aria-label="选区格式">
+            <button data-format="bold" aria-label="加粗"><b>B</b></button><button data-format="italic" aria-label="斜体"><i>I</i></button>
+            <button data-format="underline" aria-label="下划线"><u>U</u></button><button data-format="removeFormat">清除格式</button>
+          </div>
+          <div class="panel" contenteditable="true" id="editor" role="textbox" aria-label="富文本编辑区" aria-multiline="true">选中一段文字，再试试上方工具。未选中时将应用到整段。</div>
+        </div>
+      </article>
+
+      <article data-item-id="classic-mention-textarea" data-category="classic-inputs" data-name="提及成员" data-showpiece="false" aria-labelledby="title7">
+        <div class="row caption">
+          <span class="number">07</span>
+          <div class="grow">
+            <h2 id="title7">提及成员</h2>
+            <code>classic-mention-textarea</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-mention-textarea" aria-label="选用提及成员">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <textarea id="mention" rows="3" aria-label="输入 @ 提及成员" aria-controls="people" placeholder="输入 @ 搜索成员">请复核这一版 @</textarea>
+          <div id="people" class="row flow"><button>林岚</button><button>周远</button><button>陈禾</button></div>
+          <small id="mentionHint">选择成员插入姓名</small>
+        </div>
+      </article>
+
+      <article data-item-id="classic-verification-banner" data-category="classic-inputs" data-name="验证提示横幅" data-showpiece="false" aria-labelledby="title8">
+        <div class="row caption">
+          <span class="number">08</span>
+          <div class="grow">
+            <h2 id="title8">验证提示横幅</h2>
+            <code>classic-verification-banner</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-verification-banner" aria-label="选用验证提示横幅">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="panel stack">
+            <strong id="verifyTitle">待验证邮箱</strong><p id="verifyNote" role="status">使用本地样例完成验证流程。</p>
+            <button class="solid" id="verifyEmail">模拟发送验证邮件</button>
+          </div>
+        </div>
+      </article>
+
+      <article data-item-id="classic-org-chart-tree" data-category="classic-ops" data-name="组织架构树" data-showpiece="false" aria-labelledby="title9">
+        <div class="row caption">
+          <span class="number">09</span>
+          <div class="grow">
+            <h2 id="title9">组织架构树</h2>
+            <code>classic-org-chart-tree</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-org-chart-tree" aria-label="选用组织架构树">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <details open class="panel"><summary>产品中心 · 6 人</summary>
+            <details><summary>设计组 · 3 人</summary><p>林岚　周远　胡悦</p></details>
+            <details open><summary>工程组 · 3 人</summary><p>陈禾　方林　许知</p></details>
+          </details>
+        </div>
+      </article>
+
+      <article data-item-id="classic-gantt-mini-bar" data-category="classic-ops" data-name="项目甘特图" data-showpiece="false" aria-labelledby="title10">
+        <div class="row caption">
+          <span class="number">10</span>
+          <div class="grow">
+            <h2 id="title10">项目甘特图</h2>
+            <code>classic-gantt-mini-bar</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-gantt-mini-bar" aria-label="选用项目甘特图">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>上线计划</b><small>6 月 1 日至 14 日</small></div>
+          <div class="stack panel"><span>调研 · 1–4 日</span><progress aria-label="调研 4 天" max="14" value="4"></progress>
+          <output id="dates">开发 · 5–10 日</output><progress id="duration" aria-label="开发 6 天" max="6" value="6"></progress></div>
+          <label>调整开发起始日<input id="startDay" type="range" min="1" max="9" value="5"></label>
+        </div>
+      </article>
+
+      <article data-item-id="classic-cron-schedule-picker" data-category="classic-ops" data-name="Cron 定时计划" data-showpiece="false" aria-labelledby="title11">
+        <div class="row caption">
+          <span class="number">11</span>
+          <div class="grow">
+            <h2 id="title11">Cron 定时计划</h2>
+            <code>classic-cron-schedule-picker</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-cron-schedule-picker" aria-label="选用Cron 定时计划">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="row"><select id="weekday" aria-label="执行周期"><option value="*">每天</option><option value="1-5">工作日</option><option value="1">每周一</option></select>
+          <input type="time" value="09:30" id="clock" aria-label="执行时间"></div>
+          <code class="panel">Cron　<output id="cron">30 9 * * *</output></code>
+        </div>
+      </article>
+
+      <article data-item-id="classic-permission-matrix" data-category="classic-ops" data-name="角色权限矩阵" data-showpiece="false" aria-labelledby="title12">
+        <div class="row caption">
+          <span class="number">12</span>
+          <div class="grow">
+            <h2 id="title12">角色权限矩阵</h2>
+            <code>classic-permission-matrix</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-permission-matrix" aria-label="选用角色权限矩阵">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <table id="permissions"><thead><tr><th>角色</th><th>读取</th><th>编辑</th><th>发布</th></tr></thead>
+          <tbody><tr><th scope="row">成员</th><td><input type="checkbox" aria-label="成员读取" checked></td><td><input type="checkbox" aria-label="成员编辑"></td><td><input type="checkbox" aria-label="成员发布"></td></tr>
+          <tr><th scope="row">编辑</th><td><input type="checkbox" aria-label="编辑读取" checked></td><td><input type="checkbox" aria-label="编辑编辑" checked></td><td><input type="checkbox" aria-label="编辑发布"></td></tr>
+          <tr><th scope="row">主管</th><td><input type="checkbox" aria-label="主管读取" checked></td><td><input type="checkbox" aria-label="主管编辑" checked></td><td><input type="checkbox" aria-label="主管发布" checked></td></tr></tbody></table>
+          <output id="grants">已授权 6 / 9</output>
+        </div>
+      </article>
+
+      <article data-item-id="classic-diff-stat-pill" data-category="classic-ops" data-name="代码变更统计" data-showpiece="false" aria-labelledby="title13">
+        <div class="row caption">
+          <span class="number">13</span>
+          <div class="grow">
+            <h2 id="title13">代码变更统计</h2>
+            <code>classic-diff-stat-pill</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-diff-stat-pill" aria-label="选用代码变更统计">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><code>release / v5</code><button id="diff" aria-expanded="false" aria-controls="changes"><span class="success">+24</span> <span class="danger">−8</span> ▾</button></div>
+          <div id="changes" class="panel stack" hidden><code>index.ts　 +18 −5</code><code>theme.css　 +6 −3</code></div>
+        </div>
+      </article>
+
+      <article data-item-id="classic-keyboard-macro-recorder" data-category="classic-ops" data-name="键盘宏录制" data-showpiece="false" aria-labelledby="title14">
+        <div class="row caption">
+          <span class="number">14</span>
+          <div class="grow">
+            <h2 id="title14">键盘宏录制</h2>
+            <code>classic-keyboard-macro-recorder</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-keyboard-macro-recorder" aria-label="选用键盘宏录制">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <button id="record" aria-pressed="false">开始录制</button>
+          <div id="keys" role="status" class="panel" tabindex="0">仅在此区域记录按键，Esc 结束。</div>
+          <button id="clearKeys">清空</button>
+        </div>
+      </article>
+
+      <article data-item-id="classic-multi-currency-switcher" data-category="classic-ops" data-name="多币种换算" data-showpiece="false" aria-labelledby="title15">
+        <div class="row caption">
+          <span class="number">15</span>
+          <div class="grow">
+            <h2 id="title15">多币种换算</h2>
+            <code>classic-multi-currency-switcher</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-multi-currency-switcher" aria-label="选用多币种换算">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="row"><input type="number" id="amount" min="0" value="128" aria-label="美元金额">USD
+          <select id="currency" aria-label="目标货币"><option>CNY</option><option>EUR</option><option>JPY</option></select></div>
+          <h3><output id="converted"></output></h3><small id="rate"></small>
+        </div>
+      </article>
+
+      <article data-item-id="classic-sla-uptime-strip" data-category="classic-ops" data-name="SLA 可用性" data-showpiece="false" aria-labelledby="title16">
+        <div class="row caption">
+          <span class="number">16</span>
+          <div class="grow">
+            <h2 id="title16">SLA 可用性</h2>
+            <code>classic-sla-uptime-strip</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="classic-sla-uptime-strip" aria-label="选用SLA 可用性">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><h3>99.96%</h3><small>近 14 日 · API</small></div>
+          <div class="uptime" role="group" aria-label="逐日可用性"></div>
+          <output id="incident">6 月 14 日 · 全天正常</output>
+        </div>
+      </article>
+
+      <article data-item-id="popular-parallax-tilt-gallery" data-category="popular-motion" data-name="视差倾斜画廊" data-showpiece="false" aria-labelledby="title17">
+        <div class="row caption">
+          <span class="number">17</span>
+          <div class="grow">
+            <h2 id="title17">视差倾斜画廊</h2>
+            <code>popular-parallax-tilt-gallery</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-parallax-tilt-gallery" aria-label="选用视差倾斜画廊">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <button class="scene tilt" id="tilt" aria-label="切换下一幅">
+            <svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ridge"/></svg>
+          </button><output id="frame">01 / 03　夕照 · 点击切换</output>
+        </div>
+      </article>
+
+      <article data-item-id="popular-command-spotlight-chip" data-category="popular-motion" data-name="聚光命令按钮" data-showpiece="false" aria-labelledby="title18">
+        <div class="row caption">
+          <span class="number">18</span>
+          <div class="grow">
+            <h2 id="title18">聚光命令按钮</h2>
+            <code>popular-command-spotlight-chip</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-command-spotlight-chip" aria-label="选用聚光命令按钮">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <button class="spot" id="spot" aria-expanded="false" aria-controls="commands"><i></i>⌘　打开命令</button>
+          <div id="commands" hidden class="row"><button>创建草稿</button><button>归档草稿</button></div><output id="commandResult">等待操作</output>
+        </div>
+      </article>
+
+      <article data-item-id="popular-holographic-id-card" data-category="popular-motion" data-name="全息身份卡" data-showpiece="true" aria-labelledby="title19">
+        <div class="row caption">
+          <span class="number">19</span>
+          <div class="grow">
+            <h2 id="title19">全息身份卡 <span class="star" aria-label="Showpiece">★</span></h2>
+            <code>popular-holographic-id-card</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-holographic-id-card" aria-label="选用全息身份卡">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <button class="holo" id="holo" aria-label="翻转身份卡" aria-pressed="false">
+            <svg viewBox="0 0 320 160" preserveAspectRatio="none" aria-hidden="true">
+              <ellipse cx="175" cy="70" rx="20" ry="105" transform="rotate(0 230 80)" fill="none" stroke="var(--chart-1)" stroke-width="5"/>
+              <ellipse cx="181" cy="70" rx="27" ry="105" transform="rotate(8 230 80)" fill="none" stroke="var(--chart-2)" stroke-width="5"/>
+              <ellipse cx="187" cy="70" rx="34" ry="105" transform="rotate(16 230 80)" fill="none" stroke="var(--chart-3)" stroke-width="5"/>
+              <ellipse cx="193" cy="70" rx="41" ry="105" transform="rotate(24 230 80)" fill="none" stroke="var(--chart-4)" stroke-width="5"/>
+              <ellipse cx="199" cy="70" rx="48" ry="105" transform="rotate(32 230 80)" fill="none" stroke="var(--chart-5)" stroke-width="5"/>
+              <ellipse cx="205" cy="70" rx="55" ry="105" transform="rotate(40 230 80)" fill="none" stroke="var(--chart-6)" stroke-width="5"/>
+              <ellipse cx="211" cy="70" rx="62" ry="105" transform="rotate(48 230 80)" fill="none" stroke="var(--chart-7)" stroke-width="5"/>
+              <ellipse cx="217" cy="70" rx="69" ry="105" transform="rotate(56 230 80)" fill="none" stroke="var(--chart-8)" stroke-width="5"/>
+              <ellipse cx="223" cy="70" rx="76" ry="105" transform="rotate(64 230 80)" fill="none" stroke="var(--chart-1)" stroke-width="5"/>
+              <ellipse cx="229" cy="70" rx="83" ry="105" transform="rotate(72 230 80)" fill="none" stroke="var(--chart-2)" stroke-width="5"/>
+              <ellipse cx="235" cy="70" rx="90" ry="105" transform="rotate(80 230 80)" fill="none" stroke="var(--chart-3)" stroke-width="5"/>
+              <ellipse cx="241" cy="70" rx="97" ry="105" transform="rotate(88 230 80)" fill="none" stroke="var(--chart-4)" stroke-width="5"/>
+              <ellipse cx="247" cy="70" rx="104" ry="105" transform="rotate(96 230 80)" fill="none" stroke="var(--chart-5)" stroke-width="5"/>
+              <ellipse cx="253" cy="70" rx="111" ry="105" transform="rotate(104 230 80)" fill="none" stroke="var(--chart-6)" stroke-width="5"/>
+              <ellipse cx="259" cy="70" rx="118" ry="105" transform="rotate(112 230 80)" fill="none" stroke="var(--chart-7)" stroke-width="5"/>
+              <ellipse cx="265" cy="70" rx="125" ry="105" transform="rotate(120 230 80)" fill="none" stroke="var(--chart-8)" stroke-width="5"/>
+              <ellipse cx="271" cy="70" rx="132" ry="105" transform="rotate(128 230 80)" fill="none" stroke="var(--chart-1)" stroke-width="5"/>
+              <ellipse cx="277" cy="70" rx="139" ry="105" transform="rotate(136 230 80)" fill="none" stroke="var(--chart-2)" stroke-width="5"/>
+            </svg>
+            <span>HUB　/　PASS</span><strong id="holder">林岚 · 设计师</strong><code>W05 – 0019　↻</code>
+          </button>
+        </div>
+      </article>
+
+      <article data-item-id="popular-text-reveal-mask" data-category="popular-motion" data-name="文字遮罩揭示" data-showpiece="false" aria-labelledby="title20">
+        <div class="row caption">
+          <span class="number">20</span>
+          <div class="grow">
+            <h2 id="title20">文字遮罩揭示</h2>
+            <code>popular-text-reveal-mask</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-text-reveal-mask" aria-label="选用文字遮罩揭示">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="reveal"><small>VISUAL STUDIES　/　05</small><h3>山色入窗</h3></div><button id="replay">重播揭示</button>
+        </div>
+      </article>
+
+      <article data-item-id="popular-ai-reasoning-accordion" data-category="popular-motion" data-name="AI 分析步骤" data-showpiece="false" aria-labelledby="title21">
+        <div class="row caption">
+          <span class="number">21</span>
+          <div class="grow">
+            <h2 id="title21">AI 分析步骤</h2>
+            <code>popular-ai-reasoning-accordion</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-ai-reasoning-accordion" aria-label="选用AI 分析步骤">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="panel"><details name="reason" open><summary>01　核对样本</summary><p>120 份问卷，剔除 8 份重复记录。</p></details>
+          <details name="reason"><summary>02　分组汇总</summary><p>112 份有效反馈，其中 28 份提到搜索。</p></details>
+          <details name="reason"><summary>03　查看结论</summary><p>25% 的受访者希望改善搜索体验。</p></details></div>
+        </div>
+      </article>
+
+      <article data-item-id="popular-liquid-glass-pill-nav" data-category="popular-motion" data-name="液态玻璃导航" data-showpiece="true" aria-labelledby="title22">
+        <div class="row caption">
+          <span class="number">22</span>
+          <div class="grow">
+            <h2 id="title22">液态玻璃导航 <span class="star" aria-label="Showpiece">★</span></h2>
+            <code>popular-liquid-glass-pill-nav</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-liquid-glass-pill-nav" aria-label="选用液态玻璃导航">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <nav class="glass" aria-label="工作区视图"><i></i><button aria-pressed="true">概览</button><button aria-pressed="false">文件</button><button aria-pressed="false">成员</button></nav>
+          <output id="view" class="panel">本周更新 12 次</output>
+        </div>
+      </article>
+
+      <article data-item-id="popular-confetti-milestone-badge" data-category="popular-motion" data-name="里程碑徽章" data-showpiece="false" aria-labelledby="title23">
+        <div class="row caption">
+          <span class="number">23</span>
+          <div class="grow">
+            <h2 id="title23">里程碑徽章</h2>
+            <code>popular-confetti-milestone-badge</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-confetti-milestone-badge" aria-label="选用里程碑徽章">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="award"><h3>✧　<output id="milestone">10</output> / 50　✧</h3><p>累计审查次数</p></div><button id="celebrate">达成下一里程碑</button>
+        </div>
+      </article>
+
+      <article data-item-id="popular-ai-canvas-toolbar" data-category="popular-motion" data-name="AI 画布工具栏" data-showpiece="false" aria-labelledby="title24">
+        <div class="row caption">
+          <span class="number">24</span>
+          <div class="grow">
+            <h2 id="title24">AI 画布工具栏</h2>
+            <code>popular-ai-canvas-toolbar</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="popular-ai-canvas-toolbar" aria-label="选用AI 画布工具栏">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="canvas"><svg viewBox="0 0 120 90" width="120" height="90" aria-label="示例图形" role="img"><g id="art"><rect x="30" y="16" width="60" height="60" fill="var(--chart-1)"/><circle cx="75" cy="38" r="27" fill="var(--chart-2)" opacity=".8"/></g></svg></div>
+          <div class="row flow" role="group" aria-label="画布操作"><button id="recolor">✧ 智能配色</button><button id="rotate">旋转</button><button id="resetArt">复位</button></div>
+        </div>
+      </article>
+
+      <article data-item-id="block-developer-docs-hub" data-category="page-block" data-name="开发文档中心" data-showpiece="false" aria-labelledby="title25">
+        <div class="row caption">
+          <span class="number">25</span>
+          <div class="grow">
+            <h2 id="title25">开发文档中心</h2>
+            <code>block-developer-docs-hub</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-developer-docs-hub" aria-label="选用开发文档中心">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="panel stack"><h3>Hub SDK</h3><div class="row flow" id="docs"><button aria-pressed="true">快速开始</button><button aria-pressed="false">配置</button><button aria-pressed="false">事件</button></div>
+          <code id="example">const hub = createHub()</code><p id="docText">初始化本地工作区。</p></div>
+        </div>
+      </article>
+
+      <article data-item-id="block-ecommerce-cart-drawer-page" data-category="page-block" data-name="电商购物车抽屉" data-showpiece="false" aria-labelledby="title26">
+        <div class="row caption">
+          <span class="number">26</span>
+          <div class="grow">
+            <h2 id="title26">电商购物车抽屉</h2>
+            <code>block-ecommerce-cart-drawer-page</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-ecommerce-cart-drawer-page" aria-label="选用电商购物车抽屉">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><h3>棉麻收纳袋</h3><strong>¥ 68</strong></div>
+          <button class="solid" id="bagOpen" aria-haspopup="dialog" aria-controls="bag">查看购物车</button>
+          <dialog id="bag" aria-labelledby="bagTitle"><div class="stack">
+          <div class="bar"><h2 id="bagTitle">购物车</h2><button id="bagClose" autofocus>关闭</button></div>
+          <div class="bar"><span>棉麻收纳袋</span><div class="row"><button id="minus" aria-label="减少数量">−</button><output id="quantity">1</output><button id="plusOne" aria-label="增加数量">+</button></div></div>
+          <output id="total">合计 ¥ 68</output></div></dialog>
+        </div>
+      </article>
+
+      <article data-item-id="block-social-community-feed" data-category="page-block" data-name="社区动态" data-showpiece="false" aria-labelledby="title27">
+        <div class="row caption">
+          <span class="number">27</span>
+          <div class="grow">
+            <h2 id="title27">社区动态</h2>
+            <code>block-social-community-feed</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-social-community-feed" aria-label="选用社区动态">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="panel stack"><b>林岚　<small>今天 09:30</small></b><p>本周的设计练习，分享一组山景配色。</p><div class="row"><button id="like" aria-pressed="false">赞 12</button><button id="follow" aria-pressed="false">关注</button></div></div>
+        </div>
+      </article>
+
+      <article data-item-id="block-course-learning-player" data-category="page-block" data-name="课程学习播放器" data-showpiece="false" aria-labelledby="title28">
+        <div class="row caption">
+          <span class="number">28</span>
+          <div class="grow">
+            <h2 id="title28">课程学习播放器</h2>
+            <code>block-course-learning-player</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-course-learning-player" aria-label="选用课程学习播放器">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="panel stack"><small>设计基础 · 微课</small><h3 id="lesson">01　色相与明度</h3><p id="slide">色相决定颜色的种类。</p>
+          <progress id="courseProgress" aria-label="课程进度" max="12" value="0"></progress>
+          <div class="bar"><button id="coursePlay">播放</button><button id="nextLesson">下一节</button></div></div>
+        </div>
+      </article>
+
+      <article data-item-id="block-deployment-pipeline-console" data-category="page-block" data-name="部署流水线" data-showpiece="false" aria-labelledby="title29">
+        <div class="row caption">
+          <span class="number">29</span>
+          <div class="grow">
+            <h2 id="title29">部署流水线</h2>
+            <code>block-deployment-pipeline-console</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-deployment-pipeline-console" aria-label="选用部署流水线">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><h3>预演环境</h3><code>main</code></div><progress id="pipeline" max="3" value="0" aria-label="流水线进度"></progress>
+          <output id="log">等待构建</output><button class="solid" id="deploy">模拟构建</button>
+        </div>
+      </article>
+
+      <article data-item-id="block-crm-deal-detail-panel" data-category="page-block" data-name="CRM 商机详情" data-showpiece="false" aria-labelledby="title30">
+        <div class="row caption">
+          <span class="number">30</span>
+          <div class="grow">
+            <h2 id="title30">CRM 商机详情</h2>
+            <code>block-crm-deal-detail-panel</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-crm-deal-detail-panel" aria-label="选用CRM 商机详情">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="panel stack"><div class="bar"><h3>远山工作室</h3><b>¥ 80,000</b></div>
+          <label>阶段　<select id="stage"><option value="20">初步接洽</option><option value="60">方案确认</option><option value="100">签约</option></select></label>
+          <output id="forecast">加权金额 ¥ 16,000</output></div>
+        </div>
+      </article>
+
+      <article data-item-id="block-data-import-mapper" data-category="page-block" data-name="数据导入映射" data-showpiece="false" aria-labelledby="title31">
+        <div class="row caption">
+          <span class="number">31</span>
+          <div class="grow">
+            <h2 id="title31">数据导入映射</h2>
+            <code>block-data-import-mapper</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-data-import-mapper" aria-label="选用数据导入映射">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><b>contacts.csv</b><small>目标字段</small></div>
+          <label class="bar">姓名 → <select class="mapping" aria-label="姓名映射"><option value="">未映射</option><option selected>name</option><option>email</option></select></label>
+          <label class="bar">邮箱 → <select class="mapping" aria-label="邮箱映射"><option value="">未映射</option><option >name</option><option>email</option></select></label>
+          <output id="mapResult">待映射 1 项</output>
+        </div>
+      </article>
+
+      <article data-item-id="block-ai-eval-benchmark-board" data-category="page-block" data-name="AI 评测看板" data-showpiece="false" aria-labelledby="title32">
+        <div class="row caption">
+          <span class="number">32</span>
+          <div class="grow">
+            <h2 id="title32">AI 评测看板</h2>
+            <code>block-ai-eval-benchmark-board</code>
+          </div>
+          <label class="pick" title="加入或移出清单">
+            <input type="checkbox" data-pick="block-ai-eval-benchmark-board" aria-label="选用AI 评测看板">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="demo">
+          <div class="bar"><strong>样例模型排名</strong><select id="metric" aria-label="排名依据"><option value="1">准确率优先</option><option value="2">低延迟优先</option></select></div>
+          <table><thead><tr><th>模型</th><th>准确率</th><th>耗时</th></tr></thead><tbody id="ranking"></tbody></table>
+        </div>
+      </article>
+    </div>
+  </main>
+  <dialog id="selectionCartPanel" aria-labelledby="cartTitle">
+    <div class="bar"><h2 id="cartTitle">选品清单</h2><button id="closeCart" autofocus>关闭</button></div>
+    <div class="bar"><small id="cartShowpieceBadge"></small><button id="clearCart">清空清单</button></div>
+    <ul id="picked"></ul>
+    <div class="stack">
+      <label for="cliExportPreview"><b>CLI 导出预览</b></label>
+      <textarea id="cliExportPreview" rows="6" readonly></textarea>
+      <small>仅预览命令。待 Wave 5 条目接入注册表后，可在仓库中执行。</small>
+      <button class="solid" id="copyCliCommandBtn">复制 CLI 命令</button>
+      <button id="copySelectionSummaryBtn">复制清单摘要</button>
+      <p role="status" aria-live="polite" id="feedback"></p>
+    </div>
+  </dialog>
+  <script>
+    'use strict'
+
+    // Pure catalog operations. Card order is also the export order.
+    function matchesFilter(item, category, query, starsOnly) {
+      return (category === 'all' || category === item.category)
+        && (!starsOnly || item.showpiece === 'true')
+        && (item.name + ' ' + item.itemId).toLowerCase().includes(query.trim().toLowerCase())
+    }
+
+    function buildCliCommand(preset, mode, selected) {
+      const components = selected.filter(id => !id.startsWith('block-'))
+      const blocks = selected.filter(id => id.startsWith('block-'))
+      const parts = ['node scripts/hub.mjs export', '--preset', preset, '--mode', mode]
+      if (components.length) parts.push('--components', components.join(','))
+      if (blocks.length) parts.push('--blocks', blocks.join(','))
+      return parts.concat('--to ./design').join(' ')
+    }
+
+    function formatCron(day, time) {
+      if (!time) return '请选择执行时间'
+      const [hour, minute] = time.split(':').map(Number)
+      return [minute, hour, '*', '*', day].join(' ')
+    }
+
+    function passwordScore(value) {
+      return [value.length >= 8, /[a-z]/.test(value) && /[A-Z]/.test(value),
+        /\d/.test(value), /[^a-zA-Z0-9\s]/.test(value)].filter(Boolean).length
+    }
+
+    const $ = selector => document.querySelector(selector)
+    const all = selector => Array.from(document.querySelectorAll(selector))
+    const on = (selector, event, handler) => $(selector).addEventListener(event, handler)
+    const click = (selector, handler) => on(selector, 'click', handler)
+    const show = (selector, value) => { $(selector).textContent = value }
+    const press = (button, active) => button.setAttribute('aria-pressed', String(active))
+    const pressed = button => button.getAttribute('aria-pressed') === 'true'
+    const root = document.documentElement
+    const systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    const reduce = () => systemMotion.matches || root.dataset.reducedMotion === 'true'
+    const cards = all('[data-item-id]')
+    const picks = all('[data-pick]')
+    let category = 'all'
+    let mode = 'light'
+
+    function exclusive(selector, update) {
+      const group = all(selector)
+      group.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          group.forEach(other => press(other, other === button))
+          update(button, index)
+        })
+      })
+    }
+
+    exclusive('[data-preset-btn]', button => {
+      root.dataset.preset = button.dataset.presetBtn
+      root.dataset.surface = button.dataset.surface
+      renderCart()
+    })
+    exclusive('[data-mode-btn]', button => {
+      mode = button.dataset.modeBtn
+      document.documentElement.classList.toggle('dark', mode === 'dark')
+      renderCart()
+    })
+    click('#reducedMotionToggle', event => {
+      const active = !pressed(event.currentTarget)
+      press(event.currentTarget, active)
+      root.dataset.reducedMotion = String(active)
+      resetMotion()
+    })
+    systemMotion.addEventListener('change', resetMotion)
+
+    function applyFilter() {
+      const keyword = $('#keywordSearch').value
+      const starsOnly = pressed($('#showpieceOnlyBtn'))
+      let count = 0
+      cards.forEach(card => {
+        card.hidden = !matchesFilter(card.dataset, category, keyword, starsOnly)
+        if (!card.hidden) count++
+      })
+      $('#empty').hidden = count !== 0
+      show('#matchCounter', '显示 ' + count + ' / ' + cards.length + ' 项')
+      if ($('#play').closest('article').hidden) stopAudio()
+      if ($('#coursePlay').closest('article').hidden) pauseLesson()
+    }
+    exclusive('[data-cat-filter]', button => {
+      category = button.dataset.catFilter
+      applyFilter()
+    })
+    on('#keywordSearch', 'input', applyFilter)
+    click('#showpieceOnlyBtn', ({currentTarget}) => {
+      press(currentTarget, !pressed(currentTarget))
+      applyFilter()
+    })
+    click('#resetFilters', () => {
+      $('#keywordSearch').value = ''
+      press($('#showpieceOnlyBtn'), false)
+      $('[data-cat-filter="all"]').click()
+      $('#keywordSearch').focus()
+    })
+
+    const drawer = $('#selectionCartPanel')
+    const command = $('#cliExportPreview')
+    const cartItems = () => cards.filter(card => card.querySelector('[data-pick]').checked)
+    function renderCart() {
+      const selected = cartItems()
+      const stars = selected.filter(card => card.dataset.showpiece === 'true').length
+      const budget = '已选特效 ' + stars + ' / 2'
+      show('#cartCount', selected.length)
+      show('#topShowpieceBudget', budget)
+      show('#cartShowpieceBadge', budget)
+      show('#feedback', '')
+      $('#clearCart').disabled = !selected.length
+      $('#copySelectionSummaryBtn').disabled = !selected.length
+      command.value = buildCliCommand(root.dataset.preset, mode, selected.map(card => card.dataset.itemId))
+      const list = $('#picked')
+      list.replaceChildren()
+      if (!selected.length) {
+        const empty = document.createElement('li')
+        empty.textContent = '清单为空。点击卡片右上角的 + 加入选品。'
+        list.append(empty)
+      }
+      selected.forEach(({dataset}, index) => {
+        const row = document.createElement('li')
+        row.className = 'row'
+        const label = document.createElement('div')
+        label.className = 'grow'
+        label.textContent = dataset.name + (dataset.showpiece === 'true' ? ' ★' : '')
+        const id = document.createElement('small')
+        id.textContent = dataset.itemId
+        label.append(document.createElement('br'), id)
+        const remove = document.createElement('button')
+        remove.textContent = '移除'
+        remove.setAttribute('aria-label', '移除' + dataset.name)
+        remove.onclick = () => {
+          picks.find(pick => pick.dataset.pick === dataset.itemId).checked = false
+          renderCart()
+          const remaining = all('#picked button')
+          ;(remaining[index] || remaining.at(-1) || $('#closeCart')).focus()
+        }
+        row.append(label, remove)
+        list.append(row)
+      })
+    }
+    picks.forEach(pick => pick.addEventListener('change', renderCart))
+    click('#openCart', () => {
+      renderCart()
+      drawer.showModal()
+    })
+    click('#closeCart', () => drawer.close())
+    click('#clearCart', () => {
+      picks.forEach(pick => { pick.checked = false })
+      renderCart()
+      $('#closeCart').focus()
+    })
+    for (const dialog of all('dialog')) {
+      dialog.addEventListener('click', event => {
+        if (event.clientX < dialog.getBoundingClientRect().left && event.target === dialog) dialog.close()
+      })
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text)
+      } catch {
+        // file: pages may lack clipboard access. Keep the fallback inside the modal.
+        const field = document.createElement('textarea')
+        field.readOnly = true
+        field.value = text
+        drawer.append(field)
+        field.select()
+        let copied = false
+        try { copied = document.execCommand('copy') } catch {}
+        if (!copied) {
+          show('#feedback', '已选中文本，请按 Ctrl/Cmd + C 复制。')
+          field.addEventListener('blur', () => field.remove(), { once: true })
+          return
+        }
+        field.remove()
+      }
+      show('#feedback', '已复制到剪贴板')
+    }
+    click('#copyCliCommandBtn', () => copyText(command.value))
+    click('#copySelectionSummaryBtn', () => copyText(cartItems().map(({dataset}) =>
+      dataset.name + ' · ' + dataset.itemId).join('\n')))
+    renderCart()
+
+    // 01–08 · Inputs and media
+    on('#split', 'input', ({target}) => {
+      $('.before').style.clipPath = 'inset(0 ' + (100 - target.value) + '% 0 0)'
+      $('.divider').style.left = target.value + '%'
+    })
+
+    // Locally generated, filtered noise. No external media or microphone input.
+    const seek = $('#seek')
+    const bars = Array.from({length: 52}, (_, i) => {
+      const bar = document.createElement('i')
+      bar.style.height = 14 + Math.abs(Math.sin(i * .79) * Math.cos(i * .23)) * 85 + '%'
+      $('.wave').append(bar)
+      return bar
+    })
+    let context, rain, source, timer, startedAt
+    let offset = 0
+    let speed = 1
+    function drawTime(position = offset) {
+      seek.value = position
+      show('#elapsed', '00:' + String(Math.floor(position)).padStart(2, '0'))
+      bars.forEach((bar, i) => bar.classList.toggle('played', i / bars.length < position / 30))
+    }
+    function stopAudio() {
+      if (!source) return
+      offset = Math.min(30, offset + (context.currentTime - startedAt) * speed)
+      source.onended = null
+      source.stop()
+      source.disconnect()
+      source = null
+      clearInterval(timer)
+      $('#play path').setAttribute('d', 'M6 4v16l14-8Z')
+      $('#play').setAttribute('aria-label', '播放雨声')
+      drawTime()
+    }
+    function playAudio() {
+      if (offset >= 30) offset = 0
+      source = context.createBufferSource()
+      source.buffer = rain
+      source.playbackRate.value = speed
+      source.connect(context.destination)
+      startedAt = context.currentTime
+      source.start(0, offset)
+      source.onended = () => {
+        stopAudio()
+        offset = 0
+        drawTime()
+      }
+      timer = setInterval(() => {
+        const position = offset + (context.currentTime - startedAt) * speed
+        drawTime(position)
+      }, 120)
+      $('#play path').setAttribute('d', 'M6 5h3v14H6zM15 5h3v14h-3z')
+      $('#play').setAttribute('aria-label', '暂停雨声')
+    }
+    click('#play', () => {
+      if (source) return stopAudio()
+      if (!context) {
+        context = new AudioContext()
+        rain = context.createBuffer(1, 30 * context.sampleRate, context.sampleRate)
+        const samples = rain.getChannelData(0)
+        for (let i = 1; i < samples.length; i++) {
+          samples[i] = .88 * samples[i - 1] + .065 * (Math.random() - .5)
+        }
+      }
+      context.resume()
+      playAudio()
+    })
+    function updateAudio(newPosition, newRate) {
+      const playing = !!source
+      stopAudio()
+      offset = newPosition ?? offset
+      speed = newRate ?? speed
+      drawTime()
+      if (playing) playAudio()
+    }
+    on('#seek', 'input', () => updateAudio(seek.valueAsNumber))
+    click('#speed', () => {
+      updateAudio(null, speed === 2 ? 1 : speed + .5)
+      show('#speed', speed + '×')
+    })
+
+    on('#cardNumber', 'input', ({target}) => {
+      const value = target.value.replace(/\D/g, '').slice(0, 16)
+      target.value = value.replace(/(.{4})(?=.)/g, '$1 ')
+      show('#digits', value.padEnd(16, '•').match(/.{4}/g).join(' '))
+    })
+    on('#password', 'input', ({target}) => {
+      const score = passwordScore(target.value)
+      $('#strength').value = score
+      const level = target.value ? ['弱','弱','一般','良好','强'][score] : '未输入'
+      show('#score', level + ' · ' + score + ' / 4')
+    })
+    click('#unmask', ({currentTarget}) => {
+      press(currentTarget, !pressed(currentTarget))
+      $('#password').type = pressed(currentTarget) ? 'text' : 'password'
+    })
+    function phonePreview() {
+      show('#international', $('#region').value + ' ' + $('#phone').value.replace(/\D/g, ''))
+    }
+    on('#region', 'change', phonePreview)
+    on('#phone', 'input', phonePreview)
+
+    const editor = $('#editor')
+    editor.addEventListener('paste', event => {
+      event.preventDefault()
+      document.execCommand('insertText', false, event.clipboardData.getData('text/plain'))
+    })
+    editor.addEventListener('drop', event => event.preventDefault())
+    all('[data-format]').forEach(button => {
+      button.onmousedown = event => event.preventDefault()
+      button.onclick = () => {
+        const selection = getSelection()
+        if (selection.isCollapsed || !editor.contains(selection.anchorNode) || !editor.contains(selection.focusNode)) {
+          editor.focus()
+          selection.selectAllChildren(editor)
+        }
+        document.execCommand(button.dataset.format)
+      }
+    })
+    const mention = $('#mention')
+    mention.setSelectionRange(mention.value.length, mention.value.length)
+    const queryAtCaret = () => mention.value.slice(0, mention.selectionStart).match(/@([^@\s]*)$/)
+    function suggest() {
+      const query = queryAtCaret()
+      const people = all('#people button')
+      people.forEach(person => { person.hidden = !query || !person.textContent.includes(query[1]) })
+      show('#mentionHint', !query ? '输入 @ 提及成员' :
+        people.every(person => person.hidden) ? '未找到成员' : '选择成员插入姓名')
+    }
+    for (const event of ['input', 'click', 'keyup']) mention.addEventListener(event, suggest)
+    all('#people button').forEach(person => {
+      person.onclick = () => {
+        const query = queryAtCaret()
+        if (!query) return
+        mention.setRangeText(person.textContent + ' ', mention.selectionStart - query[1].length, mention.selectionStart, 'end')
+        mention.focus()
+        suggest()
+      }
+    })
+    let verification = 0
+    click('#verifyEmail', () => {
+      verification = (verification + 1) % 3
+      show('#verifyTitle', ['待验证邮箱','邮件已发送','邮箱已验证'][verification])
+      show('#verifyNote', ['使用本地样例完成验证流程。','请模拟打开邮件中的链接。','验证完成，可以继续。'][verification])
+      show('#verifyEmail', ['模拟发送验证邮件','模拟打开链接','重新体验'][verification])
+    })
+
+    // 09–16 · Organization disclosures are native details elements.
+    function gantt() {
+      const start = $('#startDay').valueAsNumber
+      $('#duration').style.width = 600 / 14 + '%'
+      $('#duration').style.marginLeft = (start - 1) * 100 / 14 + '%'
+      show('#dates', '开发 · ' + start + '–' + (start + 5) + ' 日')
+    }
+    on('#startDay', 'input', gantt)
+    gantt()
+    const schedule = () => show('#cron', formatCron($('#weekday').value, $('#clock').value))
+    on('#clock', 'input', schedule)
+    on('#weekday', 'change', schedule)
+    on('#permissions', 'change', () => show('#grants', '已授权 ' + all('#permissions :checked').length + ' / 9'))
+    function disclosure(selector) {
+      click(selector, ({currentTarget}) => {
+        const panel = document.getElementById(currentTarget.getAttribute('aria-controls'))
+        panel.hidden = !panel.hidden
+        currentTarget.setAttribute('aria-expanded', String(!panel.hidden))
+      })
+    }
+    disclosure('#diff')
+
+    const record = $('#record')
+    let keys = []
+    function recording(active) {
+      press(record, active)
+      show('#record', active ? '结束录制' : '开始录制')
+      if (active) {
+        keys = []
+        show('#keys', '请在此按键 · Esc 结束')
+        $('#keys').focus()
+      } else if (!keys.length) show('#keys', '仅在此区域记录按键，Esc 结束。')
+    }
+    click('#record', () => recording(!pressed(record)))
+    on('#keys', 'blur', event => {
+      if (event.relatedTarget !== record) recording(false)
+    })
+    on('#keys', 'keydown', event => {
+      if (!pressed(record) || event.key === 'Tab' || event.repeat) return
+      if (event.key === 'Escape') return recording(false)
+      if (['Alt','Meta','Control','Shift'].includes(event.key)) return
+      event.preventDefault()
+      keys.push([event.metaKey && '⌘', event.ctrlKey && 'Ctrl', event.altKey && 'Alt',
+        event.shiftKey && 'Shift', event.key === ' ' ? 'Space' : event.key].filter(Boolean).join('+'))
+      show('#keys', keys.join(' → '))
+      if (keys.length === 8) recording(false)
+    })
+    click('#clearKeys', () => { keys = []; recording(false) })
+
+    function convert() {
+      const code = $('#currency').value
+      const rate = { CNY: 7.2, EUR: .92, JPY: 150 }[code]
+      const amount = $('#amount').valueAsNumber
+      show('#converted', amount >= 0 ? (amount * rate).toFixed(2) + ' ' + code : '请输入非负金额')
+      show('#rate', '示例汇率　1 USD = ' + rate + ' ' + code)
+    }
+    on('#amount', 'input', convert)
+    on('#currency', 'change', convert)
+    convert()
+    for (let day = 1; day <= 14; day++) {
+      const button = document.createElement('button')
+      const status = '6 月 ' + day + ' 日 · ' + (day === 9 ? '中断 8 分钟' : '全天正常')
+      if (day === 9) button.className = 'incident'
+      button.title = status
+      button.setAttribute('aria-label', status)
+      press(button, day === 14)
+      $('.uptime').append(button)
+    }
+    exclusive('.uptime button', button => show('#incident', button.title))
+
+    // 17–24 · Motion enhances the controls but is never required to use them.
+    function resetMotion() {
+      $('#tilt').style.transform = ''
+      $('#holo svg').style.transform = ''
+      $('#spot i').style.left = ''
+      $('#spot i').style.top = ''
+      all('.award i').forEach(particle => particle.remove())
+    }
+    function track(selector, move) {
+      on(selector, 'pointermove', event => {
+        if (reduce()) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        move((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height)
+      })
+      on(selector, 'pointerleave', resetMotion)
+    }
+    track('#tilt', (x, y) => {
+      $('#tilt').style.transform = 'perspective(600px) rotateX(' + (10 - 20*y) + 'deg) rotateY(' + (20*x - 10) + 'deg)'
+    })
+    let frame = 0
+    click('#tilt', () => {
+      frame = (frame + 1) % 3
+      $('#tilt svg').style.filter = ['none','hue-rotate(115deg)','grayscale(1)'][frame]
+      show('#frame', ['01 / 03　夕照','02 / 03　晨光','03 / 03　墨色'][frame] + ' · 点击切换')
+    })
+    track('#spot', (x, y) => {
+      $('#spot i').style.left = x*100 + '%'
+      $('#spot i').style.top = y*100 + '%'
+    })
+    disclosure('#spot')
+    all('#commands button').forEach(button => {
+      button.onclick = () => {
+        show('#commandResult', '已模拟执行 · ' + button.textContent)
+        $('#spot').click()
+        $('#spot').focus()
+      }
+    })
+    track('#holo', (x, y) => {
+      $('#holo svg').style.transform = 'translate(' + (x - .5)*30 + '%, ' + (y - .5)*20 + '%)'
+    })
+    click('#holo', ({currentTarget}) => {
+      press(currentTarget, !pressed(currentTarget))
+      show('#holder', pressed(currentTarget) ? '权限 · 可审阅' : '林岚 · 设计师')
+      $('#holo svg').style.filter = pressed(currentTarget) ? 'hue-rotate(150deg)' : ''
+    })
+    click('#replay', () => {
+      const box = $('.reveal')
+      box.classList.remove('active')
+      show('.reveal h3', $('.reveal h3').textContent === '山色入窗' ? '云开见月' : '山色入窗')
+      if (!reduce()) {
+        void box.offsetWidth
+        box.classList.add('active')
+      }
+    })
+    exclusive('.glass button', (_, index) => {
+      $('.glass i').style.transform = 'translateX(' + 100 * index + '%)'
+      show('#view', ['本周更新 12 次','已归档 36 份文件','当前有 6 位成员'][index])
+    })
+    click('#celebrate', () => {
+      const count = Number($('#milestone').textContent) % 50 + 10
+      show('#milestone', count)
+      show('#celebrate', count === 50 ? '重新体验' : '达成下一里程碑')
+      if (reduce() || count === 10) return
+      for (let i = 0; i < 18; i++) {
+        const particle = document.createElement('i')
+        particle.style.rotate = i * 20 + 'deg'
+        $('.award').append(particle)
+        setTimeout(() => particle.remove(), 900)
+      }
+    })
+    let angle = 0
+    let palette = 0
+    const colors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)',
+      'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)', 'var(--chart-8)']
+    function drawArt() {
+      $('#art').setAttribute('transform', 'rotate(' + angle + ' 60 45)')
+      $('#art rect').setAttribute('fill', colors[palette])
+      $('#art circle').setAttribute('fill', colors[palette + 1])
+    }
+    click('#recolor', () => { palette = (palette + 2) % 8; drawArt() })
+    click('#rotate', () => { angle += 45; drawArt() })
+    click('#resetArt', () => { palette = angle = 0; drawArt() })
+
+    // 25–32 · Offline business flows with sample data.
+    exclusive('#docs button', (_, index) => {
+      show('#example', ['const hub = createHub()', "hub.setMode('dark')", "hub.on('change', render)"][index])
+      show('#docText', ['初始化本地工作区。','切换至深色外观。','订阅工作区变更。'][index])
+    })
+    click('#bagOpen', () => $('#bag').showModal())
+    click('#bagClose', () => $('#bag').close())
+    let quantity = 1
+    function changeQuantity(delta) {
+      quantity = Math.max(0, quantity + delta)
+      show('#quantity', quantity)
+      show('#total', '合计 ¥ ' + quantity * 68)
+      $('#minus').disabled = quantity === 0
+    }
+    click('#minus', () => changeQuantity(-1))
+    click('#plusOne', () => changeQuantity(1))
+    function toggleLabel(selector, active, inactive) {
+      click(selector, ({currentTarget}) => {
+        press(currentTarget, !pressed(currentTarget))
+        show(selector, pressed(currentTarget) ? active : inactive)
+      })
+    }
+    toggleLabel('#like', '已赞 13', '赞 12')
+    toggleLabel('#follow', '已关注', '关注')
+
+    let lessonTimer
+    let second = 0
+    function pauseLesson() {
+      clearInterval(lessonTimer)
+      lessonTimer = null
+      show('#coursePlay', second === 12 ? '重播' : '播放')
+    }
+    function displayLesson() {
+      $('#courseProgress').value = second
+      show('#lesson', second < 6 ? '01　色相与明度' : '02　空间与层级')
+      show('#slide', ['色相决定颜色的种类。','明度描述色彩的明暗程度。','相近元素可用小间距归组。','组间留白有助于区分层级。','课程已完成。'][Math.floor(second / 3)])
+      if (second === 12) pauseLesson()
+    }
+    click('#coursePlay', () => {
+      if (lessonTimer) return pauseLesson()
+      if (second === 12) second = 0
+      displayLesson()
+      show('#coursePlay', '暂停')
+      lessonTimer = setInterval(() => { second++; displayLesson() }, 1000)
+    })
+    click('#nextLesson', () => {
+      second = second < 6 ? 6 : 0
+      displayLesson()
+      if (!lessonTimer) pauseLesson()
+    })
+
+    click('#deploy', () => {
+      const step = ($('#pipeline').value + 1) % 4
+      $('#pipeline').value = step
+      show('#log', ['等待构建','构建成功 · 24 个模块','测试通过 · 32 / 32','预演部署成功'][step])
+      show('#deploy', ['模拟构建','运行测试','模拟部署','重置流水线'][step])
+    })
+    on('#stage', 'change', ({target}) => show('#forecast', '加权金额 ¥ ' + (800 * target.value).toLocaleString('zh-CN')))
+    all('.mapping').forEach(select => {
+      select.onchange = () => {
+        const fields = all('.mapping').map(field => field.value).filter(Boolean)
+        show('#mapResult', fields.length < 2 ? '待映射 ' + (2 - fields.length) + ' 项' :
+          fields[0] === fields[1] ? '目标字段重复' : '映射完成 · ' + fields.join(' / '))
+      }
+    })
+    function rank() {
+      const scores = [['松石',89,180],['云雀',94,240],['晴川',91,210]]
+      scores.sort((a, b) => $('#metric').value === '1' ? b[1] - a[1] : a[2] - b[2])
+      const tbody = $('#ranking')
+      tbody.replaceChildren()
+      for (const [name, accuracy, ms] of scores) {
+        const row = tbody.insertRow()
+        row.insertCell().textContent = name
+        row.insertCell().textContent = accuracy + '%'
+        row.insertCell().textContent = ms + ' ms'
+      }
+    }
+    on('#metric', 'change', rank)
+    rank()
+  </script>
+</body>
+</html>
