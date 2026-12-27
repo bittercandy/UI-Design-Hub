@@ -1,0 +1,40 @@
+/* 文字左对齐，因此以左缘为横向定点放大，行首不会被裁掉 */
+.pct-sheet {
+  transform-origin: 0 50%;
+  transition: transform calc(var(--base-duration-enter) * 1.5) var(--base-ease-out);
+}
+.pct-icon[data-active="true"] { animation: pct-press 320ms var(--base-ease-out); }
+/* 生成中：一层半透明主色从上到下扫过所选内容，时长与脚本的 GENERATE_MS 一致 */
+.pct-scan {
+  position: absolute;
+  inset: 0;
+  background-color: var(--primary);
+  opacity: 0.25;
+  animation: pct-scan 1400ms ease-in-out both;
+}
+.pct-fresh { animation: pct-fresh calc(var(--base-duration-enter) * 1.5) var(--base-ease-out); }
+.pct-pin { animation: pct-drop var(--base-duration-enter) var(--base-ease-out); }
+
+@keyframes pct-press {
+  40% { transform: scale(0.8); }
+  75% { transform: scale(1.12); }
+}
+@keyframes pct-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
+}
+@keyframes pct-fresh {
+  from { opacity: 0; transform: scale(0.97); }
+}
+@keyframes pct-drop {
+  from { opacity: 0; transform: translateY(-60%); }
+}
+
+/* 静止终态：缩放与换版直接到位，生成中以静止的半透明底色表示 */
+@media (prefers-reduced-motion: reduce) {
+  .pct-sheet { transition: none; }
+  .pct-icon[data-active="true"] { animation: none; }
+  .pct-scan { animation: none; }
+  .pct-fresh { animation: none; }
+  .pct-pin { animation: none; }
+}
