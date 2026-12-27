@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 八批 41 任务（`TASK-001` ~ `TASK-064`）已全部 VERIFIED（437 Node + 958 Vitest = 1,395/1,395 全绿，20 套正式预设 + 7 原语 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 九批 47 任务（`TASK-001` ~ `TASK-070`）已全部 VERIFIED（464 Node + 1,196 Vitest = 1,660/1,660 全绿，20 套正式预设 + 7 原语 + 32 项 Wave 2 组件/区块就绪 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -467,3 +467,37 @@
 - **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-064@9c07854` 至 `main`，`signature-view-upgrade.test.ts` 全绿，`verify-invariants` 0/0）
 - **Changed Files:** showroom/src/shell/SignatureView.tsx, showroom/tests/signature-view-upgrade.test.ts
+
+---
+
+## P2+ Wave 2 组件与区块大扩编（+32 款）与七大原语实验室（三 Agent · 6 路零冲突并行批次）
+
+### [TASK-065] [ARCH/HARD] Wave 2 经典基础交互组件包（+8 款：Drawer / Popover / Combobox / DatePicker / DropdownMenu / Breadcrumb / Stepper / SegmentedControl）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-065@e99a245` → `a973710`，+958 行，`wave2-classic-base.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave2-classic-base/*, showroom/tests/wave2-classic-base.test.ts
+
+### [TASK-066] [ARCH/HARD] Wave 2 经典数据与反馈组件包（+8 款：Timeline / TreeView / ProgressRing / AvatarGroup / SliderRange / FileDropzone / RatingStars / AlertBanner）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-066@2e3ab06` → `ef67667`，+893 行，`wave2-classic-data.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave2-classic-data/*, showroom/tests/wave2-classic-data.test.ts
+
+### [TASK-067] [ARCH/HARD] Wave 2 热门动效与 AI 微交互组件包（+8 款：AnimatedBeam / BorderBeam ★ / MagneticButton / TiltCard / WordRotate / DynamicIsland ★ / SortableStack / AICitationDiff）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-067@8fb2ff6` → `0ac9cd6`，+1,681 行，`wave2-popular.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave2-popular/*, showroom/tests/wave2-popular.test.ts
+
+### [TASK-068] [ARCH/HARD] Wave 2 高频业务页面区块包（+8 款：SettingsSplit / CheckoutSummary / OnboardingWizard / ChangelogTimeline / FAQHelpCenter / TestimonialWall / KanbanBoard / AIChatWorkspace）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-068@d056057` → `3155043`，+1,761 行，97 项单测全绿，严守零 `<main>` 红线，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave2-blocks/*, showroom/tests/wave2-blocks.test.ts
+
+### [TASK-069] [ARCH/HARD] Wave 2 32 项零依赖 Preview-First 视觉审查工作室（`design/p2-wave2-components-review.html`）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-069@a8a222c` → `bfd8dcc`，+4,433 行，含 4,206 行单文件 32 项交互审查台 + 自动化契约单测，`verify-invariants` 0/0）
+- **Changed Files:** design/p2-wave2-components-review.html, tests/p2-wave2-review.test.mjs
+
+### [TASK-070] [ARCH/HARD] 升级 `design/primitives-playground.html` 为七大原语交互实验室（新增 `tooltip` 四向定位/延迟/ARIA 实时监视）
+- **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-070@21ba10d` → `b524030`，+1,505 行，`primitives-playground.test.mjs` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** design/primitives-playground.html, tests/primitives-playground.test.mjs
