@@ -29,6 +29,29 @@
     color: var(--foreground); background: var(--surface-sunken); border-radius: var(--radius);
   }
 
+  /* 审美护栏：窄屏切换面板时仍能看到当前画布的评分。 */
+  .composer-guard, .composer-guard-readout {
+    display: flex; flex-wrap: wrap; align-items: center; min-width: 0;
+    gap: var(--density-unit) calc(3 * var(--density-unit));
+  }
+  .composer-guard-readout { color: var(--muted-foreground); }
+  .composer-score {
+    padding: var(--density-unit) calc(2 * var(--density-unit)); border-radius: var(--radius);
+    background: var(--accent); color: var(--accent-foreground); font-weight: var(--typo-weight-strong);
+  }
+  .composer-guard [data-excess] { color: var(--foreground); font-weight: var(--typo-weight-strong); }
+  .composer-alerts {
+    display: inline-flex; gap: var(--density-unit); align-items: center; min-height: var(--density-control-md);
+    border-bottom: 2px solid var(--warning); color: var(--foreground); cursor: pointer;
+  }
+  .composer-alerts[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .composer-brief { margin-inline-start: auto; }
+  .composer-guard ul {
+    flex-basis: 100%; padding-inline-start: calc(4 * var(--density-unit)); list-style: disc;
+    color: var(--foreground); overflow-wrap: anywhere;
+  }
+  .composer-guard li::marker { color: var(--warning); }
+
   /* 三栏：目录、顺序、预览 */
   .composer-bench {
     flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr);
@@ -122,6 +145,8 @@
     .composer-row, .composer-pick, .composer-icon, .composer-viewport { min-height: var(--base-touch-min); }
     .composer-icon { width: var(--base-touch-min); }
     .composer-command { flex-basis: 100%; }
+    .composer-alerts { min-height: var(--base-touch-min); }
+    .composer-guard-readout { flex-basis: 100%; justify-content: space-between; column-gap: var(--density-unit); }
     .composer-view-tools { width: 100%; }
     .composer-share { flex: 1; }
     .composer-bar > .gallery-control:not(:only-child, [aria-label]) { flex: 1 1 40%; }

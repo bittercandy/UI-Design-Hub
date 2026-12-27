@@ -4,6 +4,7 @@ import registry from '../generated/components-catalog.json'
 import { MODES, catalog, findPreset, type Dims, type Mode } from './catalog'
 import { kit } from './exporters'
 import { escapeHtml } from './starter'
+import { getTasteContract } from './taste-contracts'
 
 export interface ComposerSection {
   /** 实例 ID：同一区块可出现多次，仅用于定位，不进入 URL 和导出文件 */
@@ -58,6 +59,77 @@ export const COMPOSER_TEMPLATES: readonly ComposerTemplate[] = [
     blockIds: ['block-developer-docs-hub', 'block-docs-api-reference-split', 'block-changelog-timeline', 'block-incident-status-page', 'block-faq-help-center']
   }
 ]
+
+// 契约给出密度等级，没有规定区块数。以下为整页建议范围，不限制拼装或导出。
+const densityRanges = { compact: [3, 9], comfortable: [2, 6], spacious: [1, 4] } as const
+const showpieces = new Set(registry.items.filter(item => item.tier === 'showpiece').map(item => item.id))
+
+// 注册表没有结构化场景标签。只匹配用途明确的区块与契约中的场景描述，不匹配后面的改用建议。
+const sceneSignals: readonly [RegExp, RegExp][] = [
+  [/-hero-/, /产品官网|品牌宣传页|品牌页|网页落地页|活动专题/],
+  [/^block-(dashboard-kpi|command-dashboard-grid|analytics-)/, /后台|经营报表|图表页/],
+  [/^block-(deployment-pipeline-console|feature-flags-console|webhook-events-debugger)/, /开发者控制台|运维面板|后台工具/],
+  [/^block-(developer-docs-hub|docs-api-reference-split)/, /接口文档|帮助文档/],
+  [/^block-blog-editorial-reader$/, /长文/],
+  [/^block-(product-detail-gallery|ecommerce-cart-drawer-page)/, /商品页|商品图片|电商列表/],
+  [/^block-(billing-invoices|invoice-editor-preview)/, /财务对账|财务页面/],
+  [/^block-(data-import-mapper|multi-step-survey-form)/, /表单录入|后台录入/],
+  [/^block-observability-traces-panel$/, /实时监控|监控屏|值守面板/]
+]
+
+/** 保留区块实例顺序。可附带导出清单中的组件 ID，它们只参与 Showpiece 计数。 */
+export function evaluateComposerTaste(presetId: string, blockIds: readonly string[], mode?: Mode) {
+  const preset = findPreset(presetId) ?? catalog.presets[0]
+  const contract = getTasteContract(preset.id)
+  if (!contract) throw new Error(`缺少预设审美契约：${preset.id}`)
+  const { densityRhythm, typeAndContrastAnchors, unsuitableScenes, recommendedPairs } = contract
+  const { level, whitespace, singleScreenFocus } = densityRhythm
+  const { maxShowpiecePerPage, l1Scale, bodyScale } = typeAndContrastAnchors
+  const blocks = blockIds.filter(id => blockById.has(id))
+  const showpieceCount = blockIds.filter(id => showpieces.has(id)).length
+  const [min, max] = densityRanges[level]
+  const densityStatus = blocks.length < min ? '过稀' : blocks.length > max ? '过密' : '适中'
+  const warnings: string[] = []
+  let score = 100
+  const excess = showpieceCount - maxShowpiecePerPage
+  if (excess > 0) {
+    warnings.push(`Showpiece 超限（${showpieceCount}/${maxShowpiecePerPage}），请移除 ${excess} 项特效。`)
+    score -= 25 * excess
+  }
+  for (const [label, pattern] of [['Hero', /-hero-/], ['Auth', /^block-auth-/]] as const) {
+    const count = blocks.filter(id => pattern.test(id)).length
+    if (count > 1) {
+      warnings.push(`${label} 区块重复 ${count} 次，请只保留一个。`)
+      score -= 20 * (count - 1)
+    }
+  }
+  const focus = blocks.find(id => id !== 'block-app-shell' && id !== 'block-empty-error')
+  if (!focus) {
+    warnings.push('缺少核心内容重心，请加入承载主要任务的区块。')
+    score -= 40
+  }
+  if (densityStatus !== '适中') {
+    warnings.push(`页面${densityStatus}，按当前预设建议保留 ${min}–${max} 个区块。`)
+    score -= 10
+  }
+  for (const scene of unsuitableScenes) {
+    const conflict = blocks.find(id => !recommendedPairs.blocks.includes(id) &&
+      sceneSignals.some(([block, pattern]) => block.test(id) && pattern.test(scene.split('，')[0])))
+    if (!conflict) continue
+    warnings.push(`「${blockById.get(conflict)!.name}」可能与 ${preset.id} 不适用场景冲突：${scene}。`)
+    score -= 15
+  }
+
+  const colors = kit.sets.palette[preset.dims.palette][mode ?? preset.defaultMode].vars
+  const accent = colors['--primary'] === colors['--brand'] ? '--primary' : '--brand'
+  const preflightBrief = [
+    `1. 主背景与强调色：${preset.id} 用 \`var(--background)\`（${colors['--background']}），仅首要操作用 \`var(${accent})\`（${colors[accent]}）。`,
+    `2. 字号层级与密度：L1 ${l1Scale}，正文 ${bodyScale}。密度 ${level}，留白 ${whitespace}，当前 ${blocks.length} 个区块（${densityStatus}）。`,
+    `3. 首屏焦点：${focus ? '「' + blockById.get(focus)!.name + '」' : '待补充核心内容'}。${singleScreenFocus}`,
+    `4. 砍掉的装饰：去掉渐变文字和霓虹边框，Showpiece 最多 ${maxShowpiecePerPage} 项（当前 ${showpieceCount} 项）。${contract.antiPatterns[0]}`
+  ].join('\n')
+  return { score: blocks.length ? Math.max(0, score) : 0, densityStatus, showpieceCount, maxShowpiecePerPage, warnings, preflightBrief }
+}
 
 // ———————————————————————————————— 状态操作 ————————————————————————————————
 
