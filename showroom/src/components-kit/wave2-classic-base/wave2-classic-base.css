@@ -1,0 +1,156 @@
+.w2c {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(3 * var(--density-unit));
+  min-width: 0;
+  font: var(--typo-weight-body) calc(var(--density-text-base) / var(--typo-scale-ratio)) / var(--density-leading) var(--typo-body);
+  color: var(--foreground);
+}
+.w2c [hidden], .w2c dialog:not([open]), .w2c .w2c-tags:empty { display: none; }
+.w2c svg { width: var(--density-icon); height: var(--density-icon); flex: none; }
+.w2c :is(strong, label, th) { font-weight: var(--typo-weight-strong); }
+.w2c ol { margin: 0; padding: 0; list-style: none; }
+.w2c [role="status"], .w2c th { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.w2c .w2c-row { display: flex; align-items: center; flex-wrap: wrap; gap: calc(2 * var(--density-unit)); }
+.w2c .w2c-between { justify-content: space-between; }
+.w2c :is(input, button, [role="option"]) {
+  box-sizing: border-box;
+  min-height: var(--density-control-md);
+  padding: var(--density-unit) calc(3 * var(--density-unit));
+  border-radius: var(--radius);
+  font: inherit;
+}
+.w2c :is(button, [role="option"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(2 * var(--density-unit));
+  cursor: pointer;
+  transition: background-color var(--base-duration-press) var(--base-ease-out);
+}
+.w2c button {
+  background: var(--background);
+  color: var(--foreground);
+  border: var(--surface-border-width) solid var(--border);
+  font-weight: var(--typo-weight-strong);
+}
+.w2c > button { justify-self: start; }
+.w2c button:disabled { color: var(--muted-foreground); background: var(--muted); cursor: default; }
+.w2c button:enabled:hover { outline: 1px solid var(--ring); outline-offset: -1px; }
+.w2c :is(button, input):focus-visible { position: relative; z-index: 1; outline: 2px solid var(--ring); outline-offset: 2px; }
+.w2c :is(dialog, .w2c-popup) {
+  box-sizing: border-box;
+  padding: calc(4 * var(--density-unit));
+  border: var(--surface-border-width) solid var(--border);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: var(--surface-shadow-md);
+}
+.w2c dialog {
+  position: fixed;
+  inset: 0;
+  width: min(100%, 25em);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  margin: 0 0 0 auto;
+  padding: calc(6 * var(--density-unit));
+}
+.w2c dialog[data-side="left"] { margin: 0 auto 0 0; }
+.w2c dialog::backdrop { background: var(--overlay); }
+.w2c dialog h3 { margin-block-start: calc(8 * var(--density-unit)); font-size: var(--density-text-base); }
+.w2c :is(dialog, .w2c-popup) p { margin-block: calc(3 * var(--density-unit)); }
+.w2c .w2c-popup {
+  position: absolute;
+  top: calc(100% + var(--density-unit));
+  left: 0;
+  z-index: var(--base-z-dropdown);
+  width: min(100%, 24em);
+  border-radius: var(--radius);
+  max-height: 45dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.w2c [role="menu"] { width: min(100%, 14em); top: calc(var(--density-control-md) + var(--density-unit)); }
+.w2c [role="menu"], .w2c-field .w2c-popup { padding: calc(2 * var(--density-unit)); }
+.w2c [role="separator"] { border-top: var(--surface-border-width) solid var(--border); margin: var(--density-unit); }
+.w2c :is([role="menuitem"], [role="option"]) {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: none;
+}
+.w2c .w2c-popup :is([data-active="true"], [role="option"]:hover), .w2c td[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.w2c .w2c-tags button, .w2c .w2c-steps [data-done="true"] span {
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  min-height: var(--density-control-sm);
+  border-radius: var(--density-control-md);
+}
+.w2c .w2c-field { position: relative; }
+.w2c .w2c-field > svg { position: absolute; top: 50%; left: calc(2 * var(--density-unit)); translate: 0 -50%; color: var(--muted-foreground); pointer-events: none; z-index: 2; }
+.w2c .w2c-field .w2c-popup { width: 100%; }
+.w2c input {
+  width: 100%;
+  border: var(--surface-border-width) solid var(--input);
+  color: var(--foreground);
+  background: var(--background);
+  padding-inline-start: calc(var(--density-icon) + 4 * var(--density-unit));
+}
+.w2c input::placeholder { color: var(--muted-foreground); }
+.w2c.w2c-calendar { width: min(100%, 25em); margin-inline: auto; }
+.w2c table { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.w2c td { padding: 0; }
+.w2c td button, .w2c nav button, .w2c .w2c-segments button {
+  border: none;
+  padding-inline: var(--density-unit);
+  color: inherit;
+  background: none;
+}
+.w2c td button { width: 100%; font-weight: var(--typo-weight-body); }
+.w2c nav li > svg { color: var(--muted-foreground); }
+.w2c nav button:hover { text-decoration: underline; }
+.w2c .w2c-steps { display: grid; grid-template-columns: repeat(3, 1fr); }
+.w2c .w2c-steps li { display: grid; justify-items: center; gap: var(--density-unit); }
+.w2c .w2c-steps span {
+  display: grid;
+  place-items: center;
+  width: var(--density-control-md);
+  height: var(--density-control-md);
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.w2c .w2c-segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: var(--density-unit);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-radius: var(--radius);
+}
+.w2c button[role="switch"] {
+  min-height: var(--density-control-sm);
+  width: calc(2 * var(--density-control-sm));
+  padding: var(--density-unit);
+  border-radius: var(--density-control-sm);
+  justify-content: flex-start;
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+.w2c [role="switch"] span { width: var(--density-icon); height: var(--density-icon); border-radius: 50%; background: currentColor; }
+.w2c [role="switch"][aria-checked="true"] { justify-content: flex-end; }
+.w2c .w2c-primary, .w2c button[aria-pressed="true"], .w2c .w2c-steps [aria-current="step"] span,
+.w2c td button[data-edge="true"], .w2c .w2c-segments [aria-checked="true"], .w2c button[role="switch"][aria-checked="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .w2c button, .w2c [role="option"] { transition: none; animation: none; }
+}
