@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// export-audit-data.mjs — UI Design Hub 全库 Token 对比度 & 4D 预设距离导出器
+// export-audit-data.mjs — UI Design Hub 全库 Token 对比度、4D 预设距离与审美契约导出器
 // 零外部依赖（Node 24+ ESM），只读复用 scripts/hub.mjs 的 loadHub() / linearRGB()。
 //
 // 用法：
@@ -396,12 +396,34 @@ function readPackageVersion() {
 }
 
 /**
- * 构建完整的仓库 Token 对比度与 4D 预设距离审计 JSON 对象。
+ * 只投影审计台需要的字段。自定义目录中的未登记预设不参与覆盖数，也不改变 --check 判定。
+ */
+function projectTasteContract(contract) {
+  if (!contract) return null
+  const { densityRhythm, typeAndContrastAnchors, suitableScenes, unsuitableScenes, antiPatterns, intent } = contract
+  return {
+    densityRhythm,
+    maxShowpiecePerPage: typeAndContrastAnchors.maxShowpiecePerPage,
+    suitableScenes,
+    unsuitableScenes,
+    antiPatterns,
+    intent,
+  }
+}
+
+/**
+ * 构建完整的 Token 对比度、4D 预设距离与审美契约审计快照。
  */
 export function buildAuditData(hub = loadHub(), options = {}) {
   const minRequiredDistance = options.minPresetDistance ?? MIN_PRESET_DISTANCE
   const contrastAudit = buildContrastAudit(hub)
   const presetAudit = buildPresetDistanceAudit(hub, minRequiredDistance)
+  const { presets, globalAntiPatterns } = JSON.parse(readFileSync(join(ROOT, 'registry/taste-contracts.json'), 'utf8'))
+  const items = presetAudit.items.map(item => ({
+    ...item,
+    tasteContract: projectTasteContract(Object.hasOwn(presets, item.id) ? presets[item.id] : null),
+  }))
+  const covered = items.filter(item => item.tasteContract).length
   const ok = contrastAudit.failures.length === 0 && presetAudit.violations.length === 0
 
   return {
@@ -415,6 +437,10 @@ export function buildAuditData(hub = loadHub(), options = {}) {
       ...contrastAudit.stats,
       ...presetAudit.stats,
     },
+    tasteSummary: {
+      coverage: `${covered}/${items.length}`,
+      globalAntiPatterns,
+    },
     dimensions: hub.catalog.dimensions,
     modes: [...hub.catalog.modes],
     contrast: {
@@ -424,7 +450,7 @@ export function buildAuditData(hub = loadHub(), options = {}) {
     },
     presets: {
       axes: presetAudit.axes,
-      items: presetAudit.items,
+      items,
       distanceMatrix: presetAudit.distanceMatrix,
       minDistance: presetAudit.minDistance,
       maxDistance: presetAudit.maxDistance,
