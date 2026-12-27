@@ -220,7 +220,12 @@ test('CLI export honors every override, repeats byte-for-byte and leaves baselin
   assert.equal(lock.defaultMode, 'dark')
   assert.deepEqual(lock.dims, { palette: 'graphite', surface: 'glass', density: 'comfortable', typography: 'mono-tech' })
   assert.match(files['DESIGN.md'], /graphite × glass × comfortable × mono-tech/)
-  assert.doesNotMatch(files['DESIGN.md'], /朱砂|宋体标题/)
+  // The original preset's guidance stays confined to the explicitly labelled reference section.
+  const [theme, reference] = files['DESIGN.md'].split('### 1.1 预设审美契约（READ-04）')
+  const [contract, rest] = reference.split('## 2. Token 用法速查')
+  assert.doesNotMatch(theme + rest, /朱砂|宋体标题/)
+  assert.match(contract, /自定义参数以本次导出的 tokens\.css 为准/)
+  assert.match(contract, /朱砂色取自 brand/)
   assert.match(files['tokens.css'], /--surface-blur: 16px;/)
   assert.match(files['tokens.css'], /:root:where\(:not\(\.light\)\)/)
   assert.equal(JSON.parse(files['tokens.json']).semantic.density.row.$value.value, 44)

@@ -23,12 +23,23 @@ change_policy: "改动本文件或 tokens.css 必须由人类批准；Agent 只�
 
 ## 1. 风格定位
 - {{name}} · {{dims}}
-- 适用场景为{{scenes}}。
 - 正向关键词为{{positive}}。
 - 避免{{negative}}。
 - {{memory}}
 - 主色为 `{{primary}}`，仅供核对。基础字号为 {{size}}，行高为 {{leading}}，中号控件高 {{control}}，圆角为 {{radius}}。
 - 正文使用 {{body}}，标题使用 {{heading}}。未安装首选字体时使用系统回退字体。
+
+### 1.1 预设审美契约（{{preset}}）
+{{tasteNote}}- 适用场景为{{suitableScenes}}。
+- 不适用场景为{{unsuitableScenes}}。
+- 信息密度为 `{{density}}`，留白节奏为 `{{whitespace}}`。{{focus}}
+- L1 使用 {{l1}}，正文使用 {{bodyScale}}，正文对比度至少 {{contrast}}:1。每页 ★ 特效上限为 {{maxShowpiece}} 项。
+
+#### 预设专属反模式
+{{antiPatterns}}
+
+#### 开工 4 行定调
+{{preflight}}
 
 ## 2. Token 用法速查
 | 意图 | 用这个 | 不要用 |
