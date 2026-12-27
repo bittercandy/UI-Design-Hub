@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { catalog, lookOf, lookTitle } from '../src/lib/catalog'
-import { decodeLook, decodeState, defaultState, encodeLook, encodeState, type AppState } from '../src/lib/url'
+import { decodeLook, decodeState, defaultState, encodeLook, encodeState, VIEWS, type AppState } from '../src/lib/url'
 import { dimDiff, distinctness, nearestPreset } from '../src/lib/distance'
 
 const preset = (id: string) => catalog.presets.find(p => p.id === id)!
@@ -108,6 +108,23 @@ describe('组件与区块路由', () => {
       expect(state.component).toBe('')
       expect(encodeState(state)).not.toContain('component=')
     }
+  })
+})
+
+describe('区块拼装台路由', () => {
+  it('与自定义换肤往返，禁用分屏，不携带其他视图的参数', () => {
+    const state = decodeState('?view=composer&mode=dark&density=compact&split=1&category=page-block&component=block-app-shell&term=glow')
+    expect(state).toMatchObject({ view: 'composer', mode: 'dark', split: false, category: 'all', component: '' })
+    expect(state.look.dims.density).toBe('compact')
+    const query = encodeState(state)
+    expect(query).toContain('view=composer')
+    expect(query).not.toMatch(/split=|category=|component=|term=/)
+    expect(decodeState(query)).toMatchObject({ view: 'composer', look: state.look, mode: 'dark' })
+  })
+  it('既有视图顺序与默认视图不变', () => {
+    expect(VIEWS).toEqual(['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term', 'components', 'composer'])
+    expect(defaultState().view).toBe('browse')
+    expect(decodeState('?view=Composer').view).toBe('browse')
   })
 })
 
