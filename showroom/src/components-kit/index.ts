@@ -11,13 +11,18 @@ import { wave3ClassicFormsComponents } from './wave3-classic-forms'
 import { wave3ClassicNavComponents } from './wave3-classic-nav'
 import { wave3PopularComponents } from './wave3-popular'
 import { wave3BlockComponents } from './wave3-blocks'
+import { wave4ClassicAppComponents } from './wave4-classic-app'
+import { wave4ClassicVizComponents } from './wave4-classic-viz'
+import { wave4PopularComponents } from './wave4-popular'
+import { wave4BlockComponents } from './wave4-blocks'
 import { CATEGORY_NAMES, type ComponentCategory } from '../lib/url'
 
 // 保留注册表顺序，对重复实现、缺项和孤立实现立即报错，避免 spread 覆盖同名项。
 const modules = [
   classicBaseComponents, classicComplexComponents, popularMotionComponents, pageBlockComponents,
   wave2ClassicBaseComponents, wave2ClassicDataComponents, wave2PopularComponents, wave2BlockComponents,
-  wave3ClassicFormsComponents, wave3ClassicNavComponents, wave3PopularComponents, wave3BlockComponents
+  wave3ClassicFormsComponents, wave3ClassicNavComponents, wave3PopularComponents, wave3BlockComponents,
+  wave4ClassicAppComponents, wave4ClassicVizComponents, wave4PopularComponents, wave4BlockComponents
 ]
 const entries = modules.flatMap(group => Object.entries(group))
 const demos = new Map(entries)
