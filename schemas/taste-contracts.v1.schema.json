@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UI Design Hub Taste Contracts v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "globalAntiPatterns", "preflightPrompt", "presets", "templates"],
+  "properties": {
+    "$schema": { "$ref": "#/$defs/text" },
+    "schemaVersion": { "const": 1 },
+    "globalAntiPatterns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "rule"],
+        "properties": {
+          "id": { "$ref": "#/$defs/text" },
+          "rule": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "preflightPrompt": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "presets": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[A-Z][A-Z0-9]*-[0-9]{2}$" },
+      "additionalProperties": { "$ref": "#/$defs/preset" }
+    },
+    "templates": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/template" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+    "phrases": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "ids": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "scale": { "type": ["string", "number"], "pattern": "\\S", "exclusiveMinimum": 0 },
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "suitableScenes", "unsuitableScenes", "densityRhythm", "antiPatterns", "typeAndContrastAnchors", "recommendedPairs"],
+      "properties": {
+        "intent": { "$ref": "#/$defs/text" },
+        "suitableScenes": { "$ref": "#/$defs/phrases" },
+        "unsuitableScenes": { "$ref": "#/$defs/phrases" },
+        "densityRhythm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "whitespace", "singleScreenFocus"],
+          "properties": {
+            "level": { "enum": ["compact", "comfortable", "spacious"] },
+            "whitespace": { "$ref": "#/$defs/text" },
+            "singleScreenFocus": { "$ref": "#/$defs/text" }
+          }
+        },
+        "antiPatterns": { "$ref": "#/$defs/phrases" },
+        "typeAndContrastAnchors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["l1Scale", "bodyScale", "minContrastAA", "maxShowpiecePerPage"],
+          "properties": {
+            "l1Scale": { "$ref": "#/$defs/scale" },
+            "bodyScale": { "$ref": "#/$defs/scale" },
+            "minContrastAA": { "type": "number", "minimum": 4.5, "maximum": 21 },
+            "maxShowpiecePerPage": { "type": "integer", "minimum": 0, "maximum": 2 }
+          }
+        },
+        "recommendedPairs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["blocks", "primitives"],
+          "properties": {
+            "blocks": { "$ref": "#/$defs/ids" },
+            "primitives": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "primaryFocus", "avoid"],
+      "properties": {
+        "intent": { "$ref": "#/$defs/text" },
+        "primaryFocus": { "$ref": "#/$defs/text" },
+        "avoid": {
+          "type": ["string", "array"], "pattern": "\\S", "minItems": 1,
+          "items": { "$ref": "#/$defs/text" }
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ import { loadHub } from '../scripts/hub.mjs'
 const repo = resolve(import.meta.dirname, '..')
 const signatures = 'showroom/src/signatures'
 const registry = 'registry/components-registry.json'
+const taste = 'registry/taste-contracts.json'
 const builder = 'scripts/build-shadcn-registry.mjs'
 const exporter = 'scripts/export-tokens-formats.mjs'
 const server = 'scripts/mcp-server.mjs'
@@ -24,8 +25,9 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   for (const path of ['scripts/hub.mjs', 'scripts/starter-html.mjs', 'scripts/doctor.mjs',
     builder, exporter, server, 'scripts/verify-invariants.mjs', 'templates/theme.css',
-    'tokens', 'registry', 'presets', signatures, craft]) {
-    cpSync(join(repo, path), join(root, path), { recursive: true })
+    'schemas/taste-contracts.v1.schema.json', 'tokens', 'registry', 'presets', signatures, craft]) {
+    // Keep independent failure tests isolated when the optional registry ships.
+    cpSync(join(repo, path), join(root, path), { recursive: true, filter: source => source !== join(repo, taste) })
   }
   return root
 }
@@ -186,8 +188,19 @@ test('registry compiles all items and themes and ecosystem probes both APIs with
   const details = Object.fromEntries(checks.map(check => [check.id, check.detail]))
   const items = read(join(root, registry)).items.length
   assert.equal(details.registry, items + ' shadcn items, ' + loadHub().catalog.presets.length + ' themes')
-  assert.match(details.ecosystem, /PRO-02 \(4 token formats\), MCP [1-9]\d* tools, [1-9]\d* resources/)
+  assert.match(details.ecosystem, /PRO-02 \(4 token formats\), MCP [1-9]\d* tools, 6 resources$/)
   assert.deepEqual(readdirSync(root, { recursive: true }).sort(), before)
+})
+
+test('doctor CLI isolates malformed taste contracts in ecosystem and names the failing field', t => {
+  const root = fixture(t)
+  writeFileSync(join(root, taste), '{')
+  assert.ok(failure(root, 'ecosystem').includes(taste))
+  writeFileSync(join(root, taste), JSON.stringify({
+    schemaVersion: 1, globalAntiPatterns: [{ id: 'A', rule: '禁止裸造' }],
+    preflightPrompt: ['少于四行'], presets: {}, templates: {}
+  }))
+  assert.match(failure(root, 'ecosystem'), /taste-contracts\.json.*preflightPrompt/)
 })
 
 test('registry reports a non-buildable last item even with valid compatiblePresets', t => {
