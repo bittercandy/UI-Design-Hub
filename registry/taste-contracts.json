@@ -1,0 +1,945 @@
+{
+  "schemaVersion": "1.0.0",
+  "globalAntiPatterns": [
+    {
+      "id": "AP-01",
+      "rule": "不用紫蓝渐变、渐变文字和霓虹发光边框。页面底色用 bg-background，强调色只取 primary 或 brand。"
+    },
+    {
+      "id": "AP-02",
+      "rule": "卡片只包能单独打开或操作的对象，卡片里不再放卡片。普通分组用标题加分隔线或留白，同类数据超过 6 条改用表格。"
+    },
+    {
+      "id": "AP-03",
+      "rule": "不给每个区域都描粗边。线宽沿用 --surface-border-width，相邻两区之间最多一条线。"
+    },
+    {
+      "id": "AP-04",
+      "rule": "一屏只留 1 个 primary 按钮，其余操作降为 secondary、outline 或 ghost，工具栏只用 ghost 或 outline。"
+    },
+    {
+      "id": "AP-05",
+      "rule": "不把整页内容居中排成同样大小的几块。每屏只有 1 处 L1，正文和表单左对齐，相邻层级在字号、字重、颜色中至少差两项。"
+    },
+    {
+      "id": "AP-06",
+      "rule": "不用 Emoji 充当图标。图标统一取自 lucide-react，尺寸用 size-icon，同一页只有一种线宽，也不给每个图标垫彩色圆底。"
+    },
+    {
+      "id": "AP-07",
+      "rule": "标题直接写这一页能做什么，不写“赋能”“一站式”“Supercharge”这类口号，也不留 Lorem ipsum、“示例文本”或编造的好评与数据。"
+    },
+    {
+      "id": "AP-08",
+      "rule": "不加没有用途的循环动画、视差滚动和逐块入场。悬停 120ms、按下 90ms、进入 180ms，并响应 prefers-reduced-motion。"
+    }
+  ],
+  "preflightPrompt": [
+    "主背景与强调色：写出本页背景用哪个 token、唯一的强调色用哪个 token，以及强调色只出现在哪些元素上。",
+    "字号层级：写出 L1、L2、正文和辅助说明各用哪一级字号，并指明全屏唯一的 L1 是哪一行字或哪一个数字。",
+    "视觉重心与首要动作：用一句话写明首屏最先看到什么，再写出唯一的 primary 按钮叫什么。纯阅读页没有就写“无”。",
+    "砍掉的装饰：列出至少 2 样原本想加、现在决定不加的东西，例如渐变底、图标圆底、外层卡片、入场动画。"
+  ],
+  "presets": {
+    "GOV-01": {
+      "intent": "ops",
+      "suitableScenes": [
+        "公文与事项的多级审批流",
+        "政务内网后台的台账查询与登记",
+        "档案编目、借阅与归档管理"
+      ],
+      "unsuitableScenes": [
+        "面向群众的手机办事页，控件和字号都偏小，改用 MOB-14",
+        "大厅自助终端与适老化页面，改用 A11Y-13",
+        "活动专题与品牌宣传页，密集表格撑不起首屏"
+      ],
+      "densityRhythm": {
+        "level": "compact",
+        "whitespace": "tight",
+        "singleScreenFocus": "首屏重心是待办审批表格，藏青侧栏只负责定位，选中一行后才出现唯一的“办理”主按钮。"
+      },
+      "antiPatterns": [
+        "红色只用于告警和退回，不拿来做标题、栏目条或主按钮。",
+        "不在表格上方摆一排统计卡片，待办数、超期数写进筛选标签即可。",
+        "flat 材质不加任何阴影类，层次靠 1px 细线和 --surface-sunken 底色区分。",
+        "不用国徽、红绸、飘带一类图形装饰页头，页头只放系统名、当前位置和经办人。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 27px）· font-heading · 600，只给页面标题",
+        "bodyScale": "13px / 1.45",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-app-shell",
+          "block-team-activity-audit-feed",
+          "block-file-manager-browser",
+          "block-team-members-rbac"
+        ],
+        "primitives": [
+          "roving-tabindex",
+          "dialog-sheet",
+          "disclosure",
+          "toast-queue"
+        ]
+      }
+    },
+    "PRO-02": {
+      "intent": "ops",
+      "suitableScenes": [
+        "DevOps 发布与回滚控制台",
+        "API 密钥、调用记录与 Webhook 管理",
+        "多环境配置中心与功能开关"
+      ],
+      "unsuitableScenes": [
+        "面向大众的产品官网，等宽标题会显得生硬",
+        "长文阅读与写作，13px 正文读久了累眼，改用 READ-05",
+        "通宵值守的暗室监控屏，改用 DATA-12"
+      ],
+      "densityRhythm": {
+        "level": "compact",
+        "whitespace": "tight",
+        "singleScreenFocus": "首屏重心是当前环境的运行状态和最近一次变更，钴蓝只留给“发布”这一个主操作。"
+      },
+      "antiPatterns": [
+        "等宽字体只用于标题、数字、密钥和代码，说明文字仍用无衬线正文字体。",
+        "不把控制台做成假终端，不加闪烁光标、扫描线和绿字黑底。",
+        "生产环境的危险操作用 destructive 并二次确认，不和普通操作并排放成同样大小的按钮。",
+        "密钥、哈希和请求 ID 不折行，用省略号截断并提供复制按钮。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 27px）· font-heading 等宽 · 700",
+        "bodyScale": "13px / 1.45",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-deployment-pipeline-console",
+          "block-api-keys-audit",
+          "block-feature-flags-console",
+          "block-webhook-events-debugger"
+        ],
+        "primitives": [
+          "command-palette",
+          "tooltip",
+          "dialog-sheet",
+          "active-switch"
+        ]
+      }
+    },
+    "PRO-03": {
+      "intent": "ops",
+      "suitableScenes": [
+        "库存台账与批量盘点",
+        "需要频繁增删改查的业务主数据",
+        "可内联编辑的类电子表格"
+      ],
+      "unsuitableScenes": [
+        "靠颜色区分多条序列的图表页，这套图表色只有灰阶，改用 PRO-15",
+        "以图片说服用户的商品页，改用 SHOP-18",
+        "手机端填表，32px 行高不够手指点按，改用 MOB-14"
+      ],
+      "densityRhythm": {
+        "level": "compact",
+        "whitespace": "tight",
+        "singleScreenFocus": "首屏重心是从左到右铺满的主表格，筛选和批量操作压成表格上方的一行。"
+      },
+      "antiPatterns": [
+        "success、warning、destructive 在黑白配色里是同一种黑，状态必须写出文字或配图标，不能只换颜色类。",
+        "黄色只标当前选中格和急需处理的状态，一屏超过 3 处就失去提示作用。",
+        "不给表格套圆角卡片，也不加斑马纹，网格线已经足够分行。",
+        "数字列右对齐并使用 tabular-nums，不居中。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 32px）· font-heading · 600，只给表名",
+        "bodyScale": "13px / 1.45",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-data-import-mapper",
+          "block-file-manager-browser",
+          "block-team-members-rbac",
+          "block-data-export-scheduler"
+        ],
+        "primitives": [
+          "roving-tabindex",
+          "combobox",
+          "popover",
+          "sortable-list"
+        ]
+      }
+    },
+    "READ-04": {
+      "intent": "editor",
+      "suitableScenes": [
+        "古籍与文史资料的在线阅读",
+        "读书笔记与摘抄整理",
+        "带注释和出处的文史知识库"
+      ],
+      "unsuitableScenes": [
+        "实时监控和运维面板，楷体小字与宽行距会拖慢扫读",
+        "字段密集的后台录入，改用 GOV-01 或 PRO-03",
+        "促销与电商列表，宣纸质感压不住价格和按钮"
+      ],
+      "densityRhythm": {
+        "level": "spacious",
+        "whitespace": "generous",
+        "singleScreenFocus": "首屏重心是宋体篇名和紧随其后的第一段楷体正文，目录与批注都退到页边。"
+      },
+      "antiPatterns": [
+        "朱砂色取自 brand，只用于批注标记、当前章节或一枚小印，不铺成按钮和色块。",
+        "不贴水墨山水、毛笔飞白、卷轴边框来制造古风，纸感由底色和自带的淡噪点承担。",
+        "楷体只排正文，按钮、表单和表头不用楷体小字，辅助说明不低于 text-sm。",
+        "正文栏宽限制在 max-w-prose，不随屏幕拉满，也不改成竖排。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 39px）· font-heading 宋体 · 700",
+        "bodyScale": "16px / 1.7",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-blog-editorial-reader",
+          "block-ai-knowledge-base-rag",
+          "block-settings-split"
+        ],
+        "primitives": [
+          "popover",
+          "disclosure",
+          "tooltip"
+        ]
+      }
+    },
+    "READ-05": {
+      "intent": "editor",
+      "suitableScenes": [
+        "睡前与暗光环境下的长文阅读",
+        "专注模式的长文写作",
+        "RSS 订阅的逐篇阅读"
+      ],
+      "unsuitableScenes": [
+        "白天强光下使用的户外或窗口业务，深底反光难读",
+        "需要大量按钮和筛选的后台，改用 PRO-02",
+        "以商品图片为主的页面，深墨底会改变图片观感"
+      ],
+      "densityRhythm": {
+        "level": "comfortable",
+        "whitespace": "generous",
+        "singleScreenFocus": "首屏重心是一栏衬线正文，工具栏收成顶部一行图标，开始阅读或输入后自动隐去。"
+      },
+      "antiPatterns": [
+        "不用纯黑底配纯白字，背景与文字直接用 background 和 foreground，减轻暗处的刺眼感。",
+        "冷青只给链接和阅读进度，不给标题、图标和分隔线都染上颜色。",
+        "正文周围不放常驻的分享栏、推荐位和浮动按钮。",
+        "切换文章时不闪白屏，加载占位沿用深底色。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 34px）· font-heading 衬线 · 700",
+        "bodyScale": "14px / 1.55",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-blog-editorial-reader",
+          "block-settings-split",
+          "block-empty-error"
+        ],
+        "primitives": [
+          "command-palette",
+          "popover",
+          "active-switch"
+        ]
+      }
+    },
+    "READ-06": {
+      "intent": "editor",
+      "suitableScenes": [
+        "双链笔记与反向链接浏览",
+        "个人 Wiki 与长期积累的知识库",
+        "小团队的内部文档空间"
+      ],
+      "unsuitableScenes": [
+        "告警与值守面板，松弛的灰绿底会削弱紧急感，改用 DATA-12",
+        "财务对账等逐位核对数字的页面，改用 FIN-17",
+        "需要强烈第一印象的活动页，改用 CRE-09"
+      ],
+      "densityRhythm": {
+        "level": "comfortable",
+        "whitespace": "balanced",
+        "singleScreenFocus": "首屏重心是正在编辑的那篇笔记，左侧目录和右侧反向链接只用 --surface-sunken 浅底托住。"
+      },
+      "antiPatterns": [
+        "不用叶片、藤蔓插画和手绘涂鸦解释“自然”，灰绿底色本身已经够用。",
+        "soft 材质没有描边，不要再补 border，浮层只用 shadow-sm 或 shadow-md。",
+        "笔记列表用行而不是卡片墙，标题加一行摘要即可。",
+        "标签不逐个上彩色，统一用 secondary，只有当前筛选标签用 primary。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 34px）· font-heading · 600",
+        "bodyScale": "14px / 1.55",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-ai-knowledge-base-rag",
+          "block-blog-editorial-reader",
+          "block-file-manager-browser"
+        ],
+        "primitives": [
+          "command-palette",
+          "disclosure",
+          "sortable-list",
+          "popover"
+        ]
+      }
+    },
+    "DESK-07": {
+      "intent": "ops",
+      "suitableScenes": [
+        "Tauri 或 Electron 轻量桌面工具",
+        "本地文件浏览、重命名与批量整理",
+        "桌面应用的偏好设置窗口"
+      ],
+      "unsuitableScenes": [
+        "需要滚动讲故事的网页落地页，改用 CRE-10",
+        "全屏投放的数据大屏，改用 DATA-11",
+        "手机 H5，侧栏加内容区的窗口结构放不下"
+      ],
+      "densityRhythm": {
+        "level": "comfortable",
+        "whitespace": "balanced",
+        "singleScreenFocus": "首屏重心是内容区里的文件或对象列表，凹陷侧栏和窗口工具栏都比它低一级。"
+      },
+      "antiPatterns": [
+        "不放网站式的大标题首屏、页脚和营销导航，窗口打开就是可操作的内容。",
+        "不加悬浮面板和大投影，inset 材质只用浅浅的内凹区分侧栏与内容区。",
+        "不画假的红黄绿窗口按钮，标题栏交给系统或框架。",
+        "陶土色只给选中项和主按钮，不染整条侧栏。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 29px）· font-heading · 600，仅主内容标题，窗口标题用 text-base",
+        "bodyScale": "14px / 1.55",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-file-manager-browser",
+          "block-settings-split",
+          "block-app-shell",
+          "block-empty-error"
+        ],
+        "primitives": [
+          "roving-tabindex",
+          "command-palette",
+          "popover",
+          "sortable-list"
+        ]
+      }
+    },
+    "DESK-08": {
+      "intent": "ops",
+      "suitableScenes": [
+        "个人待办与每日清单",
+        "番茄钟与专注计时",
+        "个人记账与月度小结"
+      ],
+      "unsuitableScenes": [
+        "多人协作的企业后台，茄紫的私人气质不合适，改用 PRO-15",
+        "银行与财务对账，改用 FIN-17",
+        "政务和医疗等需要中性语气的系统，改用 GOV-01 或 MED-20"
+      ],
+      "densityRhythm": {
+        "level": "compact",
+        "whitespace": "balanced",
+        "singleScreenFocus": "首屏重心只选一个，今天的清单、正在走的计时或本月余额，其余信息收进第二层。"
+      },
+      "antiPatterns": [
+        "茄紫只点在勾选、进度和主按钮上，面积不超过一屏的一成，不做紫色大底和紫蓝渐变。",
+        "不做勋章墙、连续打卡火焰和撒花，完成反馈用一条 toast 或勾选状态即可。",
+        "只有一个人用的工具不放头像组、成员数和邀请入口。",
+        "紧凑不等于拥挤，清单每行只留标题、时间和一个操作。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 32px）· 计时与余额用 font-numeric tabular-nums，标题用 font-heading 600",
+        "bodyScale": "13px / 1.45",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 1
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-kanban-board",
+          "block-calendar-schedule-week",
+          "block-settings-split"
+        ],
+        "primitives": [
+          "sortable-list",
+          "press",
+          "toast-queue",
+          "command-palette"
+        ]
+      }
+    },
+    "CRE-09": {
+      "intent": "showcase",
+      "suitableScenes": [
+        "设计师与工作室作品集",
+        "限时活动与展览专题页",
+        "独立产品官网"
+      ],
+      "unsuitableScenes": [
+        "每天要用几小时的后台工具，粗黑边和硬阴影会不断抢走注意力",
+        "医疗、政务与金融页面，语气过于张扬",
+        "长文阅读，粗怪诞体不适合连续段落，改用 EDIT-16"
+      ],
+      "densityRhythm": {
+        "level": "comfortable",
+        "whitespace": "balanced",
+        "singleScreenFocus": "首屏重心是一行左对齐的超大怪诞体标题，旁边只留一件作品或一个入口按钮。"
+      },
+      "antiPatterns": [
+        "硬偏移阴影只给可点击的对象，正文区和分组不加，否则分不清哪里能按。",
+        "不混入圆角、柔焦、半透明和 backdrop-blur，全页保持 0 圆角和 2px 黑边。",
+        "黄色一屏只出现一处，不再另配粉、蓝、绿凑成撞色拼贴。",
+        "不靠歪斜旋转、跑马灯和贴纸堆出个性，冲击力交给字号差。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-4xl（约 59px）· font-heading · 700 · 字距 -0.035em",
+        "bodyScale": "14px / 1.55",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 2
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-hero-cta",
+          "block-bento-hero-showcase",
+          "block-feature-bento",
+          "block-product-detail-gallery"
+        ],
+        "primitives": [
+          "press",
+          "active-switch",
+          "dialog-sheet"
+        ]
+      }
+    },
+    "CRE-10": {
+      "intent": "showcase",
+      "suitableScenes": [
+        "品牌内容站与品牌故事",
+        "图文博客与专栏首页",
+        "杂志式落地页"
+      ],
+      "unsuitableScenes": [
+        "指标与图表密集的后台，改用 PRO-15",
+        "需要快速比价下单的货架页",
+        "开发者控制台与接口文档，改用 PRO-02"
+      ],
+      "densityRhythm": {
+        "level": "spacious",
+        "whitespace": "generous",
+        "singleScreenFocus": "首屏重心是衬线大标题与一张主图的左右错位，陶土色只落在一个链接或按钮上。"
+      },
+      "antiPatterns": [
+        "不做三列等宽特性卡片，用长短不一的图文段落和发丝分隔线推进节奏。",
+        "不在每个小标题上方加一行全大写英文小字。",
+        "不把米色底、陶土色和衬线体再叠加麻布纹理、干花素材与手写体。",
+        "配图统一色温和裁切比例，不混用 3D 渲染图、扁平插画和照片。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-4xl（约 49px）· font-heading 衬线 · 700",
+        "bodyScale": "16px / 1.7",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 1
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-hero-cta",
+          "block-blog-editorial-reader",
+          "block-testimonial-wall",
+          "block-faq-help-center"
+        ],
+        "primitives": [
+          "disclosure",
+          "press",
+          "dialog-sheet"
+        ]
+      }
+    },
+    "DATA-11": {
+      "intent": "ops",
+      "suitableScenes": [
+        "指挥中心的大屏投放",
+        "多业务线的运营实时监控",
+        "需要同时比较多条序列的夜间值班屏"
+      ],
+      "unsuitableScenes": [
+        "表单录入与审批，磨砂面板会让输入框边界变弱，改用 GOV-01",
+        "需要打印或导出成纸面的报表，改用 PRO-15",
+        "长文与帮助文档，改用 READ-05"
+      ],
+      "densityRhythm": {
+        "level": "compact",
+        "whitespace": "tight",
+        "singleScreenFocus": "首屏重心是中央那一个大号实时数字或主图，四周面板的数字至少小两级。"
+      },
+      "antiPatterns": [
+        "不加科技边角框、旋转光圈、粒子和扫描线，磨砂面板已经是这套的特征。",
+        "8 种图表色按 chart-1 到 chart-8 固定对应业务线，不同面板之间不换色。",
+        "磨砂只用一层，面板里不再叠半透明面板，数字下方也不放动态背景。",
+        "text-sm 在这套里不足 10px，远看的标签和坐标轴至少用 text-base。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-4xl（约 55px）· font-numeric tabular-nums · 700，只给一个核心数字",
+        "bodyScale": "13px / 1.45",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 1
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-command-dashboard-grid",
+          "block-dashboard-kpi",
+          "block-analytics-funnel-report",
+          "block-incident-status-page"
+        ],
+        "primitives": [
+          "active-switch",
+          "tooltip",
+          "roving-tabindex"
+        ]
+      }
+    },
+    "DATA-12": {
+      "intent": "ops",
+      "suitableScenes": [
+        "日志检索与上下文翻查",
+        "告警值守与事件响应",
+        "链路追踪与主机运维面板"
+      ],
+      "unsuitableScenes": [
+        "面向客户的产品官网，深墨等宽界面门槛感太强",
+        "给管理层汇报的经营报表，改用 PRO-15",
+        "以图片和故事为主的内容站，改用 CRE-10"
+      ],
+      "densityRhythm": {
+        "level": "compact",
+        "whitespace": "tight",
+        "singleScreenFocus": "首屏重心是最新一条未处理告警或查询命中的日志行，其余日志保持同一灰度。"
+      },
+      "antiPatterns": [
+        "冷青只标当前行、命中词和主按钮，不给整屏日志逐类上色。",
+        "告警级别同时写出文字，例如“严重”“警告”，不能只放一个红点。",
+        "新日志到达时不闪烁、不自动抢走滚动位置，用一条“有 N 条新日志”的提示代替。",
+        "不做黑客电影式的绿字雨、打字机效果和假命令行。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 27px）· font-heading 等宽 · 700，只给当前告警标题",
+        "bodyScale": "13px / 1.45",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-observability-traces-panel",
+          "block-webhook-events-debugger",
+          "block-incident-status-page",
+          "block-deployment-pipeline-console"
+        ],
+        "primitives": [
+          "command-palette",
+          "disclosure",
+          "roving-tabindex",
+          "toast-queue"
+        ]
+      }
+    },
+    "A11Y-13": {
+      "intent": "ops",
+      "suitableScenes": [
+        "政务办事大厅的自助终端",
+        "适老化版本的公共服务页面",
+        "面向低视力用户的查询与预约"
+      ],
+      "unsuitableScenes": [
+        "一屏要看几十行数据的后台，改用 GOV-01 或 PRO-03",
+        "强调氛围和质感的品牌页，改用 CRE-10",
+        "小窗口桌面工具，大控件会占满空间，改用 DESK-07"
+      ],
+      "densityRhythm": {
+        "level": "spacious",
+        "whitespace": "generous",
+        "singleScreenFocus": "首屏重心是一个问题和一个大按钮，例如“您要办什么事”，一屏只让用户做一个决定。"
+      },
+      "antiPatterns": [
+        "不去掉或变细焦点环，键盘和读屏走到哪里，焦点就要清楚地停在哪里。",
+        "正文、说明和占位文字都要达到 7:1，不用浅灰字表示次要信息。",
+        "不只靠图标或颜色传达含义，每个图标旁都写出文字，报错写明原因和改法。",
+        "不设自动跳转、自动轮播和短倒计时，超时前先提示并允许延长。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-4xl（约 40px）· font-heading · 600",
+        "bodyScale": "16px / 1.7",
+        "minContrastAA": 7,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-help-center-ticket-form",
+          "block-onboarding-wizard",
+          "block-faq-help-center",
+          "block-multi-step-survey-form"
+        ],
+        "primitives": [
+          "focus-trap",
+          "roving-tabindex",
+          "disclosure",
+          "press"
+        ]
+      }
+    },
+    "MOB-14": {
+      "intent": "ops",
+      "suitableScenes": [
+        "民生事项的手机端办理与进度查询",
+        "社保、公积金、缴费类 H5",
+        "预约挂号与线下取号"
+      ],
+      "unsuitableScenes": [
+        "桌面端的多列数据后台，改用 GOV-01",
+        "需要并排对照多份材料的审核工作台",
+        "追求视觉冲击的活动专题，改用 CRE-09"
+      ],
+      "densityRhythm": {
+        "level": "spacious",
+        "whitespace": "generous",
+        "singleScreenFocus": "首屏重心是用户正在办的那件事和它的下一步，主按钮固定在拇指够得到的底部并避开安全区。"
+      },
+      "antiPatterns": [
+        "不堆九宫格彩色图标入口，首屏只列最常办的 3 到 5 件事，用文字说清楚。",
+        "不把桌面表格横向滚动塞进手机，改成一条一行的“名称加状态”。",
+        "柔和卡片只包一件可办理的事项，卡片之间不再加描边和分隔线。",
+        "不写“温馨提示”长段落，材料要求拆成可以逐项核对的短句。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 39px）· font-heading · 600，标题控制在两行内",
+        "bodyScale": "16px / 1.7",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-onboarding-wizard",
+          "block-order-tracking-timeline",
+          "block-help-center-ticket-form",
+          "block-auth-card"
+        ],
+        "primitives": [
+          "press",
+          "dialog-sheet",
+          "toast-queue",
+          "disclosure"
+        ]
+      }
+    },
+    "PRO-15": {
+      "intent": "ops",
+      "suitableScenes": [
+        "BI 报表与经营周报",
+        "SaaS 分析后台的指标总览",
+        "增长漏斗与留存看板"
+      ],
+      "unsuitableScenes": [
+        "以录入和批量编辑为主的台账，改用 PRO-03",
+        "暗室里的大屏投放，改用 DATA-11",
+        "逐笔核对金额的财务页面，改用 FIN-17"
+      ],
+      "densityRhythm": {
+        "level": "comfortable",
+        "whitespace": "balanced",
+        "singleScreenFocus": "首屏重心是一个核心 KPI 和它的趋势图，其他指标降到 text-xl 排在下方。"
+      },
+      "antiPatterns": [
+        "不摆四张一模一样的 KPI 卡片，核心指标占更大的宽度，次要指标合成一行。",
+        "每个数字都写清时间范围和对比基准，不只放一个绿色上升箭头。",
+        "不用 3D 饼图、渐变面积和装饰性迷你图，说明不了结论的图直接删掉。",
+        "图表直接标注序列名，序列超过 5 条时合并为“其他”或拆成小图。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 44px）· font-numeric tabular-nums · 700，只给核心 KPI",
+        "bodyScale": "14px / 1.55",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-dashboard-kpi",
+          "block-analytics-funnel-report",
+          "block-analytics-cohort-retention",
+          "block-saas-usage-quota-panel"
+        ],
+        "primitives": [
+          "active-switch",
+          "popover",
+          "tooltip",
+          "combobox"
+        ]
+      }
+    },
+    "EDIT-16": {
+      "intent": "editor",
+      "suitableScenes": [
+        "期刊的长文专栏",
+        "人物访谈实录",
+        "书评与编者按"
+      ],
+      "unsuitableScenes": [
+        "靠彩色状态区分信息的后台，这套只有黑白灰",
+        "以大图带动浏览的旅行或美食站，改用 CRE-10",
+        "夜间长时间阅读，纯白底偏亮，改用 READ-05"
+      ],
+      "densityRhythm": {
+        "level": "comfortable",
+        "whitespace": "generous",
+        "singleScreenFocus": "首屏重心是细线下方的大字篇名，栏名与期号分居细线两端，正文首段紧接着露出。"
+      },
+      "antiPatterns": [
+        "段落不装进卡片，也不铺彩色底纹，章节只靠小标题和空行分开。",
+        "正文、小标题和图注沿同一条左边线排列，只有引文向内退两格。",
+        "不用通栏大图压住篇名，配图放进正文栏内并写明图注和来源。",
+        "引文不加巨型引号和左侧粗竖条，缩进已经说明它是引文。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-4xl（约 43px）· font-heading 衬线 · 700，只给篇名",
+        "bodyScale": "14px / 1.55",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-blog-editorial-reader",
+          "block-changelog-timeline",
+          "block-empty-error"
+        ],
+        "primitives": [
+          "popover",
+          "disclosure",
+          "tooltip"
+        ]
+      }
+    },
+    "FIN-17": {
+      "intent": "ops",
+      "suitableScenes": [
+        "银行流水与账面逐笔勾对",
+        "总账与明细账核验",
+        "月末差额复核"
+      ],
+      "unsuitableScenes": [
+        "股票行情和交易终端，这套不为跳动报价设计",
+        "面向个人用户的理财宣传页，改用 CRE-10",
+        "个人随手记账，对账结构过重，改用 DESK-08"
+      ],
+      "densityRhythm": {
+        "level": "compact",
+        "whitespace": "tight",
+        "singleScreenFocus": "首屏重心是账面上方差额栏里还没对平的那个金额，借方与贷方两列在下方逐位对齐。"
+      },
+      "antiPatterns": [
+        "金额不缩写成“1.2 万”，保留两位小数并右对齐，font-numeric 与 tabular-nums 一起用。",
+        "不给整行铺红绿底色，差异只标在出错的那个单元格，并写出相差多少。",
+        "不放行情跑马灯、渐变仪表盘和资产环形图。",
+        "已对平的记录降为 text-muted-foreground 并可收起，不和待处理的行争抢注意力。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 27px）· font-numeric tabular-nums · 700，只给未对平差额",
+        "bodyScale": "13px / 1.45",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-billing-invoices",
+          "block-invoice-editor-preview",
+          "block-data-import-mapper",
+          "block-team-activity-audit-feed"
+        ],
+        "primitives": [
+          "roving-tabindex",
+          "combobox",
+          "disclosure",
+          "dialog-sheet"
+        ]
+      }
+    },
+    "SHOP-18": {
+      "intent": "showcase",
+      "suitableScenes": [
+        "精品零售店铺首页",
+        "当季系列陈列页",
+        "手作器物的商品详情"
+      ],
+      "unsuitableScenes": [
+        "上千款商品的比价货架，大留白会让用户滚动过久",
+        "整点抢购与满减大促页，改用 CRE-09",
+        "商家的订单与库存后台，改用 PRO-03"
+      ],
+      "densityRhythm": {
+        "level": "spacious",
+        "whitespace": "generous",
+        "singleScreenFocus": "首屏重心是一件单品的大图，粗体系列名横跨其上，图下只有一行展签写品名、材质和标价。"
+      },
+      "antiPatterns": [
+        "商品图上不贴折扣角标、“爆款”和倒计时，价格只写在展签右端。",
+        "商品图不加卡片边框和阴影，四周的暖砂色空白就是边界。",
+        "一行最多 3 件商品，不为塞满首屏缩小图片。",
+        "“加入购物袋”只在详情页用 primary，陈列页点图片进入详情。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-4xl（约 67px）· font-heading · 700，手机端降到 text-2xl（约 38px）",
+        "bodyScale": "16px / 1.7",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 1
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-product-detail-gallery",
+          "block-ecommerce-cart-drawer-page",
+          "block-checkout-summary",
+          "block-order-tracking-timeline"
+        ],
+        "primitives": [
+          "press",
+          "dialog-sheet",
+          "active-switch"
+        ]
+      }
+    },
+    "EDU-19": {
+      "intent": "editor",
+      "suitableScenes": [
+        "在线课程跟读与边听边记",
+        "知识学院的分章研习",
+        "听课笔记的回放与复习"
+      ],
+      "unsuitableScenes": [
+        "面向低龄儿童的趣味课堂，深墨讲台过于沉静",
+        "课程招生与促销页，改用 CRE-10",
+        "教务排课与成绩录入，改用 PRO-03"
+      ],
+      "densityRhythm": {
+        "level": "spacious",
+        "whitespace": "generous",
+        "singleScreenFocus": "首屏重心是右侧正在讲的这一段讲义，左侧窄课纲只用一枚短书签标出当前小节。"
+      },
+      "antiPatterns": [
+        "不放滚动弹幕、悬浮打卡榜和连播倒计时，一节结束后由学员自己点下一节。",
+        "冷青只给当前书签和播放进度，已学完的小节用勾选加灰字。",
+        "笔记的播放时刻写在页边，不弹出气泡遮住讲义。",
+        "课纲每行只写小节名和时长，不加封面缩略图和难度星级。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 39px）· font-heading · 600，只给当前小节名",
+        "bodyScale": "16px / 1.7",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-course-learning-player",
+          "block-blog-editorial-reader",
+          "block-faq-help-center"
+        ],
+        "primitives": [
+          "disclosure",
+          "roving-tabindex",
+          "popover",
+          "active-switch"
+        ]
+      }
+    },
+    "MED-20": {
+      "intent": "ops",
+      "suitableScenes": [
+        "门诊问诊记录",
+        "复诊病程的前后对照",
+        "社区健康随访档案"
+      ],
+      "unsuitableScenes": [
+        "重症监护的实时波形屏，改用 DATA-12",
+        "面向患者的手机挂号，改用 MOB-14",
+        "医美与体检套餐的宣传页，改用 CRE-10"
+      ],
+      "densityRhythm": {
+        "level": "comfortable",
+        "whitespace": "balanced",
+        "singleScreenFocus": "首屏重心是最近一次就诊的主诉，日期沿左栏向下排，检查与处置在右侧同一行对齐。"
+      },
+      "antiPatterns": [
+        "异常值不能只变红，要同时写出偏高或偏低以及参考范围。",
+        "每次问诊用一条细横线起头，不做成一张张悬浮卡片。",
+        "过敏史和禁忌固定显示在患者姓名旁，不藏进折叠区或悬停提示。",
+        "不用十字、心电图线和听诊器图案装饰页面，也不整屏铺警示色。"
+      ],
+      "typeAndContrastAnchors": {
+        "l1Scale": "text-3xl（约 29px）· font-heading · 600，只给患者姓名",
+        "bodyScale": "14px / 1.55",
+        "minContrastAA": 4.5,
+        "maxShowpiecePerPage": 0
+      },
+      "recommendedPairs": {
+        "blocks": [
+          "block-calendar-schedule-week",
+          "block-team-activity-audit-feed",
+          "block-settings-split"
+        ],
+        "primitives": [
+          "disclosure",
+          "combobox",
+          "dialog-sheet",
+          "roving-tabindex"
+        ]
+      }
+    }
+  },
+  "templates": {
+    "saas-website": {
+      "intent": "showcase",
+      "primaryFocus": "首屏左对齐的一句产品说明加一个试用按钮，旁边放真实产品界面截图。",
+      "avoid": [
+        "不把特性、评价、定价三段都排成三列等宽卡片，特性区用一大两小，评价区只留 2 到 3 条写明姓名和职务的真实评价。",
+        "定价区只有推荐档用 primary 按钮，首屏按钮滚出屏幕前不再出现第二个主按钮。"
+      ]
+    },
+    "ai-landing": {
+      "intent": "showcase",
+      "primaryFocus": "首屏一段能直接看懂的真实对话，用户的提问和带引用的回答占据最大面积。",
+      "avoid": [
+        "不用紫蓝光晕、星光图标、机器人头像和发光输入框来表示 AI。",
+        "对话、编排、提示词库三段各讲一项能力，不重复放输入框，也不展示编造的准确率。"
+      ]
+    },
+    "admin-overview": {
+      "intent": "ops",
+      "primaryFocus": "指标页头里那一个需要今天处理的核心数字，漏斗、成员和审计依次降级。",
+      "avoid": [
+        "不放欢迎横幅、插画和产品介绍，打开后第一行就是可以处理的数据。",
+        "漏斗、成员表和审计流不各套一层带阴影的卡片，用标题和分隔线分区。"
+      ]
+    },
+    "docs-changelog": {
+      "intent": "editor",
+      "primaryFocus": "中间一栏正文与可复制的代码示例，左侧目录和右侧试运行都比它低一级。",
+      "avoid": [
+        "不在文档首页放营销式大标题和特性卡片墙，首屏先给搜索框和快速开始的第一步。",
+        "更新日志不给每个版本配彩色标签和大图，用日期、版本号和“新增、修复、变更”三类文字区分。"
+      ]
+    }
+  }
+}
