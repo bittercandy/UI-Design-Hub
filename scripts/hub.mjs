@@ -331,16 +331,29 @@ function save(dir, files) {
   for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), data)
 }
 
-const usage = `Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp|registry
+const usage = `Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp|registry|tokens
   mcp: serve presets, components and primitives to AI agents over stdio (MCP)
   registry [--out <dir>] [--base-url <url>] [--preset <id>] [--json] [--check]
     Build all components and blocks plus all themes or one preset theme.
     Defaults: showroom/dist/r, https://ui.zzxgrid.com/r
-    --json prints the build summary. --check verifies files without writing.`
+    --json prints the build summary. --check verifies files without writing.
+  tokens --preset <ID> --format <style-dictionary|figma-variables|tailwind-v4|scss|all>
+         [--mode <light|dark|both>] [--out <dir>] [--json]
+    Export both modes by default. Print to stdout or write files with --out.
+    --json reports metadata and either the outputs or the written paths.`
 
 async function main([command, ...args]) {
   if (command === '--help') {
     console.log(usage)
+    return
+  }
+  if (command === 'tokens') {
+    // The exporter owns argument validation, output safety checks and JSON diagnostics.
+    const { spawnSync } = await import('node:child_process')
+    const script = join(import.meta.dirname, 'export-tokens-formats.mjs')
+    const result = spawnSync(process.execPath, [script, ...args], { stdio: 'inherit' })
+    if (result.error) throw result.error
+    process.exitCode = result.status ?? 1
     return
   }
   if (command === 'registry') {
