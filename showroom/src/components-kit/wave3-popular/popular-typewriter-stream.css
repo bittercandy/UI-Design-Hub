@@ -1,0 +1,19 @@
+/* 光标不占行宽，插在文字中间也不会引起换行变化；脉冲次数足够覆盖最慢一档，暂停时常亮 */
+.pty-caret {
+  display: inline-block;
+  width: calc(var(--density-unit) / 2);
+  height: 1.1em;
+  margin-inline-end: calc(var(--density-unit) / -2);
+  vertical-align: -0.15em;
+  background-color: var(--primary);
+}
+.pty-caret[data-phase="streaming"] { animation: pty-pulse 900ms var(--base-ease-out) 20; }
+
+@keyframes pty-pulse {
+  50% { opacity: 0.2; }
+}
+
+/* 静止终态：脚本直接给出完整回答，不逐字显示 */
+@media (prefers-reduced-motion: reduce) {
+  .pty-caret[data-phase="streaming"] { animation: none; }
+}

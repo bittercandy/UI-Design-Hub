@@ -1,0 +1,43 @@
+/* 透明度与模糊量来自表面 Token，非玻璃表面自动回到实底；结果面板从命令栏上沿升起 */
+.pdc-dock {
+  position: relative;
+  background-color: color-mix(in oklch, var(--card) calc(var(--surface-card-alpha) * 100%), transparent);
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  backdrop-filter: blur(var(--surface-blur));
+  animation: pdc-dock calc(var(--base-duration-enter) * 2) var(--base-ease-out) backwards;
+}
+.pdc-panel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + var(--density-unit) * 2);
+  transform-origin: 50% 100%;
+  animation: pdc-rise var(--base-duration-enter) var(--base-ease-out);
+}
+/* 露出半行提示还能继续滚动；行高取自触控尺寸，因此舞台高度也按它推算，紧凑密度下不会盖住标题 */
+.pdc-list {
+  max-height: calc(var(--base-touch-min) * 3.5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-foreground) transparent;
+}
+.pdc-stage { height: calc(var(--base-touch-min) * 6.5 + var(--density-unit) * 52); }
+/* 高亮底是一块独立色块，在等高的结果行之间滑动 */
+.pdc-active {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  background-color: var(--accent);
+  transition: translate var(--base-duration-hover) var(--base-ease-out);
+}
+
+@keyframes pdc-dock {
+  from { opacity: 0; translate: 0 calc(var(--density-unit) * 6); }
+}
+@keyframes pdc-rise {
+  from { opacity: 0; transform: translateY(calc(var(--density-unit) * 3)) scale(0.97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdc-dock { animation: none; }
+  .pdc-panel { animation: none; }
+  .pdc-active { transition: none; }
+}
