@@ -151,7 +151,8 @@ const RESOURCES = [
   { uri: 'hub://registry/components', name: 'components-registry', title: '组件注册表', description: '组件、动效与页面区块的完整注册表' },
   { uri: 'hub://primitives', name: 'primitives', title: '交互原语', description: '跨框架交互原语的模块、导出 API 与文件路径' },
   { uri: 'hub://composer/templates', name: 'composer-templates', title: '整页拼装模板', description: '内置整页模板的名称、适用场景、推荐预设与区块 ID 序列，可直接传给 compose_page' },
-  { uri: 'hub://primitives/catalog', name: 'primitives-catalog', title: '交互原语目录', description: '全部 .mjs 与 .css 成对的跨框架交互原语：模块名、两个文件的相对路径、导出函数名与总数' }
+  { uri: 'hub://primitives/catalog', name: 'primitives-catalog', title: '交互原语目录', description: '全部 .mjs 与 .css 成对的跨框架交互原语：模块名、两个文件的相对路径、导出函数名与总数' },
+  { uri: 'hub://taste/contracts', name: 'taste-contracts', title: '审美契约', description: '全局禁忌、四行定调提示、预设和整页模板的审美约束' }
 ].map(resource => ({ ...resource, mimeType: 'application/json' }))
 
 // 只覆盖上面 inputSchema 实际用到的关键字。
@@ -192,13 +193,94 @@ function findPreset({ catalog }, id) {
 const dimensions = ({ catalog }, preset) => Object.fromEntries(Object.entries(preset.dims)
   .map(([axis, id]) => [axis, catalog.dimensions[axis].find(entry => entry.id === id)]))
 
+// 仅解释内置 taste v1 Schema 使用的关键字。只解析本地 $defs，数据文件不能指定校验器。
+function validateTaste(data, schema) {
+  function check(value, rule, path) {
+    if (rule.$ref) rule = schema.$defs[rule.$ref.slice('#/$defs/'.length)]
+    const fail = reason => { throw new Error(path + ': ' + reason) }
+    const type = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value
+    if (rule.type && ![rule.type].flat().includes(type) && !(rule.type === 'integer' && Number.isInteger(value))) {
+      fail('expected ' + rule.type)
+    }
+    if (Object.hasOwn(rule, 'const') && value !== rule.const) fail('expected ' + rule.const)
+    if (rule.enum && !rule.enum.includes(value)) fail('expected one of ' + rule.enum.join(', '))
+    if (type === 'string' && rule.pattern && !new RegExp(rule.pattern, 'u').test(value)) fail('invalid text or ID')
+    if (type === 'number' && (!Number.isFinite(value) || value < rule.minimum || value > rule.maximum ||
+      value <= rule.exclusiveMinimum)) fail('out of range')
+    if (type === 'array') {
+      if (value.length < rule.minItems || value.length > rule.maxItems) fail('invalid array length')
+      if (rule.uniqueItems && new Set(value).size !== value.length) fail('duplicate entry')
+      value.forEach((item, i) => check(item, rule.items, path + '[' + i + ']'))
+    }
+    if (type === 'object') {
+      if (Object.keys(value).length < rule.minProperties) fail('empty map')
+      for (const key of rule.required ?? []) {
+        if (!Object.hasOwn(value, key)) fail('missing ' + key)
+      }
+      for (const [key, entry] of Object.entries(value)) {
+        const child = path + '.' + key
+        if (rule.propertyNames) check(key, rule.propertyNames, child)
+        const field = Object.hasOwn(rule.properties ?? {}, key) ? rule.properties[key] : rule.additionalProperties
+        if (!field) fail('unknown field ' + key)
+        check(entry, field, child)
+      }
+    }
+  }
+  check(data, schema, 'registry/taste-contracts.json')
+}
+
+// 只缓存随服务发布的 Schema。每次请求重新读取一次数据，只有文件缺失允许降级。
+let tasteSchema
+export function readTasteContracts(root) {
+  let text
+  try {
+    text = readFileSync(join(root, 'registry/taste-contracts.json'), 'utf8')
+  } catch (error) {
+    if (error.code === 'ENOENT') return null
+    throw error
+  }
+  let data
+  try {
+    data = JSON.parse(text)
+  } catch (error) {
+    throw new Error('registry/taste-contracts.json: ' + error.message, { cause: error })
+  }
+  tasteSchema ??= JSON.parse(readFileSync(join(repo, 'schemas/taste-contracts.v1.schema.json'), 'utf8'))
+  validateTaste(data, tasteSchema)
+  return data
+}
+
+function tasteSummary(preset) {
+  if (!preset) return null
+  const { intent, unsuitableScenes, densityRhythm, typeAndContrastAnchors } = preset
+  return { intent, unsuitableScenes, singleScreenFocus: densityRhythm.singleScreenFocus,
+    maxShowpiecePerPage: typeAndContrastAnchors.maxShowpiecePerPage }
+}
+
+function presetTaste(data, id) {
+  if (!data?.presets[id]) return null
+  return { ...data.presets[id], globalAntiPatterns: data.globalAntiPatterns, preflightPrompt: data.preflightPrompt }
+}
+
+function pageTaste(data, presetId, templateId) {
+  if (!data) return null
+  return {
+    preset: data.presets[presetId] ?? null,
+    template: templateId ? data.templates[templateId] ?? null : null,
+    globalAntiPatterns: data.globalAntiPatterns,
+    preflightPrompt: data.preflightPrompt
+  }
+}
+
 function listPresets(root, { query } = {}) {
   const hub = loadHubFrom(root)
+  const taste = readTasteContracts(root)
   const words = terms(query)
   const presets = hub.catalog.presets.filter(preset => preset.status === 'approved').map(preset => {
     const { id, name, dims, defaultMode, scenes, keywords, memoryPoint } = preset
     const dimNames = Object.fromEntries(Object.entries(dimensions(hub, preset)).map(([axis, entry]) => [axis, entry.name]))
-    return { id, name, dims, dimNames, defaultMode, scenes, keywords, memoryPoint }
+    return { id, name, dims, dimNames, defaultMode, scenes, keywords, memoryPoint,
+      tasteSummary: tasteSummary(taste?.presets[id]) }
   }).filter(p => matches(words, [p.id, p.name, Object.values(p.dims), Object.values(p.dimNames),
     p.scenes, p.keywords.positive, p.memoryPoint]))
   return { total: presets.length, presets }
@@ -223,6 +305,7 @@ function getPresetTokens(root, { preset: id, mode: requested }) {
     name: preset.name,
     mode,
     defaultMode: preset.defaultMode,
+    tasteContract: presetTaste(readTasteContracts(root), preset.id),
     summary: {
       dimensions: dimensions(hub, preset),
       scenes: preset.scenes,
@@ -380,9 +463,12 @@ const recommendedPreset = (composer, template) => TEMPLATE_PRESETS[template.id] 
 
 function listTemplates(root) {
   const composer = loadComposer(root, loadHubFrom(root))
+  const taste = readTasteContracts(root)
   const templates = composer.COMPOSER_TEMPLATES.map(template => {
     const { id, name, description, blockIds } = template
-    return { id, name, scenario: description, recommendedPreset: recommendedPreset(composer, template), blocks: blockIds }
+    const preset = recommendedPreset(composer, template)
+    return { id, name, scenario: description, recommendedPreset: preset, blocks: blockIds,
+      tasteContract: pageTaste(taste, preset, id) }
   })
   return { total: templates.length, templates }
 }
@@ -430,6 +516,7 @@ function composePage(root, { preset: presetId, mode: requested, blocks, template
     presetName: preset.name,
     mode,
     template: template?.id ?? null,
+    tasteContract: pageTaste(readTasteContracts(root), preset.id, template?.id),
     cliCommand: composer.buildComposerCliCommand(preset.id, mode, ids),
     blockCount: chosen.length,
     blocks: chosen.map(({ id, name, tier, a11y, tokensUsed }, index) => ({ section: `section-${index + 1}`, id, name, tier, a11y, tokensUsed })),
@@ -579,7 +666,10 @@ const READERS = {
   'hub://registry/components': registryText,
   'hub://primitives': root => JSON.stringify(listPrimitives(root)),
   'hub://composer/templates': root => JSON.stringify(listTemplates(root)),
-  'hub://primitives/catalog': root => JSON.stringify(primitivesCatalog(root))
+  'hub://primitives/catalog': root => JSON.stringify(primitivesCatalog(root)),
+  'hub://taste/contracts': root => JSON.stringify(readTasteContracts(root) ?? {
+    available: false, message: '未找到 registry/taste-contracts.json，添加该文件后重新读取即可。'
+  })
 }
 
 function callTool(root, { name, arguments: args = {} }) {
@@ -612,7 +702,8 @@ function initialize(root, { protocolVersion }) {
     capabilities: { tools: {}, resources: {} },
     serverInfo: { name, title: 'UI Design Hub', version },
     instructions: '编写界面前先用 list_presets 选定一套预设，再用 get_preset_tokens 读取语义 Token 与硬约束；'
-      + '用 search_components 和 list_primitives 复用现有实现，用 compose_page 拼装整页，'
+      + '用 search_components 和 list_primitives 选择已有区块和原语，禁止裸造。'
+      + '先按 preflightPrompt 输出 4 行定调，严格遵守返回的 tasteContract，再用 compose_page 拼装整页。'
       + '用 get_shadcn_item 取得 shadcn 安装条目，用 export_tokens_format 导出其他工具链所需的 Token 文件；交付前用 verify_invariants 校验代码。'
   }
 }

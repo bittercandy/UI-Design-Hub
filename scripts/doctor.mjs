@@ -36,7 +36,7 @@ function checkPresets(root, pages, approved, errors) {
       if (!id || preset?.id !== id || preset.status !== 'approved') {
         errors.push(`presets/${file}: expected id=${id}, status=approved`)
       } else {
-        approved.add(id)
+        approved.set(id, preset.dims?.density)
       }
     } catch (error) {
       errors.push(error.message)
@@ -91,7 +91,7 @@ function checkComponents(root, approved, errors) {
   return `${items.length} registry items`
 }
 
-function checkPrimitives(root, errors) {
+function checkPrimitives(root, primitives, errors) {
   // Inspect the barrel without executing modules or stopping at the first missing import.
   const dir = join(root, craft)
   const source = readFileSync(join(dir, 'index.mjs'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ' ')
@@ -105,6 +105,7 @@ function checkPrimitives(root, errors) {
   if (!modules.size) errors.push(`${craft}/index.mjs: no primitive exports`)
   const names = new Set(files(dir))
   for (const name of modules) {
+    if (names.has(name + '.mjs') && names.has(name + '.css')) primitives.add(name)
     for (const ext of ['mjs', 'css']) {
       if (!names.has(name + '.' + ext)) errors.push(`Missing primitive file: ${craft}/${name}.${ext}`)
     }
@@ -140,7 +141,7 @@ function checkRegistry(root, approved, errors) {
     for (const { id } of items) {
       if (!manifest.has(id + '.json')) errors.push('Missing registry-item: ' + id + '.json')
     }
-    for (const id of approved) {
+    for (const id of approved.keys()) {
       const name = 'theme-' + id.toLowerCase() + '.json'
       if (!manifest.has(name)) errors.push('Missing registry theme: ' + name)
     }
@@ -148,8 +149,33 @@ function checkRegistry(root, approved, errors) {
   })
 }
 
-function checkEcosystem(root, approved, errors) {
-  const preset = approved.has('PRO-02') ? 'PRO-02' : approved.values().next().value
+function checkTaste(root, data, approved, primitives, errors) {
+  if (!data) return ''
+  const { items } = readJson(root, components)
+  const blocks = new Set(items.filter(item => item.kind === 'block').map(item => item.id))
+  const report = message => errors.push('registry/taste-contracts.json: ' + message)
+  let valid = 0
+  for (const id of approved.keys()) {
+    if (!Object.hasOwn(data.presets, id)) report('missing approved preset ' + id)
+  }
+  for (const [id, entry] of Object.entries(data.presets)) {
+    const before = errors.length
+    if (!approved.has(id)) report('unknown or unapproved preset ' + id)
+    else if (entry.densityRhythm.level !== approved.get(id)) {
+      report(id + '.densityRhythm.level: expected ' + approved.get(id) + ', got ' + entry.densityRhythm.level)
+    }
+    for (const [kind, available] of Object.entries({ blocks, primitives })) {
+      for (const name of entry.recommendedPairs[kind]) {
+        if (!available.has(name)) report(id + '.recommendedPairs.' + kind + ': unknown ' + name)
+      }
+    }
+    if (errors.length === before) valid++
+  }
+  return 'taste ' + valid + '/' + approved.size
+}
+
+function checkEcosystem(root, approved, primitives, errors) {
+  const preset = approved.has('PRO-02') ? 'PRO-02' : approved.keys().next().value
   const tokens = probe(root, 'export-tokens-formats.mjs', errors, ({ exportTokens }) => {
     const output = exportTokens({ preset, format: 'all', mode: 'both' })
     const dictionary = output?.['style-dictionary']
@@ -167,7 +193,7 @@ function checkEcosystem(root, approved, errors) {
     if (invalid.length) throw new Error('Invalid ' + preset + ' output: ' + invalid.join(', '))
     return preset + ' (' + Object.keys(formats).length + ' token formats)'
   })
-  const mcp = probe(root, 'mcp-server.mjs', errors, ({ createMcpHandler }) => {
+  const mcp = probe(root, 'mcp-server.mjs', errors, ({ createMcpHandler, readTasteContracts }) => {
     const handle = createMcpHandler({ root })
     function count(kind, valid) {
       const method = kind + '/list'
@@ -181,7 +207,14 @@ function checkEcosystem(root, approved, errors) {
     const named = entry => typeof entry?.name === 'string' && entry.name.trim()
     const tools = count('tools', tool => named(tool) && tool.inputSchema?.type === 'object')
     const resources = count('resources', resource => named(resource) && typeof resource.uri === 'string' && resource.uri.trim())
-    return 'MCP ' + tools + ' tools, ' + resources + ' resources'
+    const summary = 'MCP ' + tools + ' tools, ' + resources + ' resources'
+    try {
+      const taste = checkTaste(root, readTasteContracts(root), approved, primitives, errors)
+      return taste ? summary + ', ' + taste : summary
+    } catch (error) {
+      errors.push(error.message)
+      return summary
+    }
   })
   return [tokens, mcp].filter(Boolean).join(', ')
 }
@@ -201,13 +234,14 @@ export function runDoctor({ root = repo } = {}) {
   }
 
   const pages = new Set()
-  const approved = new Set()
+  const approved = new Map()
+  const primitives = new Set()
   check('presets', errors => checkPresets(root, pages, approved, errors))
   check('signatures', errors => checkSignatures(root, pages, errors))
   check('components', errors => checkComponents(root, approved, errors))
-  check('primitives', errors => checkPrimitives(root, errors))
+  check('primitives', errors => checkPrimitives(root, primitives, errors))
   check('registry', errors => checkRegistry(root, approved, errors))
-  check('ecosystem', errors => checkEcosystem(root, approved, errors))
+  check('ecosystem', errors => checkEcosystem(root, approved, primitives, errors))
   const total = checks.length
   const passed = checks.filter(check => check.ok).length
   return { ok: passed === total, summary: { total, passed, failed: total - passed }, checks }

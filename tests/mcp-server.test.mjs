@@ -20,7 +20,7 @@ const blockIds = registry.filter(item => item.kind === 'block').map(item => item
 const toolNames = ['list_presets', 'get_preset_tokens', 'search_components', 'list_primitives', 'verify_invariants',
   'compose_page', 'get_shadcn_item', 'export_tokens_format']
 const resourceUris = ['hub://presets', 'hub://registry/components', 'hub://primitives', 'hub://composer/templates',
-  'hub://primitives/catalog']
+  'hub://primitives/catalog', 'hub://taste/contracts']
 const temps = () => readdirSync(tmpdir()).filter(name => /^hub-mcp-(?!test-)/.test(name)).sort()
 const request = (method, params, id = 1) => ({ jsonrpc: '2.0', id, method, params })
 const init = { protocolVersion: PROTOCOL_VERSIONS[0], capabilities: {}, clientInfo: { name: 'test', version: '1' } }
@@ -66,6 +66,7 @@ test('initialize negotiates a supported version and declares tools and resources
     assert.deepEqual(result.capabilities, { tools: {}, resources: {} })
     assert.equal(result.serverInfo.name, 'ui-design-hub')
     assert.ok(result.serverInfo.version)
+    assert.match(result.instructions, /一套预设.*已有区块和原语.*禁止裸造.*4 行定调.*tasteContract/)
   }
   const { result } = handle(request('initialize', { ...init, protocolVersion: '1999-01-01' }))
   assert.equal(result.protocolVersion, PROTOCOL_VERSIONS[0])
@@ -114,9 +115,9 @@ test('tools/list exposes the eight read-only tools with closed input schemas', (
 
 test('resources/list entries are all readable and mirror the repository', () => {
   const { resources } = handle(request('resources/list')).result
-  assert.equal(resources.length, 5)
+  assert.equal(resources.length, 6)
   assert.deepEqual(resources.map(r => r.uri), resourceUris)
-  const [presets, components, primitives, composer, catalog] = resources.map(({ uri, mimeType }) => {
+  const [presets, components, primitives, composer, catalog, taste] = resources.map(({ uri, mimeType }) => {
     const { contents } = handle(request('resources/read', { uri })).result
     assert.equal(contents.length, 1)
     assert.deepEqual([contents[0].uri, contents[0].mimeType], [uri, mimeType])
@@ -128,6 +129,12 @@ test('resources/list entries are all readable and mirror the repository', () => 
   assert.equal(composer.total, 4)
   assert.deepEqual(composer.templates.map(t => t.id), ['saas-website', 'ai-landing', 'admin-overview', 'docs-changelog'])
   assert.ok(catalog.total >= 11)
+  if (readdirSync(join(repo, 'registry')).includes('taste-contracts.json')) {
+    assert.deepEqual(taste, JSON.parse(readFileSync(join(repo, 'registry/taste-contracts.json'), 'utf8')))
+  } else {
+    assert.equal(taste.available, false)
+    assert.match(taste.message, /registry\/taste-contracts\.json/)
+  }
 })
 
 // ———————————————————————————— 工具 ————————————————————————————
@@ -321,6 +328,22 @@ test('verify_invariants rejects ambiguous argument combinations', () => {
 const templates = (handler = handle) =>
   JSON.parse(handler(request('resources/read', { uri: 'hub://composer/templates' })).result.contents[0].text).templates
 
+test('missing taste file leaves tools usable and invalid JSON is not treated as missing', t => {
+  const { root, handler } = fixture(t)
+  const path = join(root, 'registry/taste-contracts.json')
+  const resource = () => handler(request('resources/read', { uri: 'hub://taste/contracts' }))
+  rmSync(path, { force: true })
+  assert.equal(JSON.parse(resource().result.contents[0].text).available, false)
+  assert.ok(ok('list_presets', {}, handler).presets.every(p => p.tasteSummary === null))
+  assert.equal(ok('get_preset_tokens', { preset: 'PRO-02' }, handler).tasteContract, null)
+  assert.ok(templates(handler).every(t => t.tasteContract === null))
+  assert.equal(ok('compose_page', { template: 'docs-changelog' }, handler).tasteContract, null)
+  writeFileSync(path, '{')
+  assert.equal(resource().error.code, -32603)
+  assert.match(fails('INTERNAL', 'list_presets', {}, handler).message, /taste-contracts\.json/)
+  assert.deepEqual(handler(request('ping')).result, {})
+})
+
 test('composer templates mirror composer.ts and only reference real presets and blocks', () => {
   const source = readFileSync(join(repo, 'showroom/src/lib/composer.ts'), 'utf8')
   for (const { id, name, scenario, recommendedPreset, blocks } of templates()) {
@@ -335,8 +358,9 @@ test('composer templates mirror composer.ts and only reference real presets and 
 
 test('compose_page renders every template by ID or name with its recommended preset', () => {
   const hub = loadHub()
-  for (const { id, name, recommendedPreset, blocks } of templates()) {
+  for (const { id, name, recommendedPreset, blocks, tasteContract } of templates()) {
     const page = ok('compose_page', { template: id })
+    assert.deepEqual(page.tasteContract, tasteContract)
     assert.deepEqual(ok('compose_page', { template: name }), page)
     const { defaultMode } = hub.catalog.presets.find(p => p.id === recommendedPreset)
     assert.deepEqual([page.template, page.preset, page.mode, page.blockCount], [id, recommendedPreset, defaultMode, blocks.length])
@@ -626,7 +650,7 @@ for (const args of [['scripts/hub.mjs', 'mcp'], ['scripts/mcp-server.mjs']]) {
   })
 }
 
-test('all eight tools and five resources work end to end over stdio', () => {
+test('all eight tools and six resources work end to end over stdio', () => {
   const calls = [
     ['list_presets', { query: 'PRO-02' }, data => assert.equal(data.total, 1)],
     ['get_preset_tokens', { preset: 'PRO-02' }, data => assert.ok(data.tokens['--primary'])],
