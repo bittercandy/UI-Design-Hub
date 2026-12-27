@@ -15,7 +15,7 @@ const hub = loadHub()
 const byCategory = category => items.filter(item => item.category === category).map(item => item.id)
 const stars = ['spotlight-card', 'shimmer-button', 'popular-border-beam', 'popular-dynamic-island',
   'popular-glow-bento-grid', 'popular-dock-command-bar', 'popular-spotlight-pricing-card', 'popular-expandable-bento-tile',
-  'popular-holographic-id-card', 'popular-liquid-glass-pill-nav']
+  'popular-holographic-id-card', 'popular-liquid-glass-pill-nav', 'popular-glass-prism-card', 'popular-spotlight-command-hero']
 
 // Evaluate the v1 schema directly, without installing a validator. Fail on new keywords.
 function matches(value, rule) {
@@ -65,7 +65,7 @@ test('schema rejects missing fields, mismatched kinds, invalid IDs and incomplet
   ]) assert.equal(accepts({ ...valid, ...patch }), false, JSON.stringify(patch))
 })
 
-test('registry has exactly 76 classic and 40 motion components plus 40 blocks with globally unique IDs', () => {
+test('registry has exactly 92 classic and 48 motion components plus 48 blocks with globally unique IDs', () => {
   const planned = {
     'classic-core': 'button-group input-field select-combobox dialog-drawer command-palette tabs-segmented data-table toast-alert badge-status tooltip-popover accordion-collapsible pagination-stepper ' +
       'classic-drawer classic-popover classic-combobox classic-date-picker classic-dropdown-menu classic-breadcrumb classic-stepper classic-segmented-control ' +
@@ -75,28 +75,32 @@ test('registry has exactly 76 classic and 40 motion components plus 40 blocks wi
       'classic-filter-bar classic-carousel-slider classic-collapsible-sidebar classic-status-badge-matrix classic-copy-code-block classic-currency-input classic-keyboard-shortcut-bar classic-inline-editable-field ' +
       'classic-sparkline-bar classic-segmented-progress classic-comparison-meter classic-audit-log-list classic-pivot-summary-table classic-step-timeline-horizontal classic-tag-cloud-filter classic-json-tree-inspector ' +
       'classic-image-compare-slider classic-audio-mini-player classic-credit-card-input classic-password-strength-meter classic-phone-country-input classic-rich-text-toolbar classic-mention-textarea classic-verification-banner ' +
-      'classic-org-chart-tree classic-gantt-mini-bar classic-cron-schedule-picker classic-permission-matrix classic-diff-stat-pill classic-keyboard-macro-recorder classic-multi-currency-switcher classic-sla-uptime-strip',
+      'classic-org-chart-tree classic-gantt-mini-bar classic-cron-schedule-picker classic-permission-matrix classic-diff-stat-pill classic-keyboard-macro-recorder classic-multi-currency-switcher classic-sla-uptime-strip ' +
+      'classic-copy-field-row classic-confirm-inline-popover classic-pin-tabs-bar classic-search-highlight-list classic-key-value-editor classic-countdown-timer-pill classic-multi-step-progress-bar classic-shortcuts-cheat-strip ' +
+      'classic-virtual-list-window classic-column-visibility-table classic-split-pane-drawer classic-filter-chips-bar classic-stat-sparkline-grid classic-step-form-footer classic-inline-diff-badge classic-empty-filtered-banner',
     'popular-motion': 'bento-card spotlight-card shimmer-button number-ticker infinite-marquee floating-dock animated-tabs ai-thinking-skeleton ' +
       'popular-animated-beam popular-border-beam popular-magnetic-button popular-tilt-card popular-word-rotate popular-dynamic-island popular-sortable-stack popular-ai-citation-diff ' +
       'popular-meteor-card popular-typewriter-stream popular-glow-bento-grid popular-morphing-dialog popular-stacked-cards popular-text-shimmer popular-dock-command-bar popular-agent-tool-trace ' +
       'popular-aurora-banner popular-flip-words-hero popular-spotlight-pricing-card popular-elastic-tabs popular-ai-prompt-enhancer popular-expandable-bento-tile popular-live-pulse-feed popular-ai-model-selector ' +
-      'popular-parallax-tilt-gallery popular-command-spotlight-chip popular-holographic-id-card popular-text-reveal-mask popular-ai-reasoning-accordion popular-liquid-glass-pill-nav popular-confetti-milestone-badge popular-ai-canvas-toolbar',
+      'popular-parallax-tilt-gallery popular-command-spotlight-chip popular-holographic-id-card popular-text-reveal-mask popular-ai-reasoning-accordion popular-liquid-glass-pill-nav popular-confetti-milestone-badge popular-ai-canvas-toolbar ' +
+      'popular-scroll-velocity-strip popular-magnetic-dock-tabs popular-glass-prism-card popular-ai-voice-waveform popular-spring-number-counter popular-spotlight-command-hero popular-ai-diff-suggestion-card popular-floating-reaction-bar',
     'page-block': 'block-hero-cta block-feature-bento block-pricing-tiers block-auth-card block-app-shell block-dashboard-kpi block-empty-error block-ai-composer ' +
       'block-settings-split block-checkout-summary block-onboarding-wizard block-changelog-timeline block-faq-help-center block-testimonial-wall block-kanban-board block-ai-chat-workspace ' +
       'block-bento-hero-showcase block-pricing-comparison-matrix block-team-members-rbac block-api-keys-audit block-billing-invoices block-product-detail-gallery block-blog-editorial-reader block-command-dashboard-grid ' +
       'block-saas-integrations-hub block-analytics-funnel-report block-project-roadmap-board block-customer-support-inbox block-file-manager-browser block-calendar-schedule-week block-profile-account-security block-ai-workflow-builder ' +
-      'block-developer-docs-hub block-ecommerce-cart-drawer-page block-social-community-feed block-course-learning-player block-deployment-pipeline-console block-crm-deal-detail-panel block-data-import-mapper block-ai-eval-benchmark-board'
+      'block-developer-docs-hub block-ecommerce-cart-drawer-page block-social-community-feed block-course-learning-player block-deployment-pipeline-console block-crm-deal-detail-panel block-data-import-mapper block-ai-eval-benchmark-board ' +
+      'block-incident-status-page block-marketplace-plugin-grid block-feature-flags-console block-webhook-events-debugger block-multi-step-survey-form block-recruitment-ats-pipeline block-invoice-editor-preview block-ai-knowledge-base-rag'
   }
-  assert.equal(items.length, 156)
-  assert.equal(new Set(items.map(item => item.id)).size, 156)
+  assert.equal(items.length, 188)
+  assert.equal(new Set(items.map(item => item.id)).size, 188)
   for (const [category, ids] of Object.entries(planned)) {
     assert.deepEqual(byCategory(category).sort(), ids.split(' ').sort())
   }
-  assert.equal(items.filter(item => item.kind === 'component').length, 116)
-  assert.equal(items.filter(item => item.kind === 'block').length, 40)
+  assert.equal(items.filter(item => item.kind === 'component').length, 140)
+  assert.equal(items.filter(item => item.kind === 'block').length, 48)
 })
 
-test('only the ten planned motion components carry the showpiece tier', () => {
+test('only the twelve planned motion components carry the showpiece tier', () => {
   for (const item of items) assert.equal(item.tier, stars.includes(item.id) ? 'showpiece' : 'standard', item.id)
 })
 

@@ -2184,6 +2184,454 @@
       "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.muted-foreground", "semantic.color.border", "semantic.color.secondary", "semantic.color.secondary-foreground", "semantic.color.primary", "semantic.typo.family.numeric"],
       "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
       "snippet": "<section aria-label=\"AI 模型评测对比看板\" style=\"background:var(--background);color:var(--foreground)\"><label>成本上限 <input type=\"range\" min=\"1\" max=\"55\" value=\"30\" style=\"accent-color:var(--primary)\"></label><table style=\"border-top:1px solid var(--border)\"><tr><th scope=\"col\">模型</th><th scope=\"col\" aria-sort=\"descending\"><button type=\"button\">总分</button></th></tr><tr style=\"background:var(--secondary);color:var(--secondary-foreground)\"><th scope=\"row\">Ember</th><td style=\"font-family:var(--typo-numeric)\">81.8</td></tr><tr style=\"color:var(--muted-foreground)\"><th scope=\"row\">Aster</th><td>超出上限</td></tr></table></section>"
+    },
+    {
+      "id": "classic-copy-field-row",
+      "name": "凭据复制行",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到字段自动全选，再到显隐或复制按钮，按回车或空格执行并播报结果。",
+        "reducedMotion": "减少动态效果时关闭过渡，状态仍由文字、图标和焦点轮廓表达。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.background", "semantic.color.input"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"display:flex;align-items:end;gap:.5em;color:var(--foreground)\"><label>访问令牌<input readonly value=\"••••••••••••7f3a\" style=\"background:var(--background);border-color:var(--input)\"></label><button type=\"button\">显示</button><button type=\"button\">复制</button><span role=\"status\"></span></div>"
+    },
+    {
+      "id": "classic-confirm-inline-popover",
+      "name": "行内二次确认浮层",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "回车打开浮层并聚焦取消按钮，Tab 到确认按钮，Esc 取消并把焦点还给触发按钮。",
+        "reducedMotion": "减少动态效果时关闭过渡，状态仍由文字、图标和焦点轮廓表达。"
+      },
+      "tokensUsed": ["semantic.color.popover", "semantic.color.popover-foreground", "semantic.color.destructive", "semantic.color.destructive-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<button type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"true\">停用</button><div role=\"dialog\" aria-label=\"确认停用密钥\" style=\"background:var(--popover);color:var(--popover-foreground)\"><p>停用后，2 个服务会立即断开。</p><button type=\"button\">取消</button><button type=\"button\" style=\"background:var(--destructive);color:var(--destructive-foreground)\">确认停用</button></div>"
+    },
+    {
+      "id": "classic-pin-tabs-bar",
+      "name": "可固定多页签栏",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "左右方向键切换页签，Home 和 End 到两端，Delete 关闭并移焦到相邻页签，Tab 到固定与恢复按钮。",
+        "reducedMotion": "减少动态效果时关闭过渡，状态仍由文字、图标和焦点轮廓表达。"
+      },
+      "tokensUsed": ["semantic.color.border", "semantic.color.muted-foreground", "semantic.color.foreground", "semantic.color.primary"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"tablist\" aria-label=\"打开的页面\" style=\"border-bottom:1px solid var(--border)\"><button type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" style=\"color:var(--muted-foreground)\">航线总览（已固定）</button><button type=\"button\" role=\"tab\" aria-selected=\"true\" style=\"color:var(--foreground);border-bottom:2px solid var(--primary)\">潮汐表</button></div><button type=\"button\">恢复页签</button>"
+    },
+    {
+      "id": "classic-search-highlight-list",
+      "name": "搜索高亮列表",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "输入关键词实时筛选，上下方向键循环选中结果，Esc 清空搜索。",
+        "reducedMotion": "减少动态效果时关闭过渡，状态仍由文字、图标和焦点轮廓表达。"
+      },
+      "tokensUsed": ["semantic.color.input", "semantic.color.foreground", "semantic.color.accent", "semantic.color.accent-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<label>搜索帮助文档<input type=\"search\" value=\"API\" style=\"border-color:var(--input)\"></label><ul style=\"color:var(--foreground)\"><li>轮换 <mark style=\"background:var(--accent);color:var(--accent-foreground)\">API</mark> 密钥</li></ul><span role=\"status\">1 篇文档</span>"
+    },
+    {
+      "id": "classic-key-value-editor",
+      "name": "键值对编辑器",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 依次经过键名、值和删除按钮，添加后聚焦新键名，删除后聚焦相邻项。",
+        "reducedMotion": "减少动态效果时关闭过渡，状态仍由文字、图标和焦点轮廓表达。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.input", "semantic.color.muted"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"color:var(--foreground)\"><input aria-label=\"键名\" value=\"LOG_LEVEL\" style=\"border-color:var(--input)\"><input aria-label=\"值\" value=\"info\"><button type=\"button\" aria-label=\"删除 LOG_LEVEL\">删除</button></div><button type=\"button\">添加一项</button><pre style=\"background:var(--muted)\">{ \"LOG_LEVEL\": \"info\" }</pre>"
+    },
+    {
+      "id": "classic-countdown-timer-pill",
+      "name": "倒计时提醒胶囊",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到开始、暂停或重置按钮，回车或空格执行，跨过 1 分钟和 15 秒时播报。",
+        "reducedMotion": "减少动态效果时关闭过渡，状态仍由文字、图标和焦点轮廓表达。"
+      },
+      "tokensUsed": ["semantic.color.warning", "semantic.color.warning-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"display:inline-flex;gap:.5em;padding:.25em 1em;background:var(--warning);color:var(--warning-foreground)\">座位保留 <strong role=\"timer\">0:48</strong></div><button type=\"button\">暂停</button><button type=\"button\">重置</button><span role=\"status\">剩余不足 1 分钟</span>"
+    },
+    {
+      "id": "classic-multi-step-progress-bar",
+      "name": "子任务阶段进度条",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到阶段按钮，回车展开子任务，空格勾选后总进度随之更新。",
+        "reducedMotion": "减少动态效果时关闭过渡，状态仍由文字、图标和焦点轮廓表达。"
+      },
+      "tokensUsed": ["semantic.color.muted", "semantic.color.primary", "semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"progressbar\" aria-label=\"开店筹备总进度\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"50\" style=\"background:var(--muted)\"><div style=\"width:50%;height:.5em;background:var(--primary)\"></div></div><details open style=\"color:var(--foreground)\"><summary>场地 1 / 2</summary><label><input type=\"checkbox\" checked>签订租约</label><label><input type=\"checkbox\">办理营业执照</label></details>"
+    },
+    {
+      "id": "classic-shortcuts-cheat-strip",
+      "name": "快捷键速查条",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到视图筛选或快捷键，回车或空格筛选、播报说明，再按一次收起说明。",
+        "reducedMotion": "减少动态效果时关闭过渡，状态仍由文字、图标和焦点轮廓表达。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.muted", "semantic.color.border"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"color:var(--foreground)\"><button type=\"button\" aria-pressed=\"true\"><kbd style=\"background:var(--muted);border-color:var(--border)\">Ctrl</kbd> <kbd style=\"background:var(--muted);border-color:var(--border)\">K</kbd> 命令面板</button><span role=\"status\">搜索页面、成员和操作，按 Enter 直接执行。</span></div>"
+    },
+    {
+      "id": "classic-virtual-list-window",
+      "name": "虚拟滚动长列表视窗",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 聚焦列表用方向键滚动，输入行号后按 Enter 跳转并听取可见范围。",
+        "reducedMotion": "减少动态效果时取消抽屉滑入和按钮过渡，直接呈现最新状态。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"region\" aria-label=\"运单\" tabindex=\"0\" style=\"overflow:auto;max-height:10em;color:var(--foreground)\"><ol start=\"50\"><li aria-posinset=\"50\" aria-setsize=\"100\">北岸线 · 49 件</li></ol></div><output>可见 50–50 / 100</output>"
+    },
+    {
+      "id": "classic-column-visibility-table",
+      "name": "列显隐与密度表格",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 聚焦显示列，空格开关选项，Esc 收起。Tab 到密度或列头，回车切换密度或排序。",
+        "reducedMotion": "减少动态效果时取消抽屉滑入和按钮过渡，直接呈现最新状态。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<details><summary>显示列</summary><label><input type=\"checkbox\" checked>件数</label></details><table style=\"color:var(--foreground)\"><thead><tr><th scope=\"col\" aria-sort=\"descending\"><button type=\"button\">件数 ↓</button></th></tr></thead><tbody><tr><td>1072</td></tr></tbody></table>"
+    },
+    {
+      "id": "classic-split-pane-drawer",
+      "name": "主从详情抽屉",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到线路按 Enter 展开，上下键切换线路，Esc 收起并返回当前行。",
+        "reducedMotion": "减少动态效果时取消抽屉滑入和按钮过渡，直接呈现最新状态。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.accent", "semantic.color.accent-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"display:flex;color:var(--foreground)\"><button type=\"button\" aria-expanded=\"true\">东港线</button><div role=\"region\" aria-label=\"线路详情\" style=\"background:var(--accent);color:var(--accent-foreground)\">东港码头 · 860 件</div></div>"
+    },
+    {
+      "id": "classic-filter-chips-bar",
+      "name": "多组快捷筛选胶囊条",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 在周期、主题与清空按钮间移动，空格切换周期或增减主题。",
+        "reducedMotion": "减少动态效果时取消抽屉滑入和按钮过渡，直接呈现最新状态。"
+      },
+      "tokensUsed": ["semantic.color.primary", "semantic.color.primary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"group\" aria-label=\"主题多选\"><button type=\"button\" aria-pressed=\"true\" style=\"background:var(--primary);color:var(--primary-foreground)\">运量</button><button type=\"button\" aria-pressed=\"false\">时效</button></div><output>已选 1 项</output>"
+    },
+    {
+      "id": "classic-stat-sparkline-grid",
+      "name": "四格指标趋势卡组",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到指标卡，按 Enter 或空格聚焦指标，读出近七日走势与同期数据。",
+        "reducedMotion": "减少动态效果时取消抽屉滑入和按钮过渡，直接呈现最新状态。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.chart-1"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<button type=\"button\" aria-pressed=\"true\" style=\"color:var(--foreground)\">派件量 2760 · 同比 +15%<svg viewBox=\"0 0 80 24\" role=\"img\" aria-label=\"派件量先升后降再回升\"><polyline fill=\"none\" stroke=\"var(--chart-1)\" points=\"0,20 25,6 50,14 80,2\"/></svg></button>"
+    },
+    {
+      "id": "classic-step-form-footer",
+      "name": "表单向导底部操作条",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到输入框填写必填项，校验通过后用回车激活下一步，支持保存、恢复草稿与返回上一步。",
+        "reducedMotion": "减少动态效果时取消抽屉滑入和按钮过渡，直接呈现最新状态。"
+      },
+      "tokensUsed": ["semantic.color.foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"color:var(--foreground)\"><output>请填写报告名称</output><button type=\"button\">保存草稿</button><button type=\"button\" disabled>上一步</button><button type=\"button\" disabled>下一步</button></div>"
+    },
+    {
+      "id": "classic-inline-diff-badge",
+      "name": "行内变更徽章",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到变更行的操作按钮，按 Enter 接受，重复激活可撤销该条变更。",
+        "reducedMotion": "减少动态效果时取消抽屉滑入和按钮过渡，直接呈现最新状态。"
+      },
+      "tokensUsed": ["semantic.color.accent", "semantic.color.accent-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div>每日限额 <del>800 件</del> → <ins style=\"background:var(--accent);color:var(--accent-foreground)\">960 件</ins><button type=\"button\">接受</button></div>"
+    },
+    {
+      "id": "classic-empty-filtered-banner",
+      "name": "无结果推荐提示条",
+      "kind": "component",
+      "category": "classic-core",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "Tab 到推荐词，按 Enter 替换检索词并返回搜索框，清空输入显示全部报告。",
+        "reducedMotion": "减少动态效果时取消抽屉滑入和按钮过渡，直接呈现最新状态。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"background:var(--card);color:var(--card-foreground)\"><span role=\"status\">没有匹配的报告</span> 试试 <button type=\"button\">运量</button><button type=\"button\">时效</button></div>"
+    },
+    {
+      "id": "popular-scroll-velocity-strip",
+      "name": "速度感知双向跑马灯",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "暂停、换向与三档速度都是原生按钮，当前档位用 aria-pressed 标记；衔接用的副本对读屏隐藏，内容只读一遍。",
+        "reducedMotion": "字带停住并换行，全部内容一次可见；控制按钮隐藏，改为一句说明。"
+      },
+      "tokensUsed": ["semantic.color.foreground", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.input"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"group\" aria-label=\"冬季号的稿件与地点\"><p style=\"color:var(--foreground)\">最后一班岗　退潮以后　山路邮差</p><p style=\"background:var(--primary);color:var(--primary-foreground)\">北礁　老盐场　旧渡口</p></div><button type=\"button\" style=\"background:var(--card);color:var(--card-foreground);border-color:var(--input)\">暂停</button>"
+    },
+    {
+      "id": "popular-magnetic-dock-tabs",
+      "name": "磁吸悬浮导航页签",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "遵循 tabs 模式，整组占一个 Tab 位；左右方向键循环切换，Home 与 End 到首尾，徽标朗读待处理篇数。",
+        "reducedMotion": "圆钮直接落在当前页签，图标不再被指针吸引，面板内容直接替换。"
+      },
+      "tokensUsed": ["semantic.color.popover", "semantic.color.popover-foreground", "semantic.color.border", "semantic.surface.shadow.lg", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.muted-foreground", "semantic.color.destructive", "semantic.color.destructive-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"tablist\" aria-label=\"审稿台\" style=\"background:var(--popover);color:var(--popover-foreground);border-color:var(--border);box-shadow:var(--surface-shadow-lg)\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" style=\"background:var(--primary);color:var(--primary-foreground)\">定稿</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" style=\"color:var(--muted-foreground)\">待审<span style=\"background:var(--destructive);color:var(--destructive-foreground)\">3</span></button></div>"
+    },
+    {
+      "id": "popular-glass-prism-card",
+      "name": "棱镜玻璃折射展示卡",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "showpiece",
+      "a11y": {
+        "keyboard": "规格为带 aria-pressed 的原生按钮，切换后由状态文字播报焦距、高度与用途；透镜图与高光对读屏隐藏。",
+        "reducedMotion": "高光停在玻璃正中，光束水平铺满，不随指针偏折；换规格直接到位。"
+      },
+      "tokensUsed": ["semantic.color.muted", "semantic.color.foreground", "semantic.color.border", "semantic.surface.radius", "semantic.surface.shadow.lg", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.warning", "semantic.color.chart-1", "semantic.color.chart-2", "semantic.color.chart-3"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<article aria-label=\"三等灯塔透镜\" style=\"background:var(--muted);color:var(--foreground);border-color:var(--border);border-radius:var(--radius);box-shadow:var(--surface-shadow-lg)\"><span aria-hidden=\"true\" style=\"background:var(--warning)\"></span><span aria-hidden=\"true\" style=\"background:var(--chart-1)\"></span><span aria-hidden=\"true\" style=\"background:var(--chart-2)\"></span><span aria-hidden=\"true\" style=\"background:var(--chart-3)\"></span><div style=\"background:var(--card);color:var(--card-foreground)\"><h4>三等灯塔透镜</h4><p>焦距 500 毫米</p></div></article>"
+    },
+    {
+      "id": "popular-ai-voice-waveform",
+      "name": "AI 实时语音波形条",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "开始、暂停与三个阶段均为原生按钮，当前阶段用 aria-pressed 标记；读屏只在阶段切换和播报结束时收到整句，不逐段打断。",
+        "reducedMotion": "波形停在各阶段自己的静态轮廓，字幕仍逐段出现但不淡入。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.info", "semantic.color.muted", "semantic.color.foreground", "semantic.color.muted-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"语音对话\" style=\"background:var(--card);color:var(--card-foreground);border-color:var(--border)\"><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">暂停</button><span aria-hidden=\"true\" style=\"background:var(--info)\"></span><div role=\"group\" aria-label=\"对话阶段\" style=\"background:var(--muted);color:var(--foreground)\"><button type=\"button\" aria-pressed=\"true\">播报</button></div><p style=\"color:var(--muted-foreground)\">助手</p><p>来得及。</p></section>"
+    },
+    {
+      "id": "popular-spring-number-counter",
+      "name": "弹性计数仪与里程碑",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "增量与清零均为原生按钮并读出完整数量；跳动中的数字对读屏隐藏，状态文字只播报稳定后的数值与目标差距。",
+        "reducedMotion": "数字、弹簧长度与指针直接到终值，里程碑盖章不回弹。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.success", "semantic.color.success-foreground", "semantic.color.muted-foreground", "semantic.color.primary", "semantic.color.primary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div style=\"background:var(--card);color:var(--card-foreground);border-color:var(--border)\"><p role=\"status\">已捡 86 公斤，离今天的目标还差 34 公斤</p><ol><li><span aria-hidden=\"true\" style=\"background:var(--success);color:var(--success-foreground)\"></span>装满第二车</li><li style=\"color:var(--muted-foreground)\">今天的目标</li></ol><button type=\"button\" aria-label=\"增加 5 公斤\" style=\"background:var(--primary);color:var(--primary-foreground)\">5</button></div>"
+    },
+    {
+      "id": "popular-spotlight-command-hero",
+      "name": "聚光灯 AI 命令首屏",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "showpiece",
+      "a11y": {
+        "keyboard": "遵循 combobox 模式，焦点留在输入框；上下方向键循环选择建议，Enter 执行，Esc 清空，输入法选词时不误触发，结果由状态区播报。",
+        "reducedMotion": "光圈固定照着海图上的灯塔，不追随指针；结果直接出现。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.border", "semantic.color.popover", "semantic.color.popover-foreground", "semantic.color.input", "semantic.surface.shadow.lg", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.muted-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"AI 命令搜索\" style=\"background:var(--background);color:var(--foreground);border-color:var(--border)\"><h3>先做哪件？</h3><div style=\"background:var(--popover);color:var(--popover-foreground);border-color:var(--input);box-shadow:var(--surface-shadow-lg)\"><input type=\"text\" aria-label=\"输入命令或问题\"><p style=\"background:var(--primary);color:var(--primary-foreground)\">找出冬季号还没配图的稿子</p><p role=\"status\" style=\"color:var(--muted-foreground)\">选一条执行，结果会显示在这里。</p></div></section>"
+    },
+    {
+      "id": "popular-ai-diff-suggestion-card",
+      "name": "AI 审校建议采纳卡",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "每条建议的接受与拒绝是带 aria-pressed 的原生按钮，再按一次撤回；修改用 del 与 ins 元素并配删除线、下划线，不只靠颜色，剩余条数由状态文字播报。",
+        "reducedMotion": "裁决后的文字直接替换，不落下也不淡入。"
+      },
+      "tokensUsed": ["semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.destructive", "semantic.color.success", "semantic.color.success-foreground", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.muted-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"审校建议\" style=\"background:var(--card);color:var(--card-foreground);border-color:var(--border)\"><p>每周只有一班补给船<del style=\"text-decoration-color:var(--destructive)\">靠崖</del><ins style=\"text-decoration-color:var(--success)\">靠岸</ins></p><p style=\"color:var(--muted-foreground)\">船停到码头用“靠岸”。</p><button type=\"button\" aria-pressed=\"true\" style=\"background:var(--success);color:var(--success-foreground)\">接受</button><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">全部采纳</button></section>"
+    },
+    {
+      "id": "popular-floating-reaction-bar",
+      "name": "悬浮互动回应条",
+      "kind": "component",
+      "category": "popular-motion",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "遵循 toolbar 模式，整条占一个 Tab 位；左右方向键循环移动，Home 与 End 到首尾，数字键 1 至 5 直接切换，每项读出名称、人数与是否已选。",
+        "reducedMotion": "图标不飞起、不回弹，已选只以底色和字重区分，数字直接更新。"
+      },
+      "tokensUsed": ["semantic.color.popover", "semantic.color.popover-foreground", "semantic.color.border", "semantic.surface.shadow.lg", "semantic.color.primary", "semantic.color.primary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<div role=\"toolbar\" aria-label=\"回应这段文字\" style=\"background:var(--popover);color:var(--popover-foreground);border-color:var(--border);box-shadow:var(--surface-shadow-lg)\"><button type=\"button\" aria-pressed=\"true\" style=\"background:var(--primary);color:var(--primary-foreground)\">喜欢 129</button><button type=\"button\" aria-pressed=\"false\" tabindex=\"-1\">抱抱 46</button></div>"
+    },
+    {
+      "id": "block-incident-status-page",
+      "name": "公开服务状态页",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "90 天日期由一个原生滑块选择，方向键逐日移动并同步标出所有服务的同一天；故障记录为带 aria-expanded 的按钮，“查看经过”会把焦点带到对应记录。",
+        "reducedMotion": "可用率条与当日详情直接更新，展开箭头的旋转过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.warning", "semantic.color.warning-foreground", "semantic.color.success", "semantic.color.destructive", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.border"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"服务状态\" style=\"background:var(--background);color:var(--foreground)\"><h2 style=\"background:var(--warning);color:var(--warning-foreground)\">部分服务性能下降</h2><ul aria-label=\"服务状态\"><li>支付与退款 <span role=\"img\" aria-label=\"过去 90 天可用率 99.96%\"><i style=\"display:inline-block;width:4px;height:16px;background:var(--success)\"></i><i style=\"display:inline-block;width:4px;height:32px;background:var(--destructive)\"></i></span></li></ul><article style=\"background:var(--card);color:var(--card-foreground);border-top:1px solid var(--border)\"><h3>故障记录</h3><p>7月12日，支付接口无法创建新订单，已恢复</p></article></section>"
+    },
+    {
+      "id": "block-marketplace-plugin-grid",
+      "name": "插件与模板市场",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "分类与类型为原生单选组支持方向键切换，星标与安装为带 aria-pressed 的按钮；只看已安装时卸载，焦点会移到结果标题，不会丢失位置。",
+        "reducedMotion": "筛选与排序结果直接替换，按钮颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.input", "semantic.color.secondary", "semantic.color.secondary-foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.surface.radius"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"插件与模板市场\" style=\"background:var(--background);color:var(--foreground)\"><label>搜索 <input type=\"search\" style=\"border-style:solid;border-width:1px;border-color:var(--input)\" /></label><fieldset><legend>分类</legend><label style=\"background:var(--secondary);color:var(--secondary-foreground)\"><input type=\"radio\" name=\"category\" checked /> 协作与通知 2</label></fieldset><article style=\"background:var(--card);color:var(--card-foreground);border-style:solid;border-width:1px;border-color:var(--border);border-radius:var(--radius)\"><h3>值班提醒</h3><p>3.9 万次安装</p><button type=\"button\" aria-pressed=\"false\" style=\"background:var(--primary);color:var(--primary-foreground)\">安装</button></article></section>"
+    },
+    {
+      "id": "block-feature-flags-console",
+      "name": "功能开关与灰度控制台",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "环境为原生单选组，开关使用 role=switch，灰度比例为原生滑块；生产环境改动会打开确认区并移入焦点，Escape 取消后焦点回到开关。",
+        "reducedMotion": "开关与比例立即更新，颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.destructive", "semantic.color.destructive-foreground", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.typo.family.mono"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"功能开关\" style=\"background:var(--background);color:var(--foreground)\"><p style=\"color:var(--destructive)\">生产环境的改动需要确认后才会生效</p><button type=\"button\" role=\"switch\" aria-checked=\"true\" style=\"background:var(--primary);color:var(--primary-foreground)\">新版结算页</button> <code style=\"font-family:var(--typo-mono)\">checkout-v2</code><label>灰度比例 <input type=\"range\" min=\"0\" max=\"100\" step=\"5\" value=\"25\" /></label><form aria-label=\"确认改动\" style=\"background:var(--card);color:var(--card-foreground);border-style:solid;border-width:2px;border-color:var(--destructive)\"><label><input type=\"checkbox\" /> 我已通知值班负责人</label><button type=\"submit\" style=\"background:var(--destructive);color:var(--destructive-foreground)\">确认改动</button></form></section>"
+    },
+    {
+      "id": "block-webhook-events-debugger",
+      "name": "Webhook 事件调试器",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "事件列表为原生按钮并以 aria-current 标记当前项，内容视图为原生单选组，代码区可聚焦滚动；重放结果通过 status 播报，进行中以 aria-disabled 防止重复发送。",
+        "reducedMotion": "重放期间只替换图标与文字，不使用旋转动画，颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.secondary", "semantic.color.secondary-foreground", "semantic.color.destructive", "semantic.color.destructive-foreground", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.surface-sunken", "semantic.color.success", "semantic.typo.family.mono"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"Webhook 事件\" style=\"background:var(--background);color:var(--foreground)\"><button type=\"button\" aria-current=\"true\" style=\"background:var(--secondary);color:var(--secondary-foreground)\"><span style=\"background:var(--destructive);color:var(--destructive-foreground)\">500</span> 订单已支付</button><article><h3>订单已支付</h3><button type=\"button\" style=\"background:var(--primary);color:var(--primary-foreground)\">重放事件</button><pre tabindex=\"0\" style=\"background:var(--surface-sunken);font-family:var(--typo-mono)\">{ \"order_id\": <span style=\"color:var(--success)\">\"SO-20931\"</span> }</pre></article></section>"
+    },
+    {
+      "id": "block-multi-step-survey-form",
+      "name": "多步调研问卷",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "单选、多选与评分均为原生控件，回车提交当前题；校验失败时焦点移到需要作答的控件并以 alert 播报，换题后焦点移到新题目。",
+        "reducedMotion": "题目直接替换，进度条宽度过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.muted", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.secondary", "semantic.color.secondary-foreground", "semantic.color.input", "semantic.color.destructive"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"园区食堂满意度问卷\" style=\"background:var(--background);color:var(--foreground)\"><div role=\"progressbar\" aria-label=\"问卷进度\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"25\" style=\"background:var(--muted)\"><div style=\"width:25%;height:8px;background:var(--primary)\"></div></div><form><fieldset><legend>你常去哪几个窗口？</legend><label style=\"background:var(--secondary);color:var(--secondary-foreground)\"><input type=\"checkbox\" checked /> 家常小炒</label><label style=\"border-style:solid;border-width:1px;border-color:var(--input)\"><input type=\"checkbox\" /> 现煮面档</label></fieldset><p role=\"alert\" style=\"color:var(--destructive)\">最多选 3 项</p><button type=\"submit\" style=\"background:var(--primary);color:var(--primary-foreground)\">下一步</button></form></section>"
+    },
+    {
+      "id": "block-recruitment-ats-pipeline",
+      "name": "招聘候选人看板",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "候选人用按钮在阶段间推进，无需拖拽；推进或淘汰后焦点移到“撤销”，备注表单支持 Escape 关闭并把焦点还给触发按钮，不可推进时以 aria-disabled 说明原因。",
+        "reducedMotion": "卡片直接出现在新阶段，不做位移动画，颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.surface-sunken", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.border", "semantic.color.input", "semantic.color.success", "semantic.color.muted-foreground", "semantic.typo.family.numeric"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"候选人\" style=\"background:var(--background);color:var(--foreground)\"><section aria-label=\"面试\" style=\"background:var(--surface-sunken)\"><h3>面试</h3><article style=\"background:var(--card);color:var(--card-foreground);border-style:solid;border-width:1px;border-color:var(--border)\"><h4>贺云舒</h4><p style=\"font-family:var(--typo-numeric)\">4.7</p><div style=\"width:94%;height:4px;background:var(--success)\"></div><p style=\"color:var(--muted-foreground)\">停留 4 天</p><button type=\"button\" style=\"border-style:solid;border-width:1px;border-color:var(--input)\">进入录用</button></article></section></section>"
+    },
+    {
+      "id": "block-invoice-editor-preview",
+      "name": "发票与报价单编辑器",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "全部字段为原生控件并与错误说明关联；添加明细后焦点进入新行，删除后移到相邻行，开具失败时移到第一处错误，总额以 output 播报。",
+        "reducedMotion": "预览与合计随输入立即更新，没有动画，颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.input", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.surface-sunken", "semantic.color.card", "semantic.color.card-foreground", "semantic.surface.shadow.md", "semantic.typo.family.numeric"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"编辑发票\" style=\"background:var(--background);color:var(--foreground)\"><form><label>项目 <input value=\"包装视觉设计\" style=\"border-style:solid;border-width:1px;border-color:var(--input)\" /></label><label>单价（元） <input inputmode=\"decimal\" value=\"18000\" style=\"border-style:solid;border-width:1px;border-color:var(--input)\" /></label><button type=\"submit\" style=\"background:var(--primary);color:var(--primary-foreground)\">开具发票</button></form><div style=\"background:var(--surface-sunken)\"><article aria-label=\"发票预览\" style=\"background:var(--card);color:var(--card-foreground);box-shadow:var(--surface-shadow-md)\"><h3>发票</h3><p>应付总额 <output style=\"font-family:var(--typo-numeric)\">¥19,080.00</output></p></article></div></section>"
+    },
+    {
+      "id": "block-ai-knowledge-base-rag",
+      "name": "AI 知识库检索管理",
+      "kind": "block",
+      "category": "page-block",
+      "tier": "standard",
+      "a11y": {
+        "keyboard": "检索框回车即可提交，返回条数与匹配度为原生滑块；引用编号是按钮，激活后焦点移到对应来源，命中词用 mark 与下划线标出，不只依赖颜色。",
+        "reducedMotion": "索引状态以文字和图标更新，不使用旋转动画，颜色过渡在减少动态效果时关闭。"
+      },
+      "tokensUsed": ["semantic.color.background", "semantic.color.foreground", "semantic.color.success", "semantic.color.input", "semantic.color.surface-sunken", "semantic.color.primary", "semantic.color.primary-foreground", "semantic.color.card", "semantic.color.card-foreground", "semantic.color.secondary", "semantic.color.secondary-foreground"],
+      "compatiblePresets": ["GOV-01", "PRO-02", "PRO-03", "READ-04", "READ-05", "READ-06", "DESK-07", "DESK-08", "CRE-09", "CRE-10", "DATA-11", "DATA-12", "A11Y-13", "MOB-14", "PRO-15", "EDIT-16", "FIN-17", "SHOP-18", "EDU-19", "MED-20"],
+      "snippet": "<section aria-label=\"行政制度知识库\" style=\"background:var(--background);color:var(--foreground)\"><ul aria-label=\"文档列表\"><li>员工休假制度 <span style=\"color:var(--success)\">已索引</span> 3 个分块</li></ul><form><label>提问 <input value=\"年假可以结转吗\" style=\"border-style:solid;border-width:1px;border-color:var(--input)\" /></label><button type=\"submit\" style=\"background:var(--primary);color:var(--primary-foreground)\">检索</button></form><p style=\"background:var(--surface-sunken)\">年假可以结转到次年 3 月 31 日。<button type=\"button\" aria-pressed=\"true\">1</button></p><article style=\"background:var(--card);color:var(--card-foreground);border-style:solid;border-width:2px;border-color:var(--primary)\">没有休完的<mark style=\"background:var(--secondary);color:var(--secondary-foreground)\">年假</mark>可以<mark style=\"background:var(--secondary);color:var(--secondary-foreground)\">结转</mark></article></section>"
     }
   ]
 }

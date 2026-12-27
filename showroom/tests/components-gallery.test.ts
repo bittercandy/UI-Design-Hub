@@ -22,9 +22,9 @@ const noop = () => {}
 const actions = new Proxy({}, { get: () => vi.fn() }) as Actions
 
 describe('工作台注册表与筛选', () => {
-  it('156 项按注册表顺序绑定真实 Demo 和可复制代码', () => {
+  it('188 项按注册表顺序绑定真实 Demo 和可复制代码', () => {
     expect(synced).toEqual(registry)
-    expect(new Set(ids).size).toBe(156)
+    expect(new Set(ids).size).toBe(188)
     expect(galleryItems.map(item => item.id)).toEqual(ids)
     for (const item of galleryItems) {
       expect(item.codeSnippet.trim().length).toBeGreaterThan(30)
@@ -35,13 +35,14 @@ describe('工作台注册表与筛选', () => {
     }
     expect(galleryItems.filter(item => item.tier === 'showpiece').map(item => item.id))
       .toEqual(['spotlight-card', 'shimmer-button', 'popular-border-beam', 'popular-dynamic-island', 'popular-glow-bento-grid', 'popular-dock-command-bar',
-        'popular-spotlight-pricing-card', 'popular-expandable-bento-tile', 'popular-holographic-id-card', 'popular-liquid-glass-pill-nav'])
+        'popular-spotlight-pricing-card', 'popular-expandable-bento-tile', 'popular-holographic-id-card', 'popular-liquid-glass-pill-nav',
+        'popular-glass-prism-card', 'popular-spotlight-command-hero'])
   })
   it('分类数量、空白、混合关键词与无匹配', () => {
-    expect(COMPONENT_FILTERS.map(filter => filter.count)).toEqual([156, 76, 40, 40])
+    expect(COMPONENT_FILTERS.map(filter => filter.count)).toEqual([188, 92, 48, 48])
     for (const { id, count } of COMPONENT_FILTERS) expect(filterGallery(id, '  ')).toHaveLength(count)
     expect(filterGallery('all', '  BUTTON   按钮组 ').map(item => item.id)).toEqual(['button-group'])
-    expect(filterGallery('popular-motion', 'SPOTLIGHT').map(item => item.id)).toEqual(['spotlight-card', 'popular-spotlight-pricing-card', 'popular-command-spotlight-chip'])
+    expect(filterGallery('popular-motion', 'SPOTLIGHT').map(item => item.id)).toEqual(['spotlight-card', 'popular-spotlight-pricing-card', 'popular-command-spotlight-chip', 'popular-spotlight-command-hero'])
     expect(filterGallery('classic-core', 'spotlight')).toHaveLength(0)
     expect(filterGallery('page-block', 'pricing')[0].id).toBe('block-pricing-tiers')
     expect(filterGallery('all', 'semantic.color.input').length).toBeGreaterThan(0)
@@ -70,7 +71,7 @@ describe('清单与导出', () => {
     expect(html).toContain('aria-label="移除按钮组"')
     expect(html.match(/aria-label="移除/g)).toHaveLength(2)
   })
-  // DESIGN.md 上限 250 行，两组同选最多容纳 99 项；首尾两段合起来覆盖全部 156 项。
+  // DESIGN.md 上限 250 行，两组同选最多容纳 99 项；首尾两段合起来覆盖全部 188 项。
   const LIMIT = 99
   for (const picked of [[], ['button-group'], ['block-app-shell'], ['block-app-shell', 'spotlight-card', 'button-group'], ids.slice(0, LIMIT), ids.slice(-LIMIT)]) {
     it('真实 CLI 与浏览器五文件逐字节一致 · ' + (picked.length === LIMIT ? `满额 ${LIMIT} 项（${picked[0]} 起）` : picked.join(',') || '空选'), async () => {
@@ -121,18 +122,18 @@ describe('工作台 SSR 与语义 Token', () => {
     expect(html).not.toContain('role="main"')
     expect(html.includes('aria-label="示例主内容区"')).toBe(id === 'all' || id === 'page-block')
   })
-  it('常驻双栏同步主题四维，156 项均渲染', () => {
+  it('常驻双栏同步主题四维，188 项均渲染', () => {
     const html = render('preset=READ-04&mode=dark&surface=soft&density=compact&typo=humanist')
-    expect(html).toContain('组件与区块（156）')
+    expect(html).toContain('组件与区块（188）')
     expect(html).toContain('class="lv dark"')
     for (const attr of ['data-surface="soft"', 'data-density="compact"', 'data-typo="humanist"', 'aria-label="实时交互预览区"']) expect(html).toContain(attr)
-    expect(html.match(/data-item-id="/g)).toHaveLength(156)
-    expect(html.match(/★ Showpiece/g)).toHaveLength(10)
+    expect(html.match(/data-item-id="/g)).toHaveLength(188)
+    expect(html.match(/★ Showpiece/g)).toHaveLength(12)
   })
   it('深链打开对应检查器并展示两类无障碍说明', () => {
     const html = render('category=popular-motion&component=spotlight-card')
     const item = galleryItems.find(entry => entry.id === 'spotlight-card')!
-    expect(html.match(/data-item-id="/g)).toHaveLength(40)
+    expect(html.match(/data-item-id="/g)).toHaveLength(48)
     for (const text of [item.tokensUsed[0], item.a11y.keyboard, item.a11y.reducedMotion, '复制代码', '复制语义 Token', '复制无障碍说明', 'spotlight-card.tsx']) {
       expect(html).toContain(text)
     }
