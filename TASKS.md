@@ -1,6 +1,6 @@
 # TASKS.md — UI-Design-Hub 任务账本
 
-> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十一批 59 任务（`TASK-001` ~ `TASK-082`）已全部 VERIFIED（494 Node + 1,609 Vitest = 2,103/2,103 全绿，20 套正式预设 + 7 原语 + 92 项已上架组件/区块 + 32 项 Wave 4 就绪 + hub doctor 4/4 PASS）**
+> 当前进度：**M0–M3 + Master-Detail + P0 + P1 + P2 + M3+ 十二批 65 任务（`TASK-001` ~ `TASK-088`）已全部 VERIFIED（507 Node + 1,839 Vitest = 2,346/2,346 全绿，20 套正式预设 + 7 原语 + 124 项已上架组件/区块 + 32 项 Wave 5 就绪 + 0 体积告警分包 + hub doctor 4/4 PASS）**
 > 权威规范：`docs/rfc/RFC-FINAL.md`、`docs/rfc/RFC-CLAUDE-DESIGN.md`、`docs/rfc/RFC-CODEX-ENGINEERING.md`、`docs/P2_COMPONENTS_PLAN.md`
 
 ---
@@ -569,3 +569,37 @@
 - **Model & Effort:** `Antigravity | Direct: Gemini 4 Neon @ High` — *已核对 `MODEL_MATRIX.md`*
 - **Status:** VERIFIED（已合并 `wt/TASK-082@a48eb84` → `0df5195`，+5,557 行，含 5,319 行单文件 32 项全交互审查台 + 238 行契约单测，`verify-invariants` 0/0）
 - **Changed Files:** design/p2-wave4-components-review.html, tests/p2-wave4-review.test.mjs
+
+---
+
+## P2+ Wave 4 原子上架（92→124 + 分包优化）与 Wave 5 大扩编（+32 款 + 视觉审查台）（Codex 3 路 + Claude 3 路零冲突并行批次）
+
+### [TASK-083] [ARCH/HARD] Wave 4 原子接线上架（Showroom 与 CLI 注册表 92 → 124 款）+ Vite 按波次分包优化
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-083@5075a92` → `0419838`，+517/-32 行，`hub.mjs doctor` PASS 4/4 / 124 registry items，60 经典 + 32 热门动效 + 32 业务区块；`vite.config.ts` 按波次切分 `kit-wave2/3/4`，彻底消除 >500 kB 构建告警）
+- **Changed Files:** registry/components-registry.json, showroom/src/components-kit/index.ts, showroom/vite.config.ts, tests/components-registry.test.mjs, showroom/tests/{components-gallery,overlays-selfcheck}.test.ts
+
+### [TASK-084] [ARCH/HARD] Wave 5 经典电商、媒体与高级表单组件包（+8 款：ImageCompareSlider / AudioMiniPlayer / CreditCardInput / PasswordStrengthMeter / PhoneCountryInput / RichTextToolbar / MentionTextarea / VerificationBanner）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN)* — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-084@dae38a1` → `a35666a`，+994 行，`wave5-classic-inputs.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave5-classic-inputs/*, showroom/tests/wave5-classic-inputs.test.ts
+
+### [TASK-085] [ARCH/HARD] Wave 5 经典企业工作流与运维控件包（+8 款：OrgChartTree / GanttMiniBar / CronSchedulePicker / PermissionMatrix / DiffStatPill / KeyboardMacroRecorder / MultiCurrencySwitcher / SlaUptimeStrip）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN)* — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-085@8e903cb` → `a7766a7`，+821 行，`wave5-classic-ops.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave5-classic-ops/*, showroom/tests/wave5-classic-ops.test.ts
+
+### [TASK-086] [ARCH/HARD] Wave 5 当下热门动效、液态磨砂与 AI 交互组件包（+8 款：ParallaxTiltGallery / CommandSpotlightChip / HolographicIdCard ★ / TextRevealMask / AiReasoningAccordion / LiquidGlassPillNav ★ / ConfettiMilestoneBadge / AiCanvasToolbar）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-086@ff6a8c4` → `5e40c98`，+1,867 行，`wave5-popular.test.ts` 全绿，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave5-popular/*, showroom/tests/wave5-popular.test.ts
+
+### [TASK-087] [ARCH/HARD] Wave 5 高频业务整页区块包（+8 款：DeveloperDocsHub / EcommerceCartDrawerPage / SocialCommunityFeed / CourseLearningPlayer / DeploymentPipelineConsole / CrmDealDetailPanel / DataImportMapper / AiEvalBenchmarkBoard）
+- **Model & Effort:** `Claude Code | Opus 5.6 @ High` — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-087@60e930e` → `c53a06f`，+3,808 行，93 项单测全绿，零 `<main>` 红线达标，`verify-invariants` 0/0）
+- **Changed Files:** showroom/src/components-kit/wave5-blocks/*, showroom/tests/wave5-blocks.test.ts
+
+### [TASK-088] [ARCH/HARD] Wave 5 32 项零依赖 Preview-First 视觉审查工作室（`design/p2-wave5-components-review.html`）
+- **Model & Effort:** `Codex | GPT-6.3 Astra @ High` *(QUOTA_BURN)* — *已核对 `MODEL_MATRIX.md`*
+- **Status:** VERIFIED（已合并 `wt/TASK-088@640fad4` → `a248d2a`，+2,617 行，含 2,375 行零依赖 32 项六预设审查台 + 242 行契约单测 13/13 PASS，`verify-invariants` 0/0）
+- **Changed Files:** design/p2-wave5-components-review.html, tests/p2-wave5-review.test.mjs

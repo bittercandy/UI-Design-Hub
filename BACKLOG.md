@@ -64,4 +64,6 @@
 - [x] [P2+ / TASK-072..076] 组件与区块库 Wave 3 大扩编（+32 款经典表单/经典数据反馈/热门动效与AI/高频整页区块独立包 + 4,921 行 32 项零依赖视觉审查台 `p2-wave3-components-review.html`）
 - [x] [P2+ / TASK-077] 原子接线上架：Wave 3 全部 32 款正式并入 `registry/components-registry.json` 与 `components-kit/index.ts`（Showroom 实装 60 → 92 款）
 - [x] [P2+ / TASK-078..082] 组件与区块库 Wave 4 大扩编（+32 款经典应用效率/经典数据图表/热门动效与AI/高频整页区块独立包 + 5,319 行 32 项零依赖视觉审查台 `p2-wave4-components-review.html`）
-- [ ] [P2+ / Batch 12] 原子接线上架：Wave 4 全部 32 款并入注册表（Showroom 实装 92 → 124 款）+ `components-kit` 按波次懒加载分包优化 + Wave 5 扩编（纯 Codex + Claude Code）
+- [x] [P2+ / TASK-083] 原子接线上架：Wave 4 全部 32 款正式并入注册表与 Showroom（实装 92 → 124 款）+ `vite.config.ts` 按波次分包消除 >500 kB 告警
+- [x] [P2+ / TASK-084..088] 组件与区块库 Wave 5 大扩编（+32 款经典表单/企业运维/热门动效与AI/高频整页区块独立包 + 32 项零依赖视觉审查台 `p2-wave5-components-review.html`）
+- [ ] [P2+ / Batch 13] 原子接线上架：Wave 5 全部 32 款并入注册表与分包（Showroom 实装 124 → 156 款）+ Showroom 大规模选品体验升级 / Wave 6 扩编
