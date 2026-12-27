@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Design Hub · 七大跨框架交互原语实验室</title>
+  <title>UI Design Hub · 八大跨框架交互原语实验室</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='royalblue'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='white'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='white' opacity='0.82'/%3E%3Crect x='17' y='18' width='9' height='6' rx='2' fill='white' opacity='0.58'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
@@ -441,6 +441,75 @@
     }
 
     :root[data-reduced-motion="true"] [role="tooltip"][data-tooltip-state] {
+      transition: none;
+    }
+
+    /* --- primitives/craft/popover.css --- */
+    /* 触发器与浮层共用紧贴触发器的相对定位容器，嵌套浮层的触发器同样需要自己的容器。 */
+    [data-popover-state] {
+      position: absolute;
+      z-index: var(--base-z-dropdown);
+      width: max-content;
+      max-width: calc(var(--density-unit) * 80);
+      overflow-wrap: anywhere;
+      padding: calc(var(--density-unit) * 3);
+      color: var(--popover-foreground);
+      background: var(--popover);
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+      transition: opacity var(--base-duration-hover) var(--base-ease-out);
+    }
+
+    /* 宿主为浮层设置 display 时，收起状态仍须隐藏。 */
+    [data-popover-state="closed"][hidden] {
+      display: none;
+    }
+
+    [data-popover-placement="top"] {
+      bottom: calc(100% + var(--density-unit));
+      left: 50%;
+      translate: -50% 0;
+    }
+
+    [data-popover-placement="bottom"] {
+      top: calc(100% + var(--density-unit));
+      left: 50%;
+      translate: -50% 0;
+    }
+
+    [data-popover-placement="left"] {
+      right: calc(100% + var(--density-unit));
+      top: 50%;
+      translate: 0 -50%;
+    }
+
+    [data-popover-placement="right"] {
+      left: calc(100% + var(--density-unit));
+      top: 50%;
+      translate: 0 -50%;
+    }
+
+    [data-craft-popover]:focus-visible {
+      outline: calc(var(--density-unit) / 2) solid var(--ring);
+      outline-offset: calc(var(--density-unit) / 2);
+    }
+
+    /* 零优先级，不覆盖宿主自己的圆角。 */
+    :where([data-craft-popover]:focus-visible) {
+      border-radius: var(--radius);
+    }
+
+    @starting-style {
+      [data-popover-state="open"] { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-popover-state] {
+        transition: none;
+      }
+    }
+
+    :root[data-reduced-motion="true"] [data-popover-state] {
       transition: none;
     }
 
@@ -2956,6 +3025,124 @@
       border-color: color-mix(in oklch, var(--warning) 55%, var(--border));
     }
 
+    /* 8.9. Primitive 8: popover */
+    .popover-stages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+      gap: calc(var(--density-unit) * 4);
+    }
+
+    .popover-stage {
+      display: flex;
+      flex-direction: column;
+      padding: calc(var(--density-unit) * 4);
+      background: var(--surface-sunken);
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .popover-compass,
+    .popover-nesting {
+      flex: 1;
+      min-height: calc(var(--density-unit) * 90);
+      display: grid;
+      justify-items: center;
+      gap: calc(var(--density-unit) * 2);
+    }
+
+    .popover-compass {
+      grid-template-columns: repeat(2, max-content);
+      place-content: center;
+    }
+
+    .popover-anchor {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .popover-anchor > .btn[aria-expanded="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    [data-popover-demo="top"], [data-popover-demo="bottom"] {
+      grid-column: 1 / -1;
+    }
+
+    .popover-compass .btn {
+      min-width: calc(var(--density-unit) * 21);
+    }
+
+    .popover-stage [data-popover-state] {
+      text-align: center;
+      border-color: var(--primary);
+      box-shadow: var(--surface-shadow-md);
+    }
+
+    .popover-compass [data-popover-state] {
+      width: calc(var(--density-unit) * 28);
+    }
+
+    @media (max-width: 420px) {
+      .popover-compass {
+        grid-template-columns: 1fr;
+        padding-inline: calc(var(--density-unit) * 4);
+      }
+
+      [data-popover-demo="left"] { justify-self: end; }
+      [data-popover-demo="right"] { justify-self: start; }
+    }
+
+    .popover-nesting {
+      align-content: start;
+      padding-top: calc(var(--density-unit) * 4);
+    }
+
+    .popover-nesting [data-popover-state] {
+      width: calc(var(--density-unit) * 66);
+    }
+
+    .popover-nesting p {
+      margin-block: calc(var(--density-unit) * 2);
+    }
+
+    .popover-nesting .btn-row {
+      justify-content: center;
+    }
+
+    .popover-steps {
+      margin-top: calc(var(--density-unit) * 6);
+      padding: calc(var(--density-unit) * 4);
+      border-block: var(--surface-border-width) dashed var(--border);
+      line-height: 2;
+    }
+
+    .popover-nesting:has([aria-expanded="true"]) .popover-steps {
+      visibility: hidden;
+    }
+
+    #popoverAriaRows tr[data-state="open"] {
+      background: color-mix(in oklch, var(--primary) 10%, var(--card));
+      color: var(--primary);
+      font-weight: var(--typo-weight-strong);
+    }
+
+    #popoverFocusStatus, #popoverEventLogList {
+      overflow-wrap: anywhere;
+    }
+
+    #popoverEventLogList li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .log-source[data-source="popover"] {
+      background-color: color-mix(in oklch, var(--chart-8) 16%, var(--card));
+      color: var(--chart-8);
+    }
+
     /* ==========================================================================
        9. Snippet Box (Copyable Integration Code per Primitive)
        ========================================================================== */
@@ -3341,8 +3528,8 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-title">UI Design Hub · 七大跨框架交互原语实验室</div>
-            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip</div>
+            <div class="brand-title">UI Design Hub · 八大跨框架交互原语实验室</div>
+            <div class="brand-sub">零依赖单文件实测台 · press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover</div>
           </div>
         </div>
 
@@ -3354,6 +3541,7 @@
           <a class="nav-anchor" href="#sec-disclosure">05 disclosure</a>
           <a class="nav-anchor" href="#sec-toast">06 toast-queue</a>
           <a class="nav-anchor" href="#sec-tooltip">07 tooltip</a>
+          <a class="nav-anchor" href="#sec-popover">08 popover</a>
         </nav>
 
         <div class="toolbar-controls">
@@ -3379,11 +3567,11 @@
         <!-- Intro Strip -->
         <section class="intro-strip" aria-label="实验室概览">
           <div class="intro-copy">
-            <h1>七大跨框架交互原语手感与无障碍标定台</h1>
-            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区以及 Tooltip 四方向浮动提示与实时 ARIA 描述关系。</p>
+            <h1>八大跨框架交互原语手感与无障碍标定台</h1>
+            <p>本页内联运行 <code>primitives/craft/{press,active-switch,focus-trap,roving-tabindex,disclosure,toast-queue,tooltip,popover}.{mjs,css}</code> 的真实源码逻辑与语义 Token，可直接双击本地打开，用鼠标与键盘实测按压反馈、选中项切换、模态焦点闭环、多模式 Roving Tabindex 复合控件漫游、Disclosure 浮层与手风琴、Toast Queue 通知队列双播报区、Tooltip 四方向提示与 ARIA 描述关系，以及 Popover 嵌套浮层与逐层还焦。</p>
           </div>
           <div class="spec-badges">
-            <span class="spec-pill" data-tone="ok">7 大交互原语</span>
+            <span class="spec-pill" data-tone="ok">8 大交互原语</span>
             <span class="spec-pill" data-tone="ok">0 外部依赖</span>
             <span class="spec-pill">100% 语义变量</span>
             <span class="spec-pill">A11y 键盘闭环</span>
@@ -4798,6 +4986,145 @@ const tip = attachTooltip(triggerEl, tooltipEl, {
             </div>
           </div>
         </section>
+
+        <!-- Primitive 8: popover -->
+        <section class="module-card" id="sec-popover" aria-labelledby="heading-popover">
+          <div class="module-header">
+            <div>
+              <div class="module-title-row">
+                <h2 id="heading-popover">原语 8：popover 定位与嵌套浮层</h2>
+                <span class="module-file">primitives/craft/popover.{mjs,css}</span>
+              </div>
+              <p class="module-desc">点击按钮或按 <kbd>Enter</kbd> / <kbd>Space</kbd> 切换浮层。打开同级浮层时，上一层自动收起。按 <kbd>Escape</kbd> 只关闭栈顶，并将焦点还给它的触发器。</p>
+            </div>
+            <div class="module-meter" id="popoverLiveMeter" data-live="false">
+              <span class="meter-dot" aria-hidden="true"></span>
+              <span id="popoverStack" role="status">浮层栈为空</span>
+            </div>
+          </div>
+
+          <div class="module-body">
+            <div class="popover-stages">
+              <div class="popover-stage" id="popoverPlacementStage">
+                <div class="stage-label">
+                  <h3>四方向定位</h3>
+                  <span class="stage-hint">同级互斥</span>
+                </div>
+                <div class="popover-compass">
+                  <div class="popover-anchor" data-popover-demo="top">
+                    <button type="button" class="btn btn-sm" id="popoverTriggerTop" aria-expanded="false" aria-haspopup="dialog" aria-controls="popoverPanelTop">↑ top</button>
+                    <div id="popoverPanelTop" role="dialog" aria-label="上方浮层" data-popover-placement="top" data-popover-state="closed" hidden>
+                      <strong>上方</strong><br><code>open</code>
+                    </div>
+                  </div>
+                  <div class="popover-anchor" data-popover-demo="left">
+                    <button type="button" class="btn btn-sm" id="popoverTriggerLeft" aria-expanded="false" aria-haspopup="dialog" aria-controls="popoverPanelLeft">← left</button>
+                    <div id="popoverPanelLeft" role="dialog" aria-label="左侧浮层" data-popover-placement="left" data-popover-state="closed" hidden>
+                      <strong>左侧</strong><br><code>open</code>
+                    </div>
+                  </div>
+                  <div class="popover-anchor" data-popover-demo="right">
+                    <button type="button" class="btn btn-sm" id="popoverTriggerRight" aria-expanded="false" aria-haspopup="dialog" aria-controls="popoverPanelRight">right →</button>
+                    <div id="popoverPanelRight" role="dialog" aria-label="右侧浮层" data-popover-placement="right" data-popover-state="closed" hidden>
+                      <strong>右侧</strong><br><code>open</code>
+                    </div>
+                  </div>
+                  <div class="popover-anchor" data-popover-demo="bottom">
+                    <button type="button" class="btn btn-sm" id="popoverTriggerBottom" aria-expanded="false" aria-haspopup="dialog" aria-controls="popoverPanelBottom">↓ bottom</button>
+                    <div id="popoverPanelBottom" role="dialog" aria-label="下方浮层" data-popover-placement="bottom" data-popover-state="closed" hidden>
+                      <strong>下方</strong><br><code>open</code>
+                    </div>
+                  </div>
+                </div>
+                <p class="stage-hint">切换方向，观察亮起的按钮和下方表格里的 <code>aria-expanded</code>。</p>
+              </div>
+
+              <div class="popover-stage" id="popoverNestedStage">
+                <div class="stage-label">
+                  <h3>嵌套父子浮层</h3>
+                  <span class="stage-hint">设置 → 二次确认</span>
+                </div>
+                <div class="popover-nesting">
+                  <div class="popover-anchor" data-popover-demo="parent">
+                    <button type="button" class="btn" id="popoverTriggerParent" aria-expanded="false" aria-haspopup="dialog" aria-controls="popoverPanelParent">打开设置</button>
+                    <div id="popoverPanelParent" role="dialog" aria-label="设置" data-popover-placement="bottom" data-popover-state="closed" hidden>
+                      <strong>设置</strong>
+                      <p>从这里拖选文字到浮层外松开，设置仍会保留。</p>
+                      <div class="popover-anchor" data-popover-demo="child">
+                        <button type="button" class="btn btn-sm" id="popoverTriggerChild" aria-expanded="false" aria-haspopup="dialog" aria-controls="popoverPanelChild">应用设置…</button>
+                        <div id="popoverPanelChild" role="dialog" aria-label="二次确认" data-popover-placement="bottom" data-popover-state="closed" hidden>
+                          <strong>确认应用设置？</strong>
+                          <p>取消返回设置，确认关闭两层。</p>
+                          <div class="btn-row">
+                            <button type="button" class="btn btn-sm" id="popoverCancelBtn">取消</button>
+                            <button type="button" class="btn btn-sm btn-primary" id="popoverConfirmBtn">确认</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="popover-steps stage-hint">
+                    ① 打开设置，选择「应用设置…」<br>
+                    ② 按一次 <kbd>Esc</kbd> 返回设置<br>
+                    ③ 再按一次回到「打开设置」
+                  </div>
+                </div>
+                <p class="stage-hint">在两层之外按下指针（<code>pointerdown</code>），一次收起整条浮层栈。</p>
+              </div>
+            </div>
+
+            <div class="tooltip-inspector" id="popoverInspector">
+              <div class="tooltip-inspector-head">
+                <h3 class="tooltip-inspector-title">实时 ARIA 与浮层栈</h3>
+                <span class="stage-hint" id="popoverFocusStatus">按 Escape 后可在此核对还焦位置</span>
+              </div>
+              <div class="tooltip-table-wrap" tabindex="0" role="region" aria-label="浮层属性表">
+                <table class="tooltip-aria-table" id="popoverAriaTable" aria-label="触发器与浮层实时属性">
+                  <thead>
+                    <tr>
+                      <th>浮层</th>
+                      <th>aria-expanded</th>
+                      <th>aria-haspopup</th>
+                      <th>aria-controls</th>
+                      <th>data-popover-state</th>
+                      <th>data-popover-placement</th>
+                    </tr>
+                  </thead>
+                  <tbody id="popoverAriaRows"></tbody>
+                </table>
+              </div>
+              <div class="tooltip-event-wrap">
+                <div class="stage-label">
+                  <span class="spec-pill num" id="popoverEventCountPill">最近事件 0 / 12</span>
+                  <button type="button" class="btn btn-sm" id="popoverClearLogBtn">清空切换记录</button>
+                </div>
+                <ol class="tooltip-event-list" id="popoverEventLogList" aria-label="最近 12 条浮层切换事件，最新在前"></ol>
+              </div>
+            </div>
+
+            <div class="snippet-box">
+              <div class="snippet-bar">
+                <span class="snippet-title">接入示例 · primitives/craft/popover.{mjs,css}</span>
+                <button type="button" class="btn btn-sm" data-copy-target="snippet-popover">
+                  <span>复制接入代码</span>
+                </button>
+              </div>
+              <pre class="snippet-pre" id="snippet-popover"><code>import '@ui-hub/primitives/craft/popover.css'
+import { attachPopover } from '@ui-hub/primitives/craft/popover.mjs'
+
+// 每对按钮与浮层共用 position: relative 的容器，子按钮放在父浮层内。
+// 为浮层提供 aria-label 或 aria-labelledby，并在挂载前加 hidden。
+const settings = attachPopover(settingsButton, settingsPanel, {
+  placement: 'bottom', // top | bottom | left | right
+  onToggle(open) { console.log('settings', open) },
+})
+const confirm = attachPopover(confirmButton, confirmPanel)
+cancelButton.addEventListener('click', () =&gt; confirm.close())
+applyButton.addEventListener('click', () =&gt; settings.close()) // 同步关闭子层
+// 卸载时调用 confirm.destroy() 和 settings.destroy()</code></pre>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -4833,6 +5160,7 @@ const tip = attachTooltip(triggerEl, tooltipEl, {
           <button type="button" class="filter-chip" data-log-filter="disclosure" aria-pressed="false">disclosure</button>
           <button type="button" class="filter-chip" data-log-filter="toast-queue" aria-pressed="false">toast</button>
           <button type="button" class="filter-chip" data-log-filter="tooltip" aria-pressed="false">tooltip</button>
+          <button type="button" class="filter-chip" data-log-filter="popover" aria-pressed="false">popover</button>
         </div>
 
         <ol class="log-list" id="eventLogList" aria-live="polite"></ol>
@@ -5846,6 +6174,199 @@ const tip = attachTooltip(triggerEl, tooltipEl, {
           },
         };
       }
+
+      /** primitives/craft/popover.mjs */
+      const attachPopover = (() => {
+        const HIDDEN = '[hidden], [inert], [aria-hidden="true"]'
+        const LAYOUT = { visibilityProperty: true, checkVisibilityCSS: true }
+        const TRIGGER_ATTRS = ['aria-expanded', 'aria-controls', 'aria-haspopup', 'data-craft-popover']
+        const CONTENT_ATTRS = ['id', 'role', 'hidden', 'aria-hidden', 'data-popover-state', 'data-popover-placement']
+        const PLACEMENTS = new Set(['top', 'bottom', 'left', 'right'])
+        // aria-haspopup 的合法取值，须与内容的 role 一致。
+        const POPUP_ROLES = new Set(['dialog', 'menu', 'listbox', 'tree', 'grid'])
+
+        // 同一文档内已打开的浮层始终构成一条父子链，最内层在末尾。
+        const layers = []
+        // 触发器或内容 → 当前实例的 destroy，重复挂载时由后者接管。
+        const owners = new WeakMap()
+        let uid = 0
+
+        const isElement = value => value?.nodeType === 1
+        const shown = el => !el.closest(HIDDEN) && el.checkVisibility?.(LAYOUT) !== false
+        const disabled = el => Boolean(el.disabled) || el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true'
+
+        /** 记录宿主属性，返回还原函数。 */
+        function snapshot(el, names) {
+          const values = names.map(name => [name, el.getAttribute(name)])
+          return () => {
+            for (const [name, value] of values) {
+              if (value === null) el.removeAttribute(name)
+              else el.setAttribute(name, value)
+            }
+          }
+        }
+
+        function ensureId(content) {
+          const current = content.getAttribute('id')
+          if (current && !/\s/.test(current)) return current
+          let id
+          do id = 'craft-popover-' + ++uid
+          while (content.ownerDocument.getElementById(id))
+          content.setAttribute('id', id)
+          return id
+        }
+
+        function descends(layer, ancestor) {
+          for (let node = layer.parent; node; node = node.parent) if (node === ancestor) return true
+          return false
+        }
+
+        // 子浮层的内容可能被传送到 body，按父子链而非 DOM 包含关系判断内外。
+        function hit(layer, path) {
+          return path.includes(layer.trigger) || path.includes(layer.content)
+            || layers.some(child => child.parent === layer && hit(child, path))
+        }
+
+        /**
+         * 点击或 Enter / Space 切换的非模态浮层。配套 CSS 以包裹触发器的定位容器为基准，不做碰撞翻转。
+         * placement 为 top / bottom / left / right，默认 bottom。
+         * defaultOpen 缺省时沿用触发器已有的 aria-expanded。挂载不触发自身回调，不移动焦点。
+         * onToggle(open) 在状态真正改变后触发，用户操作、互斥收起与 API 调用一致。
+         * 同一文档内互斥，触发器位于另一浮层内容中的视为嵌套，父层收起时一并收起。
+         * Escape 每次只关最内层并还焦触发器，其他方式收起仅在焦点位于内容内时还焦。
+         * 内容缺少弹出类 role 时设为 dialog，可访问名称（aria-label / aria-labelledby）由宿主提供。
+         * 对同一触发器或内容重复挂载时，旧实例先行销毁。destroy() 还原宿主属性，不触发回调。
+         */
+        function attachPopover(trigger, content, options = {}) {
+          if (!isElement(trigger) || !isElement(content) || trigger.contains(content) || content.contains(trigger)) {
+            return { open() {}, close() {}, toggle() {}, isOpen: () => false, destroy() {} }
+          }
+          for (const el of [trigger, content]) owners.get(el)?.()
+
+          const {
+            placement, defaultOpen = trigger.getAttribute('aria-expanded') === 'true', onToggle,
+          } = options ?? {}
+          const doc = trigger.ownerDocument
+          const restoreTrigger = snapshot(trigger, TRIGGER_ATTRS)
+          const restoreContent = snapshot(content, CONTENT_ATTRS)
+          const layer = { trigger, content, parent: null, close: refocus => set(false, refocus) }
+          let expanded = false
+          let destroyed = false
+
+          function render(next) {
+            expanded = next
+            trigger.setAttribute('aria-expanded', String(next))
+            content.setAttribute('data-popover-state', next ? 'open' : 'closed')
+            if (next) content.removeAttribute('hidden')
+            else content.setAttribute('hidden', '')
+          }
+
+          function enter() {
+            const peers = layers.filter(other => other.trigger.ownerDocument === doc)
+            layer.parent = peers.findLast(other => other.content.contains(trigger)) ?? null
+            const rest = peers.filter(other => other !== layer.parent && !descends(layer, other))
+            // 内层可能先于外层打开（框架先挂载子组件），此时收编而不是收起。
+            for (const other of rest) if (content.contains(other.trigger)) other.parent = layer
+            const child = layers.findIndex(other => descends(other, layer))
+            layers.splice(child < 0 ? layers.length : child, 0, layer)
+            render(true)
+            for (const other of rest.toReversed()) if (!descends(other, layer)) other.close()
+          }
+
+          function leave() {
+            const index = layers.indexOf(layer)
+            if (index >= 0) layers.splice(index, 1)
+            for (const other of layers) if (other.parent === layer) other.parent = layer.parent
+          }
+
+          function set(next, refocus = false) {
+            if (destroyed || next === expanded || (next && disabled(trigger))) return
+            if (next) enter()
+            else {
+              for (const other of layers.filter(item => item.parent === layer)) other.close()
+              // 先移焦再隐藏，避免焦点掉到 body。
+              const focused = content.contains(content.getRootNode().activeElement)
+              if (expanded && (refocus || focused)) trigger.focus({ preventScroll: !refocus })
+              // 上面的回调与移焦会执行宿主代码，其中可能已经收起或销毁。
+              if (destroyed || !expanded) return
+              leave()
+              render(false)
+            }
+            // 互斥收起其他浮层时，宿主回调可能已再次改变本层，过期状态不通知。
+            if (!destroyed && expanded === next) onToggle?.(next)
+          }
+
+          function click() {
+            if (!disabled(trigger)) set(!expanded)
+          }
+
+          // 原生按钮由浏览器把按键转成 click，这里只补齐非原生触发器。
+          function activate(event) {
+            if (event.target !== trigger || event.defaultPrevented || event.isComposing
+              || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+            const native = event.key === 'Enter' ? 'button, input, summary, a[href]'
+              : event.key === ' ' ? 'button, input, summary' : null
+            if (!native || trigger.matches(native)) return
+            event.preventDefault()
+            if (!event.repeat) trigger.click()
+          }
+
+          // 触发器与内容先于外层容器（如焦点陷阱）处理，document 兜底焦点在别处的情况。
+          function escape(event) {
+            if (!expanded || event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+            const top = layers.findLast(other => other.trigger.ownerDocument === doc
+              && other.content.isConnected && shown(other.content))
+            if (!top) return
+            event.preventDefault()
+            top.close(true)
+          }
+
+          // 用 pointerdown 而非 click，从内容内拖选文字到外部松开时不会误关。
+          function outside(event) {
+            if (expanded && !hit(layer, event.composedPath())) set(false)
+          }
+
+          const listeners = [
+            [trigger, 'click', click], [trigger, 'keydown', activate],
+            ...[trigger, content, doc].map(el => [el, 'keydown', escape]),
+            [doc, 'pointerdown', outside, true],
+          ]
+
+          function destroy() {
+            if (destroyed) return
+            destroyed = true
+            expanded = false
+            leave()
+            for (const [el, ...args] of listeners) el.removeEventListener(...args)
+            for (const el of [trigger, content]) owners.delete(el)
+            restoreTrigger()
+            restoreContent()
+          }
+
+          const role = content.getAttribute('role')
+          const popup = POPUP_ROLES.has(role) ? role : 'dialog'
+          content.setAttribute('role', popup)
+          content.removeAttribute('aria-hidden')
+          content.setAttribute('data-popover-placement', PLACEMENTS.has(placement) ? placement : 'bottom')
+          trigger.setAttribute('aria-haspopup', popup)
+          trigger.setAttribute('aria-controls', ensureId(content))
+          trigger.setAttribute('data-craft-popover', '')
+          for (const el of [trigger, content]) owners.set(el, destroy)
+          for (const [el, ...args] of listeners) el.addEventListener(...args)
+          if (defaultOpen) enter()
+          else render(false)
+
+          return {
+            open() { set(true) },
+            close() { set(false) },
+            toggle() { set(!expanded) },
+            isOpen: () => expanded,
+            destroy,
+          }
+        }
+
+        return attachPopover;
+      })();
 
       /* ========================================================================
          2. Laboratory Event Logger, Telemetry & Clipboard Utilities
@@ -7236,7 +7757,7 @@ const tip = attachTooltip(triggerEl, tooltipEl, {
         ],
         success: [
           { title: '不变量校验全部通过', description: 'verify-invariants.mjs · 0 errors / 0 warnings' },
-          { title: '七大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
+          { title: '八大交互原语导出成功', description: '已生成零依赖单文件资产与类型声明' },
           { title: '主题对比度核验通过', description: '浅色与深色模式均满足 WCAG AA 标准' },
         ],
         warning: [
@@ -7967,6 +8488,85 @@ const tip = attachTooltip(triggerEl, tooltipEl, {
         attachPress(btn, { keyboard: true });
       }
 
+      /* 6.9. Wire Primitive 8: popover */
+      function mountPopoverLab() {
+        const MAX_POPOVER_EVENTS = 12;
+        const byId = (id) => document.getElementById(id);
+        const rows = byId('popoverAriaRows');
+        const events = byId('popoverEventLogList');
+        const count = byId('popoverEventCountPill');
+        // 父层排在子层前，同级互斥。按此顺序读取真实状态即可得到栈底到栈顶。
+        const slots = ['Top', 'Left', 'Right', 'Bottom', 'Parent', 'Child'].map((name) => {
+          const trigger = byId('popoverTrigger' + name);
+          const panel = byId('popoverPanel' + name);
+          const label = panel.getAttribute('aria-label');
+          const row = document.createElement('tr');
+          rows.appendChild(row);
+          const api = attachPopover(trigger, panel, {
+            placement: panel.getAttribute('data-popover-placement'),
+            onToggle(open) {
+              refreshPopoverInspector();
+              const state = panel.getAttribute('data-popover-state');
+              const focus = describeElement(document.activeElement);
+              const message = label + ' · ' + state + ' · 焦点 ' + focus;
+              const item = document.createElement('li');
+              item.className = 'tooltip-event-row';
+              item.dataset.kind = open ? 'open' : 'close';
+              const time = document.createElement('span');
+              time.className = 'num';
+              time.textContent = formatTime(new Date());
+              const detail = document.createElement('span');
+              detail.textContent = message;
+              item.append(detail, time);
+              events.prepend(item);
+              if (events.childElementCount > MAX_POPOVER_EVENTS) events.lastElementChild.remove();
+              updateCount();
+              byId('popoverFocusStatus').textContent = message;
+              pushLog('popover', message);
+            },
+          });
+          return { name, trigger, panel, label, row, api };
+        });
+
+        function refreshPopoverInspector() {
+          const stack = [];
+          for (const { trigger, panel, label, row, api } of slots) {
+            if (api.isOpen()) stack.push(label);
+            const state = panel.getAttribute('data-popover-state');
+            row.dataset.state = state;
+            const values = [
+              label, trigger.getAttribute('aria-expanded'), trigger.getAttribute('aria-haspopup'),
+              trigger.getAttribute('aria-controls'), state, panel.getAttribute('data-popover-placement'),
+            ];
+            row.replaceChildren(...values.map((value) => {
+              const cell = document.createElement('td');
+              cell.textContent = value;
+              return cell;
+            }));
+          }
+          byId('popoverLiveMeter').dataset.live = String(stack.length > 0);
+          byId('popoverStack').textContent = stack.length
+            ? '栈深 ' + stack.length + ' · ' + stack.join(' → ')
+            : '浮层栈为空';
+        }
+
+        function updateCount() {
+          count.textContent = '最近事件 ' + events.childElementCount + ' / ' + MAX_POPOVER_EVENTS;
+        }
+
+        const parent = slots.find(slot => slot.name === 'Parent');
+        const child = slots.find(slot => slot.name === 'Child');
+        byId('popoverCancelBtn').addEventListener('click', () => child.api.close());
+        byId('popoverConfirmBtn').addEventListener('click', () => parent.api.close());
+        byId('popoverClearLogBtn').addEventListener('click', () => {
+          events.replaceChildren();
+          updateCount();
+        });
+        refreshPopoverInspector();
+        updateCount();
+      }
+      mountPopoverLab();
+
       /* ========================================================================
          7. Copy Snippets & Log Panel Controls
          ======================================================================== */
@@ -8019,7 +8619,7 @@ const tip = attachTooltip(triggerEl, tooltipEl, {
       renderTooltipEventLogs();
       refreshTooltipInspector();
       updateActiveElementTelemetry();
-      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip 七个跨框架原语');
+      pushLog('system', '实验室初始化完成：已挂载 press / active-switch / focus-trap / roving-tabindex / disclosure / toast-queue / tooltip / popover 八个跨框架原语');
     })();
   </script>
 </body>
