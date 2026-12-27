@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="zh-CN" data-preset="PRO-02" data-surface="flat" data-reduced-motion="false">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 现代原生 CSS 交互实验室 · UI Design Hub</title>
+  <link rel="icon" href="data:,">
+  <style>
+    /* ==========================================================================
+       1. Authentic DTCG Token Presets (Hub colors, typography and density, without embedded paper image)
+          PRO-02 (default) | CRE-09 | EDIT-16 | FIN-17 | GOV-01 | DATA-11
+       ========================================================================== */
+
+    :root,
+    :root[data-preset="PRO-02"] {
+      --background: oklch(0.985 0 0);
+      --foreground: oklch(0.21 0.006 265);
+      --card: oklch(0.994 0.002 265);
+      --card-foreground: oklch(0.21 0.006 265);
+      --popover: oklch(0.994 0.002 265);
+      --popover-foreground: oklch(0.21 0.006 265);
+      --primary: oklch(0.485 0.15 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 265);
+      --secondary-foreground: oklch(0.21 0.006 265);
+      --muted: oklch(0.925 0.012 265);
+      --muted-foreground: oklch(0.475 0.018 265);
+      --accent: oklch(0.905 0.024 265);
+      --accent-foreground: oklch(0.21 0.006 265);
+      --border: oklch(0.838 0.016 265);
+      --input: oklch(0.838 0.016 265);
+      --ring: oklch(0.485 0.15 255);
+      --sidebar: oklch(0.925 0.012 265);
+      --sidebar-foreground: oklch(0.21 0.006 265);
+      --sidebar-primary: oklch(0.485 0.15 255);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 265);
+      --sidebar-accent-foreground: oklch(0.21 0.006 265);
+      --sidebar-border: oklch(0.838 0.016 265);
+      --sidebar-ring: oklch(0.485 0.15 255);
+      --brand: oklch(0.485 0.15 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --shade-clear: oklch(0 0 0 / 0);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.485 0.15 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --base-z-dropdown: 10;
+      --base-z-sticky: 20;
+      --base-z-modal: 40;
+      --base-z-toast: 50;
+      --base-duration-hover: 120ms;
+      --base-duration-press: 90ms;
+      --base-duration-enter: 180ms;
+      --base-ease-out: cubic-bezier(0.2, 0, 0, 1);
+      --base-touch-min: 44px;
+      --base-icon-stroke: 1.75;
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --typo-numeric: "JetBrains Mono", ui-monospace, monospace;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 700;
+      --typo-weight-body: 400;
+      --typo-weight-strong: 700;
+      --typo-tracking-heading: -0.025em;
+    }
+
+    :root[data-preset="PRO-02"].dark {
+      --background: oklch(0.185 0.009 265);
+      --foreground: oklch(0.945 0.006 265);
+      --card: oklch(0.23 0.002 265);
+      --card-foreground: oklch(0.945 0.006 265);
+      --popover: oklch(0.23 0.002 265);
+      --popover-foreground: oklch(0.945 0.006 265);
+      --primary: oklch(0.775 0.11 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 265);
+      --secondary-foreground: oklch(0.945 0.006 265);
+      --muted: oklch(0.29 0.012 265);
+      --muted-foreground: oklch(0.748 0.018 265);
+      --accent: oklch(0.33 0.024 265);
+      --accent-foreground: oklch(0.945 0.006 265);
+      --border: oklch(0.385 0.016 265);
+      --input: oklch(0.385 0.016 265);
+      --ring: oklch(0.775 0.11 255);
+      --sidebar: oklch(0.29 0.012 265);
+      --sidebar-foreground: oklch(0.945 0.006 265);
+      --sidebar-primary: oklch(0.775 0.11 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.23 0.002 265);
+      --sidebar-accent-foreground: oklch(0.945 0.006 265);
+      --sidebar-border: oklch(0.385 0.016 265);
+      --sidebar-ring: oklch(0.775 0.11 255);
+      --brand: oklch(0.775 0.11 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 265);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.775 0.11 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="CRE-09"] {
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.15 0 0);
+      --card: oklch(0.994 0 0);
+      --card-foreground: oklch(0.15 0 0);
+      --popover: oklch(0.994 0 0);
+      --popover-foreground: oklch(0.15 0 0);
+      --primary: oklch(0.15 0 0);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0 0);
+      --secondary-foreground: oklch(0.15 0 0);
+      --muted: oklch(0.925 0 0);
+      --muted-foreground: oklch(0.475 0 0);
+      --accent: oklch(0.88 0.157 95);
+      --accent-foreground: oklch(0.15 0 0);
+      --border: oklch(0.15 0 0);
+      --input: oklch(0.15 0 0);
+      --ring: oklch(0.15 0 0);
+      --sidebar: oklch(0.925 0 0);
+      --sidebar-foreground: oklch(0.15 0 0);
+      --sidebar-primary: oklch(0.15 0 0);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.88 0.157 95);
+      --sidebar-accent-foreground: oklch(0.15 0 0);
+      --sidebar-border: oklch(0.15 0 0);
+      --sidebar-ring: oklch(0.15 0 0);
+      --brand: oklch(0.15 0 0);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0 0);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.15 0 0);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.15 0 0);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.15 0 0);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.15 0 0);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.15 0 0);
+      --chart-2: oklch(0.288 0 0);
+      --chart-3: oklch(0.366 0 0);
+      --chart-4: oklch(0.444 0 0);
+      --chart-5: oklch(0.522 0 0);
+      --chart-6: oklch(0.6 0 0);
+      --chart-7: oklch(0.678 0 0);
+      --chart-8: oklch(0.756 0 0);
+      --radius: 0px;
+      --surface-border-width: 2px;
+      --surface-shadow-sm: 4px 4px 0px 0px var(--foreground);
+      --surface-shadow-md: 4px 4px 0px 0px var(--foreground);
+      --surface-shadow-lg: 6px 6px 0px 0px var(--foreground);
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.25rem;
+      --density-control-sm: 32px;
+      --density-control-md: 36px;
+      --density-control-lg: 44px;
+      --density-text-base: 14px;
+      --density-leading: 1.55;
+      --density-row: 44px;
+      --density-icon: 18px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.333;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.035em;
+    }
+
+    :root[data-preset="CRE-09"].dark {
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --card: oklch(0.175 0 0);
+      --card-foreground: oklch(0.97 0 0);
+      --popover: oklch(0.175 0 0);
+      --popover-foreground: oklch(0.97 0 0);
+      --primary: oklch(0.97 0 0);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0 0);
+      --secondary-foreground: oklch(0.97 0 0);
+      --muted: oklch(0.29 0 0);
+      --muted-foreground: oklch(0.748 0 0);
+      --accent: oklch(0.31 0.06 95);
+      --accent-foreground: oklch(0.88 0.157 95);
+      --border: oklch(0.97 0 0);
+      --input: oklch(0.97 0 0);
+      --ring: oklch(0.97 0 0);
+      --sidebar: oklch(0.22 0 0);
+      --sidebar-foreground: oklch(0.97 0 0);
+      --sidebar-primary: oklch(0.97 0 0);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.31 0.06 95);
+      --sidebar-accent-foreground: oklch(0.88 0.157 95);
+      --sidebar-border: oklch(0.97 0 0);
+      --sidebar-ring: oklch(0.97 0 0);
+      --brand: oklch(0.97 0 0);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0 0);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --destructive: oklch(0.97 0 0);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.97 0 0);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.97 0 0);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.97 0 0);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.97 0 0);
+      --chart-2: oklch(0.78 0 0);
+      --chart-3: oklch(0.69 0 0);
+      --chart-4: oklch(0.6 0 0);
+      --chart-5: oklch(0.51 0 0);
+      --chart-6: oklch(0.42 0 0);
+      --chart-7: oklch(0.33 0 0);
+      --chart-8: oklch(0.24 0 0);
+    }
+
+    :root[data-preset="EDIT-16"] {
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.15 0 0);
+      --card: oklch(0.994 0 0);
+      --card-foreground: oklch(0.15 0 0);
+      --popover: oklch(0.994 0 0);
+      --popover-foreground: oklch(0.15 0 0);
+      --primary: oklch(0.15 0 0);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0 0);
+      --secondary-foreground: oklch(0.15 0 0);
+      --muted: oklch(0.925 0 0);
+      --muted-foreground: oklch(0.475 0 0);
+      --accent: oklch(0.88 0.157 95);
+      --accent-foreground: oklch(0.15 0 0);
+      --border: oklch(0.838 0 0);
+      --input: oklch(0.838 0 0);
+      --ring: oklch(0.15 0 0);
+      --sidebar: oklch(0.925 0 0);
+      --sidebar-foreground: oklch(0.15 0 0);
+      --sidebar-primary: oklch(0.15 0 0);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0 0);
+      --sidebar-accent-foreground: oklch(0.15 0 0);
+      --sidebar-border: oklch(0.838 0 0);
+      --sidebar-ring: oklch(0.15 0 0);
+      --brand: oklch(0.15 0 0);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0 0);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.15 0 0);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.15 0 0);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.15 0 0);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.15 0 0);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.15 0 0);
+      --chart-2: oklch(0.288 0 0);
+      --chart-3: oklch(0.366 0 0);
+      --chart-4: oklch(0.444 0 0);
+      --chart-5: oklch(0.522 0 0);
+      --chart-6: oklch(0.6 0 0);
+      --chart-7: oklch(0.678 0 0);
+      --chart-8: oklch(0.756 0 0);
+      --radius: 2px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.25rem;
+      --density-control-sm: 32px;
+      --density-control-md: 36px;
+      --density-control-lg: 44px;
+      --density-text-base: 14px;
+      --density-leading: 1.6;
+      --density-row: 44px;
+      --density-icon: 18px;
+      --typo-body: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+      --typo-heading: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+      --typo-mono: "Source Code Pro", ui-monospace, monospace;
+      --typo-numeric: "Source Code Pro", ui-monospace, monospace;
+      --typo-scale-ratio: 1.25;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: 0.01em;
+    }
+
+    :root[data-preset="EDIT-16"].dark {
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --card: oklch(0.175 0 0);
+      --card-foreground: oklch(0.97 0 0);
+      --popover: oklch(0.175 0 0);
+      --popover-foreground: oklch(0.97 0 0);
+      --primary: oklch(0.97 0 0);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0 0);
+      --secondary-foreground: oklch(0.97 0 0);
+      --muted: oklch(0.29 0 0);
+      --muted-foreground: oklch(0.748 0 0);
+      --accent: oklch(0.31 0.06 95);
+      --accent-foreground: oklch(0.88 0.157 95);
+      --border: oklch(0.385 0 0);
+      --input: oklch(0.385 0 0);
+      --ring: oklch(0.97 0 0);
+      --sidebar: oklch(0.29 0 0);
+      --sidebar-foreground: oklch(0.97 0 0);
+      --sidebar-primary: oklch(0.97 0 0);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.175 0 0);
+      --sidebar-accent-foreground: oklch(0.97 0 0);
+      --sidebar-border: oklch(0.385 0 0);
+      --sidebar-ring: oklch(0.97 0 0);
+      --brand: oklch(0.97 0 0);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0 0);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --destructive: oklch(0.97 0 0);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.97 0 0);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.97 0 0);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.97 0 0);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.97 0 0);
+      --chart-2: oklch(0.78 0 0);
+      --chart-3: oklch(0.69 0 0);
+      --chart-4: oklch(0.6 0 0);
+      --chart-5: oklch(0.51 0 0);
+      --chart-6: oklch(0.42 0 0);
+      --chart-7: oklch(0.33 0 0);
+      --chart-8: oklch(0.24 0 0);
+    }
+
+    :root[data-preset="FIN-17"] {
+      --background: oklch(0.968 0.015 230);
+      --foreground: oklch(0.22 0.035 250);
+      --card: oklch(0.994 0.002 250);
+      --card-foreground: oklch(0.22 0.035 250);
+      --popover: oklch(0.994 0.002 250);
+      --popover-foreground: oklch(0.22 0.035 250);
+      --primary: oklch(0.455 0.081 220);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 250);
+      --secondary-foreground: oklch(0.22 0.035 250);
+      --muted: oklch(0.925 0.012 250);
+      --muted-foreground: oklch(0.475 0.018 250);
+      --accent: oklch(0.905 0.024 250);
+      --accent-foreground: oklch(0.22 0.035 250);
+      --border: oklch(0.838 0.016 250);
+      --input: oklch(0.838 0.016 250);
+      --ring: oklch(0.455 0.081 220);
+      --sidebar: oklch(0.925 0.012 250);
+      --sidebar-foreground: oklch(0.22 0.035 250);
+      --sidebar-primary: oklch(0.455 0.081 220);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 250);
+      --sidebar-accent-foreground: oklch(0.22 0.035 250);
+      --sidebar-border: oklch(0.838 0.016 250);
+      --sidebar-ring: oklch(0.455 0.081 220);
+      --brand: oklch(0.455 0.081 220);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.455 0.081 220);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 12px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: 0px 1px 3px 0px var(--shade-ink), 0px 2px 6px 0px var(--shade-soft);
+      --surface-shadow-md: 0px 2px 6px 0px var(--shade-ink), 0px 4px 12px 0px var(--shade-soft);
+      --surface-shadow-lg: 0px 4px 12px 0px var(--shade-ink), 0px 8px 24px 0px var(--shade-soft);
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "JetBrains Mono", ui-monospace, monospace;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.025em;
+    }
+
+    :root[data-preset="FIN-17"].dark {
+      --background: oklch(0.2 0.04 250);
+      --foreground: oklch(0.93 0.02 230);
+      --card: oklch(0.245 0.002 230);
+      --card-foreground: oklch(0.93 0.02 230);
+      --popover: oklch(0.245 0.002 230);
+      --popover-foreground: oklch(0.93 0.02 230);
+      --primary: oklch(0.78 0.13 220);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 230);
+      --secondary-foreground: oklch(0.93 0.02 230);
+      --muted: oklch(0.29 0.012 230);
+      --muted-foreground: oklch(0.748 0.018 230);
+      --accent: oklch(0.33 0.024 230);
+      --accent-foreground: oklch(0.93 0.02 230);
+      --border: oklch(0.385 0.016 230);
+      --input: oklch(0.385 0.016 230);
+      --ring: oklch(0.78 0.13 220);
+      --sidebar: oklch(0.22 0.032 248);
+      --sidebar-foreground: oklch(0.93 0.02 230);
+      --sidebar-primary: oklch(0.78 0.13 220);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.275 0.02 240);
+      --sidebar-accent-foreground: oklch(0.93 0.02 230);
+      --sidebar-border: oklch(0.385 0.016 230);
+      --sidebar-ring: oklch(0.78 0.13 220);
+      --brand: oklch(0.78 0.13 220);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 230);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.13 220);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="GOV-01"] {
+      --background: oklch(0.98 0.004 250);
+      --foreground: oklch(0.24 0.03 255);
+      --card: oklch(0.994 0.002 255);
+      --card-foreground: oklch(0.24 0.03 255);
+      --popover: oklch(0.994 0.002 255);
+      --popover-foreground: oklch(0.24 0.03 255);
+      --primary: oklch(0.42 0.12 255);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 255);
+      --secondary-foreground: oklch(0.24 0.03 255);
+      --muted: oklch(0.925 0.012 255);
+      --muted-foreground: oklch(0.475 0.018 255);
+      --accent: oklch(0.905 0.024 255);
+      --accent-foreground: oklch(0.24 0.03 255);
+      --border: oklch(0.838 0.016 255);
+      --input: oklch(0.838 0.016 255);
+      --ring: oklch(0.42 0.12 255);
+      --sidebar: oklch(0.28 0.065 255);
+      --sidebar-foreground: oklch(1 0 0);
+      --sidebar-primary: oklch(1 0 0);
+      --sidebar-primary-foreground: oklch(0.24 0.03 255);
+      --sidebar-accent: oklch(0.39 0.075 255);
+      --sidebar-accent-foreground: oklch(1 0 0);
+      --sidebar-border: oklch(0.46 0.08 255);
+      --sidebar-ring: oklch(1 0 0);
+      --brand: oklch(0.42 0.12 255);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 255);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.42 0.12 255);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 4px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: none;
+      --surface-shadow-md: none;
+      --surface-shadow-lg: none;
+      --surface-blur: 0px;
+      --surface-texture: none;
+      --surface-card-alpha: 1;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.2;
+      --typo-weight-heading: 600;
+      --typo-tracking-heading: -0.015em;
+    }
+
+    :root[data-preset="GOV-01"].dark {
+      --background: oklch(0.17 0.025 255);
+      --foreground: oklch(0.95 0.008 250);
+      --card: oklch(0.215 0.002 250);
+      --card-foreground: oklch(0.95 0.008 250);
+      --popover: oklch(0.215 0.002 250);
+      --popover-foreground: oklch(0.95 0.008 250);
+      --primary: oklch(0.78 0.108 255);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 250);
+      --secondary-foreground: oklch(0.95 0.008 250);
+      --muted: oklch(0.29 0.012 250);
+      --muted-foreground: oklch(0.748 0.018 250);
+      --accent: oklch(0.33 0.024 250);
+      --accent-foreground: oklch(0.95 0.008 250);
+      --border: oklch(0.385 0.016 250);
+      --input: oklch(0.385 0.016 250);
+      --ring: oklch(0.78 0.108 255);
+      --sidebar: oklch(0.29 0.012 250);
+      --sidebar-foreground: oklch(0.95 0.008 250);
+      --sidebar-primary: oklch(0.78 0.108 255);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.215 0.002 250);
+      --sidebar-accent-foreground: oklch(0.95 0.008 250);
+      --sidebar-border: oklch(0.385 0.016 250);
+      --sidebar-ring: oklch(0.78 0.108 255);
+      --brand: oklch(0.78 0.108 255);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.108 255);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    :root[data-preset="DATA-11"] {
+      --background: oklch(0.968 0.015 230);
+      --foreground: oklch(0.22 0.035 250);
+      --card: oklch(0.994 0.002 250);
+      --card-foreground: oklch(0.22 0.035 250);
+      --popover: oklch(0.994 0.002 250);
+      --popover-foreground: oklch(0.22 0.035 250);
+      --primary: oklch(0.455 0.081 220);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.925 0.012 250);
+      --secondary-foreground: oklch(0.22 0.035 250);
+      --muted: oklch(0.925 0.012 250);
+      --muted-foreground: oklch(0.475 0.018 250);
+      --accent: oklch(0.905 0.024 250);
+      --accent-foreground: oklch(0.22 0.035 250);
+      --border: oklch(0.838 0.016 250);
+      --input: oklch(0.838 0.016 250);
+      --ring: oklch(0.455 0.081 220);
+      --sidebar: oklch(0.925 0.012 250);
+      --sidebar-foreground: oklch(0.22 0.035 250);
+      --sidebar-primary: oklch(0.455 0.081 220);
+      --sidebar-primary-foreground: oklch(1 0 0);
+      --sidebar-accent: oklch(0.994 0.002 250);
+      --sidebar-accent-foreground: oklch(0.22 0.035 250);
+      --sidebar-border: oklch(0.838 0.016 250);
+      --sidebar-ring: oklch(0.455 0.081 220);
+      --brand: oklch(0.455 0.081 220);
+      --brand-foreground: oklch(1 0 0);
+      --surface-sunken: oklch(0.917 0.01 250);
+      --overlay: oklch(0.08 0 0 / 0.48);
+      --shade-ink: oklch(0.08 0 0 / 0.105);
+      --shade-soft: oklch(0.08 0 0 / 0.055);
+      --destructive: oklch(0.47 0.157 27);
+      --destructive-foreground: oklch(1 0 0);
+      --success: oklch(0.47 0.094 149);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.47 0.09 60);
+      --warning-foreground: oklch(1 0 0);
+      --info: oklch(0.47 0.113 248);
+      --info-foreground: oklch(1 0 0);
+      --chart-1: oklch(0.455 0.081 220);
+      --chart-2: oklch(0.54 0.121 65);
+      --chart-3: oklch(0.54 0.096 165);
+      --chart-4: oklch(0.54 0.139 318);
+      --chart-5: oklch(0.54 0.166 27);
+      --chart-6: oklch(0.54 0.102 99);
+      --chart-7: oklch(0.54 0.16 275);
+      --chart-8: oklch(0.54 0.079 195);
+      --radius: 16px;
+      --surface-border-width: 1px;
+      --surface-shadow-sm: 0px 3px 8px 0px var(--shade-ink);
+      --surface-shadow-md: 0px 6px 16px 0px var(--shade-ink);
+      --surface-shadow-lg: 0px 12px 32px 0px var(--shade-ink);
+      --surface-blur: 16px;
+      --surface-texture: none;
+      --surface-card-alpha: 0.72;
+      --density-unit: 0.2rem;
+      --density-control-sm: 28px;
+      --density-control-md: 32px;
+      --density-control-lg: 36px;
+      --density-text-base: 13px;
+      --density-leading: 1.45;
+      --density-row: 32px;
+      --density-icon: 16px;
+      --typo-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-heading: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-mono: "JetBrains Mono", ui-monospace, monospace;
+      --typo-numeric: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --typo-scale-ratio: 1.333;
+      --typo-weight-heading: 700;
+      --typo-tracking-heading: -0.035em;
+    }
+
+    :root[data-preset="DATA-11"].dark {
+      --background: oklch(0.2 0.04 250);
+      --foreground: oklch(0.93 0.02 230);
+      --card: oklch(0.245 0.002 230);
+      --card-foreground: oklch(0.93 0.02 230);
+      --popover: oklch(0.245 0.002 230);
+      --popover-foreground: oklch(0.93 0.02 230);
+      --primary: oklch(0.78 0.13 220);
+      --primary-foreground: oklch(0.105 0 0);
+      --secondary: oklch(0.29 0.012 230);
+      --secondary-foreground: oklch(0.93 0.02 230);
+      --muted: oklch(0.29 0.012 230);
+      --muted-foreground: oklch(0.748 0.018 230);
+      --accent: oklch(0.33 0.024 230);
+      --accent-foreground: oklch(0.93 0.02 230);
+      --border: oklch(0.385 0.016 230);
+      --input: oklch(0.385 0.016 230);
+      --ring: oklch(0.78 0.13 220);
+      --sidebar: oklch(0.22 0.03 245);
+      --sidebar-foreground: oklch(0.93 0.02 230);
+      --sidebar-primary: oklch(0.78 0.13 220);
+      --sidebar-primary-foreground: oklch(0.105 0 0);
+      --sidebar-accent: oklch(0.28 0.035 240);
+      --sidebar-accent-foreground: oklch(0.93 0.02 230);
+      --sidebar-border: oklch(0.385 0.016 230);
+      --sidebar-ring: oklch(0.78 0.13 220);
+      --brand: oklch(0.78 0.13 220);
+      --brand-foreground: oklch(0.105 0 0);
+      --surface-sunken: oklch(0.145 0.01 230);
+      --overlay: oklch(0.08 0 0 / 0.72);
+      --shade-ink: oklch(0.08 0 0 / 0.32);
+      --shade-soft: oklch(0.08 0 0 / 0.16);
+      --destructive: oklch(0.775 0.1319 27);
+      --destructive-foreground: oklch(0.105 0 0);
+      --success: oklch(0.775 0.079 149);
+      --success-foreground: oklch(0.105 0 0);
+      --warning: oklch(0.775 0.0756 60);
+      --warning-foreground: oklch(0.105 0 0);
+      --info: oklch(0.775 0.0949 248);
+      --info-foreground: oklch(0.105 0 0);
+      --chart-1: oklch(0.78 0.13 220);
+      --chart-2: oklch(0.74 0.124 65);
+      --chart-3: oklch(0.74 0.096 165);
+      --chart-4: oklch(0.74 0.139 318);
+      --chart-5: oklch(0.74 0.158 27);
+      --chart-6: oklch(0.74 0.102 99);
+      --chart-7: oklch(0.74 0.134 275);
+      --chart-8: oklch(0.74 0.079 195);
+    }
+
+    /* Only the swatches derive a local brand from the active Hub palette.
+       Use a concrete probe: var() alone defers grammar validation. */
+    :root { --relative-probe: oklch(from currentColor calc(l + 0.1) c h); }
+    /* example:color */
+    .swatch {
+      --offset: 0;
+      --weight: 60%;
+      --tone: var(--primary);
+      --brand: var(--tone);
+    }
+    @supports (color: oklch(from currentColor calc(l + 0.1) c h)) {
+      .swatch {
+        --tone: oklch(from var(--primary) calc(l + var(--offset)) c h);
+      }
+    }
+    @supports (color: color-mix(in oklch, currentColor 60%, currentColor)) {
+      .swatch {
+        --brand: color-mix(in oklch, var(--tone) var(--weight), var(--background));
+      }
+    }
+    /* end example */
+
+    /* === END TOKEN SCOPES === */
+
+    * { box-sizing: border-box; }
+    html { color-scheme: light; accent-color: var(--primary); }
+    html.dark { color-scheme: dark; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font: var(--typo-weight-body) calc(var(--density-text-base) * 1.08)/1.6 var(--typo-body);
+    }
+    h1, h2, h3, p, pre, figure { margin: 0; }
+    h1, h2, h3 { font-family: var(--typo-heading); line-height: 1.28; letter-spacing: var(--typo-tracking-heading); }
+    h1 { font-size: calc(var(--density-text-base) * 3); }
+    h2 { font-size: calc(var(--density-text-base) * 1.75); }
+    h3 { font-size: calc(var(--density-text-base) * 1.18); }
+    .mono, code, pre, output, .caps, .num, .tabs, .badge, .preset { font-family: var(--typo-mono); }
+    .caps, .num { color: var(--primary); font-weight: var(--typo-weight-strong); letter-spacing: .1em; }
+    .caps, .small, .tabs, .badge, .preset, pre { font-size: calc(var(--density-text-base) * .94); }
+    .subtle, .note, figcaption { color: var(--muted-foreground); }
+    button, textarea, input { color: inherit; font: inherit; }
+    button, summary, input { cursor: pointer; }
+    button, textarea {
+      background: var(--card); color: var(--card-foreground); border: 1px solid var(--input);
+      border-radius: var(--radius); padding: .4em .8em; min-height: var(--density-control-lg);
+    }
+    button:hover, a:hover, summary:hover { background: var(--accent); color: var(--accent-foreground); }
+    button[aria-pressed="true"], .action { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
+    .action:hover { outline: 1px solid var(--primary); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+    .wrap { width: min(1180px, 92%); margin-inline: auto; }
+    .row, .bar, .group { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+    .bar { justify-content: space-between; }
+    .group { gap: .22rem; }
+    .group button { padding: .36em .72em; }
+    header { border-bottom: 1px solid var(--border); background: var(--card); }
+    header .wrap { padding-block: 1rem; }
+    .identity { font-weight: var(--typo-weight-strong); letter-spacing: .05em; }
+    .identity svg { width: 30px; color: var(--primary); }
+    .intro { padding-block: 3rem 2rem; align-items: end; }
+    .intro h1 { margin-block: .32em; }
+    .intro .mono { color: var(--primary); }
+    .summary { text-align: end; }
+    .summary strong { font-size: calc(var(--density-text-base) * 2.6); line-height: 1; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-block: 1px solid var(--border); }
+    a { color: inherit; text-decoration: none; }
+    .tabs a { padding: 1rem .65rem; }
+    .tabs .num { padding-inline-end: .75em; }
+    section { padding-block: 2.6rem; border-bottom: 1px solid var(--border); }
+    .title { margin-bottom: 1.2rem; }
+    .title .caps { display: block; margin-bottom: .4em; }
+    .badge { border: 1px solid var(--border); border-radius: var(--radius); padding: .2em .55em; color: var(--warning); }
+    .badge[data-ok="true"] { color: var(--success); }
+    .bench {
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      background: var(--card); color: var(--card-foreground);
+      border: var(--surface-border-width) solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--surface-shadow-sm);
+    }
+    .instrument, .guide { min-width: 0; padding: clamp(1rem, 2vw, 1.65rem); }
+    .guide { display: flex; flex-direction: column; gap: 1rem; border-inline-start: 1px solid var(--border); }
+    .guide .bar { gap: .3rem; }
+    .guide pre {
+      padding: .9rem; overflow: auto; max-height: 14rem; background: var(--muted); line-height: 1.65;
+      color: var(--secondary-foreground); border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .note { margin-top: auto; font-size: var(--density-text-base); }
+    .note b { color: var(--foreground); margin-right: .4em; }
+    .controls { margin-bottom: 1rem; }
+    .stage { background: var(--background); border: 1px solid var(--border); border-radius: var(--radius); }
+    figcaption, .readout { margin-top: .8rem; font-size: var(--density-text-base); }
+    output { color: var(--primary); font-variant-numeric: tabular-nums; }
+    footer { padding-block: 2rem; }
+    .plane {
+      height: 16rem; overflow: hidden;
+      display: grid;
+    }
+    .ruler { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--border); }
+    .plane::before, .plane::after {
+      position: absolute; left: .8rem; color: var(--muted-foreground);
+      font: var(--density-text-base) var(--typo-mono);
+    }
+    .plane::before { content: "0,0"; top: .6rem; }
+    .plane::after { content: "BOUNDARY"; bottom: .6rem; }
+    .pin {
+      place-self: center; width: 2rem; height: 2rem; border: .55rem solid var(--primary);
+      border-radius: 50%; background: var(--card); z-index: 1; margin: .5rem;
+    }
+    .tip {
+      position: absolute; width: min(7rem, 23vw); padding: .6rem .2rem; margin: .4rem;
+      text-align: center; border-radius: var(--radius); line-height: 1.35;
+      color: var(--primary-foreground); background: var(--primary); font-family: var(--typo-mono);
+    }
+    .plane[data-edge="true"][data-side="top"] .pin { align-self: start; }
+    .plane[data-edge="true"][data-side="bottom"] .pin { align-self: end; }
+    .plane[data-edge="true"][data-side="left"] .pin { justify-self: start; }
+    .plane[data-edge="true"][data-side="right"] .pin { justify-self: end; }
+    /* example:anchor */
+    .plane { position: relative; }
+    .pin { anchor-name: --pin; }
+    .plane.native .tip {
+      position: absolute;
+      position-anchor: --pin;
+      position-area: top;
+      position-try-fallbacks: flip-block, flip-inline;
+    }
+    /* end example */
+    .plane.native[data-side="right"] .tip { position-area: right; }
+    .plane.native[data-side="bottom"] .tip { position-area: bottom; }
+    .plane.native[data-side="left"] .tip { position-area: left; }
+    .plane:not(.native) .tip { margin: 0; }
+
+    /* example:scroll */
+    .reader { height: 19rem; overflow-y: auto; overscroll-behavior: contain; }
+    .track { position: sticky; top: 0; z-index: 1; background: var(--muted); }
+    .progress { height: .4rem; background: var(--primary); transform: scaleX(0); }
+    .entry { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1rem;
+      margin: 1rem; padding: 1.2rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+    .entry .num { font-size: calc(var(--density-text-base) * 1.5); }
+    .entry p { margin-top: .3rem; }
+    @keyframes read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes arrive { from { opacity: .25; translate: 0 1rem; } }
+    .progress { transform-origin: left; }
+    @supports (animation-timeline: scroll()) {
+      .progress {
+        animation: read auto linear both;
+        animation-timeline: scroll();
+      }
+    }
+    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+      .entry {
+        animation: arrive auto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+    /* end example */
+
+    .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+    input[type="range"] { width: 100%; margin: .85rem 0; }
+    .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; }
+    .scale div { text-align: center; }
+    .swatch { background: var(--brand); display: block; height: 8rem; border: 1px solid var(--border); border-radius: var(--radius); margin-block: .5rem; }
+    .scale div:nth-child(3) .swatch { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .scale span { font-family: var(--typo-mono); }
+    .scale div:nth-child(3) { font-weight: var(--typo-weight-strong); }
+    .scope-stage { padding: 1rem; }
+    .sample { padding: .7rem; border-left: .25rem solid var(--border); margin-block: .65rem; }
+    summary { padding-block: .5rem; }
+    textarea { display: block; width: 100%; resize: vertical; margin-top: .6rem; }
+    /* example:scope */
+    @scope (.editor) to (.island) {
+      .sample {
+        color: var(--primary);
+        border-left-color: var(--primary);
+        background: var(--muted);
+      }
+    }
+    details[open] > summary { font-weight: var(--typo-weight-strong); }
+    details:open > summary { color: var(--primary); }
+    textarea {
+      field-sizing: content;
+      min-height: 4.5em;
+      max-height: 12em;
+      overflow: auto;
+    }
+    /* end example */
+    /* example:transition */
+    .collection { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .collection[data-layout="list"] { grid-template-columns: 1fr; }
+    .tile { display: grid; gap: .6rem; padding: 1rem; }
+    .tile:nth-child(1) { view-transition-name: fold; }
+    .tile:nth-child(2) { view-transition-name: orbit; }
+    .tile:nth-child(3) { view-transition-name: peak; }
+    .tile svg { width: 100%; height: 8rem; color: var(--primary); }
+    .tile:nth-child(2) svg { color: var(--chart-2); }
+    .tile:nth-child(3) svg { color: var(--chart-3); }
+    [data-layout="list"] .tile { grid-template-columns: 4.5rem 1fr auto; align-items: center; }
+    [data-layout="list"] svg { height: 3rem; }
+    .tile small { display: none; color: var(--muted-foreground); }
+    [data-layout="list"] .tile small {
+      display: block;
+      opacity: 1;
+      transition: opacity var(--base-duration-enter);
+    }
+    @starting-style {
+      [data-layout="list"] .tile small { opacity: 0; }
+    }
+    /* end example */
+    :root:not([data-transitions="true"]) .tile small { transition: none; }
+    :root[data-reduced-motion="true"] * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    :root[data-reduced-motion="true"]::view-transition-group(*) {
+      animation: none !important; transition: none !important; scroll-behavior: auto !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      ::view-transition-group(*) { animation: none !important; }
+    }
+    @media (max-width: 900px) {
+      .bench { grid-template-columns: 1fr; }
+      .guide { border-inline-start: none; border-top: 1px solid var(--border); }
+      .tabs { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+      .summary { text-align: start; }
+      h1 { font-size: calc(var(--density-text-base) * 2.3); }
+    }
+    @media (max-width: 540px) {
+      .intro { padding-block: 1.6rem; }
+      .intro h1 { font-size: calc(var(--density-text-base) * 1.9); }
+      section { padding-block: 1.8rem; }
+      .tabs { grid-template-columns: 1fr 1fr; }
+      .tabs a { padding-inline: .2rem; }
+      .sliders { grid-template-columns: 1fr; gap: 0; }
+      .entry, .tile { padding: .65rem; gap: .5rem; }
+      .entry { margin: .6rem; }
+      .collection { gap: .3rem; }
+      .tile svg { height: 5rem; }
+      [data-layout="list"] .tile { grid-template-columns: 3rem 1fr; }
+      [data-layout="list"] small { grid-column: 2; }
+      .group button, button { min-height: var(--base-touch-min); }
+    }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <div class="wrap bar">
+      <div class="row identity">
+        <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+          <path d="M0 0h14v14H0zM18 0h14L18 14zM0 18h14v14z"/><circle cx="25" cy="25" r="7"/>
+        </svg>
+        UI DESIGN HUB
+      </div>
+      <div class="group preset" role="group" aria-label="视觉预设">
+        <button data-preset-btn="PRO-02" data-surface="flat" aria-pressed="true" title="石墨控制台">PRO-02</button>
+        <button data-preset-btn="CRE-09" data-surface="brutal" aria-pressed="false" title="新粗野高反差">CRE-09</button>
+        <button data-preset-btn="EDIT-16" data-surface="paper" aria-pressed="false" title="黑白刊眉">EDIT-16</button>
+        <button data-preset-btn="FIN-17" data-surface="soft" aria-pressed="false" title="深蓝对账簿">FIN-17</button>
+        <button data-preset-btn="GOV-01" data-surface="flat" aria-pressed="false" title="政务蓝稳重">GOV-01</button>
+        <button data-preset-btn="DATA-11" data-surface="glass" aria-pressed="false" title="数据洞察毛玻璃">DATA-11</button>
+      </div>
+      <div class="group" role="group" aria-label="明暗模式">
+        <button data-mode-btn="light" aria-pressed="true">浅色</button>
+        <button data-mode-btn="dark" aria-pressed="false">深色</button>
+      </div>
+      <label class="row"><input type="checkbox" id="reduce">减弱动态</label>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro bar">
+      <div>
+        <p class="caps">CSS LAB &nbsp; / &nbsp; 2026</p>
+        <h1>现代原生 CSS 交互实验室</h1>
+        <p class="subtle">直接操作样本，观察浏览器如何处理边界、滚动、色彩与状态变化。</p>
+      </div>
+      <div class="summary">
+        <div class="mono"><strong id="supported">–</strong> / 05</div>
+        <p class="small subtle">完整支持的实验 · <span id="motion-state"></span></p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="实验索引">
+      <a href="#anchor"><span class="num">01</span>锚点定位</a>
+      <a href="#scroll"><span class="num">02</span>滚动驱动</a>
+      <a href="#color"><span class="num">03</span>相对色阶</a>
+      <a href="#scope"><span class="num">04</span>作用域与表单</a>
+      <a href="#transition"><span class="num">05</span>视图过渡</a>
+    </nav>
+
+    <section id="anchor" aria-labelledby="anchor-title">
+      <div class="bar title">
+        <div><span class="caps">01 / CSS Anchor Positioning</span><h2 id="anchor-title">锚点定位与边界翻转</h2></div>
+        <div class="row"><span class="badge" data-check="anchor">锚点</span><span class="badge" data-check="flip">翻转</span></div>
+      </div>
+      <div class="bench">
+        <figure class="instrument">
+          <div class="bar controls">
+            <div class="group" role="group" aria-label="首选方向">
+              <button data-direction="top" aria-pressed="true">上</button>
+              <button data-direction="right" aria-pressed="false">右</button>
+              <button data-direction="bottom" aria-pressed="false">下</button>
+              <button data-direction="left" aria-pressed="false">左</button>
+            </div>
+            <button id="edge" aria-pressed="false">模拟贴边</button>
+          </div>
+          <div id="plane" class="stage plane" data-side="top" data-edge="false">
+            <svg class="ruler" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
+              <path stroke="currentColor" stroke-dasharray="2 5" d="M0 40H600M0 80H600M0 160H600M0 200H600M60 0V240M120 0V240M180 0V240M240 0V240M360 0V240M420 0V240M480 0V240M540 0V240"/>
+              <path stroke="currentColor" d="M300 0V240M0 120H600"/>
+            </svg>
+            <div id="pin" class="pin"></div>
+            <div id="tip" class="tip">浮层</div>
+          </div>
+          <figcaption class="bar">贴边后，观察浮层能否移到对侧。<output id="placement"></output></figcaption>
+        </figure>
+        <aside class="guide">
+          <div class="bar"><h3>让浏览器选择落点</h3><button data-copy="anchor">复制代码</button></div>
+          <pre tabindex="0" aria-label="锚点定位代码"><code id="code-anchor"></code></pre>
+          <p class="note"><b>降级</b>缺少定位或翻转支持时，以锚点和容器的实际尺寸计算浮层坐标。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="scroll" aria-labelledby="scroll-title">
+      <div class="bar title">
+        <div><span class="caps">02 / Scroll-Driven Animations</span><h2 id="scroll-title">阅读进度与卡片入场</h2></div>
+        <div class="row"><span class="badge" data-check="scroll">scroll()</span><span class="badge" data-check="view">view()</span></div>
+      </div>
+      <div class="bench">
+        <figure class="instrument">
+          <div class="bar controls"><label for="percent">阅读进度</label><output id="percent" aria-live="off">0%</output></div>
+          <div id="reader" class="stage reader" role="region" tabindex="0" aria-label="独立滚动阅读区">
+            <div class="track"><div class="progress" id="progress"></div></div>
+            <article class="entry"><span class="num">01</span><div><h3>滚动容器</h3><p>在框内向下滚动。进度条只追踪这段短文，页面滚动不会改变它。</p></div></article>
+            <article class="entry"><span class="num">02</span><div><h3>时间轴</h3><p>滚过可用距离的一半，进度条就填满一半。停下来，动画也随之暂停。</p></div></article>
+            <article class="entry"><span class="num">03</span><div><h3>视口边缘</h3><p>看下一张卡片的上沿。它进入阅读区时，文字开始变清晰。</p></div></article>
+            <article class="entry"><span class="num">04</span><div><h3>入场范围</h3><p>从刚刚露出到完全可见，卡片向上移动一小段距离，恢复正常不透明度。</p></div></article>
+            <article class="entry"><span class="num">05</span><div><h3>反向回放</h3><p>向上滚动，卡片退出下边缘时将反向经过同一组关键帧。</p></div></article>
+            <article class="entry"><span class="num">06</span><div><h3>抵达终点</h3><p>进度达到 100%。切换减弱动态再读一次，比较卡片的呈现方式。</p></div></article>
+          </div>
+          <figcaption>聚焦阅读区后，可用方向键、Page Down 或 End 滚动。</figcaption>
+        </figure>
+        <aside class="guide">
+          <div class="bar"><h3>让位置决定进度</h3><button data-copy="scroll">复制代码</button></div>
+          <pre tabindex="0" aria-label="滚动动画代码"><code id="code-scroll"></code></pre>
+          <p class="note"><b>降级</b>不支持 scroll() 时由脚本同步进度。缺少 view() 或入场范围时卡片常显。减弱动态时只更新进度。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="color" aria-labelledby="color-title">
+      <div class="bar title">
+        <div><span class="caps">03 / Relative Color Syntax</span><h2 id="color-title">主色推演与文字可读性</h2></div>
+        <div class="row"><span class="badge" data-check="relative">相对色</span><span class="badge" data-check="mix">color-mix()</span></div>
+      </div>
+      <div class="bench">
+        <figure class="instrument">
+          <div class="sliders">
+            <div><label class="bar" for="offset">亮度偏移 <output id="lightness"></output></label>
+              <input id="offset" type="range" min="-30" max="30" value="0" aria-label="亮度偏移，百分之一"></div>
+            <div><label class="bar" for="weight">主色占比 <output id="ratio"></output></label>
+              <input id="weight" type="range" min="0" max="100" value="60" aria-label="主色占比，百分数"></div>
+          </div>
+          <div class="scale small">
+            <div><i class="swatch"></i><span></span></div>
+            <div><i class="swatch"></i><span></span></div>
+            <div><i class="swatch"></i><span></span></div>
+            <div><i class="swatch"></i><span></span></div>
+            <div><i class="swatch"></i><span></span></div>
+          </div>
+          <figcaption>色阶标注为 L 通道偏移量。中间色块与当前正文色的对比度为 <output id="contrast"></output></figcaption>
+        </figure>
+        <aside class="guide">
+          <div class="bar"><h3>先改变亮度，再混入底色</h3><button data-copy="color">复制代码</button></div>
+          <pre tabindex="0" aria-label="相对色代码"><code id="code-color"></code></pre>
+          <p class="note"><b>降级</b>缺少相对色时保留主色，缺少混色时直接显示推演色。对应滑块会停用。切换预设可比较同一配方。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="scope" aria-labelledby="scope-title">
+      <div class="bar title">
+        <div><span class="caps">04 / Scoped Styles &amp; Forms</span><h2 id="scope-title">样式边界与自适应表单</h2></div>
+        <div class="row"><span class="badge" data-check="scope">@scope</span><span class="badge" data-check="open">:open</span><span class="badge" data-check="sizing">field-sizing</span></div>
+      </div>
+      <div class="bench">
+        <div class="instrument">
+          <div class="stage scope-stage">
+            <p class="sample">上界之外 · 同名段落</p>
+            <div class="editor">
+              <p class="sample">作用域内 · 同名段落</p>
+              <div class="island"><p class="sample">下界之内 · 独立子树中的同名段落</p></div>
+              <details open>
+                <summary>展开或收起实验笔记</summary>
+                <label class="small" for="journal">连续换行，观察输入框高度</label>
+                <textarea id="journal" rows="3">三个段落共用 .sample。只有中间一段位于作用域内。</textarea>
+              </details>
+            </div>
+          </div>
+          <p class="readout subtle">展开时标题加粗。支持 :open 时，标题还会切换为主色。</p>
+        </div>
+        <aside class="guide">
+          <div class="bar"><h3>限定样式生效范围</h3><button data-copy="scope">复制代码</button></div>
+          <pre tabindex="0" aria-label="作用域与表单代码"><code id="code-scope"></code></pre>
+          <p class="note"><b>降级</b>不支持 @scope 时三段保持基础样式。折叠仍使用原生控件，文本框可手动调整高度或滚动。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="transition" aria-labelledby="transition-title">
+      <div class="bar title">
+        <div><span class="caps">05 / View Transitions API</span><h2 id="transition-title">卡片重排与状态入场</h2></div>
+        <div class="row"><span class="badge" data-check="starting">@starting-style</span><span class="badge" data-check="transition">视图过渡</span></div>
+      </div>
+      <div class="bench">
+        <figure class="instrument">
+          <div class="bar controls"><output id="layout-state">网格 · 3 张</output><button class="action" id="switch" aria-controls="tiles">切换到列表</button></div>
+          <div id="tiles" class="collection" data-layout="grid">
+            <div class="tile stage">
+              <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+                <path d="M10 10H90L10 90Z"/><path opacity=".45" d="M90 10V90H10Z"/>
+              </svg>
+              <b>折面</b><small>01 / 面</small>
+            </div>
+            <div class="tile stage">
+              <svg viewBox="0 0 100 100" stroke="currentColor" fill="none" stroke-width="5" aria-hidden="true">
+                <circle cx="50" cy="50" r="40"/><circle cx="50" cy="59" r="31"/><circle cx="50" cy="68" r="22"/><circle cx="50" cy="77" r="13"/>
+              </svg>
+              <b>轨道</b><small>02 / 环</small>
+            </div>
+            <div class="tile stage">
+              <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+                <path d="M6 90L50 10L94 90Z" opacity=".45"/><path d="M6 90L50 10V90Z"/>
+              </svg>
+              <b>山峰</b><small>03 / 角</small>
+            </div>
+          </div>
+          <figcaption>切换布局，跟踪同一个图形。进入列表时，新增的分类标签从透明开始显现。</figcaption>
+        </figure>
+        <aside class="guide">
+          <div class="bar"><h3>保留图形的视觉连续性</h3><button data-copy="transition">复制代码</button></div>
+          <pre tabindex="0" aria-label="视图过渡代码"><code id="code-transition"></code></pre>
+          <p class="note"><b>降级</b>不支持起始样式时直接显示标签。视图过渡不可用或已开启减弱动态时，布局和标签同步瞬时切换。</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap bar small subtle"><span>UI DESIGN HUB &nbsp; / &nbsp; CSS LAB 2026</span><a href="#top">返回顶部</a></footer>
+  <script>
+  (() => {
+    'use strict'
+    const root = document.documentElement
+    const byId = id => document.getElementById(id)
+    const all = selector => [...document.querySelectorAll(selector)]
+    const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const reduced = () => systemMotion.matches || root.dataset.reducedMotion === 'true'
+    const supports = (...args) => Boolean(window.CSS?.supports && CSS.supports(...args))
+    const features = {
+      anchor: supports('anchor-name', '--pin') && supports('position-anchor', '--pin') && supports('position-area', 'top'),
+      flip: supports('position-try-fallbacks', 'flip-block, flip-inline'),
+      scroll: supports('animation-timeline', 'scroll()'),
+      view: supports('animation-timeline', 'view()') && supports('animation-range', 'entry 0% entry 100%'),
+      relative: supports('color', getComputedStyle(root).getPropertyValue('--relative-probe').trim()),
+      mix: supports('color', 'color-mix(in oklch, currentColor 60%, currentColor)'),
+      scope: 'CSSScopeRule' in window,
+      open: supports('selector(details:open)'),
+      sizing: supports('field-sizing', 'content'),
+      starting: 'CSSStartingStyleRule' in window,
+      transition: supports('view-transition-name', 'fold') && typeof document.startViewTransition === 'function',
+    }
+    for (const badge of all('[data-check]')) {
+      const ok = features[badge.dataset.check]
+      badge.dataset.ok = String(ok)
+      badge.textContent += ok ? ' · 支持' : ' · 降级'
+    }
+    byId('supported').textContent = String(all('section').filter(section =>
+      !section.querySelector('[data-ok="false"]')).length).padStart(2, '0')
+
+    // Copy exactly the rules used in the demo, with the current parameter values.
+    const styles = document.querySelector('style').textContent
+    function example(name) {
+      return styles.split('/* example:' + name + ' */')[1].split('/* end example */')[0]
+        .replace(/^    /gm, '').trim()
+    }
+    for (const button of all('[data-copy]')) {
+      const name = button.dataset.copy
+      const code = byId('code-' + name)
+      code.textContent = example(name)
+      let reset
+      button.addEventListener('click', async () => {
+        let copied = false
+        try {
+          await navigator.clipboard.writeText(code.textContent)
+          copied = true
+        } catch {
+          const selection = window.getSelection()
+          const range = document.createRange()
+          range.selectNodeContents(code)
+          selection.removeAllRanges()
+          selection.addRange(range)
+          try { copied = document.execCommand('copy') } catch { /* keep the manual selection */ }
+          if (copied) selection.removeAllRanges()
+        }
+        button.textContent = copied ? '已复制' : '已选中，请手动复制'
+        clearTimeout(reset)
+        reset = setTimeout(() => { button.textContent = '复制代码' }, 2400)
+      })
+    }
+
+    function choose(selector, apply) {
+      const buttons = all(selector)
+      for (const button of buttons) button.addEventListener('click', () => {
+        for (const item of buttons) item.setAttribute('aria-pressed', String(item === button))
+        apply(button)
+      })
+    }
+
+    const plane = byId('plane')
+    const pin = byId('pin')
+    const tip = byId('tip')
+    const nativeAnchor = features.anchor && features.flip
+    plane.classList.toggle('native', nativeAnchor)
+    const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+    const sideLabel = { top: '上', bottom: '下', right: '右', left: '左' }
+
+    function placeFallback(side) {
+      const w = tip.offsetWidth
+      const h = tip.offsetHeight
+      const x = pin.offsetLeft + pin.offsetWidth / 2
+      const y = pin.offsetTop + pin.offsetHeight / 2
+      const dx = pin.offsetWidth / 2 + 8
+      const dy = pin.offsetHeight / 2 + 8
+      const positions = {
+        top: [x - w / 2, y - dy - h], bottom: [x - w / 2, y + dy],
+        left: [x - dx - w, y - h / 2], right: [x + dx, y - h / 2],
+      }
+      let [left, top] = positions[side]
+      if (left < 0 || top < 0 || left + w > plane.clientWidth || top + h > plane.clientHeight) {
+        ;[left, top] = positions[opposite[side]]
+      }
+      tip.style.left = Math.max(0, Math.min(left, plane.clientWidth - w)) + 'px'
+      tip.style.top = Math.max(0, Math.min(top, plane.clientHeight - h)) + 'px'
+    }
+    function position() {
+      const side = plane.dataset.side
+      if (!nativeAnchor) placeFallback(side)
+      const a = pin.getBoundingClientRect()
+      const b = tip.getBoundingClientRect()
+      const actual = b.bottom <= a.top ? 'top' : b.top >= a.bottom ? 'bottom'
+        : b.right <= a.left ? 'left' : b.left >= a.right ? 'right' : null
+      const result = actual === opposite[side] ? '已翻转' : '实际'
+      byId('placement').textContent = '首选 ' + sideLabel[side] + ' / ' + result + ' ' + (sideLabel[actual] || '重叠')
+      byId('code-anchor').textContent = example('anchor').replace('position-area: top', 'position-area: ' + side)
+    }
+    choose('[data-direction]', button => {
+      plane.dataset.side = button.dataset.direction
+      position()
+    })
+    byId('edge').addEventListener('click', () => {
+      plane.dataset.edge = String(plane.dataset.edge !== 'true')
+      byId('edge').setAttribute('aria-pressed', plane.dataset.edge)
+      position()
+    })
+
+    const reader = byId('reader')
+    function readProgress() {
+      const distance = reader.scrollHeight - reader.clientHeight
+      const fraction = distance > 0 ? Math.max(0, Math.min(1, reader.scrollTop / distance)) : 0
+      byId('percent').textContent = Math.round(fraction * 100) + '%'
+      byId('progress').style.transform = reduced() || !features.scroll ? 'scaleX(' + fraction + ')' : ''
+    }
+    reader.addEventListener('scroll', readProgress, { passive: true })
+
+    const offset = byId('offset')
+    const weight = byId('weight')
+    offset.disabled = !features.relative
+    weight.disabled = !features.mix
+    const samples = all('.swatch')
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    function luminance(color) {
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+      const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data, byte => {
+        const v = byte / 255
+        return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
+      })
+      return .2126 * r + .7152 * g + .0722 * b
+    }
+    function palette() {
+      const shift = offset.disabled ? 0 : Number(offset.value)
+      const mix = weight.disabled ? '100%' : weight.value + '%'
+      byId('lightness').textContent = (shift / 100).toFixed(2)
+      byId('ratio').textContent = mix
+      samples.forEach((sample, i) => {
+        const delta = ((shift + (offset.disabled ? 0 : (i - 2) * 8)) / 100).toFixed(2)
+        sample.style.setProperty('--offset', delta)
+        sample.style.setProperty('--weight', mix)
+        sample.nextElementSibling.textContent = delta
+      })
+      byId('code-color').textContent = example('color')
+        .replace('--offset: 0;', '--offset: ' + (shift / 100).toFixed(2) + ';')
+        .replace('--weight: 60%;', '--weight: ' + mix + ';')
+        + '\n.swatch { background: var(--brand); }'
+      const contrast = byId('contrast')
+      try {
+        const ink = luminance(getComputedStyle(document.body).color)
+        const fill = luminance(getComputedStyle(samples[2]).backgroundColor)
+        const value = (Math.max(ink, fill) + .05) / (Math.min(ink, fill) + .05)
+        contrast.textContent = value.toFixed(2) + ' : 1' + (value >= 4.5 ? '，适合普通正文。' : '，低于 4.5，建议调整配比。')
+      } catch {
+        contrast.textContent = '暂不可测，请手动核对文字与底色。'
+      }
+    }
+    offset.addEventListener('input', palette)
+    weight.addEventListener('input', palette)
+
+    function switchView(update, reduce) {
+      if (reduce || !document.startViewTransition) {
+        update()
+        return
+      }
+      return document.startViewTransition(update)
+    }
+    const tiles = byId('tiles')
+    const toggle = byId('switch')
+    let active
+    function syncMotion() {
+      const limited = reduced()
+      if (limited) active?.skipTransition()
+      root.dataset.transitions = String(features.transition && !limited)
+      byId('motion-state').textContent = systemMotion.matches ? '系统已减弱动态' : limited ? '已减弱动态' : '标准动态'
+      readProgress()
+    }
+    const transitionCode = byId('code-transition')
+    transitionCode.textContent = '<style' + '>\n' + transitionCode.textContent +
+      '\n<\/style>\n<script' + '>\n' + switchView.toString().replace(/^    /gm, '') + '\n<\/script>'
+    toggle.addEventListener('click', () => {
+      if (toggle.disabled) return
+      const list = tiles.dataset.layout === 'grid'
+      const update = () => {
+        tiles.dataset.layout = list ? 'list' : 'grid'
+        toggle.textContent = list ? '切换到网格' : '切换到列表'
+        byId('layout-state').textContent = list ? '列表 · 3 张' : '网格 · 3 张'
+      }
+      try {
+        active = switchView(update, reduced() || !features.transition)
+        if (active) {
+          toggle.disabled = true
+          active.finished.catch(update).finally(() => { toggle.disabled = false; active = null })
+        }
+      } catch {
+        root.dataset.transitions = 'false'
+        update()
+      }
+    })
+    byId('reduce').addEventListener('change', event => {
+      root.dataset.reducedMotion = String(event.target.checked)
+      syncMotion()
+    })
+    if (systemMotion.addEventListener) systemMotion.addEventListener('change', syncMotion)
+    else systemMotion.addListener(syncMotion)
+
+    function refresh() {
+      palette()
+      position()
+      readProgress()
+    }
+    choose('[data-preset-btn]', button => {
+      root.dataset.preset = button.dataset.presetBtn
+      root.dataset.surface = button.dataset.surface
+      refresh()
+    })
+    choose('[data-mode-btn]', button => {
+      root.classList.toggle('dark', button.dataset.modeBtn === 'dark')
+      refresh()
+    })
+    window.addEventListener('resize', refresh)
+    root.dataset.reducedMotion = String(byId('reduce').checked)
+    syncMotion()
+    refresh()
+  })()
+  </script>
+</body>
+</html>
