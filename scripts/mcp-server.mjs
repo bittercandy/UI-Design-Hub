@@ -4,12 +4,14 @@
 // 启动：node scripts/hub.mjs mcp   或   node scripts/mcp-server.mjs
 // 客户端配置示例：{ "command": "node", "args": ["<hub>/scripts/hub.mjs", "mcp"] }
 //
-// 预设、组件与原语在每次调用时从磁盘读取，新增条目无需改动本文件或重启。
+// 预设、组件、原语与拼装模板在每次调用时从磁盘读取，新增条目无需改动本文件或重启。
 // stdout 只输出协议消息，诊断信息一律写 stderr。
 
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { stripTypeScriptTypes } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { buildRegistryArtifacts } from './build-shadcn-registry.mjs'
 import { exportTheme, loadHubFrom, themeVars } from './hub.mjs'
 import { MAX_ITEMS, verify } from './verify-invariants.mjs'
 
@@ -101,13 +103,35 @@ const TOOLS = [
       filename: string('代码片段的文件名，扩展名决定解析方式；默认 snippet.tsx'),
       preset: string('代码片段所遵循的预设 ID；仅与 code 一起使用')
     })
+  },
+  {
+    name: 'compose_page',
+    title: '拼装整页',
+    description: '用内置模板或自选区块拼装一张整页，返回导出命令 cliCommand、blockCount、blocks 摘要与零依赖单文件 html。template 与 blocks 必须且只能传一个；模板见资源 hub://composer/templates，区块 ID 用 search_components 按 category=page-block 检索。',
+    inputSchema: input({
+      preset: string('预设 ID，例如 PRO-02；省略时使用模板的推荐预设，自选区块则使用首个预设'),
+      mode: string('明暗模式，省略时使用预设的默认模式', { enum: ['light', 'dark'] }),
+      blocks: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40, description: '区块 ID，按页面从上到下的顺序排列，可重复' },
+      template: string('内置模板的 ID 或名称，例如 saas-website'),
+      title: string('页面标题，省略时由预设名称生成')
+    })
+  },
+  {
+    name: 'get_shadcn_item',
+    title: '读取 shadcn 条目',
+    description: '返回指定组件、动效或区块的 shadcn Registry v2 registry-item JSON，与静态端点 /r/<id>.json 内容一致。',
+    inputSchema: input({
+      id: string('组件或区块 ID，例如 button-group 或 block-hero-cta'),
+      baseUrl: string('写入 meta.url 的注册表地址，须为不含查询串与凭据的 HTTP(S) URL；省略时使用官方端点')
+    }, ['id'])
   }
 ].map(tool => ({ ...tool, annotations }))
 
 const RESOURCES = [
   { uri: 'hub://presets', name: 'presets', title: '设计预设', description: '全部正式预设及其四维坐标与适用场景' },
   { uri: 'hub://registry/components', name: 'components-registry', title: '组件注册表', description: '组件、动效与页面区块的完整注册表' },
-  { uri: 'hub://primitives', name: 'primitives', title: '交互原语', description: '跨框架交互原语的模块、导出 API 与文件路径' }
+  { uri: 'hub://primitives', name: 'primitives', title: '交互原语', description: '跨框架交互原语的模块、导出 API 与文件路径' },
+  { uri: 'hub://composer/templates', name: 'composer-templates', title: '整页拼装模板', description: '内置整页模板的名称、适用场景、推荐预设与区块 ID 序列，可直接传给 compose_page' }
 ].map(resource => ({ ...resource, mimeType: 'application/json' }))
 
 // 只覆盖上面 inputSchema 实际用到的关键字。
@@ -116,7 +140,7 @@ function checkArguments({ properties, required }, args) {
   for (const key of required) if (args[key] === undefined) fail(`缺少参数 ${key}`)
   for (const [key, value] of Object.entries(args)) {
     if (!Object.hasOwn(properties, key)) fail(`未知参数 ${key}，可用参数：${Object.keys(properties).join('、')}`)
-    const { type, enum: allowed, minimum, maximum, minItems } = properties[key]
+    const { type, enum: allowed, minimum, maximum, minItems, maxItems } = properties[key]
     const valid = type === 'integer' ? Number.isInteger(value)
       : type === 'array' ? Array.isArray(value) && value.every(item => typeof item === 'string')
       : typeof value === type
@@ -124,6 +148,7 @@ function checkArguments({ properties, required }, args) {
     if (allowed && !allowed.includes(value)) fail(`参数 ${key} 只能是 ${allowed.join(' / ')}`)
     if (value < minimum || value > maximum) fail(`参数 ${key} 应在 ${minimum}–${maximum} 之间`)
     if (value.length < minItems) fail(`参数 ${key} 不能为空`)
+    if (value.length > maxItems) fail(`参数 ${key} 最多 ${maxItems} 项`)
   }
 }
 
@@ -242,6 +267,157 @@ function listPrimitives(root, { name, includeSource = false } = {}) {
   return { total: primitives.length, entry: `${craft}/index.mjs`, primitives }
 }
 
+// ———————————————————————————— 整页拼装与 shadcn 条目 ————————————————————————————
+
+const pairs = text => new Set(Array.from({ length: Math.max(0, text.length - 1) }, (_, i) => text.slice(i, i + 2)))
+
+// 按 ID 与名称的相邻字符重合度（Dice 系数）给出最多 5 个相近条目；包含关系优先。
+function suggest(wanted, entries) {
+  const text = wanted.trim().toLowerCase().slice(0, 100)
+  const target = pairs(text)
+  const score = value => {
+    const own = pairs(value.toLowerCase())
+    const dice = 2 * own.intersection(target).size / (own.size + target.size || 1)
+    return dice + (text.length > 1 && value.toLowerCase().includes(text) ? 1 : 0)
+  }
+  return entries.map(({ id, name }) => ({ id, name, score: Math.max(score(id), score(name)) }))
+    .filter(entry => entry.score >= 0.3)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map(({ id, name }) => ({ id, name }))
+}
+
+function unknown(code, label, id, entries) {
+  const suggestions = suggest(id, entries)
+  const hint = suggestions.length ? `，相近的有：${suggestions.map(entry => entry.id).join('、')}` : ''
+  return new ToolError(code, `未知${label} ${id}${hint}`, { suggestions })
+}
+
+const escapeHtml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+
+// 类型剥离在部分 Node 24 版本中会发出 ExperimentalWarning；这里只静音这一次同步调用，保持 stderr 干净。
+function stripTypes(source) {
+  const { emitWarning } = process
+  process.emitWarning = () => {}
+  try {
+    return stripTypeScriptTypes(source)
+  } finally {
+    process.emitWarning = emitWarning
+  }
+}
+
+/**
+ * 直接运行 showroom 的拼装引擎，模板、样式与 HTML 因此只有一份实现，结果与拼装工作台一致。
+ * 该文件导入的是 showroom 构建时才生成的 JSON，这里改为注入同源的仓库数据。
+ */
+function loadComposer(root, hub) {
+  const presets = hub.catalog.presets.filter(preset => preset.status === 'approved')
+  const modules = {
+    '../generated/components-catalog.json': JSON.parse(registryText(root)),
+    './catalog': { MODES: hub.catalog.modes, catalog: { ...hub.catalog, presets }, findPreset: id => presets.find(preset => preset.id === id) },
+    './exporters': { kit: { sets: hub.sets } },
+    './starter': { escapeHtml }
+  }
+  const names = []
+  const code = stripTypes(readFileSync(join(root, 'showroom/src/lib/composer.ts'), 'utf8'))
+    .replace(/^import (.+?) from '(.+?)'/gm, (_, binding, path) => {
+      if (!Object.hasOwn(modules, path)) throw new Error(`composer.ts 引入了未注入的模块 ${path}`)
+      return `const ${binding} = modules['${path}']`
+    })
+    .replace(/^export (const|function) (\w+)/gm, (_, keyword, name) => {
+      names.push(name)
+      return `${keyword} ${name}`
+    })
+  return new Function('modules', `'use strict'\n${code}\nreturn { ${names.join(', ')} }`)(modules)
+}
+
+// 按预设登记的适用场景为每套模板选定；未列出的新模板使用首个预设。
+const TEMPLATE_PRESETS = {
+  'saas-website': 'CRE-09', // 独立产品官网
+  'ai-landing': 'CRE-10', // 杂志式落地页
+  'admin-overview': 'PRO-15', // SaaS 分析后台、增长看板
+  'docs-changelog': 'PRO-02' // API 管理、配置中心
+}
+const recommendedPreset = (composer, template) => TEMPLATE_PRESETS[template.id] ?? composer.createComposerState().preset
+
+function listTemplates(root) {
+  const composer = loadComposer(root, loadHubFrom(root))
+  const templates = composer.COMPOSER_TEMPLATES.map(template => {
+    const { id, name, description, blockIds } = template
+    return { id, name, scenario: description, recommendedPreset: recommendedPreset(composer, template), blocks: blockIds }
+  })
+  return { total: templates.length, templates }
+}
+
+function composePage(root, { preset: presetId, mode: requested, blocks, template: templateId, title }) {
+  const invalid = message => new ToolError('INVALID_ARGUMENT', message)
+  if ((blocks === undefined) === (templateId === undefined)) throw invalid('template 与 blocks 必须且只能提供一个')
+  if (title !== undefined && !title.trim()) throw invalid('参数 title 不能为空')
+  const hub = loadHubFrom(root)
+  const composer = loadComposer(root, hub)
+  const { COMPOSER_BLOCKS, COMPOSER_TEMPLATES } = composer
+
+  const template = COMPOSER_TEMPLATES.find(({ id, name }) => id === templateId || name === templateId)
+  if (templateId !== undefined && !template) {
+    const error = unknown('UNKNOWN_TEMPLATE', '模板', templateId, COMPOSER_TEMPLATES)
+    error.details.available = COMPOSER_TEMPLATES.map(({ id }) => id)
+    throw error
+  }
+  const preset = findPreset(hub, presetId ?? (template ? recommendedPreset(composer, template) : composer.createComposerState().preset))
+  const mode = requested ?? preset.defaultMode
+  hub.validate(preset.dims, mode)
+
+  const byId = new Map(COMPOSER_BLOCKS.map(block => [block.id, block]))
+  const chosen = (template?.blockIds ?? blocks).map(id => {
+    const block = byId.get(id)
+    if (!block) throw unknown('UNKNOWN_BLOCK', '区块', id, COMPOSER_BLOCKS)
+    // hub.mjs export 会拒绝不兼容的区块，提前报告以保证 cliCommand 可执行。
+    if (!block.compatiblePresets.includes(preset.id)) {
+      throw new ToolError('INCOMPATIBLE_BLOCK', `区块 ${id} 与预设 ${preset.id} 不兼容`, { compatiblePresets: block.compatiblePresets })
+    }
+    return block
+  })
+  const ids = chosen.map(block => block.id)
+  const sections = ids.map((blockId, index) => ({ id: `s${index + 1}`, blockId }))
+  let html = composer.generateComposedStarterHtml({ preset: preset.id, mode, sections })
+  // 标题同时用于 <title> 与没有一级标题时补上的隐藏 <h1>。
+  const defaultTitle = /<title>([^<]*)<\/title>/.exec(html)[1]
+  if (title !== undefined) {
+    for (const [open, close] of [['<title>', '</title>'], ['<h1 class="sr-only">', '</h1>']]) {
+      html = html.replace(open + defaultTitle + close, () => open + escapeHtml(title.trim()) + close)
+    }
+  }
+  return {
+    preset: preset.id,
+    presetName: preset.name,
+    mode,
+    template: template?.id ?? null,
+    cliCommand: composer.buildComposerCliCommand(preset.id, mode, ids),
+    blockCount: chosen.length,
+    blocks: chosen.map(({ id, name, tier, a11y, tokensUsed }, index) => ({ section: `section-${index + 1}`, id, name, tier, a11y, tokensUsed })),
+    html
+  }
+}
+
+function getShadcnItem(root, { id, baseUrl }) {
+  const { items } = JSON.parse(registryText(root))
+  if (!items.some(item => item.id === id)) throw unknown('UNKNOWN_ITEM', '组件或区块', id, items)
+  // 构建脚本只提供整包写出，因此构建到一次性目录后取出单个条目。
+  const outDir = mkdtempSync(join(tmpdir(), 'hub-mcp-'))
+  try {
+    buildRegistryArtifacts({ root, outDir, baseUrl })
+    return JSON.parse(readFileSync(join(outDir, id + '.json'), 'utf8'))
+  } catch (error) {
+    if (error.code === 'ERR_INVALID_URL' || error.message.startsWith('Invalid --base-url')) {
+      throw new ToolError('INVALID_ARGUMENT', `参数 baseUrl 须为不含查询串、片段与凭据的 HTTP(S) URL：${baseUrl}`)
+    }
+    throw error
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
+  }
+}
+
 // ———————————————————————————— 防漂移校验 ————————————————————————————
 
 // 返回 base 下已存在路径的真实绝对路径；词法穿越与符号链接逃逸都会被拒绝。
@@ -355,7 +531,16 @@ const HANDLERS = {
   get_preset_tokens: getPresetTokens,
   search_components: searchComponents,
   list_primitives: listPrimitives,
-  verify_invariants: verifyInvariants
+  verify_invariants: verifyInvariants,
+  compose_page: composePage,
+  get_shadcn_item: getShadcnItem
+}
+
+const READERS = {
+  'hub://presets': root => JSON.stringify(listPresets(root)),
+  'hub://registry/components': registryText,
+  'hub://primitives': root => JSON.stringify(listPrimitives(root)),
+  'hub://composer/templates': root => JSON.stringify(listTemplates(root))
 }
 
 function callTool(root, { name, arguments: args = {} }) {
@@ -377,9 +562,7 @@ function readResource(root, { uri }) {
   const resource = RESOURCES.find(resource => resource.uri === uri)
   if (typeof uri !== 'string') throw new RpcError(INVALID_PARAMS, 'Invalid params: uri must be a string')
   if (!resource) throw new RpcError(RESOURCE_NOT_FOUND, 'Resource not found', { uri })
-  const text = uri === 'hub://registry/components' ? registryText(root)
-    : JSON.stringify(uri === 'hub://presets' ? listPresets(root) : listPrimitives(root))
-  return { contents: [{ uri, mimeType: resource.mimeType, text }] }
+  return { contents: [{ uri, mimeType: resource.mimeType, text: READERS[uri](root) }] }
 }
 
 function initialize(root, { protocolVersion }) {
@@ -390,7 +573,8 @@ function initialize(root, { protocolVersion }) {
     capabilities: { tools: {}, resources: {} },
     serverInfo: { name, title: 'UI Design Hub', version },
     instructions: '编写界面前先用 list_presets 选定一套预设，再用 get_preset_tokens 读取语义 Token 与硬约束；'
-      + '用 search_components 和 list_primitives 复用现有实现；交付前用 verify_invariants 校验代码。'
+      + '用 search_components 和 list_primitives 复用现有实现，用 compose_page 拼装整页，'
+      + '用 get_shadcn_item 取得 shadcn 安装条目；交付前用 verify_invariants 校验代码。'
   }
 }
 
