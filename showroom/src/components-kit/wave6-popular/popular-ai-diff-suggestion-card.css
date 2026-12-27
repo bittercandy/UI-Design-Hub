@@ -1,0 +1,20 @@
+.pds-mark {
+  padding-inline: calc(var(--density-unit) / 2);
+  border-radius: calc(var(--radius) / 4);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* 裁决后留下的文字从略高处落回行内；行内元素须为 inline-block 才能位移 */
+.pds-settle {
+  display: inline-block;
+  animation: pds-settle calc(var(--base-duration-enter) * 1.5) var(--base-ease-out);
+}
+
+@keyframes pds-settle {
+  from { opacity: 0; translate: 0 calc(var(--density-unit) * -2); }
+}
+
+/* 静止终态：文字直接换成裁决后的版本 */
+@media (prefers-reduced-motion: reduce) {
+  .pds-settle { animation: none; }
+}

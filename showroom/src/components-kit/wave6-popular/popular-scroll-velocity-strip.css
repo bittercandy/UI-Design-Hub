@@ -1,0 +1,31 @@
+/* 位移与倾斜由脚本逐帧写入轨道；两份内容首尾相接，min-width 保证内容短时也铺满 */
+.psv-strip { overflow: hidden; }
+.psv-row { overflow: hidden; }
+.psv-track { display: flex; }
+.psv-list {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  gap: 1.25em;
+  min-width: 100%;
+  padding-inline-end: 1.25em;
+  white-space: nowrap;
+}
+.psv-controls {
+  display: flex;
+  animation: psv-enter var(--base-duration-enter) var(--base-ease-out);
+}
+.psv-still { display: none; }
+
+@keyframes psv-enter {
+  from { opacity: 0; }
+}
+
+/* 静帧：去掉副本并换行，全部内容一次可见；控制失去意义故隐藏，改为一句说明 */
+@media (prefers-reduced-motion: reduce) {
+  .psv-track { transform: none !important; }
+  .psv-list { flex-wrap: wrap; flex-shrink: 1; justify-content: flex-start; row-gap: 0; padding-inline: 0.5em; white-space: normal; }
+  .psv-list[aria-hidden="true"] { display: none; }
+  .psv-controls { display: none; animation: none; }
+  .psv-still { display: block; }
+}

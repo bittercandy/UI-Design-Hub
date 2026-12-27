@@ -1,0 +1,12 @@
+/* 数字、弹簧与指针由同一根弹簧驱动；这里只有里程碑盖章的一下回弹 */
+.psn-seal[data-done="true"] { animation: psn-stamp 420ms var(--base-ease-out); }
+
+@keyframes psn-stamp {
+  from { transform: scale(0.4); }
+  60% { transform: scale(1.25); }
+}
+
+/* 静止终态：数值与弹簧长度由脚本直接设到终点，盖章不回弹 */
+@media (prefers-reduced-motion: reduce) {
+  .psn-seal[data-done="true"] { animation: none; }
+}
