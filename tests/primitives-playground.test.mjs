@@ -20,11 +20,11 @@ function extractBlocks(source, tag) {
 const styles = extractBlocks(html, 'style').join('\n')
 const scripts = extractBlocks(html, 'script').join('\n')
 
-test('1. 实验室单文件存在且为有效 HTML5 七大原语文档', () => {
+test('1. 实验室单文件存在且为有效 HTML5 八大原语文档', () => {
   assert.ok(existsSync(PLAYGROUND_PATH), 'design/primitives-playground.html 必须存在')
   assert.match(html, /^<!doctype html>/i)
   assert.match(html, /<html\s+lang="zh-CN">/i)
-  assert.match(html, /<title>[^<]*七大跨框架交互原语实验室[^<]*<\/title>/)
+  assert.match(html, /<title>[^<]*八大跨框架交互原语实验室[^<]*<\/title>/)
 })
 
 test('2. 零外部 http/https 链接依赖', () => {
@@ -43,8 +43,8 @@ test('3. 零外部 CDN 样式表、脚本或字体引入', () => {
   assert.doesNotMatch(styles, /@font-face\b/i)
 })
 
-test('4. 涵盖全部 7 个跨框架交互原语标识与内联函数实现', () => {
-  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip']) {
+test('4. 涵盖全部 8 个跨框架交互原语标识与内联函数实现', () => {
+  for (const name of ['press', 'active-switch', 'focus-trap', 'roving-tabindex', 'disclosure', 'toast-queue', 'tooltip', 'popover']) {
     assert.ok(html.includes(name), `页面应包含原语标识: ${name}`)
     assert.ok(html.includes(`primitives/craft/${name}.{mjs,css}`), `页面应标明原语源码路径: ${name}`)
   }
@@ -57,12 +57,13 @@ test('4. 涵盖全部 7 个跨框架交互原语标识与内联函数实现', ()
     'function attachAccordion',
     'function createToastQueue',
     'function attachTooltip',
+    'function attachPopover',
   ]) {
     assert.ok(scripts.includes(fn), `内联脚本应包含原语实现: ${fn}`)
   }
 })
 
-test('5. 涵盖全部 7 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip 对齐', () => {
+test('5. 涵盖全部 8 个原语样式契约并与 roving-tabindex / disclosure / toast-queue / tooltip / popover 对齐', () => {
   const selectors = [
     '[data-craft-press]',
     '[data-craft-press][data-pressed="true"]',
@@ -83,6 +84,13 @@ test('5. 涵盖全部 7 个原语样式契约并与 roving-tabindex / disclosure
     '[data-tooltip-placement="bottom"]',
     '[data-tooltip-placement="left"]',
     '[data-tooltip-placement="right"]',
+    '[data-craft-popover]:focus-visible',
+    '[data-popover-state]',
+    '[data-popover-state="closed"][hidden]',
+    '[data-popover-placement="top"]',
+    '[data-popover-placement="bottom"]',
+    '[data-popover-placement="left"]',
+    '[data-popover-placement="right"]',
   ]
   for (const sel of selectors) {
     assert.ok(styles.includes(sel), `样式表应包含原语契约选择器: ${sel}`)
@@ -92,18 +100,19 @@ test('5. 涵盖全部 7 个原语样式契约并与 roving-tabindex / disclosure
   assert.match(styles, /\[data-roving-active="true"\]:focus-visible\s*\{[\s\S]*?outline:\s*calc\(var\(--density-unit\)\s*\/\s*2\)\s+solid\s+var\(--ring\)/)
 })
 
-test('6. 涵盖 7 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
-  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip']) {
+test('6. 涵盖 8 个原语导航锚点、分区卡片与可复制接入代码片段', () => {
+  for (const id of ['sec-press', 'sec-switch', 'sec-trap', 'sec-roving', 'sec-disclosure', 'sec-toast', 'sec-tooltip', 'sec-popover']) {
     assert.ok(html.includes(`href="#${id}"`), `顶部导航应包含锚点 #${id}`)
     assert.ok(html.includes(`id="${id}"`), `主体应包含分区 id="${id}"`)
   }
-  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip']) {
+  for (const snippet of ['snippet-press', 'snippet-switch', 'snippet-trap', 'snippet-roving', 'snippet-disclosure', 'snippet-toast', 'snippet-tooltip', 'snippet-popover']) {
     assert.ok(html.includes(`id="${snippet}"`), `应包含可复制代码片段 #${snippet}`)
     assert.ok(html.includes(`data-copy-target="${snippet}"`), `应包含对应复制按钮 ${snippet}`)
   }
   assert.ok(html.includes('data-log-filter="roving-tabindex"'), '右侧日志面板应支持 roving-tabindex 筛选')
   assert.ok(html.includes('data-log-filter="disclosure"'), '右侧日志面板应支持 disclosure 筛选')
   assert.ok(html.includes('data-log-filter="toast-queue"'), '右侧日志面板应支持 toast-queue 筛选')
+  assert.ok(html.includes('data-log-filter="popover"'), '右侧日志面板应支持 popover 筛选')
   assert.ok(html.includes('data-log-filter="tooltip"'), '右侧日志面板应支持 tooltip 筛选')
 })
 
@@ -160,7 +169,7 @@ test('10. 涵盖实时 DOM 焦点与键盘事件追踪条（最近 12 条 Key / 
 
 test('11. 包含 prefers-reduced-motion 降级声明与深浅色主题切换支持', () => {
   const reducedMatches = styles.match(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/g) ?? []
-  assert.ok(reducedMatches.length >= 8, `应为 7 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
+  assert.ok(reducedMatches.length >= 9, `应为 8 个原语与全局滚动提供 prefers-reduced-motion 降级声明，当前仅 ${reducedMatches.length} 处`)
   assert.ok(styles.includes(':root.dark'), '应支持 :root.dark 深色语义 Token 切换')
   assert.ok(html.includes('id="themeToggleBtn"'), '应保留深浅色切换按钮')
   assert.ok(html.includes('id="motionToggleBtn"'), '应保留模拟减弱动态切换按钮')
@@ -1461,4 +1470,266 @@ test('50. 内联 attachTooltip 运行时：手动 open()/close() 覆盖计时器
     noop.close()
     noop.destroy()
   }
+})
+
+// 第 8 原语 popover：直接运行单文件中的实现，复用 disclosure 的最小 DOM。
+const popoverSection = html.match(/<section\b[^>]*id="sec-popover"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? ''
+
+function inlinedPopover() {
+  const start = scripts.indexOf('/** primitives/craft/popover.mjs */')
+  const end = scripts.indexOf('/* ========================================================================\n         2. Laboratory Event Logger')
+  assert.ok(start > 0 && end > start, '应能定位内联 popover.mjs 源码段')
+  return scripts.slice(start, end)
+}
+
+function popoverEnv() {
+  const { doc, MockEl } = createMockDisclosureEnv()
+  const attach = new Function(inlinedPopover() + '\nreturn attachPopover;')()
+  const changes = []
+  function mount(name, parent, options = {}) {
+    const trigger = new MockEl('button')
+    const panel = new MockEl()
+    parent?.panel.append(trigger, panel)
+    const api = attach(trigger, panel, {
+      onToggle: open => changes.push([name, open]), ...options,
+    })
+    function check(open) {
+      assert.equal(api.isOpen(), open, name)
+      assert.equal(trigger.getAttribute('aria-expanded'), String(open))
+      assert.equal(panel.getAttribute('data-popover-state'), open ? 'open' : 'closed')
+      assert.equal(panel.hasAttribute('hidden'), !open)
+    }
+    return { trigger, panel, api, check }
+  }
+
+  function dispatch(target, type, key) {
+    const path = []
+    for (let node = target; node; node = node.parentElement) path.push(node)
+    path.push(doc)
+    const event = {
+      target, type, key, defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true },
+      composedPath: () => path,
+    }
+    // 同一事件逐级冒泡，验证 preventDefault 阻止一键连续关闭多层。
+    for (const node of path) node.dispatchEvent(event)
+    return event
+  }
+  return { doc, MockEl, attach, mount, changes, dispatch }
+}
+
+test('51. popover 内联 CSS 和 JS 与源文件逐行对齐，含系统和手动减弱动态', () => {
+  const css = readFileSync(join(ROOT, 'primitives/craft/popover.css'), 'utf8')
+  const js = readFileSync(join(ROOT, 'primitives/craft/popover.mjs'), 'utf8')
+  assert.ok(styles.replace(/^ {4}/gm, '').includes(css.trimEnd()))
+  assert.ok(inlinedPopover().replace(/^ {8}/gm, '').includes(js.replace('export function', 'function').trimEnd()))
+  assert.match(styles, /:root\[data-reduced-motion="true"\]\s*\[data-popover-state\]\s*\{\s*transition:\s*none;/)
+})
+
+test('52. popover 四方向及父子舞台的按钮、对话框、属性监视器与接入片段完整', () => {
+  for (const id of ['popoverPlacementStage', 'popoverNestedStage', 'popoverInspector', 'popoverStack',
+    'popoverAriaTable', 'popoverAriaRows', 'popoverEventLogList', 'popoverEventCountPill', 'popoverClearLogBtn']) {
+    assert.ok(popoverSection.includes('id="' + id + '"'), id)
+  }
+  for (const key of ['aria-expanded', 'aria-haspopup', 'aria-controls', 'data-popover-state', 'data-popover-placement']) {
+    assert.ok(popoverSection.includes('<th>' + key + '</th>'), key)
+  }
+  for (const name of ['Top', 'Bottom', 'Left', 'Right', 'Parent', 'Child']) {
+    const placement = ['Parent', 'Child'].includes(name) ? 'bottom' : name.toLowerCase()
+    const button = popoverSection.match(new RegExp('<button [^>]*id="popoverTrigger' + name + '"[^>]*>'))?.[0]
+    const panel = popoverSection.match(new RegExp('<div id="popoverPanel' + name + '"[^>]*>'))?.[0]
+    assert.ok(button?.includes('aria-controls="popoverPanel' + name + '"'), name)
+    assert.match(button, /aria-haspopup="dialog"/)
+    assert.match(button, /aria-expanded="false"/)
+    assert.ok(panel?.includes('data-popover-placement="' + placement + '"'), placement)
+    assert.match(panel, /role="dialog" aria-label="[^"]+"/)
+    assert.match(panel, /data-popover-state="closed" hidden/)
+  }
+  assert.match(popoverSection, /id="popoverPanelParent"(?:(?!<\/div>)[\s\S])*id="popoverTriggerChild"/)
+  assert.match(popoverSection, /id="snippet-popover"[\s\S]*?import \{ attachPopover \}[\s\S]*?attachPopover\(settingsButton/)
+})
+
+test('53. 内联 attachPopover 挂载同步 ARIA、唯一 ID、四方向与无效方向回退', () => {
+  const { mount, doc, changes } = popoverEnv()
+  const ids = new Set()
+  for (const placement of ['top', 'bottom', 'left', 'right', 'bad']) {
+    const { trigger, panel, check } = mount(placement, null, { placement })
+    check(false)
+    const id = trigger.getAttribute('aria-controls')
+    assert.ok(id && !ids.has(id))
+    ids.add(id)
+    assert.equal(doc.getElementById(id), panel)
+    assert.equal(trigger.getAttribute('aria-haspopup'), 'dialog')
+    assert.equal(panel.getAttribute('role'), 'dialog')
+    assert.equal(panel.getAttribute('data-popover-placement'), placement === 'bad' ? 'bottom' : placement)
+  }
+  assert.deepEqual(changes, [])
+})
+
+test('54. 内联 attachPopover 同级互斥，重复打开不重复发出切换回调', () => {
+  const { mount, changes } = popoverEnv()
+  const a = mount('A')
+  const b = mount('B')
+  a.trigger.click()
+  a.check(true)
+  b.trigger.click()
+  b.api.open()
+  a.check(false)
+  b.check(true)
+  assert.deepEqual(changes, [['A', true], ['A', false], ['B', true]])
+})
+
+test('55. 内联 attachPopover 嵌套 Escape 逐层关闭并还焦，事件冒泡不会误关父层', () => {
+  const { mount, doc, dispatch, MockEl } = popoverEnv()
+  const parent = mount('父')
+  const child = mount('子', parent)
+  const confirm = new MockEl('button')
+  child.panel.append(confirm)
+  parent.trigger.click()
+  child.trigger.click()
+  confirm.focus()
+  assert.ok(dispatch(confirm, 'keydown', 'Escape').defaultPrevented)
+  child.check(false)
+  parent.check(true)
+  assert.equal(doc.activeElement, child.trigger)
+  assert.ok(dispatch(child.trigger, 'keydown', 'Escape').defaultPrevented)
+  parent.check(false)
+  assert.equal(doc.activeElement, parent.trigger)
+  assert.equal(dispatch(parent.trigger, 'keydown', 'Escape').defaultPrevented, false)
+})
+
+test('56. 内联 attachPopover 父层 close() 联动关闭子层，按子到父顺序通知并回焦', () => {
+  const { mount, changes, doc } = popoverEnv()
+  const parent = mount('父')
+  const child = mount('子', parent)
+  parent.api.open()
+  child.api.open()
+  child.panel.focus()
+  parent.api.close()
+  child.check(false)
+  parent.check(false)
+  assert.equal(doc.activeElement, parent.trigger)
+  assert.deepEqual(changes, [['父', true], ['子', true], ['子', false], ['父', false]])
+})
+
+test('57. 内联 attachPopover 外部 pointerdown 同时收起两层，内部拖选至外部松开不误关', () => {
+  const { mount, MockEl, dispatch, doc } = popoverEnv()
+  const parent = mount('父')
+  const child = mount('子', parent)
+  const outside = new MockEl()
+  parent.api.open()
+  child.api.open()
+  assert.ok(doc.listeners.some(l => l.type === 'pointerdown' && l.capture))
+  dispatch(child.panel, 'pointerdown')
+  dispatch(outside, 'pointerup')
+  dispatch(outside, 'click')
+  parent.check(true)
+  child.check(true)
+  dispatch(outside, 'pointerdown')
+  child.check(false)
+  parent.check(false)
+})
+
+test('58. 内联 attachPopover 原生禁用与 aria-disabled 同时约束点击和 API', () => {
+  const { mount, changes } = popoverEnv()
+  const { trigger, api, check } = mount('菜单')
+  trigger.disabled = true
+  trigger.click()
+  api.open()
+  check(false)
+  trigger.disabled = false
+  trigger.setAttribute('aria-disabled', 'true')
+  trigger.click()
+  api.toggle()
+  check(false)
+  assert.deepEqual(changes, [])
+  trigger.removeAttribute('aria-disabled')
+  trigger.click()
+  check(true)
+})
+
+test('59. 内联 attachPopover destroy() 精确还原宿主快照、移除监听，销毁后操作静默', () => {
+  const { attach, MockEl, doc } = popoverEnv()
+  const trigger = new MockEl('button')
+  const panel = new MockEl()
+  const before = [
+    { 'aria-controls': 'old', 'aria-expanded': 'false', 'aria-haspopup': 'menu', 'data-craft-popover': 'host' },
+    { id: 'old panel', role: 'group', hidden: 'until-found', 'aria-hidden': 'true',
+      'data-popover-state': 'initial', 'data-popover-placement': 'auto' },
+  ]
+  const nodes = [trigger, panel]
+  nodes.forEach((node, i) => {
+    for (const [key, value] of Object.entries(before[i])) node.setAttribute(key, value)
+  })
+  const changes = []
+  const api = attach(trigger, panel, { onToggle: open => changes.push(open) })
+  api.open()
+  assert.equal(api.isOpen(), true)
+  api.destroy()
+  api.destroy()
+  api.toggle()
+  trigger.click()
+  assert.equal(api.isOpen(), false)
+  assert.deepEqual(changes, [true])
+  assert.deepEqual(nodes.map(node => Object.fromEntries(node.attrs)), before)
+  for (const node of [...nodes, doc]) assert.equal(node.listeners.length, 0)
+})
+
+test('60. 实际挂载 popover 舞台，六行属性、栈深、确认与取消、最近 12 条和侧栏日志同步', () => {
+  const { doc, MockEl } = createMockDisclosureEnv()
+  class LabElement extends MockEl {
+    dataset = {}
+    appendChild(node) { this.append(node) }
+    replaceChildren(...nodes) { this.children = []; this.append(...nodes) }
+    prepend(node) { node.parentElement = this; this.children.unshift(node) }
+    get childElementCount() { return this.children.length }
+    get lastElementChild() { return this.children.at(-1) }
+    remove() { this.parentElement.children = this.parentElement.children.filter(el => el !== this) }
+  }
+
+  doc.createElement = tag => new LabElement(tag)
+  const byId = doc.getElementById
+  // 读取舞台的实际 ID 和初始属性。只需复现与层级和还焦有关的包含关系。
+  for (const [, tag, attrs] of popoverSection.matchAll(/<(\w+)\b([^>]*\bid="popover[^"]+"[^>]*)>/g)) {
+    const el = doc.createElement(tag)
+    for (const [, key, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) el.setAttribute(key, value)
+    if (attrs.includes(' hidden')) el.setAttribute('hidden', '')
+  }
+  byId('popoverPanelParent').append(byId('popoverTriggerChild'), byId('popoverPanelChild'))
+  byId('popoverPanelChild').append(byId('popoverConfirmBtn'), byId('popoverCancelBtn'))
+  const lab = scripts.match(/function mountPopoverLab\(\) \{[\s\S]*?\n      mountPopoverLab\(\);/)?.[0]
+  assert.ok(lab)
+  const log = []
+  new Function('document', 'describeElement', 'formatTime', 'pushLog', inlinedPopover() + '\n' + lab)(
+    doc, el => el?.getAttribute('id') ?? 'body', () => '12:00:00', (source, message) => log.push({ source, message })
+  )
+
+  const rows = byId('popoverAriaRows').children
+  const stack = byId('popoverStack')
+  const events = byId('popoverEventLogList')
+  const cells = row => row.children.map(cell => cell.textContent)
+  assert.equal(rows.length, 6)
+  assert.ok(rows.every(row => cells(row)[1] === 'false' && cells(row)[4] === 'closed'))
+  assert.equal(events.childElementCount, 0)
+  byId('popoverTriggerParent').click()
+  byId('popoverTriggerChild').click()
+  assert.equal(stack.textContent, '栈深 2 · 设置 → 二次确认')
+  assert.deepEqual(cells(rows[5]), ['二次确认', 'true', 'dialog', 'popoverPanelChild', 'open', 'bottom'])
+  byId('popoverCancelBtn').click()
+  assert.equal(stack.textContent, '栈深 1 · 设置')
+  byId('popoverTriggerChild').click()
+  byId('popoverConfirmBtn').focus()
+  byId('popoverConfirmBtn').click()
+  assert.equal(stack.textContent, '浮层栈为空')
+  assert.equal(doc.activeElement, byId('popoverTriggerParent'))
+  assert.match(byId('popoverFocusStatus').textContent, /popoverTriggerParent/)
+  for (let i = 0; i < 9; i++) byId('popoverTriggerTop').click()
+  assert.equal(log.length, 15)
+  assert.ok(log.every(entry => entry.source === 'popover'))
+  assert.equal(events.childElementCount, 12)
+  assert.equal(byId('popoverEventCountPill').textContent, '最近事件 12 / 12')
+  assert.deepEqual(events.children.map(li => li.children[0].textContent), log.slice(-12).reverse().map(entry => entry.message))
+  byId('popoverClearLogBtn').click()
+  assert.equal(events.childElementCount, 0)
+  assert.equal(byId('popoverEventCountPill').textContent, '最近事件 0 / 12')
 })
