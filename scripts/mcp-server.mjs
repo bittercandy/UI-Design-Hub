@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 零依赖的本地 Design System MCP Server v2.3（stdio，JSON-RPC 2.0）。
+// 零依赖的本地 Design System MCP Server v2.4（stdio，JSON-RPC 2.0）。
 //
 // 启动：node scripts/hub.mjs mcp   或   node scripts/mcp-server.mjs
 // 客户端配置示例：{ "command": "node", "args": ["<hub>/scripts/hub.mjs", "mcp"] }
@@ -8,15 +8,16 @@
 // stdout 只输出协议消息，诊断信息一律写 stderr。
 
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { stripTypeScriptTypes } from 'node:module'
+import { createRequire, stripTypeScriptTypes } from 'node:module'
 import { tmpdir } from 'node:os'
-import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep, win32 } from 'node:path'
 import { buildRegistryArtifacts } from './build-shadcn-registry.mjs'
 import { exportTokens } from './export-tokens-formats.mjs'
 import { exportTheme, loadHubFrom, themeVars } from './hub.mjs'
 import { MAX_ITEMS, verify } from './verify-invariants.mjs'
 
 const repo = resolve(import.meta.dirname, '..')
+const require = createRequire(import.meta.url)
 
 // 带 initialize 握手的协议版本，首项为首选。2026-07-28 起握手被移除，
 // 新版客户端探测 server/discover 得到 -32601 后会回退到 initialize。
@@ -162,6 +163,22 @@ const TOOLS = [
       preset: string('预设 ID，例如 PRO-02'),
       pageGoal: string('本页要完成的任务，例如核对生产环境发布状态')
     }, ['preset'])
+  },
+  {
+    name: 'audit_taste',
+    title: '静态审美审计',
+    description: '扫描 .tsx/.jsx/.html/.css 的审美反模式，返回 passed、评分、问题定位和修复建议。snippet 与 files 必须二选一。',
+    inputSchema: {
+      ...input({
+        snippet: string('直接在内存中扫描的代码片段'),
+        filename: string('仅用于 snippet，扩展名决定解析方式', { default: 'snippet.tsx' }),
+        files: { type: 'array', items: { type: 'string' }, minItems: 1, description: '相对 Hub 根目录的文件路径列表' },
+        preset: string('附带此预设的审美契约摘要，例如 PRO-02'),
+        strict: boolean('默认无 error 即 passed，开启后 warning 也会使 passed 为 false，评分不变')
+      }),
+      oneOf: [{ required: ['snippet'] }, { required: ['files'] }],
+      not: { required: ['files', 'filename'] }
+    }
   }
 ].map(tool => ({ ...tool, annotations }))
 
@@ -719,10 +736,14 @@ function runVerify(options) {
   }
 }
 
-function verifyCode(root, { code, filename = 'snippet.tsx', preset }) {
+function checkFilename(filename) {
   if (filename !== basename(filename) || !/^[\w][\w.-]*$/.test(filename)) {
     throw new ToolError('PATH_NOT_ALLOWED', `filename 只能是不含目录的文件名：${filename}`)
   }
+}
+
+function verifyCode(root, { code, filename = 'snippet.tsx', preset }) {
+  checkFilename(filename)
   const hub = loadHubFrom(root)
   if (preset !== undefined) findPreset(hub, preset)
   // verify() 只接受目录，因此把片段放进一次性工程，结束后立即删除。
@@ -768,6 +789,56 @@ function verifyInvariants(root, args) {
   return report(result, posix(relative(hubRoot, dir)) || '.')
 }
 
+// ———————————————————————————— 静态审美审计 ————————————————————————————
+
+function checkAuditExtension(file) {
+  if (!/\.(tsx|jsx|html|css)$/i.test(file)) {
+    throw new ToolError('INVALID_ARGUMENT', `不支持的文件 ${file}，请提供 .tsx/.jsx/.html/.css`)
+  }
+}
+
+function* auditSources(root, files) {
+  const hubRoot = realpathSync(root)
+  const seen = new Set()
+  for (const file of files) {
+    if (isAbsolute(file) || win32.isAbsolute(file)) {
+      throw new ToolError('PATH_NOT_ALLOWED', `请使用仓内相对路径：${file}`)
+    }
+    const path = safePath(hubRoot, hubRoot, file)
+    checkAuditExtension(file)
+    if (!statSync(path).isFile()) throw new ToolError('INVALID_ARGUMENT', `请提供普通文件：${file}`)
+    if (seen.has(path)) continue
+    seen.add(path)
+    yield { file, source: readFileSync(path, 'utf8') }
+  }
+}
+
+function auditTaste(root, { snippet, filename, files, preset, strict = false }) {
+  if ((snippet === undefined) === (files === undefined)) {
+    throw new ToolError('INVALID_ARGUMENT', 'snippet 与 files 必须二选一')
+  }
+  if (snippet !== undefined) {
+    filename ??= 'snippet.tsx'
+    checkFilename(filename)
+    checkAuditExtension(filename)
+  } else if (filename !== undefined) {
+    throw new ToolError('INVALID_ARGUMENT', 'filename 只能与 snippet 一起使用')
+  }
+  let presetGuidance
+  if (preset !== undefined) {
+    findPreset(loadHubFrom(root), preset)
+    presetGuidance = tasteSummary(readTasteContracts(root)?.presets[preset])
+    if (!presetGuidance) throw new ToolError('MISSING_TASTE_CONTRACT', '缺少预设审美契约 ' + preset)
+  }
+  // 审计器静态导入契约。按需加载，避免缺少契约的仓库无法启动其他工具或执行 doctor。
+  const { auditFiles } = require('./taste-audit.mjs')
+  const sources = files ? auditSources(root, files) : [{ file: filename, source: snippet }]
+  const result = auditFiles(sources, { preset })
+  const { errors, warnings } = result.summary
+  const passed = errors === 0 && (!strict || warnings === 0)
+  return { passed, ...result, ...(presetGuidance && { presetGuidance }) }
+}
+
 // ———————————————————————————— JSON-RPC 处理器 ————————————————————————————
 
 const HANDLERS = {
@@ -780,7 +851,8 @@ const HANDLERS = {
   get_shadcn_item: getShadcnItem,
   export_tokens_format: exportTokensFormat,
   check_preset_fit: checkPresetFit,
-  get_preflight_brief: getPreflightBrief
+  get_preflight_brief: getPreflightBrief,
+  audit_taste: auditTaste
 }
 
 const READERS = {
@@ -822,11 +894,13 @@ function initialize(root, { protocolVersion }) {
   return {
     protocolVersion: PROTOCOL_VERSIONS.includes(protocolVersion) ? protocolVersion : PROTOCOL_VERSIONS[0],
     capabilities: { tools: {}, resources: {} },
-    serverInfo: { name, title: 'UI Design Hub', version: '2.3.0' },
+    serverInfo: { name, title: 'UI Design Hub', version: '2.4.0' },
     instructions: '编写界面前先用 check_preset_fit 按场景推荐或用 list_presets 浏览，选定一套预设，再用 get_preset_tokens 读取语义 Token 与硬约束；'
       + '用 search_components 和 list_primitives 选择已有区块和原语，禁止裸造。'
       + '用 get_preflight_brief 生成 4 行定调，严格遵守返回的 tasteContract，再用 compose_page 拼装整页。'
-      + '用 get_shadcn_item 取得 shadcn 安装条目，用 export_tokens_format 导出其他工具链所需的 Token 文件；交付前用 verify_invariants 校验代码。'
+      + '用 get_shadcn_item 取得 shadcn 安装条目，用 export_tokens_format 导出其他工具链所需的 Token 文件。'
+      + '交付前用 audit_taste 检查审美反模式，再用 verify_invariants 校验业务源码。'
+      + '检查拼装页时用 filename="page.html"，将整页传给 snippet，校验 code 时单独提供业务代码以免内联 Token 被判为重定义。'
   }
 }
 
