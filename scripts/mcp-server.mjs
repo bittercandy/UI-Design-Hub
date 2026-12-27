@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 零依赖的本地 Design System MCP Server（stdio，JSON-RPC 2.0）。
+// 零依赖的本地 Design System MCP Server v2.1（stdio，JSON-RPC 2.0）。
 //
 // 启动：node scripts/hub.mjs mcp   或   node scripts/mcp-server.mjs
 // 客户端配置示例：{ "command": "node", "args": ["<hub>/scripts/hub.mjs", "mcp"] }
@@ -12,6 +12,7 @@ import { stripTypeScriptTypes } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { buildRegistryArtifacts } from './build-shadcn-registry.mjs'
+import { exportTokens } from './export-tokens-formats.mjs'
 import { exportTheme, loadHubFrom, themeVars } from './hub.mjs'
 import { MAX_ITEMS, verify } from './verify-invariants.mjs'
 
@@ -54,6 +55,14 @@ const string = (description, extra = {}) => ({ type: 'string', description, ...e
 const boolean = description => ({ type: 'boolean', description, default: false })
 const input = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false })
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+
+// 格式 → 文件名后缀，与 export-tokens-formats.mjs --out 写出的文件名一致（该表未导出，由测试对照 CLI 锁定）。
+const TOKEN_FORMATS = {
+  'style-dictionary': 'style-dictionary.json',
+  'figma-variables': 'figma-variables.json',
+  'tailwind-v4': 'tailwind-v4.css',
+  scss: 'scss'
+}
 
 const TOOLS = [
   {
@@ -124,6 +133,16 @@ const TOOLS = [
       id: string('组件或区块 ID，例如 button-group 或 block-hero-cta'),
       baseUrl: string('写入 meta.url 的注册表地址，须为不含查询串与凭据的 HTTP(S) URL；省略时使用官方端点')
     }, ['id'])
+  },
+  {
+    name: 'export_tokens_format',
+    title: '导出标准格式 Token',
+    description: '把指定预设的设计 Token 导出为 Style Dictionary（DTCG JSON）、Figma Variables JSON、Tailwind CSS v4 @theme 或 SCSS 变量。content 是完整的文件文本，可直接以 filename 落盘。',
+    inputSchema: input({
+      preset: string('预设 ID，例如 PRO-02'),
+      format: string('目标格式', { enum: Object.keys(TOKEN_FORMATS) }),
+      mode: string('导出的明暗模式，both 同时包含两种', { enum: ['light', 'dark', 'both'], default: 'both' })
+    }, ['preset', 'format'])
   }
 ].map(tool => ({ ...tool, annotations }))
 
@@ -131,7 +150,8 @@ const RESOURCES = [
   { uri: 'hub://presets', name: 'presets', title: '设计预设', description: '全部正式预设及其四维坐标与适用场景' },
   { uri: 'hub://registry/components', name: 'components-registry', title: '组件注册表', description: '组件、动效与页面区块的完整注册表' },
   { uri: 'hub://primitives', name: 'primitives', title: '交互原语', description: '跨框架交互原语的模块、导出 API 与文件路径' },
-  { uri: 'hub://composer/templates', name: 'composer-templates', title: '整页拼装模板', description: '内置整页模板的名称、适用场景、推荐预设与区块 ID 序列，可直接传给 compose_page' }
+  { uri: 'hub://composer/templates', name: 'composer-templates', title: '整页拼装模板', description: '内置整页模板的名称、适用场景、推荐预设与区块 ID 序列，可直接传给 compose_page' },
+  { uri: 'hub://primitives/catalog', name: 'primitives-catalog', title: '交互原语目录', description: '全部 .mjs 与 .css 成对的跨框架交互原语：模块名、两个文件的相对路径、导出函数名与总数' }
 ].map(resource => ({ ...resource, mimeType: 'application/json' }))
 
 // 只覆盖上面 inputSchema 实际用到的关键字。
@@ -221,6 +241,15 @@ function getPresetTokens(root, { preset: id, mode: requested }) {
   }
 }
 
+function exportTokensFormat(root, { preset: id, format, mode = 'both' }) {
+  const hub = loadHubFrom(root)
+  const preset = findPreset(hub, id).id
+  const output = exportTokens({ preset, format, mode }, hub)
+  // 序列化方式与导出脚本写盘时相同。
+  const content = typeof output === 'string' ? output : JSON.stringify(output, null, 2) + '\n'
+  return { preset, format, mode, filename: `${preset}.${TOKEN_FORMATS[format]}`, content }
+}
+
 const registryText = root => readFileSync(join(root, 'registry/components-registry.json'), 'utf8')
 
 function searchComponents(root, { query, category, showpieceOnly = false, preset, limit = 10 }) {
@@ -265,6 +294,14 @@ function listPrimitives(root, { name, includeSource = false } = {}) {
     }
   })
   return { total: primitives.length, entry: `${craft}/index.mjs`, primitives }
+}
+
+// 目录只收录脚本与样式成对的原语；缺少样式的模块仍可通过 list_primitives 查到。
+function primitivesCatalog(root) {
+  const { entry, primitives: modules } = listPrimitives(root)
+  const primitives = modules.filter(({ files }) => files.style)
+    .map(({ name, exports, files }) => ({ name, mjs: files.script, css: files.style, exports }))
+  return { total: primitives.length, entry, primitives }
 }
 
 // ———————————————————————————— 整页拼装与 shadcn 条目 ————————————————————————————
@@ -533,14 +570,16 @@ const HANDLERS = {
   list_primitives: listPrimitives,
   verify_invariants: verifyInvariants,
   compose_page: composePage,
-  get_shadcn_item: getShadcnItem
+  get_shadcn_item: getShadcnItem,
+  export_tokens_format: exportTokensFormat
 }
 
 const READERS = {
   'hub://presets': root => JSON.stringify(listPresets(root)),
   'hub://registry/components': registryText,
   'hub://primitives': root => JSON.stringify(listPrimitives(root)),
-  'hub://composer/templates': root => JSON.stringify(listTemplates(root))
+  'hub://composer/templates': root => JSON.stringify(listTemplates(root)),
+  'hub://primitives/catalog': root => JSON.stringify(primitivesCatalog(root))
 }
 
 function callTool(root, { name, arguments: args = {} }) {
@@ -574,7 +613,7 @@ function initialize(root, { protocolVersion }) {
     serverInfo: { name, title: 'UI Design Hub', version },
     instructions: '编写界面前先用 list_presets 选定一套预设，再用 get_preset_tokens 读取语义 Token 与硬约束；'
       + '用 search_components 和 list_primitives 复用现有实现，用 compose_page 拼装整页，'
-      + '用 get_shadcn_item 取得 shadcn 安装条目；交付前用 verify_invariants 校验代码。'
+      + '用 get_shadcn_item 取得 shadcn 安装条目，用 export_tokens_format 导出其他工具链所需的 Token 文件；交付前用 verify_invariants 校验代码。'
   }
 }
 

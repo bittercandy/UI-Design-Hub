@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { buildRegistryArtifacts } from '../scripts/build-shadcn-registry.mjs'
+import { exportTokens } from '../scripts/export-tokens-formats.mjs'
 import { exportTheme, loadHub } from '../scripts/hub.mjs'
 import { PROTOCOL_VERSIONS, createDecoder, createMcpHandler } from '../scripts/mcp-server.mjs'
 import { MAX_ITEMS } from '../scripts/verify-invariants.mjs'
@@ -17,8 +18,9 @@ const registry = JSON.parse(readFileSync(join(repo, 'registry/components-registr
 const presetIds = readdirSync(join(repo, 'presets')).filter(f => f.endsWith('.preset.json')).map(f => f.split('.')[0]).sort()
 const blockIds = registry.filter(item => item.kind === 'block').map(item => item.id)
 const toolNames = ['list_presets', 'get_preset_tokens', 'search_components', 'list_primitives', 'verify_invariants',
-  'compose_page', 'get_shadcn_item']
-const resourceUris = ['hub://presets', 'hub://registry/components', 'hub://primitives', 'hub://composer/templates']
+  'compose_page', 'get_shadcn_item', 'export_tokens_format']
+const resourceUris = ['hub://presets', 'hub://registry/components', 'hub://primitives', 'hub://composer/templates',
+  'hub://primitives/catalog']
 const temps = () => readdirSync(tmpdir()).filter(name => /^hub-mcp-(?!test-)/.test(name)).sort()
 const request = (method, params, id = 1) => ({ jsonrpc: '2.0', id, method, params })
 const init = { protocolVersion: PROTOCOL_VERSIONS[0], capabilities: {}, clientInfo: { name: 'test', version: '1' } }
@@ -98,8 +100,9 @@ test('batches answer requests only', () => {
   assert.equal(handle([batch[1]]), null)
 })
 
-test('tools/list exposes the seven read-only tools with closed input schemas', () => {
+test('tools/list exposes the eight read-only tools with closed input schemas', () => {
   const { tools } = handle(request('tools/list')).result
+  assert.equal(tools.length, 8)
   assert.deepEqual(tools.map(tool => tool.name), toolNames)
   for (const { description, inputSchema, annotations } of tools) {
     assert.ok(description)
@@ -111,8 +114,9 @@ test('tools/list exposes the seven read-only tools with closed input schemas', (
 
 test('resources/list entries are all readable and mirror the repository', () => {
   const { resources } = handle(request('resources/list')).result
+  assert.equal(resources.length, 5)
   assert.deepEqual(resources.map(r => r.uri), resourceUris)
-  const [presets, components, primitives, composer] = resources.map(({ uri, mimeType }) => {
+  const [presets, components, primitives, composer, catalog] = resources.map(({ uri, mimeType }) => {
     const { contents } = handle(request('resources/read', { uri })).result
     assert.equal(contents.length, 1)
     assert.deepEqual([contents[0].uri, contents[0].mimeType], [uri, mimeType])
@@ -123,6 +127,7 @@ test('resources/list entries are all readable and mirror the repository', () => 
   assert.deepEqual(primitives, ok('list_primitives'))
   assert.equal(composer.total, 4)
   assert.deepEqual(composer.templates.map(t => t.id), ['saas-website', 'ai-landing', 'admin-overview', 'docs-changelog'])
+  assert.ok(catalog.total >= 11)
 })
 
 // ———————————————————————————— 工具 ————————————————————————————
@@ -461,6 +466,95 @@ test('get_shadcn_item suggests close IDs and rejects unsafe input', () => {
   assert.deepEqual(temps(), before, 'temporary builds must be removed after failures')
 })
 
+// ———————————————————————————— export_tokens_format 与原语目录 ————————————————————————————
+
+const tokenFormats = ['style-dictionary', 'figma-variables', 'tailwind-v4', 'scss']
+
+test('export_tokens_format equals the files written by the exporter CLI', t => {
+  const { base } = fixture(t)
+  const { properties, required } = handle(request('tools/list')).result.tools.find(tool => tool.name === 'export_tokens_format').inputSchema
+  assert.deepEqual(required, ['preset', 'format'])
+  assert.deepEqual(properties.format.enum, tokenFormats)
+  // 导出脚本新增格式时此处失败，提醒同步工具的 enum 与文件名。
+  assert.deepEqual(Object.keys(exportTokens({ preset: 'PRO-02' })), tokenFormats)
+  for (const mode of ['light', 'dark', 'both']) {
+    const out = join(base, mode)
+    const cli = spawnSync(process.execPath, [join(repo, 'scripts/export-tokens-formats.mjs'),
+      '--preset', 'PRO-02', '--format', 'all', '--mode', mode, '--out', out], { encoding: 'utf8' })
+    assert.deepEqual([cli.status, cli.stderr], [0, ''])
+    const results = tokenFormats.map(format => ok('export_tokens_format', { preset: 'PRO-02', format, mode }))
+    assert.deepEqual(results.map(result => result.filename).sort(), readdirSync(out).sort())
+    for (const [i, { content, ...meta }] of results.entries()) {
+      assert.deepEqual(meta, { preset: 'PRO-02', format: tokenFormats[i], mode, filename: meta.filename })
+      assert.equal(content, readFileSync(join(out, meta.filename), 'utf8'), meta.filename)
+    }
+  }
+})
+
+test('export_tokens_format covers every preset, honours mode and defaults to both', () => {
+  for (const preset of presetIds) {
+    for (const format of tokenFormats) assert.ok(ok('export_tokens_format', { preset, format }).content.length > 1000, `${preset} ${format}`)
+  }
+  const content = (format, mode) => ok('export_tokens_format', { preset: 'PRO-02', format, mode }).content
+  for (const format of tokenFormats) {
+    const result = call('export_tokens_format', { preset: 'PRO-02', format }).structuredContent
+    assert.equal(result.mode, 'both')
+    assert.equal(result.content, content(format, 'both'))
+  }
+  assert.deepEqual(Object.keys(JSON.parse(content('style-dictionary', 'both'))), ['light', 'dark'])
+  assert.deepEqual(Object.keys(JSON.parse(content('style-dictionary', 'dark'))), ['dark'])
+  assert.deepEqual(JSON.parse(content('figma-variables', 'light')).collections[0].modes, ['light'])
+  assert.match(content('tailwind-v4', 'both'), /^@theme \{[\s\S]*\[data-mode="dark"\] \{/)
+  assert.doesNotMatch(content('tailwind-v4', 'light'), /data-mode/)
+  assert.match(content('scss', 'dark'), /^\$hub-[\s\S]*\$hub-tokens-dark: \(/)
+})
+
+test('export_tokens_format rejects unknown presets, formats and malformed arguments', t => {
+  for (const preset of ['NOPE-99', 'pro-02', 'PRO-02 ', '', '__proto__', 'constructor', '../../package', 'PRO-02\0']) {
+    const error = fails('UNKNOWN_PRESET', 'export_tokens_format', { preset, format: 'scss' })
+    assert.deepEqual(error.available.sort(), presetIds)
+  }
+  for (const format of ['all', 'SCSS', 'less', '', '__proto__', 'constructor', 'toString']) {
+    const { message } = fails('INVALID_ARGUMENT', 'export_tokens_format', { preset: 'PRO-02', format })
+    for (const name of ['format', ...tokenFormats]) assert.ok(message.includes(name), message)
+  }
+  for (const args of [{}, { preset: 'PRO-02' }, { format: 'scss' }, { preset: 1, format: 'scss' }, { preset: null, format: 'scss' },
+    { preset: 'PRO-02', format: ['scss'] }, { preset: 'PRO-02', format: 'scss', mode: 'sepia' },
+    { preset: 'PRO-02', format: 'scss', mode: null }, { preset: 'PRO-02', format: 'scss', out: '/tmp/x' }]) {
+    fails('INVALID_ARGUMENT', 'export_tokens_format', args)
+  }
+  // 预设每次调用时读取，移除后立即不可导出。
+  const { root, handler } = fixture(t)
+  rmSync(join(root, 'presets/MED-20.preset.json'))
+  fails('UNKNOWN_PRESET', 'export_tokens_format', { preset: 'MED-20', format: 'scss' }, handler)
+})
+
+test('hub://primitives/catalog scans the .mjs and .css pairs on every read', async t => {
+  const read = handler => JSON.parse(handler(request('resources/read', { uri: 'hub://primitives/catalog' })).result.contents[0].text)
+  const catalog = read(handle)
+  const files = readdirSync(join(repo, 'primitives/craft'))
+  const pairs = files.filter(f => f.endsWith('.mjs') && files.includes(f.replace(/\.mjs$/, '.css'))).map(f => f.slice(0, -4)).sort()
+  assert.ok(catalog.total >= 11)
+  assert.equal(catalog.total, catalog.primitives.length)
+  assert.equal(catalog.entry, 'primitives/craft/index.mjs')
+  assert.deepEqual(catalog.primitives.map(p => p.name), pairs)
+  for (const { name, mjs, css, exports } of catalog.primitives) {
+    assert.deepEqual([mjs, css], [`primitives/craft/${name}.mjs`, `primitives/craft/${name}.css`])
+    const module = await import(join(repo, mjs))
+    assert.deepEqual([...exports].sort(), Object.keys(module).sort())
+    assert.ok(exports.length && exports.every(key => typeof module[key] === 'function'), name)
+  }
+
+  const { root, handler } = fixture(t)
+  writeFileSync(join(root, 'primitives/craft/future.mjs'), 'export function attachFuture() {}\n')
+  assert.equal(read(handler).total, catalog.total, 'a module without its stylesheet is not a pair')
+  writeFileSync(join(root, 'primitives/craft/future.css'), '')
+  const next = read(handler)
+  assert.equal(next.total, catalog.total + 1)
+  assert.deepEqual(next.primitives.find(p => p.name === 'future'),
+    { name: 'future', mjs: 'primitives/craft/future.mjs', css: 'primitives/craft/future.css', exports: ['attachFuture'] })
+})
+
 // ———————————————————————————— 分帧与子进程 ————————————————————————————
 
 const frame = (text, eol = '\r\n') => `Content-Length: ${Buffer.byteLength(text)}${eol}${eol}${text}`
@@ -532,7 +626,7 @@ for (const args of [['scripts/hub.mjs', 'mcp'], ['scripts/mcp-server.mjs']]) {
   })
 }
 
-test('all seven tools and four resources work end to end over stdio', () => {
+test('all eight tools and five resources work end to end over stdio', () => {
   const calls = [
     ['list_presets', { query: 'PRO-02' }, data => assert.equal(data.total, 1)],
     ['get_preset_tokens', { preset: 'PRO-02' }, data => assert.ok(data.tokens['--primary'])],
@@ -540,7 +634,8 @@ test('all seven tools and four resources work end to end over stdio', () => {
     ['list_primitives', { name: 'popover' }, data => assert.equal(data.total, 1)],
     ['verify_invariants', { code: '<p className="text-foreground">正文</p>', preset: 'PRO-02' }, data => assert.equal(data.ok, true)],
     ['compose_page', { template: 'admin-overview', title: '石墨总览' }, data => assert.match(data.html, /<title>石墨总览<\/title>/)],
-    ['get_shadcn_item', { id: 'block-hero-cta' }, data => assert.equal(data.name, 'block-hero-cta')]
+    ['get_shadcn_item', { id: 'block-hero-cta' }, data => assert.equal(data.name, 'block-hero-cta')],
+    ['export_tokens_format', { preset: 'PRO-02', format: 'tailwind-v4' }, data => assert.equal(data.filename, 'PRO-02.tailwind-v4.css')]
   ]
   const invalid = [
     ['get_preset_tokens', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET'],
@@ -551,7 +646,9 @@ test('all seven tools and four resources work end to end over stdio', () => {
     ['compose_page', { template: 'nope' }, 'UNKNOWN_TEMPLATE'],
     ['compose_page', {}, 'INVALID_ARGUMENT'],
     ['get_shadcn_item', { id: 'nope' }, 'UNKNOWN_ITEM'],
-    ['get_shadcn_item', { id: 'button-group', baseUrl: 'file:///etc' }, 'INVALID_ARGUMENT']
+    ['get_shadcn_item', { id: 'button-group', baseUrl: 'file:///etc' }, 'INVALID_ARGUMENT'],
+    ['export_tokens_format', { preset: 'NOPE-99', format: 'scss' }, 'UNKNOWN_PRESET'],
+    ['export_tokens_format', { preset: 'PRO-02', format: 'less' }, 'INVALID_ARGUMENT']
   ]
   assert.deepEqual(calls.map(([name]) => name), toolNames)
   const messages = [
