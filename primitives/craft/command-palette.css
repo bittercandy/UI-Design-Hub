@@ -1,0 +1,141 @@
+/* 可单独使用，也可与 dialog-sheet.css 同时加载：选择器多带一级属性，不受两者引入顺序影响。 */
+[data-craft-dialog-backdrop]:has(+ [data-craft-command-palette]) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--base-z-modal);
+  background: var(--overlay);
+  transition:
+    opacity var(--base-duration-enter) var(--base-ease-out),
+    display var(--base-duration-enter) allow-discrete;
+}
+
+/* 顶部对齐：结果增减时搜索框位置不变。阴影不写入，由宿主按表面自行添加。 */
+[data-craft-command-palette][data-placement][data-state] {
+  position: fixed;
+  inset: clamp(var(--density-unit) * 4, 12%, var(--density-unit) * 32) 0 auto;
+  z-index: var(--base-z-modal);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(100% - var(--density-unit) * 8, var(--density-unit) * 144);
+  height: fit-content;
+  max-height: min(76%, var(--density-unit) * 112);
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--popover-foreground);
+  background: var(--popover);
+  border: var(--surface-border-width) solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    opacity var(--base-duration-enter) var(--base-ease-out),
+    translate var(--base-duration-enter) var(--base-ease-out),
+    display var(--base-duration-enter) allow-discrete;
+}
+
+/* 收起动画期间不拦截页面操作。 */
+[data-craft-dialog-backdrop][data-state="closed"]:has(+ [data-craft-command-palette]),
+[data-craft-command-palette][data-placement][data-state="closed"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-craft-command-palette][data-placement][data-state="closed"] {
+  translate: 0 calc(var(--density-unit) * -2);
+}
+
+/* 宿主或本文件设置 display 时，隐藏状态仍须生效。 */
+[data-craft-dialog-backdrop][data-state="closed"][hidden]:has(+ [data-craft-command-palette]),
+[data-craft-command-palette][data-placement][data-state="closed"][hidden],
+[data-craft-command-palette] :is([data-command-active], [role="group"], [data-empty])[hidden] {
+  display: none;
+}
+
+[data-command-input] {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: calc(var(--density-unit) * 3) calc(var(--density-unit) * 4);
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0 solid var(--border);
+  border-bottom-width: var(--surface-border-width);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+[data-command-input]::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+[data-command-input]:focus-visible,
+[data-craft-command-palette][data-placement][data-state]:focus-visible {
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / -2);
+}
+
+[data-command-list] {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: var(--density-unit);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: var(--density-unit);
+  list-style: none;
+}
+
+/* 分组标题与空态说明。 */
+[data-command-list] [role="group"] > [role="presentation"],
+[data-craft-command-palette] [data-empty] {
+  padding: calc(var(--density-unit) * 1.5) calc(var(--density-unit) * 3);
+  color: var(--muted-foreground);
+}
+
+[data-craft-command-palette] [data-empty] {
+  padding-block: calc(var(--density-unit) * 6);
+  text-align: center;
+}
+
+[data-command-active] {
+  padding: calc(var(--density-unit) * 2) calc(var(--density-unit) * 3);
+  cursor: default;
+  border-radius: var(--radius);
+}
+
+[data-command-active]:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* 描边区分键盘高亮与指针悬停，Enter 只作用于带描边的一项。 */
+[data-command-active="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  outline: calc(var(--density-unit) / 2) solid var(--ring);
+  outline-offset: calc(var(--density-unit) / -2);
+}
+
+[data-command-active]:is(:disabled, [disabled], [aria-disabled="true"]) {
+  background: none;
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+
+@starting-style {
+  [data-craft-dialog-backdrop][data-state="open"]:has(+ [data-craft-command-palette]),
+  [data-craft-command-palette][data-placement][data-state="open"] { opacity: 0; }
+  [data-craft-command-palette][data-placement][data-state="open"] { translate: 0 calc(var(--density-unit) * -2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-craft-dialog-backdrop][data-state]:has(+ [data-craft-command-palette]),
+  [data-craft-command-palette][data-placement][data-state] {
+    transition: none;
+    animation: none;
+    translate: none;
+  }
+}
