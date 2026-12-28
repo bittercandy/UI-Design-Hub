@@ -122,7 +122,7 @@ describe('区块拼装台路由', () => {
     expect(decodeState(query)).toMatchObject({ view: 'composer', look: state.look, mode: 'dark' })
   })
   it('既有视图顺序与默认视图不变', () => {
-    expect(VIEWS).toEqual(['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term', 'components', 'composer'])
+    expect(VIEWS).toEqual(['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term', 'components', 'composer', 'synthesizer'])
     expect(defaultState().view).toBe('browse')
     expect(decodeState('?view=Composer').view).toBe('browse')
   })

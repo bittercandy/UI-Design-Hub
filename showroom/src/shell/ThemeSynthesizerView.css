@@ -1,0 +1,129 @@
+/* 自由主题合成器（TASK-149）：只读语义 Token。
+ * 预览区（.synth-preview）内的变量由内联 style 覆盖为合成结果，同一套声明随之换肤。
+ * 布局按工作台自身宽度响应（容器查询）。
+ */
+@layer components {
+  .synth {
+    container: synth / inline-size;
+    height: 100%; min-width: 0; min-height: 0; overflow: hidden;
+    color: var(--foreground); background: var(--background);
+  }
+  .synth :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .synth-bench { display: grid; height: 100%; grid-template-columns: 19rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+
+  /* 控制栏 */
+  .synth-controls {
+    display: flex; flex-direction: column; gap: calc(4 * var(--density-unit)); min-width: 0; overflow-y: auto;
+    padding: calc(4 * var(--density-unit)); border-right: 1px solid var(--border);
+    background: var(--card); color: var(--card-foreground);
+  }
+  .synth-field { display: grid; justify-items: start; gap: calc(2 * var(--density-unit)); min-width: 0; }
+  .synth-label {
+    display: flex; justify-content: space-between; width: 100%;
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio)); font-weight: var(--typo-weight-strong);
+  }
+  .synth-label output { font-family: var(--typo-mono); font-weight: var(--typo-weight-body); color: var(--muted-foreground); }
+
+  .synth-hue { appearance: none; width: 100%; height: .75rem; border-radius: 999px; cursor: pointer; }
+  .synth-hue::-webkit-slider-thumb {
+    appearance: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--card); border: 3px solid var(--foreground);
+  }
+  .synth-hue::-moz-range-thumb { width: .875rem; height: .875rem; border-radius: 50%; background: var(--card); border: 3px solid var(--foreground); }
+  .synth-swatches { display: flex; flex-wrap: wrap; justify-content: space-between; width: 100%; }
+  .synth-swatch { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; }
+  .synth-swatch span { width: 1.25rem; height: 1.25rem; border-radius: 50%; }
+  .synth-swatch[aria-pressed="true"] { outline: 2px solid var(--foreground); outline-offset: -1px; }
+
+  .synth-options { display: grid; grid-template-columns: 1fr 1fr; gap: calc(1.5 * var(--density-unit)); width: 100%; }
+  .synth-option, .synth-action, .synth-input {
+    min-height: var(--density-control-md); border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--background); color: var(--foreground); font-size: calc(var(--density-text-base) / var(--typo-scale-ratio));
+  }
+  .synth-option { display: flex; align-items: center; gap: calc(2 * var(--density-unit)); padding: 0 calc(2 * var(--density-unit)); text-align: start; }
+  .synth-option:hover, .synth-action:hover { background: var(--accent); color: var(--accent-foreground); }
+  .synth-option[aria-pressed="true"] { border-color: var(--primary); background: var(--accent); color: var(--accent-foreground); font-weight: var(--typo-weight-strong); }
+  .synth-chip { flex: none; width: .875rem; height: .875rem; border-radius: 50%; border: 1px solid var(--border); }
+  .synth-input { width: 100%; padding: 0 calc(2.5 * var(--density-unit)); }
+  .synth-input::placeholder { color: var(--muted-foreground); }
+  .synth-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: calc(1.5 * var(--density-unit));
+    padding: 0 calc(3 * var(--density-unit));
+  }
+
+  /* 预览与结果 */
+  .synth-stage {
+    display: flex; flex-direction: column; gap: calc(4 * var(--density-unit)); min-width: 0; overflow-y: auto;
+    padding: calc(5 * var(--density-unit)); background: var(--surface-sunken);
+  }
+  .synth-preview {
+    flex: none; display: flex; flex-direction: column; gap: calc(4 * var(--density-unit));
+    width: 100%; max-width: 56rem; margin-inline: auto; padding: calc(6 * var(--density-unit));
+    background: var(--background); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius);
+    font-family: var(--typo-body); font-size: var(--density-text-base); line-height: var(--density-leading);
+  }
+  .synth-preview-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: calc(3 * var(--density-unit));
+    padding-bottom: calc(3 * var(--density-unit)); border-bottom: 1px solid var(--border);
+  }
+  .synth-preview-hero { display: grid; justify-items: start; gap: calc(3 * var(--density-unit)); padding-block: calc(3 * var(--density-unit)); }
+  .synth-title { font-family: var(--typo-heading); font-weight: var(--typo-weight-heading); letter-spacing: var(--typo-tracking-heading); }
+  .synth-lede { max-width: 34em; }
+  .synth-cta { display: flex; flex-wrap: wrap; gap: calc(2 * var(--density-unit)); }
+  .synth-button {
+    display: inline-flex; align-items: center; min-height: var(--density-control-lg); padding: 0 calc(5 * var(--density-unit));
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--secondary); color: var(--secondary-foreground);
+    font-weight: var(--typo-weight-strong);
+  }
+  .synth-button[data-variant="primary"] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+  .synth-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: calc(3 * var(--density-unit)); }
+  .synth-card {
+    display: grid; align-content: start; justify-items: start; gap: calc(2 * var(--density-unit)); padding: calc(4 * var(--density-unit));
+    background: var(--card); color: var(--card-foreground); border: var(--surface-border-width) solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--surface-shadow-sm);
+  }
+  .synth-tag {
+    padding: 0 calc(2 * var(--density-unit)); border: 1px solid currentColor; border-radius: var(--radius);
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio)); font-weight: var(--typo-weight-strong);
+  }
+  .synth-tag[data-tone="success"] { color: var(--success); }
+  .synth-tag[data-tone="info"] { color: var(--info); }
+  .synth-tag[data-tone="warning"] { color: var(--warning); }
+  .synth-tag[data-tone="destructive"] { color: var(--destructive); }
+  .synth-foot { color: var(--muted-foreground); font-size: calc(var(--density-text-base) / var(--typo-scale-ratio)); }
+
+  .synth-results {
+    flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start;
+    gap: calc(4 * var(--density-unit)); width: 100%; max-width: 56rem; margin-inline: auto;
+  }
+  .synth-panel {
+    display: grid; gap: calc(3 * var(--density-unit)); min-width: 0; padding: calc(4 * var(--density-unit));
+    background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius);
+    font-size: calc(var(--density-text-base) / var(--typo-scale-ratio));
+  }
+  .synth-heading { font-family: var(--typo-heading); font-size: var(--density-text-base); font-weight: var(--typo-weight-heading); }
+  .synth-badges { display: grid; gap: calc(2 * var(--density-unit)); }
+  .synth-badges li { display: flex; align-items: center; gap: calc(2 * var(--density-unit)); min-width: 0; }
+  .synth-sample { flex: none; padding: 0 calc(1.5 * var(--density-unit)); border: 1px solid var(--border); border-radius: var(--radius); }
+  .synth-level {
+    flex: none; min-width: 3em; text-align: center; padding: 0 calc(1.5 * var(--density-unit)); border-radius: var(--radius);
+    background: var(--foreground); color: var(--background); font-weight: var(--typo-weight-strong);
+  }
+  .synth-brief { display: grid; gap: calc(2 * var(--density-unit)); overflow-wrap: anywhere; }
+  .synth-copies { display: flex; flex-wrap: wrap; gap: calc(2 * var(--density-unit)); }
+
+  /* 中等宽度：结果两栏改为上下叠放 */
+  @container synth (max-width: 66rem) {
+    .synth-results { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* 窄屏：预览在上、参数在下，各自滚动，调参时始终看得到结果 */
+  @container synth (max-width: 44rem) {
+    .synth-bench { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 46%) minmax(0, 1fr); }
+    .synth-controls { grid-row: 2; border-right: 0; border-top: 1px solid var(--border); }
+    .synth-stage { grid-row: 1; padding: calc(3 * var(--density-unit)); }
+    .synth-preview { padding: calc(4 * var(--density-unit)); }
+    .synth-option, .synth-action, .synth-input { min-height: var(--base-touch-min); }
+    .synth-swatches { display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; }
+    .synth-swatch { width: var(--base-touch-min); height: var(--base-touch-min); }
+    .synth-copies .synth-action { flex: 1 1 100%; }
+  }
+}

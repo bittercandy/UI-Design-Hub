@@ -26,6 +26,7 @@ const termFrame = new URLSearchParams(location.search).get('termFrame') === '1'
 const ComponentsGalleryView = lazy(() => import('./ComponentsGalleryView'))
 const SectionComposerView = lazy(() => import('./SectionComposerView'))
 const CraftLab = lazy(() => import('../craft/CraftLab'))
+const ThemeSynthesizerView = lazy(() => import('./ThemeSynthesizerView'))
 
 function useShortcuts(actions: Actions | null, onHomeExport?: () => void) {
   useEffect(() => {
@@ -187,6 +188,19 @@ function Workspace() {
         </Suspense>
       )}
       exportOpen={homeExport} setExportOpen={setHomeExport} />
+  }
+  // 自由合成不依赖预设与样板页：桌面与手机共用顶栏，下方整块交给工作台
+  if (state.view === 'synthesizer') {
+    return (
+      <div className="flex h-full flex-col">
+        <TopBar state={state} actions={actions} panelOpen={panel} onTogglePanel={() => setPanel(p => !p)} />
+        <main className="flex min-h-0 flex-1 flex-col">
+          <Suspense fallback={<p className="m-auto text-sm text-muted-foreground" role="status">正在加载主题合成器…</p>}>
+            <ThemeSynthesizerView />
+          </Suspense>
+        </main>
+      </div>
+    )
   }
   if (mobile) return <MobileShell {...{ state, actions, main, exporting, sheet, setSheet, knobs, selfCheck }} />
 
