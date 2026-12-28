@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 零依赖的本地 Design System MCP Server v2.4（stdio，JSON-RPC 2.0）。
+// 零依赖的本地 Design System MCP Server v3.0.0（stdio，JSON-RPC 2.0）。
 //
 // 启动：node scripts/hub.mjs mcp   或   node scripts/mcp-server.mjs
 // 客户端配置示例：{ "command": "node", "args": ["<hub>/scripts/hub.mjs", "mcp"] }
@@ -54,6 +54,7 @@ const posix = path => path.split(sep).join('/')
 
 const string = (description, extra = {}) => ({ type: 'string', description, ...extra })
 const boolean = description => ({ type: 'boolean', description, default: false })
+const maxShowpiece = { type: 'integer', minimum: 0, maximum: 2, description: '每页允许的 Showpiece 数量上限' }
 const input = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false })
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
 
@@ -174,11 +175,31 @@ const TOOLS = [
         filename: string('仅用于 snippet，扩展名决定解析方式', { default: 'snippet.tsx' }),
         files: { type: 'array', items: { type: 'string' }, minItems: 1, description: '相对 Hub 根目录的文件路径列表' },
         preset: string('附带此预设的审美契约摘要，例如 PRO-02'),
+        freeform: boolean('无预设时启用 AP-07 和 AP-08，不能与 preset 同时启用'),
+        maxShowpiece,
         strict: boolean('默认无 error 即 passed，开启后 warning 也会使 passed 为 false，评分不变')
       }),
       oneOf: [{ required: ['snippet'] }, { required: ['files'] }],
-      not: { required: ['files', 'filename'] }
+      not: { required: ['files', 'filename'] },
+      if: { required: ['freeform'], properties: { freeform: { const: true } } },
+      then: { not: { required: ['preset'] } }
     }
+  },
+  {
+    name: 'synthesize_theme',
+    title: '合成自由主题',
+    description: '无需预设，生成明暗双模式语义 Token、tokens.css、对比度审计、审美契约与 4 行开工定调。',
+    inputSchema: input({
+      hue: { type: 'number', minimum: 0, maximum: 360, description: '主色相角度' },
+      chroma: string('色彩饱和度', { enum: ['muted', 'balanced', 'vivid'] }),
+      surfaceTone: string('背景基调', { enum: ['pure', 'warm-paper', 'cool-slate', 'deep-charcoal', 'deep-navy'] }),
+      mode: string('默认明暗模式', { enum: ['light', 'dark'] }),
+      density: string('信息密度', { enum: ['compact', 'comfortable', 'spacious'] }),
+      radius: string('圆角风格', { enum: ['sharp', 'balanced', 'soft'] }),
+      typography: string('排版风格', { enum: ['editorial-serif', 'modern-sans', 'technical-mono', 'display-brand'] }),
+      maxShowpiece,
+      intent: string('页面设计意图', { pattern: '\\S' })
+    })
   }
 ].map(tool => ({ ...tool, annotations }))
 
@@ -814,7 +835,10 @@ function* auditSources(root, files) {
   }
 }
 
-function auditTaste(root, { snippet, filename, files, preset, strict = false }) {
+function auditTaste(root, { snippet, filename, files, preset, freeform, maxShowpiece, strict = false }) {
+  if (freeform && preset !== undefined) {
+    throw new ToolError('INVALID_ARGUMENT', 'freeform: true 与 preset 互斥')
+  }
   if ((snippet === undefined) === (files === undefined)) {
     throw new ToolError('INVALID_ARGUMENT', 'snippet 与 files 必须二选一')
   }
@@ -834,10 +858,27 @@ function auditTaste(root, { snippet, filename, files, preset, strict = false }) 
   // 审计器静态导入契约。按需加载，避免缺少契约的仓库无法启动其他工具或执行 doctor。
   const { auditFiles } = require('./taste-audit.mjs')
   const sources = files ? auditSources(root, files) : [{ file: filename, source: snippet }]
-  const result = auditFiles(sources, { preset })
+  const result = auditFiles(sources, { preset, freeform, maxShowpiece })
   const { errors, warnings } = result.summary
   const passed = errors === 0 && (!strict || warnings === 0)
   return { passed, ...result, ...(presetGuidance && { presetGuidance }) }
+}
+
+function synthesizeThemeTool(_root, options) {
+  // 与审计器一样按需加载，让精简仓库也能运行 doctor。
+  const { synthesizeTheme } = require('./synthesize-theme.mjs')
+  let theme
+  try {
+    theme = synthesizeTheme(options)
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof RangeError) {
+      throw new ToolError('INVALID_ARGUMENT', error.message)
+    }
+    throw error
+  }
+  const { light, dark } = theme.contrastAudit
+  const passed = [...light, ...dark].every(check => check.passed)
+  return { ...theme, contrastAudit: { ...theme.contrastAudit, passed } }
 }
 
 // ———————————————————————————— JSON-RPC 处理器 ————————————————————————————
@@ -853,7 +894,8 @@ const HANDLERS = {
   export_tokens_format: exportTokensFormat,
   check_preset_fit: checkPresetFit,
   get_preflight_brief: getPreflightBrief,
-  audit_taste: auditTaste
+  audit_taste: auditTaste,
+  synthesize_theme: synthesizeThemeTool
 }
 
 const READERS = {
@@ -895,8 +937,9 @@ function initialize(root, { protocolVersion }) {
   return {
     protocolVersion: PROTOCOL_VERSIONS.includes(protocolVersion) ? protocolVersion : PROTOCOL_VERSIONS[0],
     capabilities: { tools: {}, resources: {} },
-    serverInfo: { name, title: 'UI Design Hub', version: '2.4.0' },
-    instructions: '编写界面前先用 check_preset_fit 按场景推荐或用 list_presets 浏览，选定一套预设，再用 get_preset_tokens 读取语义 Token 与硬约束；'
+    serverInfo: { name, title: 'UI Design Hub', version: '3.0.0' },
+    instructions: '自由原创用 synthesize_theme 生成主题、审美契约和 4 行定调，交付前用 audit_taste(freeform: true) 检查源码，maxShowpiece 沿用返回的 options.maxShowpiece。'
+      + '快速基线用 check_preset_fit 按场景推荐或用 list_presets 浏览，选定一套预设，再用 get_preset_tokens 读取语义 Token 与硬约束。'
       + '用 search_components 和 list_primitives 选择已有区块和原语，禁止裸造。'
       + '用 get_preflight_brief 生成 4 行定调，严格遵守返回的 tasteContract，再用 compose_page 拼装整页。'
       + '用 get_shadcn_item 取得 shadcn 安装条目，用 export_tokens_format 导出其他工具链所需的 Token 文件。'
