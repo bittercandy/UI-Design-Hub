@@ -10,6 +10,7 @@ import { buildRegistryArtifacts } from '../scripts/build-shadcn-registry.mjs'
 import { exportTokens } from '../scripts/export-tokens-formats.mjs'
 import { exportTheme, loadHub } from '../scripts/hub.mjs'
 import { PROTOCOL_VERSIONS, createDecoder, createMcpHandler } from '../scripts/mcp-server.mjs'
+import { synthesizeTheme } from '../scripts/synthesize-theme.mjs'
 import { auditFiles } from '../scripts/taste-audit.mjs'
 import { MAX_ITEMS } from '../scripts/verify-invariants.mjs'
 
@@ -19,7 +20,7 @@ const registry = JSON.parse(readFileSync(join(repo, 'registry/components-registr
 const presetIds = readdirSync(join(repo, 'presets')).filter(f => f.endsWith('.preset.json')).map(f => f.split('.')[0]).sort()
 const blockIds = registry.filter(item => item.kind === 'block').map(item => item.id)
 const toolNames = ['list_presets', 'get_preset_tokens', 'search_components', 'list_primitives', 'verify_invariants',
-  'compose_page', 'get_shadcn_item', 'export_tokens_format', 'check_preset_fit', 'get_preflight_brief', 'audit_taste']
+  'compose_page', 'get_shadcn_item', 'export_tokens_format', 'check_preset_fit', 'get_preflight_brief', 'audit_taste', 'synthesize_theme']
 const resourceUris = ['hub://presets', 'hub://registry/components', 'hub://primitives', 'hub://composer/templates',
   'hub://primitives/catalog', 'hub://taste/contracts']
 const temps = () => readdirSync(tmpdir()).filter(name => /^hub-mcp-(?!test-)/.test(name)).sort()
@@ -66,7 +67,8 @@ test('initialize negotiates a supported version and declares tools and resources
     assert.equal(result.protocolVersion, version)
     assert.deepEqual(result.capabilities, { tools: {}, resources: {} })
     assert.equal(result.serverInfo.name, 'ui-design-hub')
-    assert.equal(result.serverInfo.version, '2.4.0')
+    assert.equal(result.serverInfo.version, '3.0.0')
+    assert.match(result.instructions, /自由原创.*synthesize_theme.*audit_taste\(freeform: true\).*快速基线.*check_preset_fit/)
     assert.match(result.instructions, /check_preset_fit.*get_preflight_brief.*compose_page.*audit_taste.*verify_invariants/)
     assert.match(result.instructions, /一套预设.*已有区块和原语.*禁止裸造.*4 行定调.*tasteContract/)
   }
@@ -103,9 +105,9 @@ test('batches answer requests only', () => {
   assert.equal(handle([batch[1]]), null)
 })
 
-test('tools/list exposes the eleven read-only tools with closed input schemas', () => {
+test('tools/list exposes the twelve read-only tools with closed input schemas', () => {
   const { tools } = handle(request('tools/list')).result
-  assert.equal(tools.length, 11)
+  assert.equal(tools.length, 12)
   assert.deepEqual(tools.map(tool => tool.name), toolNames)
   const fit = tools.find(tool => tool.name === 'check_preset_fit').inputSchema
   assert.deepEqual(fit.required, ['scenario'])
@@ -119,6 +121,14 @@ test('tools/list exposes the eleven read-only tools with closed input schemas', 
   assert.equal(audit.properties.filename.default, 'snippet.tsx')
   assert.equal(audit.properties.strict.default, false)
   assert.equal(audit.properties.files.minItems, 1)
+  assert.equal(audit.properties.freeform.type, 'boolean')
+  const theme = tools.find(tool => tool.name === 'synthesize_theme').inputSchema
+  assert.deepEqual(theme.required, [])
+  assert.deepEqual(Object.keys(theme.properties).sort(), Object.keys(synthesizeTheme().options).sort())
+  const { hue, maxShowpiece } = theme.properties
+  assert.deepEqual([hue.type, hue.minimum, hue.maximum], ['number', 0, 360])
+  assert.deepEqual([maxShowpiece.type, maxShowpiece.minimum, maxShowpiece.maximum], ['integer', 0, 2])
+  assert.deepEqual(audit.properties.maxShowpiece, maxShowpiece)
   for (const { description, inputSchema, annotations } of tools) {
     assert.ok(description)
     assert.equal(inputSchema.type, 'object')
@@ -431,7 +441,55 @@ test('verify_invariants rejects ambiguous argument combinations', () => {
   fails('UNKNOWN_PRESET', 'verify_invariants', { code: '', preset: 'NOPE-99' })
 })
 
+// ———————————————————————————— synthesize_theme ————————————————————————————
+
+test('synthesize_theme preserves the complete engine result and summarizes both contrast audits', () => {
+  for (const options of [undefined, { hue: 0 }, { hue: 360 }, {
+    hue: 174.5, chroma: 'vivid', surfaceTone: 'deep-navy', mode: 'dark', density: 'spacious',
+    radius: 'soft', typography: 'editorial-serif', maxShowpiece: 0, intent: '突出文章标题与摘要'
+  }]) {
+    const theme = ok('synthesize_theme', options)
+    const { passed, ...checks } = theme.contrastAudit
+    assert.equal(passed, true)
+    assert.deepEqual({ ...theme, contrastAudit: checks }, synthesizeTheme(options))
+    assert.equal(theme.preflightBrief.lines.length, 4)
+    assert.equal(theme.preflightBrief.markdown, theme.preflightBrief.lines.join('\n'))
+  }
+})
+
+test('synthesize_theme reports invalid fields and engine validation errors as INVALID_ARGUMENT', () => {
+  for (const args of [{ hue: -1 }, { hue: 361 }, { hue: '220' }, { hue: NaN }, { chroma: 'bright' },
+    { surfaceTone: 'paper' }, { mode: 'both' }, { density: 'dense' }, { radius: 2 }, { typography: 'mono' },
+    { maxShowpiece: 3 }, { maxShowpiece: 0.5 }, { intent: '  ' }, { intent: null }, { preset: 'PRO-02' }]) {
+    const error = fails('INVALID_ARGUMENT', 'synthesize_theme', args)
+    assert.ok(error.message.includes(Object.keys(args)[0]))
+  }
+})
+
 // ———————————————————————————— audit_taste ————————————————————————————
+
+test('audit_taste applies freeform token checks and respects a zero Showpiece limit', () => {
+  const snippet = '<SpotlightCard style={{color:"#abc"}} />'
+  const result = ok('audit_taste', { snippet, freeform: true, maxShowpiece: 0 })
+  assert.deepEqual([result.passed, result.mode, result.preset, result.maxShowpiece], [false, 'freeform', null, 0])
+  assert.deepEqual(result.issues.map(issue => issue.ruleId).sort(), ['AP-07', 'AP-08'])
+  assert.ok(!('presetGuidance' in result))
+  const normal = ok('audit_taste', { snippet, freeform: true })
+  assert.equal(normal.maxShowpiece, 1)
+  assert.deepEqual(normal.issues.map(issue => issue.ruleId), ['AP-07'])
+})
+
+test('audit_taste rejects conflicting modes and invalid limits without changing preset calls', () => {
+  const args = { snippet: '<SpotlightCard />', preset: 'CRE-09' }
+  const conflict = fails('INVALID_ARGUMENT', 'audit_taste', { ...args, freeform: true })
+  assert.match(conflict.message, /freeform.*preset/)
+  for (const bad of [{ freeform: 'true' }, { maxShowpiece: -1 }, { maxShowpiece: 3 }, { maxShowpiece: 1.5 }]) {
+    fails('INVALID_ARGUMENT', 'audit_taste', { snippet: '', ...bad })
+  }
+  assert.deepEqual(ok('audit_taste', { ...args, freeform: false }), ok('audit_taste', args))
+  assert.equal(ok('audit_taste', { ...args, maxShowpiece: 0 }).passed, false)
+  assert.equal(ok('audit_taste', args).maxShowpiece, 2)
+})
 
 test('audit_taste scans virtual snippets and preserves auditFiles diagnostics and preset summary', () => {
   const clean = ok('audit_taste', { snippet: '<p>运行状态</p>' })
@@ -472,6 +530,8 @@ test('audit_taste reads distinct repository files with relative diagnostic paths
   assert.ok(presetGuidance.singleScreenFocus)
   assert.deepEqual(report, { passed: false, ...auditFiles(sources, { preset: 'GOV-01' }) })
   assert.deepEqual(report.summary, { filesScanned: 3, errors: 1, warnings: 1 })
+  const freeform = { freeform: true, maxShowpiece: 2 }
+  assert.deepEqual(ok('audit_taste', { files, ...freeform }, handler), { passed: false, ...auditFiles(sources, freeform) })
 })
 
 test('audit_taste rejects traversal, all absolute paths and file or directory symlink escapes', t => {
@@ -834,7 +894,7 @@ for (const args of [['scripts/hub.mjs', 'mcp'], ['scripts/mcp-server.mjs']]) {
   })
 }
 
-test('all eleven tools and six resources work end to end over stdio', () => {
+test('all twelve tools and six resources work end to end over stdio', () => {
   const calls = [
     ['list_presets', { query: 'PRO-02' }, data => assert.equal(data.total, 1)],
     ['get_preset_tokens', { preset: 'PRO-02' }, data => assert.ok(data.tokens['--primary'])],
@@ -847,7 +907,9 @@ test('all eleven tools and six resources work end to end over stdio', () => {
     ['check_preset_fit', { scenario: 'DevOps console' }, data => assert.equal(data.recommended[0].id, 'PRO-02')],
     ['get_preflight_brief', { preset: 'PRO-02' }, data => assert.equal(data.markdown.split('\n').length, 4)],
     ['audit_taste', { snippet: '<Card><Card /></Card>', preset: 'PRO-02' },
-      data => assert.deepEqual([data.passed, data.score, data.preset.id], [false, 85, 'PRO-02'])]
+      data => assert.deepEqual([data.passed, data.score, data.preset.id], [false, 85, 'PRO-02'])],
+    ['synthesize_theme', { mode: 'dark', hue: 252.5 },
+      data => assert.deepEqual([data.options.hue, data.contrastAudit.passed, data.preflightBrief.lines.length], [252.5, true, 4])]
   ]
   const invalid = [
     ['get_preset_tokens', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET'],
@@ -863,6 +925,8 @@ test('all eleven tools and six resources work end to end over stdio', () => {
     ['export_tokens_format', { preset: 'PRO-02', format: 'less' }, 'INVALID_ARGUMENT'],
     ['check_preset_fit', { scenario: '审批', limit: 6 }, 'INVALID_ARGUMENT'],
     ['get_preflight_brief', { preset: 'NOPE-99' }, 'UNKNOWN_PRESET'],
+    ['synthesize_theme', { intent: '' }, 'INVALID_ARGUMENT'],
+    ['audit_taste', { snippet: '', preset: 'PRO-02', freeform: true }, 'INVALID_ARGUMENT'],
     ['audit_taste', { files: ['../page.tsx'] }, 'PATH_NOT_ALLOWED'],
     ['audit_taste', { snippet: '', files: ['page.tsx'] }, 'INVALID_ARGUMENT']
   ]
