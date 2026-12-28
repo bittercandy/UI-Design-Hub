@@ -211,7 +211,7 @@ test('AP-06 只在同一文件第六个居中元素报警，按元素去重', ()
 })
 
 const gov = { preset: 'GOV-01' }
-test('AP-07 仅在指定预设时检查 CSS、HTML、JSX、TSX 的裸色与长阴影，每条声明只扣一次', () => {
+test('AP-07 在预设与自由模式检查 CSS、HTML、JSX、TSX 的裸色与长阴影，每条声明只扣一次', () => {
   for (const [file, source, lines] of [
     ['a.css', '.a {\n color: #AbC;\n background: #abcdef80;\n border: 1px solid rgb(10 20 30 / 50%);\n box-shadow: 0 6px 24px rgba(0,0,0,.3);\n}', [2, 3, 4, 5]],
     ['a.html', '<style>.a { color:#1234 }</style>\n<p style="background:rgba(1,2,3,.4);box-shadow: 0 1rem 2rem black"></p>', [1, 2, 2]],
@@ -219,6 +219,9 @@ test('AP-07 仅在指定预设时检查 CSS、HTML、JSX、TSX 的裸色与长�
     ['a.tsx', '<div style={{\n backgroundColor: "#abc",\n boxShadow: "0 18px 32px -6px black"\n}} className="text-[#aabbcc]" />', [2, 3, 4]],
   ]) {
     assert.deepEqual(auditSource(source, file), [])
+    const free = auditSource(source, file, { freeform: true })
+    assert.deepEqual(free.map(i => i.line), lines, file)
+    assert.ok(free.every(i => i.ruleId === 'AP-07' && !i.suggestion.includes('预设')))
     const issues = auditFiles([{ file, source }], gov).issues
     assert.deepEqual(issues.map(i => i.line), lines, file)
     assert.ok(issues.every(i => i.ruleId === 'AP-07' && i.severity === 'error' && i.suggestion.includes('预设')))
@@ -296,5 +299,66 @@ test('CLI --markdown 支持空报告与 --strict，和 --json 互斥时退出 2'
   for (const flags of [['--json', '--markdown'], ['--markdown', '--json']]) {
     const { stdout } = run(2, '--files', 'clean.tsx', ...flags)
     assert.match(JSON.parse(stdout).error, /--json.*--markdown.*互斥/)
+  }
+})
+
+test('自由模式沿用 AP-07，默认每页允许一个 Showpiece，API 与 CLI 三种报告一致', t => {
+  const files = {
+    'page.css': '.x { color:#abc; background:rgb(1,2,3); border-color:rgba(0,0,0,.5); box-shadow:0 4px 20px var(--shade) }',
+    'page.tsx': '<SpotlightCard />\n<FloatingDock />',
+  }
+  const options = { freeform: true }
+  const issues = auditSource(files['page.css'], 'page.css', options)
+  assert.deepEqual(issues.map(i => i.ruleId), Array(4).fill('AP-07'))
+  assert.match(issues[3].message, /box-shadow/)
+  assert.deepEqual(auditSource('<div style={{color:"var(--fg)"}} /><SpotlightCard />', 'a.tsx', options), [])
+  const run = fixture(t, files)
+  const args = ['--freeform', '--files', 'page.css,page.tsx']
+  const report = JSON.parse(run(1, ...args, '--json').stdout)
+  assert.equal(report.mode, 'freeform')
+  assert.equal(report.maxShowpiece, 1)
+  assert.equal(report.preset, null)
+  assert.deepEqual(report.summary, { filesScanned: 2, errors: 5, warnings: 0 })
+  assert.deepEqual(report.issues.slice(0, 4), issues)
+  assert.equal(report.issues[4].ruleId, 'AP-08')
+  assert.equal(report.issues[4].line, 2)
+  for (const flags of [[], ['--markdown']]) {
+    const { stdout } = run(1, ...args, ...flags)
+    assert.match(stdout, /freeform.*Showpiece 上限 1/)
+    assert.match(stdout, /AP-07[\s\S]*AP-08/)
+    assert.doesNotMatch(stdout, /预设契约/)
+  }
+})
+
+test('显式上限支持自由模式零容忍、单独启用以及覆盖预设，契约原值不变', t => {
+  const source = '<SpotlightCard />'
+  const run = fixture(t, { 'a.tsx': source })
+  const args = ['--files', 'a.tsx', '--max-showpiece', '0']
+  for (const flags of [[], ['--freeform'], ['--preset', 'CRE-09']]) {
+    const mode = flags.includes('--preset') ? 'preset' : 'freeform'
+    const report = JSON.parse(run(1, ...args, ...flags, '--json').stdout)
+    assert.equal(report.mode, mode)
+    assert.equal(report.maxShowpiece, 0)
+    assert.equal(report.issues[0].ruleId, 'AP-08')
+    if (mode === 'preset') assert.equal(report.preset.maxShowpiecePerPage, 0)
+    for (const format of [[], ['--markdown']]) {
+      assert.match(run(1, ...args, ...flags, ...format).stdout, new RegExp(mode + '.*Showpiece 上限 0'))
+    }
+  }
+  assert.equal(auditFiles([], { preset: 'CRE-09' }).maxShowpiece, 2)
+  assert.deepEqual(auditSource(source.repeat(2), 'a.tsx', { preset: 'GOV-01', maxShowpiece: 2 }), [])
+  assert.equal(auditSource(source, 'a.tsx', { freeform: true, maxShowpiece: 0 })[0].ruleId, 'AP-08')
+})
+
+test('自由模式与预设互斥，API 与 CLI 拒绝非法上限', t => {
+  const run = fixture(t, { 'a.tsx': clean })
+  const args = ['--files', 'a.tsx', '--json']
+  assert.match(JSON.parse(run(2, ...args, '--freeform', '--preset', 'PRO-02').stdout).error, /互斥/)
+  assert.throws(() => auditFiles([], { freeform: true, preset: 'PRO-02' }), /互斥/)
+  for (const value of [-1, 3, 1.5, NaN, null, '1', true]) {
+    assert.throws(() => auditSource(clean, 'a.tsx', { maxShowpiece: value }), /maxShowpiece/)
+  }
+  for (const value of ['-1', '3', '1.5', 'abc', '', '1e0']) {
+    assert.match(JSON.parse(run(2, ...args, '--max-showpiece=' + value).stdout).error, /--max-showpiece/)
   }
 })

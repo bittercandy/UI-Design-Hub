@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// v2 · node scripts/taste-audit.mjs (--files a.tsx,b.css | --dir src) [--preset GOV-01] [--json | --markdown] [--strict]
+// v2 · node scripts/taste-audit.mjs (--files a.tsx,b.css | --dir src) [--preset GOV-01 | --freeform] [--max-showpiece 0|1|2] [--json | --markdown] [--strict]
 // 退出码 0 通过，1 审计未通过，2 输入无效。仅扫描静态源码，不执行被审计的代码。
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join, resolve } from 'node:path'
@@ -100,7 +100,7 @@ function scanStyleProps(text, report) {
   }
 }
 
-function inspectTag(tag, preset, report) {
+function inspectTag(tag, checkTokens, report) {
   const [raw, , name] = tag
   let centered = false
   let label = labelTag.test(name.split('.').at(-1))
@@ -122,15 +122,15 @@ function inspectTag(tag, preset, report) {
           label ||= /^(?:card(?:-title|-label|-header|-badge)?|btn|button|badge|label|heading)$/.test(utility)
           showpiece ||= hasEffect(utility)
         }
-        if (preset) {
+        if (checkTokens) {
           // 仅检查任意值类，避免把 [&_#abc]:text-left 中的 ID 当色值。
           for (const m of literal.matchAll(/-\[([^\]]+)\]/g)) checkValue(key, m[1], start + m.index + 2, report)
         }
       } else if (key === 'role') label ||= /^(heading|button)$/.test(literal)
       else if (key === 'data-tier') showpiece ||= literal === 'showpiece'
       else if (/^data-(?:effect|component|animation)$/.test(key)) showpiece ||= hasEffect(literal)
-      else if (preset && key === 'style') scanDeclarations(literal, start, report)
-      else if (preset && /^(?:color|bgcolor|fill|stroke|stop-color|box-shadow|boxshadow)$/.test(key)) {
+      else if (checkTokens && key === 'style') scanDeclarations(literal, start, report)
+      else if (checkTokens && /^(?:color|bgcolor|fill|stroke|stop-color|box-shadow|boxshadow)$/.test(key)) {
         checkValue(key, literal, start, report)
       } else if (/^(?:title|label|icon)$/.test(key) && labelTag.test(name)) {
         const match = emoji.exec(literal)
@@ -141,7 +141,7 @@ function inspectTag(tag, preset, report) {
   return { centered, label, showpiece }
 }
 
-function scanMarkup(text, report, preset) {
+function scanMarkup(text, report, policy) {
   const stack = []
   let centers = 0
   let showpieces = 0
@@ -167,9 +167,9 @@ function scanMarkup(text, report, preset) {
     }
 
     // 同一个元素上的组件名、类名和 data-tier 只计一次，整页只在首次超额时报告。
-    const { centered, label, showpiece } = inspectTag(tag, preset, report)
+    const { centered, label, showpiece } = inspectTag(tag, Boolean(policy.mode), report)
     if (centered && ++centers === 6) report('center', tag.index)
-    if (preset && showpiece && ++showpieces === preset.maxShowpiecePerPage + 1) report('showpiece', tag.index)
+    if (policy.mode && showpiece && ++showpieces === policy.maxShowpiece + 1) report('showpiece', tag.index)
 
     const attr = /\sclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}|([^\s>]+))/i.exec(raw)
     const classes = attr?.slice(1).find(value => value !== undefined) ?? ''
@@ -214,12 +214,28 @@ function scanStyles(text, report) {
   }
 }
 
-/** 纯函数。返回单个源文件的诊断，行号从 1 开始。 */
-export function auditSource(source, file = 'inline.tsx', { preset } = {}) {
-  return scanSource(source, file, presetSummary(preset))
+function resolvePolicy({ preset: id, freeform = false, maxShowpiece } = {}) {
+  if (typeof freeform !== 'boolean') throw new TypeError('freeform 必须为布尔值')
+  if (freeform && id !== undefined) throw new Error('--freeform 与 --preset 互斥')
+  if (maxShowpiece !== undefined && ![0, 1, 2].includes(maxShowpiece)) {
+    throw new RangeError('maxShowpiece (--max-showpiece) 必须为整数 0、1 或 2')
+  }
+  const preset = presetSummary(id)
+  if (preset) {
+    preset.maxShowpiecePerPage = maxShowpiece ?? preset.maxShowpiecePerPage
+    return { preset, mode: 'preset', maxShowpiece: preset.maxShowpiecePerPage }
+  }
+  // 单独指定上限也启用自由模式。无选项时保留原有规则范围和报告结构。
+  if (freeform || maxShowpiece !== undefined) return { preset, mode: 'freeform', maxShowpiece: maxShowpiece ?? 1 }
+  return { preset }
 }
 
-function scanSource(source, file, preset) {
+/** 纯函数。返回单个源文件的诊断，行号从 1 开始。 */
+export function auditSource(source, file = 'inline.tsx', options) {
+  return scanSource(source, file, resolvePolicy(options))
+}
+
+function scanSource(source, file, policy) {
   const css = extname(file).toLowerCase() === '.css'
   let text = source.replace(/\/\*[\s\S]*?\*\//g, blank)
   if (!css) {
@@ -229,9 +245,9 @@ function scanSource(source, file, preset) {
 
   const hits = []
   const report = (key, offset) => hits.push({ key, offset })
-  if (!css) scanMarkup(text, report, preset)
-  if (preset && css) scanDeclarations(text, 0, report)
-  if (preset && !css) {
+  if (!css) scanMarkup(text, report, policy)
+  if (policy.mode && css) scanDeclarations(text, 0, report)
+  if (policy.mode && !css) {
     if (/\.[jt]sx$/i.test(file)) scanStyleProps(text, report)
     for (const m of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
       scanDeclarations(m[1], m.index + m[0].indexOf('>') + 1, report)
@@ -248,24 +264,27 @@ function scanSource(source, file, preset) {
   return hits.sort((a, b) => a.offset - b.offset).map(({ key, offset }) => {
     while (cursor < offset) if (source[cursor++] === '\n') line++
     const [ruleId, contractId, severity, title, suggestion = guidance.get(contractId)] = rules[key]
-    const message = key === 'showpiece' ? title + preset.maxShowpiecePerPage : title
-    return { file, line, ruleId, contractId, severity, message, suggestion }
+    const message = key === 'showpiece' ? title + policy.maxShowpiece : title
+    return {
+      file, line, ruleId, contractId, severity, message,
+      suggestion: policy.mode === 'freeform' && ruleId === 'AP-07' ? suggestion.replace('预设', '项目') : suggestion,
+    }
   })
 }
 
 /** 输入为 {file, source} 的可迭代集合。严格模式只改变退出码，不改变评分。 */
-export function auditFiles(files, { preset } = {}) {
-  const hint = presetSummary(preset)
+export function auditFiles(files, options) {
+  const policy = resolvePolicy(options)
   const issues = []
   let filesScanned = 0
   for (const { file, source } of files) {
-    for (const issue of scanSource(source, file, hint)) issues.push(issue)
+    for (const issue of scanSource(source, file, policy)) issues.push(issue)
     filesScanned++
   }
   const errors = issues.filter(issue => issue.severity === 'error').length
   const warnings = issues.length - errors
   const score = Math.max(0, 100 - 15 * errors - 5 * warnings)
-  return { score, preset: hint, summary: { filesScanned, errors, warnings }, issues }
+  return { score, ...policy, summary: { filesScanned, errors, warnings }, issues }
 }
 
 const supported = file => /\.(tsx|jsx|html|css)$/i.test(file)
@@ -294,13 +313,14 @@ function* readSources({ files, dir }) {
   if (!seen.size) throw new Error('目录中没有可扫描的 .tsx/.jsx/.html/.css 文件')
 }
 
-function formatReport({ score, preset, summary, issues }) {
+function formatReport({ score, preset, mode, maxShowpiece, summary, issues }) {
   const lines = [
     '审美健康分 ' + score + '/100 · ' + summary.filesScanned + ' 个文件 · error ' + summary.errors + ' · warning ' + summary.warnings,
   ]
+  if (mode) lines.push('模式 ' + mode + ' · 每页 Showpiece 上限 ' + maxShowpiece)
   if (preset) {
     const { level, whitespace, singleScreenFocus } = preset.densityRhythm
-    lines.push('预设 ' + preset.id + ' · 密度 ' + level + ' · 留白 ' + whitespace + ' · 每页 Showpiece 上限 ' + preset.maxShowpiecePerPage,
+    lines.push('预设 ' + preset.id + ' · 密度 ' + level + ' · 留白 ' + whitespace,
       singleScreenFocus, ...preset.antiPatterns.map(rule => '  - ' + rule))
   }
   for (const issue of issues) {
@@ -310,16 +330,17 @@ function formatReport({ score, preset, summary, issues }) {
   return lines.join('\n')
 }
 
-function formatMarkdown({ score, preset, summary, issues }) {
+function formatMarkdown({ score, preset, mode, maxShowpiece, summary, issues }) {
   const lines = [
     '## 审美审计报告',
     '',
     '**健康分 ' + score + '/100** · ' + summary.filesScanned + ' 个文件 · error ' + summary.errors + ' · warning ' + summary.warnings,
   ]
+  if (mode === 'freeform') lines.push('', '模式 freeform · 每页 Showpiece 上限 ' + maxShowpiece)
   if (preset) {
     const { level, whitespace, singleScreenFocus } = preset.densityRhythm
     lines.push('', '### 预设契约 · ' + preset.id, '',
-      '密度 ' + level + ' · 留白 ' + whitespace + ' · 每页 Showpiece 上限 ' + preset.maxShowpiecePerPage,
+      '模式 preset · 密度 ' + level + ' · 留白 ' + whitespace + ' · 每页 Showpiece 上限 ' + preset.maxShowpiecePerPage,
       '', singleScreenFocus, '', ...preset.antiPatterns.map(rule => '- ' + rule))
   }
   const escapeCell = text => text.replace(/[\r\n]+/g, ' ').replace(/[\\|`*_[\]<>]/g, '\\$&')
@@ -341,13 +362,18 @@ function main(args) {
   try {
     const { values, tokens } = parseArgs({ args, tokens: true, options: {
       files: { type: 'string' }, dir: { type: 'string' }, preset: { type: 'string' },
+      freeform: { type: 'boolean' }, 'max-showpiece': { type: 'string' },
       json: { type: 'boolean' }, markdown: { type: 'boolean' }, strict: { type: 'boolean' },
     } })
     if (tokens.filter(token => token.kind === 'option').length !== Object.keys(values).length) {
       throw new Error('请勿重复传入同一参数')
     }
     if (values.json && values.markdown) throw new Error('--json 与 --markdown 互斥')
-    const result = auditFiles(readSources(values), values)
+    const limit = values['max-showpiece']
+    if (limit !== undefined && !/^[012]$/.test(limit)) throw new Error('--max-showpiece 仅接受 0、1 或 2')
+    const result = auditFiles(readSources(values), {
+      preset: values.preset, freeform: values.freeform, maxShowpiece: limit === undefined ? undefined : Number(limit),
+    })
     console.log(values.json ? JSON.stringify(result) : values.markdown ? formatMarkdown(result) : formatReport(result))
     const { errors, warnings } = result.summary
     return errors || (values.strict && warnings) ? 1 : 0
