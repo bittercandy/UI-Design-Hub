@@ -361,8 +361,70 @@ function save(dir, files) {
   for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), data)
 }
 
-const usage = `Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp|registry|tokens|audit
-  audit (--files <a,b> | --dir <path>) [--preset <id>] [--json] [--strict]
+function renderFreeformDesign({ preflightBrief, contrastAudit, tasteContract }) {
+  const { globalAntiPatterns } = json('registry/taste-contracts.json')
+  const lines = [
+    '# 自由原创主题', '', '## 4 行开工定调', '', ...preflightBrief.lines,
+    '', '## WCAG 2.1 对比度自检', '',
+    '| 模式 | 前景 | 背景 | 对比度 | 最低要求 | 结果 |',
+    '| --- | --- | --- | ---: | ---: | --- |',
+  ]
+  for (const mode of modes) {
+    for (const { foreground, background, ratio, threshold, passed } of contrastAudit[mode]) {
+      lines.push(`| ${mode} | ${foreground} | ${background} | ${ratio.toFixed(2)}:1 | ${threshold}:1 | ${passed ? 'PASS' : 'FAIL'} |`)
+    }
+  }
+  lines.push('', '## 动态审美契约 tasteContract', '', '```json', stringify(tasteContract).trimEnd(), '```',
+    '', '## 全局反模式守则', '', ...globalAntiPatterns.map(({ id, rule }) => `- ${id} ${rule}`))
+  const design = lines.join('\n')
+  check(design.split('\n').length <= designLineLimit, 'DESIGN.md exceeds 250 lines')
+  return design + '\n'
+}
+
+function numericOption(name, raw) {
+  if (raw === undefined) return undefined
+  check(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw), name + ' requires a non-negative number')
+  return Number(raw)
+}
+
+async function synthesize(args) {
+  const { synthesizeTheme } = await import('./synthesize-theme.mjs')
+  const names = ['hue', 'surface', 'mode', 'density', 'radius', 'typography', 'chroma', 'max-showpiece', 'intent', 'out', 'to']
+  const { values } = parseArgs({ args, options: {
+    ...Object.fromEntries(names.map(name => [name, { type: 'string' }])),
+    json: { type: 'boolean' }, css: { type: 'boolean' },
+  } })
+  const { out, to, json: asJson, css, surface, hue, 'max-showpiece': max, ...rest } = values
+  check(!asJson || !css, 'Use only one of --json or --css')
+  check(out === undefined || to === undefined, 'Use only one of --to or --out')
+  const destination = out ?? to
+  check(destination === undefined || destination.trim(), '--out/--to requires a directory')
+  const theme = synthesizeTheme({
+    ...rest, surfaceTone: surface, hue: numericOption('--hue', hue), maxShowpiece: numericOption('--max-showpiece', max),
+  })
+  if (destination !== undefined) {
+    const dir = resolve(destination)
+    const files = { 'tokens.css': theme.tokensCss, 'DESIGN.md': renderFreeformDesign(theme) }
+    save(dir, files)
+    const paths = Object.keys(files).map(name => join(dir, name)).join('\n')
+    // Keep machine-readable stdout clean when exporting and printing together.
+    if (asJson || css) console.error(paths)
+    else console.log(paths)
+  }
+  if (asJson) process.stdout.write(stringify(theme))
+  else if (css) process.stdout.write(theme.tokensCss)
+  else if (destination === undefined) console.log(theme.preflightBrief.markdown)
+}
+
+const usage = `Usage: node scripts/hub.mjs combos|build|export|assets|doctor|mcp|registry|tokens|audit|synthesize
+  synthesize [--hue <0..360>] [--surface <tone>] [--mode <light|dark>] [--density <level>]
+    [--radius <style>] [--typography <style>] [--chroma <level>] [--max-showpiece <0|1|2>]
+    [--intent <text>] [--json | --css] [--out <dir> | --to <dir>]
+    Print a four-line brief by default. Export tokens.css and DESIGN.md with --out.
+    node scripts/hub.mjs synthesize --hue 28 --surface warm-paper --json
+    node scripts/hub.mjs synthesize --mode dark --out ./design
+  audit (--files <a,b> | --dir <path>) [--preset <id> | --freeform] [--max-showpiece <0|1|2>] [--json | --markdown] [--strict]
+    node scripts/hub.mjs audit --freeform --max-showpiece 0 --markdown --dir src
     Scan TSX, JSX, HTML and CSS for aesthetic anti-patterns.
     Exit 0 on success, 1 on errors (also warnings with --strict), 2 on invalid arguments or paths.
     node scripts/hub.mjs audit --files page.tsx,theme.css --preset GOV-01
@@ -382,6 +444,7 @@ async function main([command, ...args]) {
     console.log(usage)
     return
   }
+  if (command === 'synthesize') return synthesize(args)
   if (command === 'tokens' || command === 'audit') {
     // Delegate argument validation, diagnostics and exit codes to each standalone CLI.
     const { spawnSync } = await import('node:child_process')
