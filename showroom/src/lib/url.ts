@@ -3,7 +3,7 @@ import { TERM_BY_ID } from '../craft/catalog'
 import { AXES, catalog, findPreset, lookOf, option, sameDims, type Catalog, type Dims, type Look, type Mode } from './catalog'
 import { nearestPreset } from './distance'
 
-export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term', 'components', 'composer'] as const
+export const VIEWS = ['browse', 'samples', 'compare', 'blind', 'export', 'craft', 'signature', 'term', 'components', 'composer', 'synthesizer'] as const
 
 export const COMPONENT_CATEGORIES = ['all', 'classic-core', 'popular-motion', 'page-block'] as const
 export type ComponentCategory = (typeof COMPONENT_CATEGORIES)[number]
